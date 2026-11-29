@@ -33,8 +33,12 @@ def main(argv=None):
     parser.add_argument("--targets-per-source", type=int, default=1, help="Maximum eligible targets per source RGB")
     parser.add_argument("--hand-prior-quality", action="store_true", help="Screen articulation, sharpness and hand area")
     parser.add_argument("--quality-seed", type=int, default=42)
+    parser.add_argument("--quality-focus", choices=("left", "right", "interacting", "interacting_partial"),
+                        help="Reserve the full quota for one category, e.g. difficult interacting_partial hands")
     parser.add_argument("--quality-max-candidates", type=int, help="Optional bounded screening pilot")
     parser.add_argument("--geometry-only", action="store_true", help="Keep target geometry without Adapter crops")
+    parser.add_argument("--appearance-ownership-mask", action="store_true",
+                        help="Exclude cross-hand pixels whose anatomical owner is ambiguous")
     parser.add_argument("--mano-model-dir", type=Path, help="Optional directory with MANO_LEFT.pkl and MANO_RIGHT.pkl")
     parser.add_argument("--mano-joint-regressor", type=Path, help="Optional official J_regressor_mano_ih26m.npy")
     parser.add_argument("--max-fit-mm", type=float, default=15.)
@@ -118,12 +122,14 @@ def main(argv=None):
             if args.hand_prior_quality:
                 from src.pose_control.contact_hand_adapter.interhand_quality import HandPriorScreen
 
-                quality = HandPriorScreen(args.max_pairs, seed=args.quality_seed, max_candidates=args.quality_max_candidates)
+                quality = HandPriorScreen(args.max_pairs, seed=args.quality_seed,
+                                          max_candidates=args.quality_max_candidates, focus=args.quality_focus)
             converted, stats[split] = convert_split(
                 annotation_root, source, out, split, owners, excluded, min_gap=args.min_gap,
                 max_gap=args.max_gap, min_motion=args.min_motion, limit=args.max_pairs, filters=filters,
                 mano=mano, used_splits=used_splits, targets_per_source=args.targets_per_source, quality=quality,
                 geometry_only=args.geometry_only,
+                appearance_ownership_mask=args.appearance_ownership_mask,
             )
             rows.extend(converted)
 
@@ -138,9 +144,10 @@ def main(argv=None):
         "pair_policy": {"minimum_frame_gap": args.min_gap, "maximum_frame_gap": args.max_gap,
                         "minimum_rms_motion_pixels": None if args.hand_prior_quality else args.min_motion,
                         "max_pairs_per_split": args.max_pairs, "hand_prior_quality": args.hand_prior_quality,
-                        "targets_per_source": args.targets_per_source},
+                        "targets_per_source": args.targets_per_source, "quality_focus": args.quality_focus},
         "mano": mano.provenance if mano is not None else None,
         "geometry_only": args.geometry_only,
+        "appearance_ownership_mask": args.appearance_ownership_mask,
         "visibility": "Cross-hand occlusion is mesh-derived when both MANO fits pass; other visibility is unknown.",
         "contact_supervision": "unknown",
     }

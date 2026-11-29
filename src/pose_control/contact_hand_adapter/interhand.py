@@ -461,7 +461,7 @@ def _source_part_distances(xy, valid, size):
     return distances
 
 
-def _source_semantics(xy, projected, slot, size):
+def _source_semantics(xy, projected, slot, size, *, exclude_ambiguous=False):
     valid = projected[slot]
     distances = _source_part_distances(xy[slot], valid, size)
     radius = np.clip(np.ptp(xy[slot, valid], axis=0).max() * .055, 2., size * .08)
@@ -476,10 +476,11 @@ def _source_semantics(xy, projected, slot, size):
         # Remove ambiguous cross-hand pixels from semantic routing. The foreground
         # still supports pooling color where a source hand is expected in the crop.
         certain &= peer > radius ** 2
-    return np.where(certain, parts, UNKNOWN), foreground
+    return np.where(certain, parts, UNKNOWN), certain if exclude_ambiguous else foreground
 
 
-def source_appearance(condition, frame, source_data, source_sha, *, size=APPEARANCE_SIZE):
+def source_appearance(condition, frame, source_data, source_sha, *, size=APPEARANCE_SIZE,
+                      exclude_ambiguous=False, geometry=None):
     """Crop real source RGB at the source projection and bind it to its actual digest."""
     crops = torch.zeros(4, 3, size, size)
     eligible = torch.zeros(4, dtype=torch.bool)
@@ -503,7 +504,20 @@ def source_appearance(condition, frame, source_data, source_sha, *, size=APPEARA
             left, top = origin.tolist()
             crop = image.crop((left, top, left + side, top + side)).resize((size, size), Image.Resampling.BILINEAR)
             crop_xy = ((source_xy - origin + .5) * (size / side) - .5).astype(np.float32)
-            labels, mask = _source_semantics(crop_xy, projected, slot, size)
+            labels, mask = _source_semantics(crop_xy, projected, slot, size,
+                                             exclude_ambiguous=exclude_ambiguous)
+            if geometry is not None and geometry.geometry_maps is not None and geometry.map_valid is not None:
+                surface_valid = geometry.map_valid[slot, 4] & condition.canvas.valid_mask(dtype=torch.bool)[0]
+                if surface_valid.any():
+                    surface_parts = (geometry.geometry_maps[slot, 4] * 15).round().long().clamp(0, 15)
+                    box = (left, top, left + side, top + side)
+                    surface_labels = Image.fromarray(surface_parts.numpy().astype(np.uint8)).crop(box).resize(
+                        (size, size), Image.Resampling.NEAREST)
+                    surface_mask = Image.fromarray(surface_valid.numpy().astype(np.uint8) * 255).crop(box).resize(
+                        (size, size), Image.Resampling.NEAREST)
+                    labels = np.asarray(surface_labels, dtype=np.int64)
+                    mask = np.asarray(surface_mask) > 0
+                    labels = np.where(mask, labels, UNKNOWN)
             if not mask.any():
                 continue
             crops[slot] = torch.from_numpy(np.array(crop)).permute(2, 0, 1).float() / 255
@@ -525,7 +539,8 @@ def _asset(path, out, digest=None):
 
 def convert_split(annotation_root, image_source, out, split, owners, excluded, *,
                   min_gap, max_gap, min_motion, limit, filters, mano=None, used_splits=None,
-                  targets_per_source=1, quality=None, geometry_only=False):
+                  targets_per_source=1, quality=None, geometry_only=False,
+                  appearance_ownership_mask=False):
     paths = {kind: annotation_root / split / f"InterHand2.6M_{split}_{kind}.json"
              for kind in ("data", "camera", "joint_3d", "MANO_NeuralAnnot")}
     exists = (image_source.index.__contains__ if isinstance(image_source, TarImages)
@@ -607,13 +622,22 @@ def convert_split(annotation_root, image_source, out, split, owners, excluded, *
             counters["cross_split_image_sha"] += 1
             continue
         condition = projected(target)
+        source_geometry = projected(source)
+        source_fit = {}
         if not geometry_only:
             source_sha, source_data = hashes[0]
             if source_data is None:
                 source_data = _image_bytes(image_source, source.path)
                 if hashlib.sha256(source_data).hexdigest() != source_sha:
                     raise ValueError(f"Source RGB changed during export: {source.path}")
-            appearance = source_appearance(projected(source), source, source_data, source_sha)
+            if mano is not None:
+                source_params = mano_annotations.get(source.capture, {}).get(str(source.index), {})
+                source_geometry, source_fit = mano.enrich(
+                    source_geometry, source, calibration(source.capture, source.camera), source_params)
+                counters["verified_source_mano_hands"] += int(source_geometry.mano_valid.sum())
+            appearance = source_appearance(source_geometry, source, source_data, source_sha,
+                                           exclude_ambiguous=appearance_ownership_mask,
+                                           geometry=source_geometry)
             condition = replace(condition, **appearance)
             counters["source_appearance_hands"] += int(condition.appearance_valid.sum())
         fit = {}
@@ -626,9 +650,12 @@ def convert_split(annotation_root, image_source, out, split, owners, excluded, *
                                                            if pair.surface_indices is not None)
         pair_id = hashlib.sha256(f"{source.path}\0{target.path}".encode()).hexdigest()[:24]
         pack = out / "conditions" / f"{pair_id}.pt"
+        source_pack = out / "conditions" / f"{pair_id}-source.pt"
         pack.parent.mkdir(parents=True, exist_ok=True)
         with pack.open("xb") as handle:
             torch.save(condition_record(condition), handle)
+        with source_pack.open("xb") as handle:
+            torch.save(condition_record(source_geometry), handle)
         for frame, (digest, data) in zip((source, target), hashes):
             used_splits[digest] = split
             if frame.path in image_assets:
@@ -645,10 +672,11 @@ def convert_split(annotation_root, image_source, out, split, owners, excluded, *
             "id": pair_id, "group": target.group, "split": split, "mode": "global", "prompt": PROMPT,
             "source_refs": [image_assets[source.path]], "target": image_assets[target.path],
             "condition": _asset(pack, out),
+            "source_condition": _asset(source_pack, out),
             "interhand": {"capture": target.capture, "sequence": target.sequence, "camera": target.camera,
                           "source_frame": source.index, "target_frame": target.index, "hand_type": target.hand_type,
                           "target_view_joint_valid": target.view_joints[JOINT_ORDER].tolist(),
-                          "mano_fit": fit},
+                          "mano_fit": fit, "source_mano_fit": source_fit},
         })
         if measurements is not None:
             rows[-1]["interhand"]["quality"] = measurements

@@ -30,6 +30,8 @@ def main(argv=None):
     parser.add_argument("--hand-prior-sha", help="Required pinned SHA256 for --hand-prior")
     parser.add_argument("--hand-prior-strength", type=float,
                         help="Maximum late-denoising hand ROI strength (default: 1 with a prior, otherwise 0)")
+    parser.add_argument("--hand-prior-mode", choices=("local", "global"), default="local",
+                        help="Local target-token injection or constant standard all-token LoRA hooks")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=40)
     parser.add_argument("--device", default="cuda")
@@ -71,17 +73,25 @@ def main(argv=None):
     print(f"Qwen {args.model.resolve()} SHA256={base_sha}")
     print(f"Adapter {args.adapter.resolve()} SHA256={sha256_file(args.adapter)} update={checkpoint['step']}", flush=True)
     if prior is not None:
-        provenance = {**prior.provenance(), "strength": prior_strength, "path": str(args.hand_prior.resolve())}
+        provenance = {**prior.provenance(), "strength": prior_strength, "mode": args.hand_prior_mode,
+                      "path": str(args.hand_prior.resolve())}
         print(f"Hand prior {json.dumps(provenance, sort_keys=True)}", flush=True)
     device = torch.device(args.device)
     dtype = torch.float32 if device.type == "cpu" else torch.bfloat16
     pipe = QwenImage21Pipeline.from_pretrained(args.model, local_files_only=True, torch_dtype=dtype).to(device)
-    install_hand_adapter(pipe.transformer, adapter.to(device).eval(),
-                         hand_prior=None if prior is None else prior.to(device))
+    if args.hand_prior_mode == "global" and prior is not None:
+        from scripts.eval.standard_hand_prior import install_standard_hand_prior
+
+        install_hand_adapter(pipe.transformer, adapter.to(device).eval())
+        install_standard_hand_prior(pipe.transformer, prior.to(device), strength=prior_strength)
+    else:
+        install_hand_adapter(pipe.transformer, adapter.to(device).eval(),
+                             hand_prior=None if prior is None else prior.to(device))
     references = tuple(open_rgb(path) for path in args.reference)
     context = open_rgb(args.context) if args.context else None
     common = dict(references=references, seed=args.seed, steps=args.steps, strength=args.strength,
-                  source_hashes=tuple(sha256_file(path) for path in args.reference), prior_strength=prior_strength)
+                  source_hashes=tuple(sha256_file(path) for path in args.reference),
+                  prior_strength=0. if args.hand_prior_mode == "global" else prior_strength)
     if args.mode in ("global", "global-local"):
         context = generate(pipe, condition, prompt=args.prompt, **common)
     if args.mode in ("local", "global-local"):

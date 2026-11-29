@@ -11,13 +11,34 @@ from torch.nn import functional as F
 HAND, JOINT, SURFACE, CONTACT, APPEARANCE = range(5)
 
 
-def enhance_support(condition, heatmaps, support):
-    """Add confidence-weighted wrist and boundary support on the valid canvas."""
+def enhance_support(condition, heatmaps, support, *, mode="v3"):
+    """Enhance support without allowing padding or absent slots to receive residuals.
+
+    ``v3`` preserves the original wrist/halo curve for checkpoint controls. ``raw``
+    disables enhancement, ``sqrt`` boosts weak fine-hand responses, and ``max``
+    uses a binary-preserving max-pooled wrist halo instead of the original blend.
+    """
+    if mode not in ("v3", "raw", "sqrt", "max"):
+        raise ValueError(f"Unsupported support enhancement mode: {mode}")
+    valid = condition.canvas.valid_mask(device=support.device)
+    present = condition.present_hands()[:, None, None]
+    if mode == "raw":
+        return support * valid * present
+    if mode == "sqrt":
+        return support.clamp_min(0).sqrt() * valid * present
     wrist = heatmaps[:, 0]
     support = torch.maximum(support, .35 * torch.where(wrist > .08, wrist, 0.))
     halo = F.max_pool2d(support[:, None], 5, stride=1, padding=2)[:, 0]
-    valid = condition.canvas.valid_mask(device=support.device)
-    return torch.maximum(support, .25 * halo) * valid * condition.present_hands()[:, None, None]
+    enhanced = torch.maximum(support, halo if mode == "max" else .25 * halo)
+    return enhanced * valid * present
+
+
+def injection_magnitude(slot_support, token_gate, slots):
+    """Strongest typed response per owner slot, independent of routing token count."""
+    membership = F.one_hot(slots, num_classes=4).to(token_gate.dtype)
+    per_slot = (token_gate[..., None] * membership).amax(-2)
+    return ((slot_support * per_slot).sum(-1, keepdim=True)
+            / slot_support.sum(-1, keepdim=True).clamp_min(1e-6))
 
 
 def contact_evidence(graph):
@@ -89,7 +110,7 @@ class InstanceSpatialAttention(nn.Module):
 class TypedDenoiseGate(nn.Module):
     """Five gates learn both a phase curve and a correction from the current denoising state."""
 
-    def __init__(self, width, layers):
+    def __init__(self, width, layers, *, type_bypass=False):
         super().__init__()
         self.layer_embedding = nn.Embedding(layers, width)
         # Knots are sigma=0 (late), .5 (mid), 1 (early), and remain trainable.
@@ -101,6 +122,9 @@ class TypedDenoiseGate(nn.Module):
         self.controller = nn.Sequential(nn.Linear(width * 3 + 2, width), nn.SiLU(), nn.Linear(width, 5))
         nn.init.zeros_(self.controller[-1].weight)
         nn.init.zeros_(self.controller[-1].bias)
+        self.type_bypass = nn.Linear(width, 5, bias=False) if type_bypass else None
+        if self.type_bypass is not None:
+            nn.init.zeros_(self.type_bypass.weight)
 
     def forward(self, feature, spatial, support, sigma, layer):
         time = sigma.reshape(()).float()
@@ -109,4 +133,7 @@ class TypedDenoiseGate(nn.Module):
         embedding = self.layer_embedding.weight[layer].expand(len(feature), -1)
         support = support.reshape(len(feature), -1).mean(-1, keepdim=True)
         inputs = torch.cat((feature, spatial, embedding, support, time.expand(len(feature), 1)), dim=-1)
-        return (phase + self.controller(inputs)).sigmoid()
+        correction = self.controller(inputs)
+        if self.type_bypass is not None:
+            correction = correction + self.type_bypass(feature)
+        return (phase + correction).sigmoid()

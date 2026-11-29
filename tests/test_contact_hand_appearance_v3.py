@@ -14,7 +14,7 @@ from src.pose_control.contact_hand_adapter.appearance import (
 )
 from src.pose_control.contact_hand_adapter.augmentation import swap_condition_people
 from src.pose_control.contact_hand_adapter.conditions import HandCondition, verify_appearance_sources
-from src.pose_control.contact_hand_adapter.interhand import Frame, source_appearance
+from src.pose_control.contact_hand_adapter.interhand import Frame, _source_semantics, source_appearance
 
 
 def test_orderless_fallback_ignores_masked_pixels_and_pixel_order():
@@ -72,6 +72,43 @@ def test_cache_content_and_source_binding_survive_whole_person_swap():
     assert torch.equal(swapped.appearance_dino, cached.appearance_dino[[2, 3, 0, 1]])
     with pytest.raises(ValueError, match="crop"):
         verify_appearance_sources(replace(cached, appearance=1 - appearance), (left, right))
+
+
+def test_ownership_mask_removes_cross_hand_ambiguous_pixels():
+    xy = np.zeros((2, 21, 2), dtype=np.float32)
+    xy[:, :, 0] = np.arange(21) % 5 * 4 + 20
+    xy[:, :, 1] = np.arange(21) // 5 * 4 + 20
+    projected = np.ones((2, 21), dtype=bool)
+    _, foreground = _source_semantics(xy, projected, 0, 64)
+    parts, owned = _source_semantics(xy, projected, 0, 64, exclude_ambiguous=True)
+    assert foreground.any()
+    assert not owned.any()
+    assert not (parts >= 0).any()
+
+
+def test_source_appearance_prefers_visible_mano_part_surface():
+    canvas = native_pad((64, 64))
+    joints = torch.zeros(4, 21, 3)
+    joints[0, :5] = torch.tensor(((24, 32, 1), (30, 29, 1), (35, 26, 1), (40, 23, 1), (48, 22, 1)))
+    joints[0, 5:9] = torch.tensor(((28, 28, 1), (28, 24, 1), (26, 18, 1), (24, 11, 1)))
+    projected = joints[..., 2] > 0
+    source_condition = HandCondition(canvas, ("A", None), joints, projected)
+    dense = torch.zeros(4, 5, 64, 64)
+    valid = torch.zeros(4, 5, 64, 64, dtype=torch.bool)
+    dense[0, 4] = 12 / 15
+    valid[0, 4, 20:40, 20:40] = True
+    geometry = replace(source_condition, geometry_maps=dense, map_valid=valid).validate()
+    source_frame = Frame("train", "0", "A", "seq", "123", 0, "source.jpg", (64, 64),
+                         "left", np.ones(42, dtype=bool))
+    stream = io.BytesIO()
+    Image.new("RGB", (64, 64), (102, 51, 0)).save(stream, format="PNG")
+    payload = source_appearance(source_condition, source_frame, stream.getvalue(), "a" * 64,
+                                geometry=geometry)
+    condition = replace(source_condition, **payload).validate()
+    assert condition.appearance_valid[0]
+    assert condition.appearance_mask[0].any() and not condition.appearance_mask[0].all()
+    assert torch.equal(condition.appearance_parts[0] >= 0, condition.appearance_mask[0])
+    assert (condition.appearance_parts[0][condition.appearance_mask[0]] == 12).all()
 
 
 def test_interhand_256_crop_keeps_conservative_source_semantics_and_rgb():

@@ -401,7 +401,7 @@
       if (devCount > 1) {
         const totalCapGb = gpu.all_vram?.total_gb ? Math.round(gpu.all_vram.total_gb) : Math.round(devCount * 83.64);
         const cardCapGb = gpu.vram?.total_gb ? Math.round(gpu.vram.total_gb) : 84;
-        const modelName = gpu.model || 'NVIDIA RTX 6000D';
+        let modelName = (gpu.model || 'NVIDIA RTX 6000D').replace(/^\d+x\s+/, '');
         el.gpuModelHeader.textContent = `${devCount}x ${modelName} ${cardCapGb}GB (${totalCapGb}GB)`;
       } else if (gpu.model) {
         const vramTotalGb = gpu.vram?.total_gb ? Math.round(gpu.vram.total_gb) : 84;
@@ -651,7 +651,7 @@
 
       if (isAll && gpu?.devices && gpu.devices.length > 1) {
         const activeCards = gpu.devices.filter(d => (d.utilization_pct || 0) > 0).length;
-        el.gpuUtilBadge.textContent = `峰值 ${utilPct}% (${activeCards}/${gpu.devices.length}卡活跃)`;
+        el.gpuUtilBadge.textContent = `峰值 ${utilPct}% (${activeCards}/${gpu.devices.length}卡)`;
       } else {
         el.gpuUtilBadge.textContent = `${utilPct}% ${badgeText}`;
       }

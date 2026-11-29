@@ -88,6 +88,21 @@ def test_quality_rejects_rigid_translation_and_detects_finger_articulation():
     assert movement(points, translated, valid)["wrist_relative"] > .16
 
 
+def test_quality_focus_reserves_quota_for_difficult_hands():
+    from src.pose_control.contact_hand_adapter.interhand_quality import HandPriorScreen
+
+    screen = HandPriorScreen(2, seed=3, focus="interacting_partial")
+    proposals = [
+        ("a", None, {"category": "left", "motion_bin": "small"}),
+        ("b", None, {"category": "interacting_partial", "motion_bin": "small"}),
+        ("c", None, {"category": "interacting_partial", "motion_bin": "large"}),
+    ]
+    chosen = screen.sample(proposals)
+    assert {item[0] for item in chosen} == {"b", "c"}
+    assert screen.audit["quota_target"] == {"interacting_partial": 2}
+    assert screen.audit["focus"] == "interacting_partial"
+
+
 def test_streaming_annotation_and_split_tar_member_reads(tmp_path):
     data = tmp_path / "data.json"
     data.write_text(json.dumps({"info": {"description": "x"}, "images": [{"id": 0}, {"id": 1}],
@@ -197,6 +212,10 @@ def test_cli_frame_pair_roundtrips_as_trainable_and_appearance_uses_source_rgb(t
     row, = load_manifest(out / "manifest.jsonl")
     pair = load_training_pair(row)
     assert row["interhand"]["source_frame"] == 0 and row["interhand"]["target_frame"] == 6
+    assert "source_condition" in row
+    from src.pose_control.contact_hand_adapter.runtime import load_condition
+    source_geometry = load_condition(row["source_condition"])
+    assert source_geometry.canvas.fingerprint() == pair.condition.canvas.fingerprint()
     assert pair.condition.appearance_valid.tolist() == [True, True, False, False]
     assert pair.condition.appearance_sources[:2] == pair.source_hashes * 2
     assert pair.condition.appearance[:2, 0].mean() > .99

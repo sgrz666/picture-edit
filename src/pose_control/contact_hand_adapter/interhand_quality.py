@@ -79,9 +79,12 @@ def rgb_quality(data, points, valid, hands):
 
 
 class HandPriorScreen:
-    def __init__(self, limit, *, seed, max_candidates=None):
+    def __init__(self, limit, *, seed, max_candidates=None, focus=None):
+        if focus is not None and focus not in PAIR_QUOTAS:
+            raise ValueError(f"Unknown quality focus: {focus}")
         self.limit = limit
         self.seed = seed
+        self.focus = focus
         self.max_candidates = max_candidates
         self.stats = Counter()
         self.rgb = lru_cache(maxsize=512)(self.rgb)
@@ -121,6 +124,9 @@ class HandPriorScreen:
         category = target.hand_type
         if category == "interacting" and min(per_view[1]["visible_joints"]) <= 17:
             category = "interacting_partial"
+        if self.focus is not None and category != self.focus:
+            self.stats["focus_rejected"] += 1
+            return None
         motion = "small" if strength < 2 else "medium" if strength < 4 else "large"
         return {**metrics, "motion_strength": strength, "motion_bin": motion,
                 "category": category, "source_rgb": per_view[0], "target_rgb": per_view[1]}
@@ -130,6 +136,8 @@ class HandPriorScreen:
         rng = random.Random(self.seed)
         for item in proposals:
             fields = item[2]
+            if self.focus is not None and fields["category"] != self.focus:
+                continue
             key = fields["category"], fields["motion_bin"]
             seen[key] += 1
             group = groups[key]
@@ -139,10 +147,12 @@ class HandPriorScreen:
                 other = rng.randrange(seen[key])
                 if other < self.limit:
                     group[other] = item
-        quotas = {category: math.floor(self.limit * weight) for category, weight in PAIR_QUOTAS.items()}
-        for category in sorted(quotas, key=lambda c: (-(self.limit * PAIR_QUOTAS[c] - quotas[c]), c))[
-                :self.limit - sum(quotas.values())]:
-            quotas[category] += 1
+        quotas = ({self.focus: self.limit} if self.focus is not None else
+                  {category: math.floor(self.limit * weight) for category, weight in PAIR_QUOTAS.items()})
+        if self.focus is None:
+            for category in sorted(quotas, key=lambda c: (-(self.limit * PAIR_QUOTAS[c] - quotas[c]), c))[
+                    :self.limit - sum(quotas.values())]:
+                quotas[category] += 1
         for group in groups.values():
             rng.shuffle(group)
         chosen = []
@@ -157,6 +167,7 @@ class HandPriorScreen:
             used[key[0]] += 1
             bins[key] += 1
         self.audit = {"thresholds": THRESHOLDS, "quota_target": quotas, "seed": self.seed,
+                      "focus": self.focus,
                       "partial_definition": "at most 17 trusted projected joints on one target hand",
                       "proposed": {"|".join(k): v for k, v in sorted(seen.items())},
                       "selected": {"|".join(k): v for k, v in sorted(bins.items())}, "counters": dict(self.stats)}

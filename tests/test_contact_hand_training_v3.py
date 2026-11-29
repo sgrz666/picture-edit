@@ -113,6 +113,145 @@ def test_source_appearance_matches_semantic_part_and_rejects_unknown_source_mask
     assert not image_objective_data(pair).appearance
 
 
+def test_feature_cache_roundtrip_and_key_binding(tmp_path):
+    from src.pose_control.contact_hand_adapter.training import (
+        FlowBatch, feature_cache_key, load_feature_batch, save_feature_batch,
+    )
+
+    condition = _pose_condition()
+    batch = FlowBatch(condition, torch.randn(1, 4, 64), torch.randn(1, 4, 64),
+                      torch.randn(1, 3, 8), torch.ones(1, 3, dtype=torch.bool),
+                      torch.ones(1, 7, dtype=torch.bool), ((1, 2, 2), (1, 2, 2)), ("a" * 64,))
+    common = dict(base_sha="b" * 64, source_hashes=("a" * 64,), context_sha="c" * 64,
+                  target_sha="9" * 64, prompt="edit", canvas_sha=condition.canvas.fingerprint(), synthetic_seed=7,
+                  code_sha="d" * 64, transformer_sha="e" * 64, pipeline_sha="f" * 64,
+                  dtype="torch.bfloat16", device="cuda:0")
+    key = feature_cache_key(**common)
+    assert key == feature_cache_key(**common)
+    assert key != feature_cache_key(**{**common, "synthetic_seed": 8})
+    path = save_feature_batch(tmp_path / "cache", key, batch, common)
+    loaded = load_feature_batch(path, key, common, condition)
+    assert loaded.source_hashes == batch.source_hashes and loaded.img_shapes == batch.img_shapes
+    for actual, expected in zip((loaded.target, loaded.references, loaded.prompt_embeds, loaded.prompt_mask, loaded.img_mask),
+                                (batch.target, batch.references, batch.prompt_embeds, batch.prompt_mask, batch.img_mask)):
+        torch.testing.assert_close(actual, expected)
+    with pytest.raises(ValueError, match="metadata"):
+        load_feature_batch(path, key, {**common, "synthetic_seed": 9}, condition)
+
+
+def test_training_pair_keeps_its_own_manifest_cache_binding(tmp_path):
+    from src.pose_control.contact_hand_adapter.training import load_manifest, load_training_pair
+
+    manifest = tmp_path / "pairs.jsonl"
+    rows = [_manifest_row(tmp_path, name) for name in ("first", "second")]
+    second_target = tmp_path / "second-target-red.png"
+    Image.new("RGB", (32, 32), "red").save(second_target)
+    from src.pose_edit.common import sha256_file
+    rows[1]["target"] = {"path": second_target.name, "sha256": sha256_file(second_target)}
+    manifest.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+    records = load_manifest(manifest)
+    pairs = [load_training_pair(record) for record in records]
+    assert [pair.cache_binding for pair in pairs] == [
+        (record["target_sha"], record["context_sha"], record["synthetic_seed"]) for record in records
+    ]
+    assert pairs[0].cache_binding[0] != pairs[1].cache_binding[0]
+    from scripts.train.train_contact_hand_adapter import feature_cache_metadata
+    from src.pose_control.contact_hand_adapter.training import feature_cache_key
+    metadata = feature_cache_metadata(pairs[0], base_sha="b" * 64, code_sha="c" * 64,
+                                      transformer_sha="d" * 64, pipeline_sha="e" * 64,
+                                      dtype="torch.bfloat16", device="cuda:0")
+    assert metadata["target_sha"] == records[0]["target_sha"]
+    assert metadata["canvas_sha"] == pairs[0].condition.canvas.fingerprint()
+    assert len(feature_cache_key(**metadata)) == 64
+
+
+def test_fixed_sigma_preflight_is_reproducible_and_bounded():
+    from scripts.train.train_contact_hand_adapter import _sample_sigma
+
+    generator = torch.Generator().manual_seed(3)
+    assert _sample_sigma(generator, .25).item() == pytest.approx(.25)
+    assert _sample_sigma(generator, None).item() >= .001
+    with pytest.raises(ValueError, match="sigma"):
+        _sample_sigma(generator, 0.)
+
+
+def test_training_curve_and_module_gradient_summaries():
+    from scripts.train.train_contact_hand_adapter import _diagnostic_summary, _gradient_norms
+    from src.pose_control.contact_hand_adapter import AdapterConfig, ContactHandAdapter
+
+    rows = [
+        {"layer": 0, "sigma": .2, "gate_means": [.1, .2, .3, .4, .5], "injection": .6, "residual_rms": .01},
+        {"layer": 0, "sigma": .4, "gate_means": [.3, .4, .5, .6, .7], "injection": .8, "residual_rms": .03},
+    ]
+    summary = _diagnostic_summary(rows)
+    assert summary["calls"] == 2 and summary["sigma_mean"] == pytest.approx(.3)
+    assert summary["layers"]["0"]["gate_means"][0] == pytest.approx(.2)
+    assert summary["layers"]["0"]["injection"] == pytest.approx(.7)
+    model = ContactHandAdapter(AdapterConfig(width=8, heads=2, base_width=16, base_heads=2,
+                                            layers=(0,), intra_layers=1, inter_layers=1,
+                                            surface_tokens=32, roi_size=32, rank=2))
+    model.joint_graph.input.weight.grad = torch.ones_like(model.joint_graph.input.weight)
+    norms = _gradient_norms(model)
+    assert norms["joint_graph"] == pytest.approx(model.joint_graph.input.weight.numel() ** .5)
+    assert norms["mesh_graph"] == 0.
+
+
+def test_wrist_transition_adapts_to_large_hand_support():
+    from src.pose_control.contact_hand_adapter.training import wrist_transition
+
+    hands = torch.zeros(1, 160, 160)
+    hands[0, 20:140, 20:140] = 1
+    heatmaps = torch.zeros(1, 21, 160, 160)
+    heatmaps[0, 0, 60:100, 60:100] = .5
+    wrists = wrist_transition(heatmaps, hands)
+    assert wrists.any()
+    assert not (wrists.bool() & hands.bool()).any()
+
+
+def test_wrist_coverage_gate_rejects_partial_preflight():
+    from scripts.train.train_contact_hand_adapter import check_wrist_coverage
+
+    assert check_wrist_coverage(9, 10, .9) == .9
+    with pytest.raises(ValueError, match="wrist coverage"):
+        check_wrist_coverage(8, 10, .9)
+
+
+def test_wrist_transition_survives_hand_priority_without_overlap():
+    from src.pose_control.contact_hand_adapter.training import RegionSupervision, wrist_transition, token_regions
+
+    hands = torch.zeros(4, 32, 32)
+    hands[1, 8:20, 8:20] = 1
+    heatmaps = torch.zeros(4, 21, 32, 32)
+    heatmaps[1, 0, 12:20, 12:20] = .5
+    wrists = wrist_transition(heatmaps, hands)
+    assert wrists.any()
+    assert not (wrists.bool() & hands.bool()).any()
+    masks = token_regions(_pose_condition().canvas, RegionSupervision(hands, wrists), "cpu")
+    assert masks["wrist"].any()
+
+
+def test_region_weight_override_is_explicit_and_changes_objective():
+    from scripts.train.train_contact_hand_adapter import parse_region_weights
+    from src.pose_control.contact_hand_adapter.training import RegionSupervision, region_flow_objective
+
+    assert parse_region_weights(["wrist=3", "hand=2"]) == {"wrist": 3., "hand": 2.}
+    for options in (["bad=1"], ["wrist=-1"], ["wrist=1", "wrist=2"]):
+        with pytest.raises(ValueError):
+            parse_region_weights(options)
+    condition = _pose_condition()
+    hands = torch.zeros(4, 32, 32)
+    hands[1, 4:12, 4:12] = 1
+    wrists = torch.zeros_like(hands)
+    wrists[1, 12:16, 4:12] = 1
+    supervision = RegionSupervision(hands, wrists)
+    predicted = torch.ones(1, 4, 64)
+    target = torch.zeros_like(predicted)
+    default, _ = region_flow_objective(predicted, target, condition.canvas, supervision)
+    wrist_heavy, _ = region_flow_objective(predicted, target, condition.canvas, supervision,
+                                           weights={"contact": 4., "hand": 3., "wrist": 3., "other": .5})
+    assert wrist_heavy > default
+
+
 def test_objective_weight_parser_rejects_invalid_duplicate_and_zero_flow():
     from src.pose_control.contact_hand_adapter.objectives import objective_weights
 
@@ -182,10 +321,16 @@ def test_cli_preflight_locks_one_cached_appearance_model_sha(tmp_path, capsys):
     assert "appearance_dino_model_sha=None" in capsys.readouterr().err
 
 
-def test_local_dino_loader_keeps_input_gradients(tmp_path):
+def test_local_dino_loader_keeps_input_gradients(tmp_path, monkeypatch):
     pytest.importorskip("transformers")
     from transformers import Dinov2Config, Dinov2Model
+    from transformers import modeling_utils
     from src.pose_control.contact_hand_adapter.objectives import load_perceptual_features
+
+    # The sg qwen21 environment has an optional DeepSpeed install that imports a
+    # broken CUDA op builder even for CPU-only save_pretrained. This test exercises
+    # the real local DINO loader, not Accelerate's distributed-model unwrapping.
+    monkeypatch.setattr(modeling_utils, "unwrap_model", lambda model: model)
 
     config = Dinov2Config(image_size=224, patch_size=14, hidden_size=16,
                           num_hidden_layers=1, num_attention_heads=4, intermediate_size=32)
