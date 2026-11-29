@@ -30,12 +30,14 @@ workflow/experiment/qwen-union-hybrid/
 └── scripts/                       # 核心执行与评测引擎
     ├── prepare_hybrid_controls.py # 控制条件渲染与提示词冻结脚本
     ├── run_hybrid_single.py       # 分阶段 Offload 混合推理脚本（峰值显存 20.31 GiB）
-    └── eval_hybrid_single.py      # DWPose 134 与 ArcFace 余弦评测引擎
+    └── eval_hybrid_single.py      # SDPose 134 槽位（geometry 序）与 ArcFace 余弦评测引擎
 ```
 
 ## 3. 核心定量评测结论
 
 测试样本：`hard_05_torso`（Canvas 640x928，40 步 FlowMatchEuler 采样，Seed=42，TrueCFG=1.0）。
+
+> **口径说明（2026-11-28）**：下表姿态数值为历史 DWPose 回估旧口径，仅作对照；`eval_hybrid_single.py` 已按 AGENTS.md 红线 8 迁移至项目标准 SDPose-Wholebody + YOLO11x（检出侧置信度门 0.30），重跑后数值会变化，新产物以 `summary.json` 内 `pose_backend: "sdpose"` 为准。
 
 | 实验组别 | 架构与控制条件 | ArcFace 身份余弦 (↑) | 人脸检出 | Body PCK@0.2 (↑) | Strict PCK (↑) | Norm MPJPE (↓) | 生成耗时 (s) | 峰值显存 (GiB) |
 |---|---|---|---|---|---|---|---|---|

@@ -20,7 +20,7 @@
 ## 与上下层的关系
 
 - 上游：推理产出的图像、GT、数据集元数据；第二估计器 SDPose、ArcFace（`glintr100.onnx`，可选）。
-- 下游：`no_gt_metrics` 被 `workflow/evaluate2.py` 调用，产出 `evaluation/eval2_sdpose.json` 与 `stage2_sdpose.json`；`hand_plausibility` 被 `tests/test_hand_plausibility.py` 验证、设计上补测 `evaluate.py` 写出的手部关键点数组；`joint_pilot_metrics` 是四臂 CPU 评测器（`PoseMetric`/`IdentityMetric`），供四臂报告/图像辅助与 `tests/` 消费；`dwpose_onnx` 用于已有生成条件或明确标注的历史对照，包括旧 Union 评测和 Bilibili Edit LoRA 快照。
+- 下游：`no_gt_metrics` 被 `workflow/evaluate2.py` 调用，产出 `evaluation/eval2_sdpose.json` 与 `stage2_sdpose.json`；`hand_plausibility` 被 `tests/test_hand_plausibility.py` 验证、设计上补测 `evaluate.py` 写出的手部关键点数组；`joint_pilot_metrics` 是四臂 CPU 评测器（`PoseMetric`/`IdentityMetric`），供四臂报告/图像辅助与 `tests/` 消费；`dwpose_onnx` 用于已有生成条件或明确标注的历史对照（Bilibili Edit LoRA 快照等）。旧 Union 评测（`workflow/experiment/qwen-union{,-hybrid}`）已于 2026-11-28 迁移到 SDPose 口径，`no_gt_metrics.dwpose134_on_image()` 自此仅作 legacy 对照原语。
 
 ## 注意与坑
 

@@ -1,10 +1,13 @@
-"""方案 B 的姿态对应、严格计分与按组汇总；检测器只在评估时加载。"""
+"""方案 B 的姿态对应、严格计分与按组汇总；SDPose 评分器只在评估时加载。"""
 from __future__ import annotations
 from collections import defaultdict
 from itertools import permutations
 import json
 from pathlib import Path
 import numpy as np
+
+# SDPose 检出侧关节有效性阈值（docs/SDPOSE_POSE_EVAL_SPEC.md 默认口径；requested 缓存沿用原 0.25 门）
+GENERATED_SCORE_THRESHOLD = 0.30
 
 
 def _inside(points, size=(512, 512)):
@@ -33,7 +36,7 @@ def strict_pose_metrics(requested, scores, generated=None, generated_scores=None
     generated = np.asarray(generated, dtype=float)
     if generated.shape != requested.shape:
         raise ValueError("requested and generated landmark shapes differ")
-    valid_generated = _inside(generated, size) & (np.asarray(generated_scores) >= .25)
+    valid_generated = _inside(generated, size) & (np.asarray(generated_scores) >= GENERATED_SCORE_THRESHOLD)
     shared = valid_requested & in_frame & valid_generated
     denominator = torso_length(requested) if torso is None else max(float(torso), 1.0)
     errors = np.linalg.norm(requested - generated, axis=-1) / denominator
@@ -124,7 +127,7 @@ def _requested(supervision, detector, target_image):
     if not people:
         return [], "GT_RGB_estimator_failed"
     person = max(people, key=lambda p: (p["box_xyxy"][2] - p["box_xyxy"][0]) * (p["box_xyxy"][3] - p["box_xyxy"][1]))
-    return [(np.asarray(person["points"]), np.asarray(person["scores"]))], "GT_RGB_DWPose_estimate"
+    return [(np.asarray(person["points"]), np.asarray(person["scores"]))], "GT_RGB_SDPose_estimate"
 
 
 def _prepared_target(supervision):
@@ -141,17 +144,16 @@ def evaluate_artifacts(workspace, run_dir, project_root):
     """Evaluate immutable generation outputs into a new timestamped directory."""
     import csv
     from datetime import datetime
-    import cv2
     from PIL import Image
-    from src.pose_edit.dwpose import detect_people, load_sessions
+    from src.evaluation import sdpose
     from src.pose_edit.appearance import load_embedder, crop_person, judge_appearance
     from .runner import write_json, append_jsonl
 
     work, run, project = Path(workspace), Path(run_dir), Path(project_root)
     config = json.loads((project / "workflow-multiple/config.json").read_text())
-    sessions = load_sessions(config)
+    scoring = sdpose.load_scoring_runtime(device="cuda")
     def detect(image):
-        return detect_people(config, cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2BGR), sessions=sessions)
+        return sdpose.score_people(np.asarray(image.convert("RGB"))[..., ::-1].copy(), scoring)
     embed, embed_error = load_embedder(config["dinov2_repo"], device="cuda")
     lpips_model, lpips_error = None, None
     try:
@@ -173,7 +175,8 @@ def evaluate_artifacts(workspace, run_dir, project_root):
         supervision.update({r["sample_id"]: r for r in read_jsonl(work / "data" / f"{split}_supervision.jsonl")})
     output = run / ("evaluation_" + datetime.now().strftime("%Y%m%dT%H%M%S"))
     output.mkdir(exist_ok=False)
-    write_json(output / "availability.json", dict(dinov2=embed_error or "available", arcface=identity_error or "available", lpips=lpips_error or "available", dwpose="CPUExecutionProvider"))
+    write_json(output / "availability.json", dict(dinov2=embed_error or "available", arcface=identity_error or "available", lpips=lpips_error or "available",
+               pose_backend=sdpose.POSE_BACKEND, pose_scoring_identity=sdpose.scoring_identity()))
     reference_cache, target_cache, geometry_cache, rows = {}, {}, {}, []
     for index, record in enumerate(read_jsonl(run / "records.jsonl")):
         sid = record["sample_id"]
@@ -239,7 +242,8 @@ def evaluate_artifacts(workspace, run_dir, project_root):
             values = [m[key] for m in person_metrics if m.get(key) is not None]
             return float(np.mean(values)) if values else None
         appearance_numbers = [x for x in appearances if x is not None]
-        row = {**record, "pose_basis": basis, "persons_detected": len(people), "persons_requested": len(requested),
+        row = {**record, "pose_basis": basis, "pose_backend": sdpose.POSE_BACKEND,
+               "persons_detected": len(people), "persons_requested": len(requested),
                "request_available": bool(requested), "person_count_ok": bool(requested) and len(people) == len(requested),
                "assignment": assignment, "per_person": person_metrics, "appearance_cosines": appearances,
                "appearance_mean": float(np.mean(appearance_numbers)) if appearance_numbers else None,

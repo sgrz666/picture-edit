@@ -513,6 +513,11 @@ def dwpose134_from_coco133(values):
 def dwpose134_on_image(image, det_session, pose_session):
     """Run the DWPose ONNX pair and return the repo's 134-slot layout with scores.
 
+    .. deprecated:: 2026-11-28
+        Legacy contrast primitive only (红线 8 允许的「明确标注的历史对照」).
+        Active scoring entry points must use ``src.evaluation.sdpose.score_people()``
+        (SDPose-Wholebody + YOLO11x); no new scoring may call this function.
+
     Returns ``(points134, scores134, boxes)`` for the largest detected person, or
     ``(None, None, boxes)`` when nothing was detected. Raw detector output is
     COCO-WholeBody-133 and is converted by ``cocowholebody133_to_dwpose134``, which inserts a

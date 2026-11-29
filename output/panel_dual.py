@@ -265,7 +265,7 @@ def metric_lines(run_dir):
     def num(v, fmt="{:.3f}", dash="—"):
         return dash if v is None else fmt.format(v)
 
-    line1 = ("评测（DWPose 回估，basis=%s）：整图检出 %s 人 %s · 各人物区域检出 [%s] %s"
+    line1 = ("评测（SMPLest-X 投影回估，basis=%s）：整图检出 %s 人 %s · 各人物区域检出 [%s] %s"
              % (ev.get("pose_basis", "?"),
                 num(s.get("persons_detected"), "{:.0f}"),
                 ok(s.get("person_count_ok")), regions,
