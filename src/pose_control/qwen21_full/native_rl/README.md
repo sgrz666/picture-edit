@@ -15,23 +15,24 @@
 
 ## SpatialReward-8B
 
-`--spatial-model` 启用隔离的持久评分进程，使用 `sg` 上的 `/data/shangguanrz/models/rl/SpatialReward-8B`。父进程把已落盘的候选图及其 SHA 按 rollout group 交给评分进程，整组评分齐全后才计算 GDPO。每张候选分两路推理，SC 对照有序参考和独立评测指令，PQ 只看该候选。解析失败、超时或候选 ID 异常会写 `evaluation-failed.json` 并终止该批更新。所用模型文件 SHA、评分协议、参考顺序、Prompt SHA 和进程环境写入 run identity，续训时一起核对。 [SpatialReward 论文](https://proceedings.mlr.press/v306/long26a.html) [官方模型](https://huggingface.co/SpatialReward/SpatialReward-8B)
+`--spatial-model` 启用独立的 SpatialReward-8B 进程。通用和区域 RL 使用 `face-hand`，只评估 SDPose / SCRFD 定位的脸和手。源脸按 Native 人物槽位绑定，独立双源分别取对应的 Source A 或 B。源图是原图时，先把框还原到原始像素再裁剪。候选框限制在有效画布内，裁剪保持候选的原始像素。背景继续由 Source A 专用奖励评价。 [SpatialReward 论文](https://proceedings.mlr.press/v306/long26a.html) [官方模型](https://huggingface.co/SpatialReward/SpatialReward-8B)
 
-- `--spatial-references rgb` 是默认模式。`guides` 按 Native 顺序加入骨架图。`single_2ref`、`dual_4ref`、`dual_source_5ref` 各自保留原始参考顺序，独立双源通过 Native `slot → source` 绑定。候选和各 Canvas 参考都按自己的 `valid_rect` 裁剪，原始 RGB 使用完整内容。背景语义固定为 Source A，目标 GT RGB 只给现有几何及身份评分使用。
-- 默认 `--spatial-mode visual-linear` 计算 `0.40·CON/25 + 0.30·NAT/25 + 0.30·ART/25`，保留 IF 作为诊断。`official` 计算 `SC^0.8 × PQ^0.2`，其中 `SC=(0.6 IF+0.4 CON)/25`、`PQ=(NAT+ART)/50`。`complementary` 将 SC 换成 `CON/25`。三种模式使用相同的 Native Prompt、四个原始子分与 Transformers 推理。输出保留模型给出的 `sc_evidence` / `pq_evidence`，其中框是裁剪后图像的模型坐标，作为诊断。 [官方评分实现](https://github.com/lorangan-ddup/SpatialReward/blob/0222484b6a30f865525e8dc3a90acf24654e096a/example/reward/server/spatial_reward_scorer.py)
+- SC 比较对应源脸与候选脸，PQ 分别检查候选脸的五官结构和每只手的解剖。每个子分按 25 归一化，脸分等权融合 SC 和 PQ，再对合格脸等权平均。手分取 `0.5×均值 + 0.5×最低分`。SpatialReward 内部按脸 `0.40`、手 `0.60` 融合，仅有一类适用时用该类。严重区域缺陷只把该区域的分数封顶为 `3/25`。
+- 资格在 rollout 前从目标确定。脸需要对应源脸；手需至少 8 个有效 SDPose 关节且手框对角线至少 8 px。候选手用至少 4 个有效关节定位，以保留异常但仍可定位的手。目标未获资格时不参与，合格区域在候选中漏检时计零。已定位但 VLM 无法可靠判断的区域暂用 `0.80`，可在报告中按 `assessable=false` 区分，正式训练前需和真实缺陷样本一起校准。
+- 日志记录候选图 SHA、目标资格、原图／Canvas 裁剪框、SC/PQ 原始子分、严重程度、理由和模型返回的定位。模型定位以局部裁剪的 0～1000 坐标解释。错序、裁剪不符、应答缺失或解析失败会阻断该批更新。模型文件、Prompt、ROI 协议和环境都绑定到 run identity，旧训练按原快照续训。
 - 启用后的默认权重是 `0.25`，其他奖励同比缩放。通用 `hands42` profile 的单人基础比例为 `30:20:25:15`（Body / Hands / ID / Background），双人为 `20:15:20:15:8:7:5`（Body / Hands / ID / Binding / Layout / Contact / Background）。`--spatial-weight 0` 保留评分用于观察。Guarded-GDPO 默认取 `max(0.005, --std-floor)` 作为 SpatialReward 的临时门槛，可用 `--spatial-std-floor` 固定校准值。日志记录每项的 std 和实际阈值。 [GDPO](https://arxiv.org/abs/2601.05242)
 - 通用入口的 ODE 门禁检查 Pose / ID、适用的 Hands 总分及局部手势分，以及双人任务的双人检出率。启用 SpatialReward 后还检查适用的 Background / Binding。默认相对 SFT 基线可下降 `0.02`，双人检出率要求两个槽位均匹配且恰好检出两人。评分进程默认 CPU、batch 2，可用 `--spatial-python`、`--spatial-device` 和 `--spatial-batch-size` 配置。
 
-离线校准使用已有候选图。输入 manifest 的 `schema` 为 `native_rl_spatial_candidates_v1`，包含 `groups` 列表。每组提供 `condition`（Native Qwen 条件 JSON 的 `{path, sha256}`）与 `candidates`（按顺序排列的图像 `{path, sha256}` 列表）。双源 `guides` 组另提供 `slot_sources`，取自 Native 的 `target_qwen_image_indices[0]`。可用同一份 manifest 分别跑 RGB 和骨架配置，输出逐候选子分给独立人工排序对照。
+离线校准使用保存的图像。输入 manifest 的 `schema` 为 `native_rl_spatial_candidates_v1`，包含 `groups`。每组提供带 SHA 的 Native `condition`、`region_plan` 和有序 `candidates`。计划的 `target_rois` 从区域名（如 `0:face`、`1:right_hand`）映射到 Canvas 的 `[x0,y0,x1,y1]`，`source_faces` 为每个合格脸提供 `{source_index,box}`，其中 `box` 是源图 Canvas 坐标。独立双源记录 Native 的 `slot_sources`，如 `[1,0]`。每个候选提供 `{path,sha256,spatial_rois}`，其中 `spatial_rois` 是同名区域到候选 Canvas 框的映射。可从通用 `rollout.json` 或区域 `spatial.json` 提取这些记录。人工标注的校准样本用相同格式提供框及类别。
 
 ```bash
 PY="$HOME/nihaochen/envs/qwen21/bin/python"
 MODEL=/data/shangguanrz/models/rl/SpatialReward-8B
-"$PY" scripts/eval/eval_native_spatialreward.py --model "$MODEL" --references guides \
-  --manifest "$MANIFEST" --repeats 3 --output "$RUN/spatial-guides.json"
+"$PY" scripts/eval/eval_native_spatialreward.py --model "$MODEL" --mode face-hand \
+  --manifest "$MANIFEST" --repeats 3 --output "$RUN/spatial-face-hand.json"
 ```
 
-离线输出的 `repeat_reward_std` 是相同候选和相同配置下的重复评分标准差。方差门校准还需要用同一批图对照不同 `--batch-size`，并将候选排名与人工配对排序对照。先固定 `rgb + visual-linear`，三组只调整 `--spatial-weight 0.10/0.25/0.40`。锁定同一 SFT 父 SHA、奖励模型、阈值、rollout 配置、seed、更新预算、候选上限和留出集，分别使用新输出目录。报告有效更新数、实际生成图数、门禁和固定留出图的独立人工盲评。阶段式及动态权重放在固定权重消融之后。空间级优势需要独立区域奖励和位置级 log-prob 及 Replay 契约。
+正式训练前用正常手、多指、并指和自然遮挡的标注样本，核对严重程度和排序。离线以 `--repeats`、不同 `--batch-size` 检查评分稳定性。旧 `visual-linear`、`official`、`complementary` 可在离线入口显式指定作为整图历史对照。权重消融固定 face-hand 协议、SFT 父 SHA、评测器和预算。最终仍使用独立留出评审。
 
 小红书区域入口 `experiments/xiaohongshu-region-sdpose-sft-rl/scripts/pipeline.py` 和共用区域 `scripts/run.py`、`scripts/rl.py` 接受相同的 `--spatial-*`、AdaFace 及 SDE 选项。默认沿用 `regional-legacy` 的权重，显式加 `--reward-profile hands42` 即使用通用单人比例。Body 继续用区域目标关键点评分，Hands 和 SpatialReward 复用共享实现。区域 AdaFace rollout 要求单人源图、目标图各有唯一可绑定人脸，候选漏检或多脸计零，留出评测照常用 glintr100。启动器可用 `--rl-python "$FACE/.venv/bin/python"` 单独指定 RL 解释器。已有区域实验按原快照复现，新对照使用新的实验根目录。
 

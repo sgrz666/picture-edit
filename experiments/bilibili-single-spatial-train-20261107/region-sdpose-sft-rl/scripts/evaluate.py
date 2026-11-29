@@ -142,12 +142,14 @@ class IdentityPixelEvaluator:
 
         bgr=cv2.cvtColor(np.asarray(rendered_rgb(image)),cv2.COLOR_RGB2BGR)
         boxes,landmarks=self.detector.detect(bgr)
-        if len(boxes)==0:return 0,None
+        if len(boxes)==0:return 0,None,None
+        face_box=boxes[0][:4].tolist() if len(boxes)==1 else None
         if self.kprpe is not None:
-            return len(boxes), normalized_embedding(self.kprpe.encode(bgr, landmarks[0])) if len(boxes) == 1 else None
+            feature=normalized_embedding(self.kprpe.encode(bgr, landmarks[0])) if face_box is not None else None
+            return len(boxes),feature,face_box
         index=int(np.argmax((boxes[:,2]-boxes[:,0])*(boxes[:,3]-boxes[:,1])))
         feature=self.encoder.get_feat(self.face_align.norm_crop(bgr,landmark=landmarks[index]))
-        return len(boxes), normalized_embedding(feature)
+        return len(boxes),normalized_embedding(feature),face_box
 
     def _source_foreground(self, pair, sample):
         from src.data.canvas_contract import CanvasSpec
@@ -189,8 +191,8 @@ class IdentityPixelEvaluator:
             with Image.open(verify(pair[name + '_rgb'])['path']) as image:
                 originals.append(spec.image(image.convert('RGB')))
         source_image, target_image = originals
-        source_count, source = self.face(source_image)
-        target_count, target = self.face(target_image)
+        source_count, source, source_face_box = self.face(source_image)
+        target_count, target, target_face_box = self.face(target_image)
         oracle = float(source @ target) if source is not None and target is not None else None
         with np.load(verify(pair['region'])['path'], allow_pickle=False) as archive:
             valid = archive['valid'] > 0
@@ -205,6 +207,7 @@ class IdentityPixelEvaluator:
                                                     source_foreground=self._source_foreground(pair, sample))
         pose = pose_metrics(pair['target_points134'], pair['target_valid134'], None, None, canvases[1].resized_hw)
         return {'source_count': source_count, 'source': source, 'target_count': target_count, 'target': target,
+                'source_face_box':source_face_box,'target_face_box':target_face_box,
                 'oracle': oracle, 'background': background, 'background_reason': reason,
                 'gt_pixels': np.asarray(target_image, np.float32) / 255, 'valid': valid,
                 'eligible': {'identity': oracle is not None and (self.oracle_min is None or oracle >= self.oracle_min),
@@ -221,7 +224,7 @@ class IdentityPixelEvaluator:
         applicable = fixed['eligible']['identity']
         with Image.open(verify(row)['path']) as image:
             image = rendered_rgb(image)
-            generated_count, generated = self.face(image)
+            generated_count, generated, generated_face_box = self.face(image)
             pixels = np.asarray(image, dtype=np.float32)
         cos_src=float(generated@source) if generated is not None and source is not None else None
         cos_tgt=float(generated@target) if generated is not None and target is not None else None
@@ -229,6 +232,7 @@ class IdentityPixelEvaluator:
             'target_faces':fixed['target_count'],'generated_faces':generated_count,
             'source_target_oracle':fixed['oracle'],'id_cos_src':cos_src,'id_cos_tgt':cos_tgt,
             'identity_reward':max(0.,min(1.,cos_src)) if applicable and cos_src is not None else 0. if applicable else None}
+        row['generated_face_box']=generated_face_box
         gt, valid, background = fixed['gt_pixels'], fixed['valid'], fixed['background']
         if pixels.shape != gt.shape or valid.shape != gt.shape[:2] or not valid.any():
             raise ValueError('Generation/GT and valid Canvas differ')

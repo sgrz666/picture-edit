@@ -15,10 +15,13 @@ from PIL import Image
 
 from ..native_v5.conditioning import verified
 from ..native_v62.training.io import file_sha
-from .spatial_reward import DEFAULT_MODE, PQ_PROMPT, SC_PROMPT, SCORE_VERSION, UPSTREAM, parse_response, spatial_score
+from .spatial_reward import (
+    DEFAULT_MODE, FACE_PQ_PROMPT, FACE_SC_PROMPT, FUSION_MODES, HAND_PQ_PROMPT, PQ_PROMPT, ROI_POLICY,
+    SC_PROMPT, SCORE_VERSION, UPSTREAM, checked_crop, parse_region_response, parse_response, region_score, spatial_score,
+)
 
 
-def ordered_results(rows, count, mode):
+def ordered_results(rows, count, mode, *, region_ids=()):
     if not isinstance(rows, list) or len(rows) != count:
         raise ValueError('SpatialReward returned an incomplete candidate group')
     by_id = {}
@@ -26,12 +29,15 @@ def ordered_results(rows, count, mode):
         candidate = row.get('id') if isinstance(row, dict) else None
         if type(candidate) is not int or not 0 <= candidate < count or candidate in by_id:
             raise ValueError('SpatialReward returned an invalid or duplicate candidate ID')
-        by_id[candidate] = {'id': candidate, **spatial_score(row.get('sc'), row.get('pq'), mode),
-                            'sc_evidence': row.get('sc_evidence', {}), 'pq_evidence': row.get('pq_evidence', {})}
+        if mode == DEFAULT_MODE:
+            by_id[candidate] = {'id': candidate, **region_score(row.get('regions'), region_ids)}
+        else:
+            by_id[candidate] = {'id': candidate, **spatial_score(row.get('sc'), row.get('pq'), mode),
+                                'sc_evidence': row.get('sc_evidence', {}), 'pq_evidence': row.get('pq_evidence', {})}
     return [by_id[i] for i in range(count)]
 
 
-def model_identity(model_path):
+def model_identity(model_path, mode=DEFAULT_MODE):
     root = Path(model_path).resolve()
     index = json.loads((root / 'model.safetensors.index.json').read_text(encoding='utf8'))
     shards = set(index['weight_map'].values())
@@ -40,8 +46,12 @@ def model_identity(model_path):
     required = {'config.json', 'model.safetensors.index.json', 'tokenizer.json', 'preprocessor_config.json'} | shards
     assets = {p.name for p in root.iterdir() if p.is_file() and p.suffix in ('.json', '.jinja', '.txt')}
     files = {name: file_sha(root / name) for name in sorted(required | assets)}
-    return {'model_path': str(root), 'files': files, 'upstream_code': UPSTREAM, 'score_version': SCORE_VERSION,
-            'template_sha256': sha256((SC_PROMPT + '\n' + PQ_PROMPT).encode('utf8')).hexdigest()}
+    regional = mode == DEFAULT_MODE
+    prompts = (FACE_SC_PROMPT, FACE_PQ_PROMPT, HAND_PQ_PROMPT) if regional else (SC_PROMPT, PQ_PROMPT)
+    return {'model_path': str(root), 'files': files, 'upstream_code': UPSTREAM,
+            'score_version': SCORE_VERSION if regional else 'spatialreward_native_v2',
+            'roi_policy': ROI_POLICY if regional else None,
+            'template_sha256': sha256('\n'.join(prompts).encode('utf8')).hexdigest()}
 
 
 class SpatialWorker:
@@ -65,7 +75,8 @@ class SpatialWorker:
         env = {k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME', 'VIRTUAL_ENV')}
         self.process = subprocess.Popen([self.python, '-u', '-m', __name__, '--model', str(self.model),
                                          '--device', self.device, '--batch-size', str(self.batch_size),
-                                         '--max-pixels', str(self.max_pixels), '--max-new-tokens', str(self.max_new_tokens)],
+                                         '--max-pixels', str(self.max_pixels), '--max-new-tokens', str(self.max_new_tokens),
+                                         '--mode', self.mode],
                                         cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.replies = Queue()
         self.reader = Thread(target=self._read, daemon=True)
@@ -96,20 +107,37 @@ class SpatialWorker:
         return result
 
     def score_group(self, target, candidates):
+        regional = self.mode == DEFAULT_MODE
+        if regional and target.region_plan is None:
+            raise ValueError('SpatialReward face-hand mode requires a fixed region plan')
+        regions = sorted(target.region_plan['target_rois']) if regional else []
         files = []
         for i, candidate in enumerate(candidates):
             path = Path(candidate['path'] if isinstance(candidate, dict) else candidate).resolve()
             digest = candidate['sha256'] if isinstance(candidate, dict) else file_sha(path)
-            files.append({'id': i, 'path': str(path), 'sha256': digest, **target.candidate_canvas})
+            entry = {'id': i, 'path': str(path), 'sha256': digest, **target.candidate_canvas}
+            if regional:
+                rois = candidate.get('spatial_rois') if isinstance(candidate, dict) else None
+                if not isinstance(rois, dict) or set(rois) - set(regions):
+                    raise ValueError('SpatialReward requires detector ROIs for the fixed regions')
+                entry['rois'] = {key: checked_crop(box, entry['crop']) for key, box in rois.items()}
+            files.append(entry)
         if not files:
             raise ValueError('SpatialReward requires a nonempty candidate group')
         request = {'instruction': target.instruction, 'references': target.references, 'candidates': files}
+        if regional:
+            request.update(region_ids=regions, face_references=target.face_references)
         try:
             self.process.stdin.write((json.dumps(request, allow_nan=False) + '\n').encode('utf8'))
             self.process.stdin.flush()
         except BrokenPipeError as exc:
             raise RuntimeError('SpatialReward worker stopped before receiving the candidate group') from exc
-        return ordered_results(self._response('ok')['results'], len(files), self.mode)
+        output = ordered_results(self._response('ok')['results'], len(files), self.mode, region_ids=regions)
+        if regional:
+            for row, file in zip(output, files, strict=True):
+                if {key: region['crop'] for key, region in row['regions'].items() if region['status'] == 'scored'} != file['rois']:
+                    raise ValueError('SpatialReward returned different candidate crops')
+        return output
 
     def __exit__(self, *_):
         try:
@@ -142,7 +170,7 @@ class _Model:
         import transformers
         from qwen_vl_utils import process_vision_info
 
-        self.identity = model_identity(args.model)
+        self.identity = model_identity(args.model, args.mode)
         self.device = torch.device(args.device)
         self.processor = transformers.AutoProcessor.from_pretrained(args.model, local_files_only=True, trust_remote_code=False)
         self.processor.tokenizer.padding_side = 'left'
@@ -168,9 +196,37 @@ class _Model:
         text = self.processor.batch_decode(generated[:, batch.input_ids.shape[1]:], skip_special_tokens=True)
         if len(text) != len(images):
             raise ValueError('SpatialReward model returned an incomplete batch')
-        return [parse_response(out, stream=stream) for out in text]
+        return [parse_region_response(out) if stream == 'region' else parse_response(out, stream=stream) for out in text]
+
+    def _score_regions(self, request):
+        source = {key: _image(ref) for key, ref in request['face_references'].items()}
+        results = []
+        jobs = {'sc': (FACE_SC_PROMPT, []), 'face': (FACE_PQ_PROMPT, []), 'hand': (HAND_PQ_PROMPT, [])}
+        for candidate in request['candidates']:
+            row = dict.fromkeys(request['region_ids'])
+            results.append({'id': candidate['id'], 'regions': row})
+            image = _image({**candidate, 'crop': None})
+            for key, box in candidate['rois'].items():
+                if key not in row:
+                    raise ValueError('Unexpected SpatialReward candidate ROI')
+                crop = image.crop(checked_crop(box, candidate['crop']))
+                region = row[key] = {'crop': box}
+                if key in source:
+                    jobs['sc'][1].append((region, [source[key], crop]))
+                    jobs['face'][1].append((region, [crop]))
+                else:
+                    jobs['hand'][1].append((region, [crop]))
+        for kind, (prompt, batches) in jobs.items():
+            for offset in range(0, len(batches), self.args.batch_size):
+                batch = batches[offset:offset + self.args.batch_size]
+                scores = self._predict([images for _, images in batch], prompt, stream='region')
+                for (region, _), score in zip(batch, scores, strict=True):
+                    region['sc' if kind == 'sc' else 'pq'] = score
+        return results
 
     def score(self, request):
+        if self.args.mode == DEFAULT_MODE:
+            return self._score_regions(request)
         refs = [_image(entry) for entry in request['references']]
         items = request['candidates']
         results = []
@@ -192,6 +248,7 @@ def main():
     parser.add_argument('--batch-size', type=int, default=2)
     parser.add_argument('--max-pixels', type=int, default=262144)
     parser.add_argument('--max-new-tokens', type=int, default=512)
+    parser.add_argument('--mode', choices=FUSION_MODES, default=DEFAULT_MODE)
     args = parser.parse_args()
     with os.fdopen(os.dup(sys.stdout.fileno()), 'w', encoding='utf8') as reply:
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())

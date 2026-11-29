@@ -234,12 +234,21 @@ def _add_spatial(bank, target, paths, candidates, directory, key):
     spatial = getattr(bank, 'spatial', None)
     if spatial is None:
         return
-    from ..native_v62.training.io import write_json
+    from ..native_v62.training.io import file_sha, write_json
 
     try:
-        rows = spatial.score_group(target.spatial, paths)
+        files = []
+        for path, candidate in zip(paths, candidates, strict=True):
+            if 'spatial_rois' in candidate:
+                asset = path if isinstance(path, dict) else {'path': str(path.resolve()), 'sha256': file_sha(path)}
+                candidate['image'] = asset
+                files.append({**asset, 'spatial_rois': candidate['spatial_rois']})
+            else:
+                files.append(path)
+        rows = spatial.score_group(target.spatial, files)
         for candidate, result in zip(candidates, rows, strict=True):
-            candidate['reward']['spatial'] = result['reward']
+            if result['reward'] is not None:
+                candidate['reward']['spatial'] = result['reward']
             candidate['spatial'] = {**result, 'prompt_sha256': target.spatial.prompt_sha256}
     except Exception as exc:
         write_json(directory / 'evaluation-failed.json', {'status': 'evaluator_error', 'evaluator': 'spatialreward',
@@ -292,8 +301,11 @@ def _collect_batch(backend, data, route, bank, targets, keys, args, selector, we
             raise ValueError('Reward eligibility changed within a Native Rollout group')
         replay_groups.append((replay, rollout.predict))
         reward_groups.append({name: [score[name] for score in scores] for name in scores[0]})
-        details.append({'source': key[0], 'pair_id': data.datasets[key[0]].rows[key[1]]['pair_id'],
-                        'condition_sha256': rollout.pair['condition_sha256'], 'candidates': candidates})
+        detail = {'source': key[0], 'pair_id': data.datasets[key[0]].rows[key[1]]['pair_id'],
+                  'condition_sha256': rollout.pair['condition_sha256'], 'candidates': candidates}
+        if getattr(bank, 'spatial', None) is not None:
+            detail.update(condition=data.conditions[key][0], spatial_target=targets[key][0].spatial.record())
+        details.append(detail)
     floors = {'spatial': args.spatial_std_floor} if args.spatial_std_floor is not None else None
     diagnostics = {}
     adv, stats = advantages(reward_groups, weights, mode=args.aggregation, std_floor=args.std_floor, std_floors=floors,

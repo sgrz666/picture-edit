@@ -33,6 +33,8 @@ def main(argv=None):
         parser.error('--output already exists')
     if args.repeats < 1:
         parser.error('--repeats must be positive')
+    if args.mode == DEFAULT_MODE and args.references != 'rgb':
+        parser.error('Face/hand SpatialReward uses RGB only')
 
     data, ref = read_json_ref({'path': str(args.manifest.resolve())})
     groups = data.get('groups')
@@ -40,7 +42,11 @@ def main(argv=None):
         raise ValueError('Expected a nonempty Native SpatialReward candidate manifest')
     prepared = []
     for group in groups:
-        target = spatial_target(read_condition(group['condition']), args.references, slot_sources=group.get('slot_sources'))
+        plan = group.get('region_plan') if args.mode == DEFAULT_MODE else None
+        if args.mode == DEFAULT_MODE and plan is None:
+            raise ValueError('Face/hand calibration requires fixed target and source ROI records')
+        slots = group.get('slot_sources') if plan is None else plan.get('slot_sources')
+        target = spatial_target(read_condition(group['condition']), args.references, slot_sources=slots, region_plan=plan)
         candidates = group['candidates']
         if not candidates:
             raise ValueError('SpatialReward candidate group is empty')
@@ -59,13 +65,15 @@ def main(argv=None):
             if args.repeats > 1:
                 repeated = [rows] + [worker.score_group(target, candidates) for _ in range(args.repeats - 1)]
                 rows = [{**row, 'repeat_rewards': [other['reward'] for other in copies],
-                         'repeat_reward_std': pstdev(other['reward'] for other in copies)}
+                         'repeat_reward_std': pstdev(other['reward'] for other in copies)
+                         if row['reward'] is not None else None}
                         for row, copies in zip(rows, zip(*repeated, strict=True), strict=True)]
             results.append({'condition': group['condition'], 'spatial_target': target.record(),
                             'candidates': [{**result, 'file': asset} for result, asset in
                                            zip(rows, group['candidates'], strict=True)]})
             print(json.dumps({'event': 'spatial_group_scored', 'group': len(results), 'candidates': len(candidates)}), flush=True)
-        report = {'schema': 'native_rl_spatial_scores_v1', 'manifest': ref, 'evaluator': worker.identity,
+        schema = 'native_rl_spatial_scores_v2' if args.mode == DEFAULT_MODE else 'native_rl_spatial_scores_v1'
+        report = {'schema': schema, 'manifest': ref, 'evaluator': worker.identity,
                   'repeats': args.repeats, 'groups': results}
     write_json(args.output, report)
 
