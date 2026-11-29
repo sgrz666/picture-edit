@@ -1,10 +1,16 @@
 from copy import deepcopy
 from dataclasses import replace
+import math
 
 import pytest
 import torch
 
-from src.pose_control.contact_hand_adapter import ContactHandAdapter, bind_hand_condition, install_hand_adapter
+from src.pose_control.contact_hand_adapter import (
+    AdapterConfig,
+    ContactHandAdapter,
+    bind_hand_condition,
+    install_hand_adapter,
+)
 from tests.test_contact_hand_adapter import condition, fixture_model
 
 
@@ -130,6 +136,119 @@ def test_gate_initial_order_and_update_gradient():
     gate = module(hidden, hidden, torch.ones(4), torch.tensor([.45]), 1)
     gate.square().mean().backward()
     assert module.phase_logits.grad is not None and module.phase_logits.grad.abs().sum() > 0
+
+
+def test_support_enhancement_modes_keep_valid_canvas_and_empty_slots():
+    from src.pose_control.contact_hand_adapter.routing import enhance_support
+
+    sample = condition()
+    support = torch.zeros_like(sample.support)
+    support[1, 12:20, 30:38] = .04
+    support[0] = 1
+    heatmaps = torch.zeros(4, 21, *sample.support.shape[-2:])
+    heatmaps[1, 0, 15, 33] = .5
+    raw = enhance_support(sample, heatmaps, support, mode="raw")
+    root = enhance_support(sample, heatmaps, support, mode="sqrt")
+    maximum = enhance_support(sample, heatmaps, support, mode="max")
+    assert raw[1, 15, 33] == pytest.approx(.04)
+    assert root[1, 15, 33] == pytest.approx(.2)
+    assert maximum[1, 15, 33] == pytest.approx(.175)
+    assert maximum[1, 22, 34] == 0
+    assert not raw[[0, 2, 3]].any()
+    assert not raw[:, ~sample.canvas.valid_mask().bool()[0]].any()
+
+
+def test_enhanced_injection_mask_does_not_decay_with_routing_token_count():
+    from src.pose_control.contact_hand_adapter.routing import injection_magnitude
+
+    slots = torch.tensor([0, 0, 0, 0])
+    gates = torch.full((1, 4), .5)
+    support = torch.tensor([[.01, .0, .0, .0]])
+    assert injection_magnitude(support, gates, slots).item() == pytest.approx(.5)
+    crowded_support = support
+    crowded_gates = torch.cat((gates, torch.full((1, 100), .01)), dim=1)
+    crowded_slots = torch.cat((slots, torch.zeros(100, dtype=torch.long)))
+    assert injection_magnitude(crowded_support, crowded_gates, crowded_slots).item() == pytest.approx(.5)
+
+
+def test_contact_receiver_embedding_distinguishes_receivers_and_skips_empty_slots():
+    from src.pose_control.contact_hand_adapter.routing import CONTACT
+
+    sample = condition()
+    sample.support[3, 8:24, 20:28] = 1
+    model = ContactHandAdapter(replace(AdapterConfig(), contact_receiver_embedding=True))
+    assert model.contact_receiver is not None
+    with torch.no_grad():
+        model.contact_receiver.weight.copy_(torch.arange(4 * 768).reshape(4, 768))
+    memory = model.prepare(sample)
+    contacts = memory.token_types == CONTACT
+    assert contacts.any()
+    values = memory.tokens[contacts]
+    receivers = memory.slots[contacts]  # owner slots remain explicit even for absent receivers
+    assert values.shape[0] == memory.slots[contacts].numel()
+    # Each present owner carries its four receiver positions, including an invalid receiver.
+    by_owner = {int(slot): values[receivers == slot] for slot in receivers.unique()}
+    assert all(len(rows) == 4 for rows in by_owner.values())
+    assert all(not torch.equal(rows[0], rows[1]) for rows in by_owner.values())
+
+
+def test_typed_gate_feature_bypass_is_identity_at_init_and_receives_gradient():
+    from src.pose_control.contact_hand_adapter.routing import TypedDenoiseGate
+
+    torch.manual_seed(4)
+    baseline = TypedDenoiseGate(8, 3)
+    enhanced = TypedDenoiseGate(8, 3, type_bypass=True)
+    enhanced.load_state_dict(baseline.state_dict(), strict=False)
+    feature, spatial = torch.randn(2, 8), torch.randn(2, 8)
+    support, sigma = torch.ones(4), torch.tensor([.4])
+    expected = baseline(feature, spatial, support, sigma, 1)
+    actual = enhanced(feature, spatial, support, sigma, 1)
+    assert torch.equal(expected, actual)
+    actual.square().mean().backward()
+    assert enhanced.type_bypass.weight.grad is not None and enhanced.type_bypass.weight.grad.abs().sum() > 0
+
+
+def test_local_edit_mask_contains_current_and_target_hands_in_one_roi():
+    from src.pose_control.contact_hand_adapter.runtime import make_local_plan
+
+    sample = condition()
+    current = torch.zeros_like(sample.support)
+    current[3, 28:40, 48:60] = 1
+    plan = make_local_plan(sample, size=128, current_support=current, dilation=0)
+    assert plan.slots == (1, 3)
+    for point in ((34, 16), (54, 34)):
+        x, y = point[0] - plan.box[0], point[1] - plan.box[1]
+        assert plan.mask.getpixel((x, y)) == 255
+
+
+def test_v3_targeted_options_are_explicit_and_keep_legacy_defaults():
+    baseline = AdapterConfig()
+    assert baseline.support_mode == "v3"
+    assert baseline.injection_mask_mode == "routing"
+    assert not baseline.contact_receiver_embedding
+    assert not baseline.gate_type_bypass
+    enhanced = replace(baseline, support_mode="sqrt", injection_mask_mode="independent",
+                       contact_receiver_embedding=True, gate_type_bypass=True)
+    model = ContactHandAdapter(enhanced)
+    assert model.typed_gate.type_bypass is not None
+    assert model.contact_receiver is not None
+    memory = model.prepare(condition())
+    assert memory.support.shape == (4, 24)
+
+
+def test_training_diagnostics_capture_gate_and_residual_curves():
+    base, model, inputs = v3()
+    install_hand_adapter(base, model)
+    model.capture_diagnostics = True
+    with bind_hand_condition(base, condition()):
+        output = base(**inputs)[0]
+    assert len(model.diagnostics_history) == len(model.config.layers)
+    for row in model.diagnostics_history:
+        assert set(row) == {"layer", "sigma", "gate_means", "injection", "residual_rms"}
+        assert len(row["gate_means"]) == 5
+        assert all(math.isfinite(value) and value >= 0 for value in row["gate_means"])
+        assert math.isfinite(row["injection"]) and math.isfinite(row["residual_rms"])
+    output.sum().backward()
 
 
 @pytest.mark.parametrize("mode", ("compressed", "low_rank", "direct"))

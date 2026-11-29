@@ -47,6 +47,34 @@ def test_prior_updates_only_packed_hand_query_rows_and_preserves_native_processo
     assert attention.processor is processor
 
 
+def test_standard_prior_hooks_update_all_tokens_without_runtime_binding():
+    from scripts.eval.standard_hand_prior import install_standard_hand_prior
+    from src.pose_control.contact_hand_adapter import install_hand_adapter
+
+    model, adapter, inputs = fixture_model()
+    prior = tiny_prior()
+    with torch.no_grad():
+        for parameter in prior.parameters():
+            parameter.fill_(.05)
+    install_hand_adapter(model, adapter)
+    attention = model.transformer_blocks[0].attn
+    observed = []
+    hook = attention.register_forward_hook(lambda _, inputs, output: observed.append(output.detach()))
+    with torch.no_grad():
+        native = model(**inputs)[0]
+        handles = install_standard_hand_prior(model, prior, strength=1.)
+        standard = model(**inputs)[0]
+        model._contact_hand_standard_prior_enabled = False
+        disabled = model(**inputs)[0]
+    hook.remove()
+    for handle in handles:
+        handle.remove()
+    assert (observed[0] != observed[1]).any(-1).all()
+    assert not torch.equal(native, standard)
+    assert torch.equal(native, disabled)
+    assert all(not parameter.requires_grad for parameter in prior.parameters())
+
+
 def test_prior_off_empty_or_at_initial_noise_is_exact_native_identity():
     from src.pose_control.contact_hand_adapter import bind_hand_condition, install_hand_adapter
 
@@ -131,7 +159,7 @@ def test_runner_exposes_hand_prior_options(capsys):
 
     with pytest.raises(SystemExit, match="0"):
         main(["--help"])
-    assert {"--hand-prior", "--hand-prior-sha", "--hand-prior-strength"} <= set(capsys.readouterr().out.split())
+    assert {"--hand-prior", "--hand-prior-sha", "--hand-prior-strength", "--hand-prior-mode"} <= set(capsys.readouterr().out.split())
 
 
 def test_local_plan_preserves_source_descriptors_and_masks_unselected_validity():

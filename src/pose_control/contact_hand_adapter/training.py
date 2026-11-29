@@ -1,8 +1,12 @@
 """Standalone rectified-flow training and optional differentiable RGB supervision."""
 
 from dataclasses import dataclass, replace
+import hashlib
 import json
+import math
+import os
 from pathlib import Path
+import tempfile
 
 import torch
 from PIL import Image
@@ -35,6 +39,60 @@ class FlowBatch:
     source_hashes: tuple[str, ...] = ()
 
 
+FEATURE_CACHE_SCHEMA = "contact_hand_feature_cache_v1"
+
+
+def feature_cache_key(*, base_sha, source_hashes, context_sha, target_sha, prompt, canvas_sha, synthetic_seed,
+                      code_sha, transformer_sha, pipeline_sha, dtype, device):
+    metadata = dict(base_sha=base_sha, source_hashes=tuple(source_hashes), context_sha=context_sha,
+                    target_sha=target_sha, prompt=prompt, canvas_sha=canvas_sha, synthetic_seed=synthetic_seed,
+                    code_sha=code_sha, transformer_sha=transformer_sha, pipeline_sha=pipeline_sha,
+                    dtype=dtype, device=device)
+    payload = json.dumps(metadata, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def save_feature_batch(root, key, batch, metadata):
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / f"{key}.pt"
+    if path.exists():
+        raise FileExistsError(path)
+    record = {"schema": FEATURE_CACHE_SCHEMA, "key": key, "metadata": metadata, "batch": {
+        "target": batch.target.detach().cpu(), "references": batch.references.detach().cpu(),
+        "prompt_embeds": batch.prompt_embeds.detach().cpu(),
+        "prompt_mask": None if batch.prompt_mask is None else batch.prompt_mask.detach().cpu(),
+        "img_mask": batch.img_mask.detach().cpu(), "img_shapes": tuple(batch.img_shapes),
+        "source_hashes": tuple(batch.source_hashes),
+    }}
+    with tempfile.NamedTemporaryFile(dir=root, prefix=".hand-feature-", delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            torch.save(record, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        except BaseException:
+            handle.close()
+            temporary.unlink()
+            raise
+    try:
+        os.link(temporary, path)
+    finally:
+        temporary.unlink()
+    return path
+
+
+def load_feature_batch(path, key, metadata, condition):
+    record = torch.load(path, map_location="cpu", weights_only=True)
+    if (not isinstance(record, dict) or record.get("schema") != FEATURE_CACHE_SCHEMA
+            or record.get("key") != key or record.get("metadata") != metadata):
+        raise ValueError("Feature cache metadata does not match the requested batch")
+    data = record["batch"]
+    return FlowBatch(condition, data["target"], data["references"], data["prompt_embeds"],
+                     data["prompt_mask"], data["img_mask"], tuple(data["img_shapes"]),
+                     tuple(data["source_hashes"]))
+
+
 @dataclass(frozen=True)
 class RegionSupervision:
     hands: torch.Tensor  # [4,H,W], target hand instances
@@ -52,6 +110,7 @@ class TrainingPair:
     rgb_labels: dict | None
     source_hashes: tuple[str, ...]
     context_kind: str | None = None
+    cache_binding: tuple[str, str | None, int | None] | None = None
     person_swap_status: str = "not_requested"
 
 
@@ -162,9 +221,14 @@ def load_manifest(path):
         for entry in [*inputs, row["target"]]:
             if images.setdefault(entry["sha256"], split) != split:
                 raise ValueError("A source or target image crosses training splits")
+        synthetic_seed = row.get("synthetic_seed")
+        if synthetic_seed is not None and type(synthetic_seed) is not int:
+            raise ValueError("Synthetic local seed must be an integer")
         record = {**row, "source_refs": tuple(asset(entry) for entry in refs),
-                  "source_hashes": source_hashes, "context_kind": context_kind, "legacy_local_crop": legacy_local_crop}
-        for key in ("target", "condition", "context", "current_support", "regions", "rgb_labels"):
+                  "source_hashes": source_hashes, "context_kind": context_kind, "legacy_local_crop": legacy_local_crop,
+                  "context_sha": row["context"]["sha256"] if row.get("context") is not None else None,
+                  "target_sha": target_sha, "synthetic_seed": synthetic_seed}
+        for key in ("target", "condition", "source_condition", "context", "current_support", "regions", "rgb_labels"):
             record[key] = asset(row[key]) if row.get(key) is not None else None
         if record["condition"] is None:
             raise ValueError("Every hand pair requires a target geometry pack")
@@ -197,26 +261,32 @@ def load_training_pair(record, *, local_size=512, swap_people=False, rng=None):
                 raise ValueError("Current hand support must be authored in the full target canvas")
             current_support = support_record["support"]
         # Legacy authored masks were fingerprinted before edit-mask dilation changed the crop.
-        crop_options = {"dilation": 0} if record.get("legacy_local_crop") else {}
+        dilation = record.get("local_dilation", 8)
+        if type(dilation) is not int or dilation < 0:
+            raise ValueError("Local dilation must be a nonnegative integer")
+        crop_options = {"dilation": 0} if record.get("legacy_local_crop") else {"dilation": dilation}
         plan = make_local_plan(condition, size=local_size, slots=record.get("slots"),
                                current_support=current_support, **crop_options)
         condition, target = plan.condition, plan.image(target)
         if record["context"] is not None:
             context = open_rgb(record["context"])
-            if context_kind == "synthetic" and context.size != tuple(reversed(canvas.canvas_hw)):
+            if context.size != tuple(reversed(canvas.canvas_hw)):
                 context = canvas.image(context)
             context = plan.image(context)
             if context_kind == "synthetic":
                 if current_support is None:
                     raise ValueError("Synthetic local context requires declared current hand support")
-                context = distort_source_context(context, plan, current_support,
-                                                 rng if rng is not None else torch.Generator().manual_seed(0))
+                context = distort_source_context(
+                    context, plan, current_support,
+                    torch.Generator().manual_seed(record["synthetic_seed"])
+                    if record.get("synthetic_seed") is not None
+                    else (rng if rng is not None else torch.Generator().manual_seed(0)))
             references += (context,)
     heatmaps, hands = pixel_geometry(condition)
     if not hands.any():
         raise ValueError("A hand training row requires usable target hand geometry")
     if record["regions"] is None:
-        wrists = (heatmaps[:, 0] > .16).float()
+        wrists = wrist_transition(heatmaps, hands)
         regions = RegionSupervision(hands, wrists)
     else:
         region = torch.load(record["regions"], map_location="cpu", weights_only=True)
@@ -233,7 +303,8 @@ def load_training_pair(record, *, local_size=512, swap_people=False, rng=None):
             raise ValueError("RGB supervision must be authored in the final target canvas")
         eligible_output_labels(labels)
     pair = TrainingPair(condition, references, target, record["prompt"], regions, labels, record["source_hashes"],
-                        context_kind=context_kind)
+                        context_kind=context_kind,
+                        cache_binding=(record["target_sha"], record.get("context_sha"), record.get("synthetic_seed")))
     if swap_people:
         pair = swap_training_pair(pair, prompt_safe=record.get("person_swap_safe"),
                                   swapped_prompt=record.get("prompt_on_person_swap"))
@@ -270,6 +341,27 @@ def predict_flow(transformer, batch, sigma, noise, *, prior_strength=None):
     return predicted, noise.float() - target, noisy - time * predicted
 
 
+def wrist_transition(heatmaps, hands):
+    """Use one EDT to find the thin ring where a wrist band first exits the hand."""
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt
+
+    core = (heatmaps[:, 0] > .16) & (hands > 0)
+    result = torch.zeros_like(hands)
+    for slot in range(hands.shape[0]):
+        if not core[slot].any():
+            continue
+        core_np = core[slot].cpu().numpy()
+        outside = (hands[slot] <= 0).cpu().numpy()
+        if not outside.any():
+            continue
+        distance = distance_transform_edt(~core_np)
+        radius = float(distance[outside].min())
+        ring = outside & (distance <= radius + 16.)
+        result[slot] = torch.from_numpy(ring).to(device=hands.device, dtype=hands.dtype)
+    return result
+
+
 def token_regions(canvas, supervision, device):
     """Clip and resolve pixel ownership before pooling to the target grid."""
     valid = canvas.valid_mask(device=device)
@@ -288,10 +380,13 @@ def token_regions(canvas, supervision, device):
             for name, value in zip(REGION_WEIGHTS, regions)}
 
 
-def region_flow_objective(predicted, target, canvas, supervision, *, denominators=None):
+def region_flow_objective(predicted, target, canvas, supervision, *, denominators=None, weights=None):
     if (predicted.ndim != 3 or predicted.shape != target.shape
             or predicted.shape[:2] != (1, canvas.token_count)):
         raise ValueError("Flow velocity shapes must match the target canvas")
+    weights = REGION_WEIGHTS if weights is None else weights
+    if set(weights) != set(REGION_WEIGHTS) or any(not math.isfinite(value) or value < 0 for value in weights.values()):
+        raise ValueError("Region weights must be finite nonnegative values for all four regions")
     error = (predicted.float() - target.float()).square().mean(-1).squeeze(0)
     masks = token_regions(canvas, supervision, error.device)
     terms = {}
@@ -301,7 +396,7 @@ def region_flow_objective(predicted, target, canvas, supervision, *, denominator
         per_region = (mask * error).sum(1) / area.clamp_min(.5)
         term = per_region.sum() / eligible.sum().clamp_min(1)
         terms[name] = term if denominators is None else term / max(1, denominators[name])
-    loss = sum(terms[name] * weight for name, weight in REGION_WEIGHTS.items())
+    loss = sum(terms[name] * weight for name, weight in weights.items())
     return loss, terms
 
 

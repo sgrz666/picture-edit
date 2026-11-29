@@ -9,7 +9,8 @@ from torch.nn import functional as F
 from .conditions import JOINT_PARENTS, JOINT_PARTS, UNKNOWN
 from .geometry import ContactGraph, SpatialEncoder, build_contact_graph, pixel_geometry
 from .routing import (APPEARANCE, CONTACT, HAND, JOINT, SURFACE, InstanceSpatialAttention,
-                      TypedDenoiseGate, contact_evidence, enhance_support, spatial_evidence)
+                      TypedDenoiseGate, contact_evidence, enhance_support, injection_magnitude,
+                      spatial_evidence)
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,10 @@ class AdapterConfig:
     residual_mode: str = "compressed"
     appearance_mode: str = "part"
     appearance_dino: bool = True
+    support_mode: str = "v3"
+    injection_mask_mode: str = "routing"
+    contact_receiver_embedding: bool = False
+    gate_type_bypass: bool = False
 
     def __post_init__(self):
         if (min(self.width, self.heads, self.base_width, self.base_heads, self.rank) < 1
@@ -53,6 +58,12 @@ class AdapterConfig:
             raise ValueError("Unsupported hand residual projection")
         if self.appearance_mode not in ("part", "global", "off") or type(self.appearance_dino) is not bool:
             raise ValueError("Unsupported source appearance mode")
+        if self.support_mode not in ("v3", "raw", "sqrt", "max"):
+            raise ValueError("Unsupported hand support enhancement mode")
+        if self.injection_mask_mode not in ("routing", "independent"):
+            raise ValueError("Unsupported hand injection mask mode")
+        if type(self.contact_receiver_embedding) is not bool or type(self.gate_type_bypass) is not bool:
+            raise ValueError("Contact receiver and typed-gate bypass options must be boolean")
 
 
 @dataclass(frozen=True)
@@ -251,8 +262,11 @@ class ContactHandAdapter(nn.Module):
         self.feedback = GeometryFeedback(width, heads, cfg.base_width, legacy=legacy)
         self.instance_router = (InstanceSpatialAttention(cfg.base_width, width)
                                 if v3 and cfg.spatial_mode == "instance" else None)
-        self.typed_gate = TypedDenoiseGate(width, len(cfg.layers)) if v3 and cfg.gate_mode == "typed" else None
+        self.typed_gate = (TypedDenoiseGate(width, len(cfg.layers), type_bypass=cfg.gate_type_bypass)
+                           if v3 and cfg.gate_mode == "typed" else None)
         self.contact_token = nn.Linear(6, width) if v3 else None
+        self.contact_receiver = (nn.Embedding(4, width)
+                                 if v3 and cfg.contact_receiver_embedding else None)
         self.native_keys = nn.Linear(width, cfg.base_width, bias=False)
         self.native_values = nn.Linear(width, cfg.base_width, bias=False)
         self.key_norm = nn.RMSNorm(cfg.base_width // cfg.base_heads)
@@ -261,6 +275,8 @@ class ContactHandAdapter(nn.Module):
         self.output = (NativeWidthOutput(cfg) if v3 and cfg.residual_mode != "compressed" else SharedOutput(cfg))
         self.native_lora = nn.ModuleList(NativeOutputLoRA(cfg.base_width, cfg.hand_lora_rank)
                                          for _ in cfg.layers) if cfg.hand_lora_rank else nn.ModuleList()
+        self.capture_diagnostics = False
+        self.diagnostics_history = []
 
     def prepare(self, condition):
         condition.validate()
@@ -268,7 +284,7 @@ class ContactHandAdapter(nn.Module):
         v3 = self.config.architecture_version == 3
         heatmaps, support_pixels = pixel_geometry(condition, legacy=legacy, renderer_support=v3)
         if v3:
-            support_pixels = enhance_support(condition, heatmaps, support_pixels)
+            support_pixels = enhance_support(condition, heatmaps, support_pixels, mode=self.config.support_mode)
         graph = build_contact_graph(condition, support_pixels, legacy=legacy,
                                     contact_level=self.config.contact_level if v3 else "surface")
         if not v3 and self.config.contact_level == "hand":
@@ -387,7 +403,13 @@ class ContactHandAdapter(nn.Module):
                 contacts = contact_evidence(graph)
                 valid_contact = graph.neighbors & ((contacts[..., 2] > 0) | (contacts[..., 4] > 0)
                                                     | (contacts[..., 5] > 0))
-                values += (self.contact_token(contacts),)
+                contact_values = self.contact_token(contacts)
+                if self.contact_receiver is not None:
+                    # Keep the owner in ``slots`` and make the receiver hand explicit.
+                    # Invalid receivers retain a distinct, learnable no-relation position.
+                    contact_values = contact_values + self.contact_receiver.weight[None, :, :]
+                    valid_contact = global_strength[:, 0].bool()[:, None].expand(4, 4)
+                values += (contact_values,)
                 present += (valid_contact,)
                 lengths += (4,)
                 positions += (origin[:, None].expand(-1, 4, -1),)
@@ -545,7 +567,10 @@ class ContactHandAdapter(nn.Module):
         if self.typed_gate is not None:
             typed = self.typed_gate(self.feedback.image_projection(roi_hidden), spatial, slot_support, sigma, layer)
             token_gate = typed[:, memory.token_types]
-            magnitude = (routing.softmax(-1) * token_gate).sum(-1, keepdim=True)
+            if self.config.injection_mask_mode == "independent":
+                magnitude = injection_magnitude(slot_support, token_gate, memory.slots)
+            else:
+                magnitude = (routing.softmax(-1) * token_gate).sum(-1, keepdim=True)
             routing = routing + token_gate.clamp_min(1e-6).log()
         shape = (self.config.base_heads, -1)
         keys = self.key_norm(self.native_keys(state).unflatten(-1, shape))
@@ -560,4 +585,13 @@ class ContactHandAdapter(nn.Module):
         gate_input = torch.cat((feature, spatial, step.expand(len(feature), -1), support), -1)
         residual = native if isinstance(self.output, NativeWidthOutput) else feature
         update = self.output(residual, layer) * self.gate(gate_input).sigmoid() * support
-        return (update if magnitude is None else update * magnitude), state
+        injected = update if magnitude is None else update * magnitude
+        if self.capture_diagnostics:
+            gates = [0.] * 5 if typed is None else typed.detach().float().mean(0).tolist()
+            strength = 1. if magnitude is None else magnitude.detach().float().mean().item()
+            self.diagnostics_history.append({
+                "layer": int(layer), "sigma": float(sigma.detach().float().item()),
+                "gate_means": gates, "injection": float(strength),
+                "residual_rms": float(injected.detach().float().square().mean().sqrt().item()),
+            })
+        return injected, state
