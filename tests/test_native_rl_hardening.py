@@ -486,3 +486,129 @@ def test_cli_confirmed_cost_occlusion_guard_kl_stop_and_storage_guard(tmp_path, 
         cli._run(st_args, stack)
     st_summary = json.loads((st_args.output / 'summary.json').read_text())
     assert st_summary['stop'] == 'storage_budget' and st_summary['optimizer_updates'] == 0
+
+
+def test_roi_padding_min_face_bystander_and_emit():
+    import numpy as np
+    from src.pose_control.qwen21_full.native_rl import cli, rewards, spatial_reward
+
+    # 1. Narrow hand sliver (15x83) expands symmetrically to min_aspect_ratio=0.75 within bounds
+    padded = spatial_reward.roi_box((200., 100., 215., 183.), (0, 0, 512, 512), margin=.0, min_aspect_ratio=.75)
+    assert padded is not None
+    w, h = padded[2] - padded[0], padded[3] - padded[1]
+    assert h == 83 and w >= 62 and padded[0] >= 0 and padded[2] <= 512
+
+    # hand_rois also pads narrow sideways hands into balanced context crops
+    wb = np.zeros((134, 2), dtype=np.float32)
+    valid = np.zeros(134, dtype=bool)
+    wb[9], valid[9] = [207., 100.], True  # left wrist
+    for i, k in enumerate(range(91, 101)):
+        wb[k], valid[k] = [200. + (i % 2) * 12., 105. + i * 8.], True
+    rois = spatial_reward.hand_rois(wb, valid, (0, 0, 512, 512), slot=0, min_diagonal=24.)
+    lbox = rois['0:left_hand']
+    lw, lh = lbox[2] - lbox[0], lbox[3] - lbox[1]
+    assert min(lw, lh) / max(lw, lh) >= .70
+
+    # 2. --spatial-min-face-px validates cleanly and filters tiny faces while keeping identity
+    args = cli._arguments(['check-data', '--config', 'c.json', '--spatial-min-face-px', '64'])
+    assert args.spatial_min_face_px == pytest.approx(64.)
+    with pytest.raises(SystemExit):
+        cli._arguments(['check-data', '--config', 'c.json', '--spatial-min-face-px', '-1'])
+
+    # 3. Bystander-aware person_count when target_detections > 2
+    p0 = rewards.PersonPose(*_person(70., whole=True))
+    p1 = rewards.PersonPose(*_person(220., whole=True))
+    bystander_a = rewards.PersonPose(*_person(340., whole=True))
+    bystander_b = rewards.PersonPose(*_person(420., whole=True))
+    bystander_c = rewards.PersonPose(*_person(480., whole=True))
+    target_with_bystanders = rewards.RewardTarget(
+        poses=(p0, p1), identities=(None, None), content_hw=(400, 512), contacts=(),
+        background=None, background_status='absent', target_detections=4,
+    )
+    # 2, 3, or 4 detections with both actors matched -> valid count
+    for cand_poses in ((p0, p1), (p0, p1, bystander_a), (p0, p1, bystander_a, bystander_b)):
+        rew, det = rewards.score_candidate(target_with_bystanders, cand_poses, [None] * len(cand_poses))
+        assert rew['person_count'] == 1.0 and det['person_count_error'] is False and det['two_person_detected'] is True
+    # 5 detections (> target_detections=4) or 1 detection -> count error
+    five = (p0, p1, bystander_a, bystander_b, bystander_c)
+    rew_extra, det_extra = rewards.score_candidate(target_with_bystanders, five, [None] * 5)
+    assert rew_extra['person_count'] == 0.0 and det_extra['person_count_error'] is True
+    rew_one, det_one = rewards.score_candidate(target_with_bystanders, (p0,), [None])
+    assert rew_one['person_count'] == 0.0 and det_one['person_count_error'] is True
+
+    # Without bystanders (target_detections=2 or None), exact 2 detections still required
+    target_clean = rewards.RewardTarget(
+        poses=(p0, p1), identities=(None, None), content_hw=(400, 512), contacts=(),
+        background=None, background_status='absent', target_detections=2,
+    )
+    rew_clean, det_clean = rewards.score_candidate(target_clean, (p0, p1, bystander_a), [None] * 3)
+    assert rew_clean['person_count'] == 0.0 and det_clean['person_count_error'] is True
+
+    # 4. _emit swallows BrokenPipeError without raising
+    class BrokenStream:
+        def write(self, _): raise BrokenPipeError('pipe closed')
+        def flush(self): pass
+
+    cli._emit({'status': 'updated'}, stream=BrokenStream())
+
+
+def test_min_face_px_skips_vlm_face_only(tmp_path):
+    from types import SimpleNamespace
+    import hashlib
+    import numpy as np
+    from PIL import Image
+    from src.data.canvas_contract import CanvasSpec
+    from src.pose_control.qwen21_full.native_rl import rewards
+
+    bank = object.__new__(rewards.ImageRewardBank)
+    bank.training_identity = None
+    bank.appearance = None
+    bank.spatial = SimpleNamespace(min_hand_px=36., min_face_px=64., interaction_crop=False, references='rgb')
+
+    p0 = rewards.PersonPose(*_person(70., whole=True))
+    p1 = rewards.PersonPose(*_person(260., whole=True))
+    p_bystander = rewards.PersonPose(*_person(360., whole=True))
+    bank._poses = lambda img, canvas: [p0, p1, p_bystander]
+
+    # Slot 0 has small face (36x36 -> padded ~50x50 < 64), slot 1 has large face (90x90 -> padded > 64)
+    face_boxes = (np.array([52., 20., 88., 56.]), np.array([215., 20., 305., 110.]))
+    face_embs = (np.array([1., 0.], dtype=np.float32), np.array([0., 1.], dtype=np.float32))
+    bank._faces = lambda img, boxes, return_boxes=False: (face_embs, face_boxes) if return_boxes else face_embs
+
+    src_path = tmp_path / 'src.png'
+    Image.new('RGB', (384, 384), (120, 120, 120)).save(src_path)
+    src_sha = hashlib.sha256(src_path.read_bytes()).hexdigest()
+    canvas_rec = CanvasSpec((384, 384), (384, 384), (384, 384)).metadata()
+    m0 = torch.zeros((1, 384, 384), dtype=torch.float32)
+    m0[:, 15:86, 55:85] = 1.
+    m1 = torch.zeros((1, 384, 384), dtype=torch.float32)
+    m1[:, 15:86, 245:275] = 1.
+    head_masks = torch.zeros((2, 384, 384), dtype=torch.float32)
+    head_masks[0, 20:56, 52:88] = 1.
+    head_masks[1, 20:110, 215:305] = 1.
+    sample = {
+        'target_canvas': canvas_rec,
+        'local_condition_v4': SimpleNamespace(person_valid=torch.tensor([[1, 1]]), source_indices=torch.tensor([[0, 1]])),
+        'tgt_image': torch.zeros((3, 384, 384), dtype=torch.float32),
+        'src_image': torch.zeros((3, 384, 384), dtype=torch.float32),
+        'human_mask': m0,
+        'human_mask_b': m1,
+        'source_head_mask': head_masks,
+    }
+    from src.pose_control.qwen21_full.native_v5.conditioning import ROLES
+    cid = CanvasSpec((384, 384), (384, 384), (384, 384)).fingerprint()
+    cond = {
+        'profile': 'dual_4ref',
+        'primary_source_index': 0,
+        'target_canvas_id': cid,
+        'prompt': 'two dancers',
+        'images': [{'role': role, 'file': {'path': str(src_path), 'sha256': src_sha},
+                    'canvas': canvas_rec, 'canvas_id': cid, 'space': 'canvas'}
+                   for role in ROLES['dual_4ref']],
+    }
+    tgt, _ = bank.target(sample, cond, background_failure='test_skip')
+    assert all(i is not None for i in tgt.identities)
+    assert '1:face' in tgt.spatial.region_plan['target_rois'] and '0:face' not in tgt.spatial.region_plan['target_rois']
+    assert '0:face' in tgt.spatial.region_plan['skipped_faces']
+    assert tgt.spatial.region_plan['skipped_faces']['0:face']['reason'] == 'face_too_small'
+    assert tgt.target_detections == 3

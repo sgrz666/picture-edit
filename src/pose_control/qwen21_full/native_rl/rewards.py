@@ -82,6 +82,7 @@ class RewardTarget:
     appearance: tuple = ()
     target_box_iou: float | None = None
     target_hand_proximity: float | None = None
+    target_detections: int | None = None
 
 
 class UnscorableTarget(ValueError):
@@ -261,9 +262,16 @@ def score_candidate(target, poses, identities, *, face_boxes=None, appearance_fe
         gt_box_iou = float(_iou(target.poses[0].box, target.poses[1].box)) if target.target_box_iou is None else target.target_box_iou
         details['target_box_iou'] = gt_box_iou
         details['target_min_visible_joints'] = int(min(p.valid.sum() for p in target.poses))
-        details['person_count_error'] = len(poses) != 2
+        if target.target_detections is not None and target.target_detections > 2:
+            # Scenes with verified background bystanders in Source A/Target should not fail count when both actors match.
+            details['target_detections'] = target.target_detections
+            valid_count = (details['matched_people'] == 2 and 2 <= len(poses) <= target.target_detections)
+            details['person_count_error'] = not valid_count
+            details['two_person_detected'] = valid_count
+        else:
+            details['person_count_error'] = len(poses) != 2
+            details['two_person_detected'] = len(poses) == details['matched_people'] == 2
         reward['person_count'] = float(not details['person_count_error'])
-        details['two_person_detected'] = len(poses) == details['matched_people'] == 2
         details['occlusion_consistency'] = None
         details['occlusion_status'] = 'generated_depth_order_unavailable'
         details['mesh_intersection_status'] = 'generated_mesh_unavailable'
@@ -461,7 +469,8 @@ class ImageRewardBank:
             from .spatial_reward import MIN_VLM_HAND_DIAGONAL, hand_rois, interaction_roi, roi_box, spatial_target
 
             min_hand_px = getattr(self.spatial, 'min_hand_px', MIN_VLM_HAND_DIAGONAL)
-            target_rois, source_boxes, skipped_hands = {}, {}, {}
+            min_face_px = getattr(self.spatial, 'min_face_px', 0.)
+            target_rois, source_boxes, skipped_hands, skipped_faces = {}, {}, {}, {}
             for slot, (pose, index) in enumerate(zip(poses, source_indices, strict=True)):
                 target_rois.update(hand_rois(pose.wholebody, pose.wholebody_valid, canvas.valid_rect, slot=slot,
                                              min_diagonal=min_hand_px, skipped=skipped_hands))
@@ -469,9 +478,14 @@ class ImageRewardBank:
                 src_box = roi_box(source_face_boxes[slot], source_canvas.valid_rect)
                 tgt_box = roi_box(gt_face_boxes[slot], canvas.valid_rect)
                 if src_box is not None and tgt_box is not None:
+                    short_side = min(tgt_box[2] - tgt_box[0], tgt_box[3] - tgt_box[1])
                     key = f'{slot}:face'
-                    target_rois[key] = tgt_box
-                    source_boxes[key] = {'source_index': index, 'box': src_box}
+                    if min_face_px > 0 and short_side < min_face_px:
+                        skipped_faces[key] = {'reason': 'face_too_small', 'short_side_px': int(short_side),
+                                              'min_face_px': float(min_face_px)}
+                    else:
+                        target_rois[key] = tgt_box
+                        source_boxes[key] = {'source_index': index, 'box': src_box}
             if getattr(self.spatial, 'interaction_crop', False) and len(poses) == 2:
                 inter_box = interaction_roi(poses, canvas.valid_rect)
                 if inter_box is not None:
@@ -479,10 +493,12 @@ class ImageRewardBank:
             plan = {'target_rois': target_rois, 'source_faces': source_boxes}
             if skipped_hands:
                 plan['skipped_hands'] = skipped_hands
+            if skipped_faces:
+                plan['skipped_faces'] = skipped_faces
             spatial = spatial_target(condition, self.spatial.references, slot_sources=source_indices, region_plan=plan)
         return RewardTarget(poses, faces, canvas.resized_hw, tuple(contacts), background, reason or 'aligned', spatial,
                             contact_status, contact_label_count, appearance_features, target_box_iou,
-                            target_hand_proximity), canvas
+                            target_hand_proximity, len(detections)), canvas
 
     def score(self, target, canvas, image):
         image = rendered_rgb(image)

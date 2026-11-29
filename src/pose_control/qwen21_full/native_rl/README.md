@@ -7,7 +7,7 @@
 ## 奖励与对照
 
 - `--reward-profile legacy` 单人 Pose / ID / Background 为 `0.45 / 0.40 / 0.15`，双人 Pose / ID / Binding / Layout / Contact / Background 为 `0.27 / 0.23 / 0.18 / 0.13 / 0.09 / 0.10`。Pose 用 SDPose-Wholebody + YOLO11x，以 `geometry` 序映射 COCO17 计算 OKS，目标按置信度 `0.30` 固定可见点分母，候选漏点计零。双人 Pose 给较弱一人额外权重。Binding 比较正确与交叉的 ID 相似度，Contact 用已确认的 Part14 接触对和可见 COCO 关节代理。遮挡关系仍记为 `null`。
-- 新双人运行使用 `0.7×逐人均分 + 0.3×最差人物分` 聚合 Pose、ID、Hands42、VLM 脸和 VLM 手。Hands42 先在各人物内对合格的手求均值。双人 `person_count` 在 SDPose 的有效人物数恰为 2 时为 1，其余为 0。人数项占非 VLM 权重的 5%，其余非 VLM 项同比缩放。身份交换按两人交叉脸分与对应脸分检查。
+- 新双人运行使用 `0.7×逐人均分 + 0.3×最差人物分` 聚合 Pose、ID、Hands42、VLM 脸和 VLM 手。Hands42 先在各人物内对合格的手求均值。双人 `person_count` 在目标仅检出 2 人时要求候选有效人数恰为 2；当目标场景本身包含已确认的背景路人（`target_detections > 2`）时，要求两位目标人物均匹配且候选总人数处于 `[2, target_detections]`。人数项占非 VLM 权重的 5%，其余非 VLM 项同比缩放。身份交换按两人交叉脸分与对应脸分检查。
 - 双人 `contact_status` 区分缺少证据、没有正接触标签、目标部位不可见和可评分的二维代理。未获资格的任务省略 Contact，该组优势融合按其余适用项计算。`--reward-profile dual-unlabeled` 明确移除 Contact 权重，非 VLM 其余比例为 Pose / Hands / ID / Binding / Layout / Background `20:15:15:15:5:5`，再留出上述人数份额。独立记录带接触标签子集的样本数和二维分。缺少生成侧深度或网格时保留相应的证据状态。
 - `--reward-profile hands42` 把 SDPose 左右手各 21 点接入独立 Hands Reward。目标至少有 8 个有效手部关节时计入整图位置分。目标腕点有效、至少 7 个手指关节有效且手框对角线 ≥ 8 px 时，再按腕点对齐计算手指相对误差，以目标手框对角线归一化，Gaussian 的 σ 为 0.10。两项各占该手一半，手势不适用时用整图位置分。各只合格手等权，候选漏手、漏点或漏人计零。记录位置、手势和逐槽位 PCK。通用入口启用 SpatialReward 时默认用此 profile，其余情况默认用 `legacy`。
 - ID 默认用 SCRFD + glintr100。Source 和目标都能按人体槽位绑定人脸时启用，候选漏脸计零。通用入口可指定 `--adaface-model` 与 `--adaface-rpe-extension`，仅在 rollout 使用 AdaFace-KPRPE，在固定 ODE 验证继续使用 glintr100。两个后端都按头部框一对一匹配，训练代码、模型、RPE 扩展与参考权重 SHA 进入训练签名。 [KP-RPE 论文](https://arxiv.org/abs/2403.14852) [仓库人脸识别对照](../../../../experiments/face-identity-reward-20261123/README.md)
@@ -19,7 +19,7 @@
 `--spatial-model` 启用独立的 SpatialReward-8B 进程。通用和区域 RL 使用 `face-hand`，只评估 SDPose / SCRFD 定位的脸和手。源脸按 Native 人物槽位绑定，独立双源分别取对应的 Source A 或 B。源图是原图时，先把框还原到原始像素再裁剪。候选框限制在有效画布内，裁剪保持候选的原始像素。背景继续由 Source A 专用奖励评价。 [SpatialReward 论文](https://proceedings.mlr.press/v306/long26a.html) [官方模型](https://huggingface.co/SpatialReward/SpatialReward-8B)
 
 - SC 比较对应源脸与候选脸，PQ 分别检查候选脸的五官结构和每只手的解剖。每个子分按 25 归一化，脸分等权融合 SC 和 PQ；当单分支不可评估时该分支计零并标记 `partial_unassessable`（双分支不可评估时标记 `unassessable`）。每个人的手分取 `0.5×均值 + 0.5×最低分`，再聚合逐人分数。独立的 `spatial_face` 与 `spatial_hand` 分别进入 GDPO，默认权重为 `0.10`、`0.15`，分别使用 SpatialReward 方差门。原融合分继续写到 VLM 明细用于诊断。严重区域缺陷将该区域的分数封顶为 `3/25`。
-- 资格在 rollout 前从目标确定。脸需要对应源脸，手需至少 8 个有效 SDPose 关节且手框对角线至少 `--spatial-min-hand-px`（默认 `24 px`），裁框锚定对应体腕避免截断腕部连接，被排除的小手计入诊断。候选手用至少 4 个有效关节定位，并记录跨人物手框重叠 IoU。可加 `--spatial-dual-scale-hand` 对每只手追加扩大至前臂的语境裁剪（`0.7×紧凑 + 0.3×前臂`，任一 `severe` 封顶 `0.12`），可加 `--spatial-interaction-crop` 对双人重叠/近手区新增 `0_1:interaction` 交互评价，可加 `--spatial-structure-audit` 以 65536 像素上限检查整图多肢体和错接（仅诊断）。
+- 资格在 rollout 前从目标确定。脸需要对应源脸，且可用 `--spatial-min-face-px`（默认 `0`，大规模舞蹈场景建议 `64 px`）过滤过小的远景糊脸避免 VLM 评分抖动（被过滤的小脸记入 `skipped_faces`，不影响 `glintr100`/AdaFace 身份奖励）；手需至少 8 个有效 SDPose 关节且手框对角线至少 `--spatial-min-hand-px`（默认 `24 px`，大规模建议 `36 px`），裁框锚定对应体腕并按 `min_aspect_ratio=0.75` 对称补足窄长手条避免截断腕部或出现过窄条带，被排除的小手计入 `skipped_hands`。候选手用至少 4 个有效关节定位，并记录跨人物手框重叠 IoU。可加 `--spatial-dual-scale-hand` 对每只手追加扩大至前臂的语境裁剪（`0.7×紧凑 + 0.3×前臂`，任一 `severe` 封顶 `0.12`），可加 `--spatial-interaction-crop` 对双人重叠/近手区新增 `0_1:interaction` 交互评价，可加 `--spatial-structure-audit` 以 65536 像素上限检查整图多肢体和错接（仅诊断）。
 - 日志记录候选图 SHA、目标资格、原图／Canvas 裁剪框、SC/PQ 原始子分、严重程度、理由和模型返回的定位。模型定位以局部裁剪的 0～1000 坐标解释。单条 JSON 解析异常支持 `--spatial-parse-retries`（默认 `2`）次确定性单样本重试并计数；重试耗尽、错序、裁剪不符或应答缺失仍阻断该批更新。模型文件、Prompt、ROI 协议和环境都绑定到 run identity，旧训练按原快照续训。
 - 启用后的默认权重是 `0.25`，其他奖励同比缩放。通用 `hands42` profile 的单人基础比例为 `30:20:25:15`（Body / Hands / ID / Background），双人为 `20:15:20:15:8:7:5`（Body / Hands / ID / Binding / Layout / Contact / Background）。`--spatial-weight 0` 保留评分用于观察。Guarded-GDPO 默认取 `max(0.005, --std-floor)` 作为 SpatialReward 的临时门槛，可用 `--spatial-std-floor` 固定校准值。日志记录每项的 std、实际阈值以及 `effective_weights`（配置权重、适用率、激活率、有效权重均值与占比）。 [GDPO](https://arxiv.org/abs/2601.05242)
 - 通用入口的 ODE 门禁检查 Pose / ID、适用的 Hands 总分及局部手势分、双人检出率、最差人物分（`worst_person_pose/identity/hands`，默认容忍下降 `0.03`）、可选外观分（`appearance`），以及错误率上限（`id_swap_rate` / `identity_collapse_rate` / `person_count_error` 默认容忍上升 `0.02`，`spatial_severe_rate` / `structure_severe_rate` 默认容忍上升 `0.03`）。启用 SpatialReward 后还检查适用的 Background / Binding。评分进程默认 CPU、batch 2，可用 `--spatial-python`、`--spatial-device` 和 `--spatial-batch-size` 配置。
@@ -107,6 +107,31 @@ CKPT=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["checkpoint
 `run.json` 记录模型、数据、人物、评估器 SHA 和固定资格。`rollout-*/rollout.json` 记录候选分数、PCK、ID 缺失、Swap、接触适用率、优势和样本图。`rollout-*/replay.json` 有 ratio、clip fraction、KL、梯度范数和显存。需要离线审计单步状态时加 `--keep-replay`。固定 ODE 图和逐样本指标在 `ode-*/` 与对应 JSON。
 
 两条入口都记录 `reward_diagnostics`。组内 `correlations` 是原始分的 Pearson 系数，常数项记为 `null`。`cancellation` 在最终标准化前按候选计算，用 1 减去融合向量的 L1 除以各加权分量 L1 之和，向量都先减去组内均值。没有有效分量时记为 `null`。`fused_rms` 和 `component_rms_sum` 同时报告信号大小。`low_variance` 按分项记录适用组数、低于或等于门槛的组数和比率。区域入口把同一结构写进逐批 `reward-diagnostics.json`，包括零优势批。诊断只观测当前融合，权重保持固定。
+
+`SDPoseWorker` 与 `SpatialWorker` 子进程默认注入 `PYTHONNOUSERSITE=1`，防止宿主机 `~/.local` 用户包污染环境；主进程进度输出捕获 `BrokenPipeError`，避免 SSH 或管道断开导致已完成的训练步在写 `summary.json` 前异常中止。
+
+### 大规模双人自动化流水线
+
+跨段大规模双人 RL 统一使用 `scripts/train/run_native_v7_dual_rl_pipeline.py` 编排 `prepare → check-data → preflight → train（断流自动跨段 resume 至独立 output/segment-XXX）→ eval-test`：
+
+```bash
+nohup env PYTHONNOUSERSITE=1 "$HOME/nihaochen/envs/qwen21/bin/python" -u \
+  scripts/train/run_native_v7_dual_rl_pipeline.py run \
+  --exp-root /data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/<exp_name> \
+  --sft-config /abs/path/to/S3-ready.json \
+  --sft-checkpoint /abs/path/to/committed_sft.pt --sft-sha256 <sha256> \
+  --policy-gpu 2 --reward-gpu 0 --updates 100 --groups-per-update 2 --group-size 8 \
+  --background-weight 0.14 --spatial-weight 0.25 \
+  --spatial-min-hand-px 36 --spatial-min-face-px 64 \
+  > /data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/<exp_name>/logs/launcher.log 2>&1 < /dev/null &
+
+# 随时查询状态（锁文件进程存活、当前段、最新 commit / replay / ODE 门禁）
+env PYTHONNOUSERSITE=1 "$HOME/nihaochen/envs/qwen21/bin/python" \
+  scripts/train/run_native_v7_dual_rl_pipeline.py status \
+  --exp-root /data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/<exp_name>
+```
+
+流水线启动前强制校验 SFT `.commit.json` 与 `--sft-sha256`、检查双卡空闲显存、持独占文件锁 `pipeline.lock`、直接重定向日志到文件不经 `tee`，并在训练终态后自动在独立 `test` 集上完成 SFT vs RL 量化对比与 4 列拼图。
 
 ## 自动验证
 

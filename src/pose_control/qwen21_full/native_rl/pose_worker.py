@@ -55,6 +55,7 @@ class SDPoseWorker:
         repo = Path(__file__).resolve().parents[4]
         # Use the venv's original path even when its binary is a symlink.
         env = {k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME', 'VIRTUAL_ENV')}
+        env.setdefault('PYTHONNOUSERSITE', '1')
         self.process = subprocess.Popen([self.python, '-u', '-m', __name__, '--device', self.device],
                                         cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         try:

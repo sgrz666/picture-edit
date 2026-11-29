@@ -16,6 +16,14 @@ from .rewards import reward_weights as _reward_weights
 from .validation import add_regression_arguments, regression_limits, regressions, upper_regression_limits
 
 
+def _emit(payload, *, stream=None, ensure_ascii=True):
+    """Emit structured progress JSON without letting a broken SSH/tee pipe abort training."""
+    try:
+        print(json.dumps(payload, ensure_ascii=ensure_ascii), flush=True, file=stream or sys.stdout)
+    except BrokenPipeError:
+        pass
+
+
 def _arguments(argv):
     from src.evaluation.native_kprpe import add_adaface_arguments, adaface_arguments
     from .runner import add_sde_arguments, configure_sde
@@ -754,7 +762,7 @@ def _run(args, resources):
                'global_updates': state.get('global_update'), 'parent': state.get('parent'), 'stage_origin': state.get('stage_origin')}
     if training and not state.get('stage_update', 0):
         raise ValueError('The committed SFT stage must have successful updates')
-    print(json.dumps({'architecture': architecture, 'initialization': initialization, 'lineage': lineage}), flush=True, file=sys.stderr)
+    _emit({'architecture': architecture, 'initialization': initialization, 'lineage': lineage}, stream=sys.stderr)
     evaluator_hashes = {str(path): file_sha(path) for path in evaluator_assets(args.models)}
     training_identity = None
     if args.adaface_model is not None:
@@ -839,12 +847,12 @@ def _run(args, resources):
                               **({'spatial': targets[k][0].spatial.record()} if spatial else {}),
                               **provenance[k]} for k in train_keys + val_keys]}
     if args.action == 'check-data':
-        print(json.dumps(metadata, ensure_ascii=False), flush=True)
+        _emit(metadata, ensure_ascii=False)
         return
 
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    print(json.dumps({'phase': 'load_policy', 'output': str(output), 'train': len(train_keys), 'eval': len(val_keys)}), flush=True)
+    _emit({'phase': 'load_policy', 'output': str(output), 'train': len(train_keys), 'eval': len(val_keys)})
     backend = backend_type(config, data, saved=saved, purpose='grad' if args.action == 'preflight' else 'train')
     del saved
     backend.runtime.eval()
@@ -1062,7 +1070,7 @@ def _run(args, resources):
                      kl_streak=kl_streak, disk_free_gib=shutil.disk_usage(output).free / (2**30),
                      peak_cuda_gib=torch.cuda.max_memory_allocated() / 2**30)
         write_json(directory / 'replay.json', event)
-        print(json.dumps({**counters.record(), 'status': stop if stop != 'rollout_budget' else 'updated'}), flush=True)
+        _emit({**counters.record(), 'status': stop if stop != 'rollout_budget' else 'updated'})
         if stop != 'rollout_budget':
             break
 
@@ -1080,4 +1088,4 @@ def _run(args, resources):
               'visual_review': {'baseline_checkpoint': initialization, 'baseline_report': baseline_report,
                                 'eligible': visual_candidates}}
     write_json(output / 'summary.json', result)
-    print(json.dumps(result), flush=True)
+    _emit(result)

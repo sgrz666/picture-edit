@@ -79,11 +79,13 @@ class SpatialWorker:
                    dual_scale_hand=getattr(args, 'spatial_dual_scale_hand', False),
                    interaction_crop=getattr(args, 'spatial_interaction_crop', False),
                    min_hand_px=getattr(args, 'spatial_min_hand_px', MIN_VLM_HAND_DIAGONAL),
+                   min_face_px=getattr(args, 'spatial_min_face_px', 0.),
                    parse_retries=getattr(args, 'spatial_parse_retries', 2))
 
     def __init__(self, model, *, python=None, device='cpu', mode=DEFAULT_MODE, references='rgb',
                  batch_size=2, max_pixels=262144, max_new_tokens=512, timeout=900, structure_audit=False,
-                 dual_scale_hand=False, interaction_crop=False, min_hand_px=MIN_VLM_HAND_DIAGONAL, parse_retries=2):
+                 dual_scale_hand=False, interaction_crop=False, min_hand_px=MIN_VLM_HAND_DIAGONAL,
+                 min_face_px=0., parse_retries=2):
         if min(batch_size, max_pixels, max_new_tokens, timeout) < 1 or parse_retries < 0:
             raise ValueError('SpatialReward worker limits must be positive')
         if (structure_audit or dual_scale_hand or interaction_crop) and mode != DEFAULT_MODE:
@@ -95,12 +97,14 @@ class SpatialWorker:
         self.dual_scale_hand = dual_scale_hand
         self.interaction_crop = interaction_crop
         self.min_hand_px = float(min_hand_px)
+        self.min_face_px = float(min_face_px)
         self.parse_retries = int(parse_retries)
         self.batch_size, self.max_pixels, self.max_new_tokens, self.timeout = batch_size, max_pixels, max_new_tokens, timeout
 
     def __enter__(self):
         repo = Path(__file__).resolve().parents[4]
         env = {k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME', 'VIRTUAL_ENV')}
+        env.setdefault('PYTHONNOUSERSITE', '1')
         command = [self.python, '-u', '-m', __name__, '--model', str(self.model),
                    '--device', self.device, '--batch-size', str(self.batch_size),
                    '--max-pixels', str(self.max_pixels), '--max-new-tokens', str(self.max_new_tokens),
@@ -118,7 +122,8 @@ class SpatialWorker:
         self.reader.start()
         try:
             self.identity = {**self._response('ready')['identity'], 'mode': self.mode, 'references': self.references,
-                             'min_hand_px': self.min_hand_px, 'parse_retries': self.parse_retries}
+                             'min_hand_px': self.min_hand_px, 'min_face_px': self.min_face_px,
+                             'parse_retries': self.parse_retries}
         except Exception:
             self.__exit__(*sys.exc_info())
             raise

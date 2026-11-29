@@ -100,6 +100,8 @@ def add_spatial_arguments(parser):
                         help='Add an explicit dual-person interaction crop when two target people overlap or hands are close')
     parser.add_argument('--spatial-min-hand-px', type=float, default=MIN_VLM_HAND_DIAGONAL,
                         help='Minimum target hand diagonal in pixels for VLM hand ROI eligibility')
+    parser.add_argument('--spatial-min-face-px', type=float, default=0.,
+                        help='Minimum target face short side in pixels for VLM face ROI eligibility (0 disables)')
     parser.add_argument('--spatial-parse-retries', type=int, default=2,
                         help='Bounded single-item deterministic retries on malformed VLM JSON before failing')
 
@@ -109,11 +111,13 @@ def configure_spatial(parser, args):
     dual_scale = getattr(args, 'spatial_dual_scale_hand', False)
     interaction_crop = getattr(args, 'spatial_interaction_crop', False)
     min_hand_px = getattr(args, 'spatial_min_hand_px', MIN_VLM_HAND_DIAGONAL)
+    min_face_px = getattr(args, 'spatial_min_face_px', 0.)
     parse_retries = getattr(args, 'spatial_parse_retries', 2)
     if (args.spatial_model is None and (weight is not None or floor is not None or args.spatial_structure_audit
                                         or dual_scale or interaction_crop) or
             weight is not None and not 0 <= weight < 1 or floor is not None and not 0 <= floor <= .5 or
-            not math.isfinite(min_hand_px) or min_hand_px < 8. or parse_retries < 0 or
+            not math.isfinite(min_hand_px) or min_hand_px < 8. or
+            not math.isfinite(min_face_px) or min_face_px < 0. or parse_retries < 0 or
             min(args.spatial_batch_size, args.spatial_max_pixels, args.spatial_timeout) < 1):
         parser.error('Invalid SpatialReward model, weight, variance floor or worker settings')
     if weight is None:
@@ -184,15 +188,33 @@ def spatial_floors(floor, *, interaction_crop=False):
     return {name: floor for name in spec}
 
 
-def roi_box(box, bounds, *, margin=.25):
+def roi_box(box, bounds, *, margin=.25, min_aspect_ratio=0.):
     if box is None:
         return None
     values = np.asarray(box, dtype=float)
     if values.shape != (4,) or not np.isfinite(values).all() or np.any(values[2:] <= values[:2]):
         return None
     padding = np.maximum(2., margin * (values[2:] - values[:2])) if margin else np.zeros(2)
-    left = np.maximum(np.floor(values[:2] - padding), bounds[:2]).astype(int)
-    right = np.minimum(np.ceil(values[2:] + padding), bounds[2:]).astype(int)
+    lo = values[:2] - padding
+    hi = values[2:] + padding
+    if min_aspect_ratio > 0:
+        span = hi - lo
+        target_min = min_aspect_ratio * float(span.max())
+        for axis in (0, 1):
+            if span[axis] < target_min:
+                center = .5 * (lo[axis] + hi[axis])
+                half = .5 * target_min
+                lo[axis], hi[axis] = center - half, center + half
+                if lo[axis] < bounds[axis]:
+                    shift = bounds[axis] - lo[axis]
+                    lo[axis] += shift
+                    hi[axis] += shift
+                elif hi[axis] > bounds[axis + 2]:
+                    shift = hi[axis] - bounds[axis + 2]
+                    lo[axis] -= shift
+                    hi[axis] -= shift
+    left = np.maximum(np.floor(lo), bounds[:2]).astype(int)
+    right = np.minimum(np.ceil(hi), bounds[2:]).astype(int)
     return [*map(int, left), *map(int, right)] if (right > left).all() else None
 
 
@@ -230,7 +252,7 @@ def hand_rois(points, valid, bounds, *, slot=0, minimum=8, min_diagonal=MIN_VLM_
             if valid[wrist_idx]:
                 lo = np.minimum(lo, points[wrist_idx])
                 hi = np.maximum(hi, points[wrist_idx])
-        box = roi_box([*(lo - 1), *(hi + 1)], bounds, margin=.35)
+        box = roi_box([*(lo - 1), *(hi + 1)], bounds, margin=.35, min_aspect_ratio=.75)
         if box is not None:
             rois[f'{slot}:{side}'] = box
     return rois
@@ -405,6 +427,8 @@ def spatial_target(condition, reference_mode, *, slot_sources=None, region_plan=
             'slot_sources': list(slot_sources) if slot_sources is not None else None}
     if region_plan.get('skipped_hands'):
         plan['skipped_hands'] = region_plan['skipped_hands']
+    if region_plan.get('skipped_faces'):
+        plan['skipped_faces'] = region_plan['skipped_faces']
     return SpatialTarget(roles, tuple(references), instruction, candidate_canvas, plan, face_references)
 
 
