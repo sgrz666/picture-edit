@@ -2,6 +2,11 @@
 import math
 import numpy as np
 
+
+def person_balance(scores):
+    """Aggregate eligible people with extra weight on the weakest slot."""
+    return .7 * (sum(scores) / len(scores)) + .3 * min(scores)
+
 BODY17 = [0,16,14,17,15,5,2,6,3,7,4,11,8,12,9,13,10]
 ARM6 = [2,3,4,5,6,7]
 WRIST2 = [4,7]

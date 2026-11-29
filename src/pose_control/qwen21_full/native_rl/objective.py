@@ -121,6 +121,17 @@ def advantages(groups, weights, *, mode='gdpo-guarded', std_floor=1e-3, std_floo
     return result.clamp(-5, 5).float(), stats
 
 
+def apply_absolute_cost(advantage, costs, *, weight):
+    cost = torch.as_tensor(costs, dtype=advantage.dtype, device=advantage.device)
+    if (not math.isfinite(weight) or weight < 0 or cost.shape != advantage.shape
+            or not cost.isfinite().all() or ((cost < 0) | (cost > 1)).any()):
+        raise ValueError('Confirmed costs must be finite, bounded and match the advantage shape')
+    adjusted = advantage - weight * cost
+    if not adjusted.isfinite().all():
+        raise ValueError('Post-normalization constraint produced a non-finite advantage')
+    return adjusted
+
+
 def clipped_loss(new, old, advantage, mean, reference_mean, variance, *, clip=.001, beta=.001):
     if (new.shape != old.shape or new.shape != advantage.shape or mean.shape != reference_mean.shape
             or mean.shape[0] != new.numel() or not (0 < clip < 1 and math.isfinite(beta) and beta >= 0)

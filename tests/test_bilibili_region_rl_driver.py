@@ -164,12 +164,12 @@ def test_regional_spatial_group_is_committed_in_rollout_order_before_advantage(t
     def score(target, items):
         assert target is fixed
         assert [item['sha256'] for item in items] == ['0', '1']
-        return [{'id': i, 'reward': score} for i, score in enumerate((.42, .84))]
+        return [{'id': i, 'reward': score, 'face_consistency': score} for i, score in enumerate((.42, .84))]
 
     module.score_spatial_group(SimpleNamespace(score_group=score), fixed, records, tmp_path)
     rows = json.loads((tmp_path / 'spatial.json').read_text())['candidates']
     assert [row['file']['sha256'] for row in rows] == ['0', '1']
-    assert module.score_columns(records, {'body': True, 'spatial': True}) == {'body': [.5, .5], 'spatial': [.42, .84]}
+    assert module.score_columns(records, {'body': True, 'spatial_face': True}) == {'body': [.5, .5], 'spatial_face': [.42, .84]}
 
     folder = tmp_path / 'incomplete'
     with pytest.raises(ValueError):

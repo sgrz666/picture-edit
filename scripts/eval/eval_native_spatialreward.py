@@ -28,6 +28,7 @@ def main(argv=None):
     parser.add_argument('--max-pixels', type=int, default=262144)
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--repeats', type=int, default=1, help='Repeat on identical saved candidates to measure score drift')
+    parser.add_argument('--structure-audit', action='store_true')
     args = parser.parse_args(argv)
     if args.output.exists():
         parser.error('--output already exists')
@@ -35,6 +36,8 @@ def main(argv=None):
         parser.error('--repeats must be positive')
     if args.mode == DEFAULT_MODE and args.references != 'rgb':
         parser.error('Face/hand SpatialReward uses RGB only')
+    if args.structure_audit and args.mode != DEFAULT_MODE:
+        parser.error('Structure audit requires face-hand mode')
 
     data, ref = read_json_ref({'path': str(args.manifest.resolve())})
     groups = data.get('groups')
@@ -57,7 +60,7 @@ def main(argv=None):
     results = []
     with SpatialWorker(args.model, python=args.python, device=args.device, mode=args.mode,
                        references=args.references, batch_size=args.batch_size, max_pixels=args.max_pixels,
-                       timeout=args.timeout) as worker:
+                       timeout=args.timeout, structure_audit=args.structure_audit) as worker:
         print(json.dumps({'event': 'spatial_ready', 'identity': worker.identity}), flush=True)
         for group, target in prepared:
             candidates = group['candidates']

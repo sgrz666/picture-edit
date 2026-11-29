@@ -34,17 +34,22 @@ def _arguments(argv):
     parser.add_argument('--pose-python', type=Path, help='SDPose interpreter (default: the project SDPose environment)')
     parser.add_argument('--background-index', type=Path, help='Optional SHA-bound Source mask evidence indexed by source and pair')
     parser.add_argument('--background-weight', type=float, help='Background fraction before applying SpatialReward')
-    parser.add_argument('--reward-profile', choices=('legacy', 'hands42'),
+    parser.add_argument('--reward-profile', choices=('legacy', 'hands42', 'dual-unlabeled'),
                         help='Default: hands42 with SpatialReward, legacy otherwise')
     add_spatial_arguments(parser)
     parser.add_argument('--group-size', type=int, default=8)
     parser.add_argument('--groups-per-update', type=int, default=4)
     parser.add_argument('--steps', type=int, default=10)
+    parser.add_argument('--eval-steps', type=int, default=20, help='Independent ODE validation steps')
     add_sde_arguments(parser)
     parser.add_argument('--noise-level', type=float, default=.7)
     parser.add_argument('--aggregation', choices=('gdpo', 'gdpo-guarded', 'sum'), default='gdpo-guarded')
     parser.add_argument('--pose-only', action='store_true')
     parser.add_argument('--std-floor', type=float, default=.001)
+    parser.add_argument('--constraint-weight', type=float, default=0., help='Post-GDPO confirmed dual failure cost')
+    parser.add_argument('--swap-margin', type=float, default=.20, help='Minimum crossed-over-direct similarity margin for cost')
+    parser.add_argument('--region-fm-weight', type=float, default=0.)
+    parser.add_argument('--region-fm-manifest', type=Path, help='SHA-bound, vetted Source A SFT pairs for optional RegionFM')
     parser.add_argument('--lr', type=float, default=1e-5)
     parser.add_argument('--clip', type=float, default=.001)
     parser.add_argument('--beta', type=float, default=.001)
@@ -59,7 +64,7 @@ def _arguments(argv):
     args = parser.parse_args(argv)
     args.sde_indices = configure_sde(parser, args, steps=args.steps, default=(3,))
     args.sde_step = args.sde_indices[0]
-    if (args.group_size < 2 or
+    if (args.group_size < 2 or args.eval_steps < 1 or
             min(args.updates, args.groups_per_update, args.replay_epochs, args.validate_every, args.save_every, args.patience) < 1 or
             (args.val_limit is not None and args.val_limit < 1) or
             (args.max_rollout_batches is not None and args.max_rollout_batches < 1)):
@@ -72,6 +77,12 @@ def _arguments(argv):
             (args.background_weight is not None and not 0 <= args.background_weight < 1)):
         parser.error('Invalid optimizer, SDE, variance or regression settings')
     configure_spatial(parser, args)
+    if (not math.isfinite(args.constraint_weight) or args.constraint_weight < 0 or not 0 < args.swap_margin <= 4
+            or args.constraint_weight and (args.pose_only or args.aggregation != 'gdpo-guarded')):
+        parser.error('Confirmed cost is available only in non-pose-only Guarded-GDPO')
+    if (not math.isfinite(args.region_fm_weight) or args.region_fm_weight < 0
+            or bool(args.region_fm_weight) != (args.region_fm_manifest is not None)):
+        parser.error('Supply a vetted manifest together with a positive RegionFM weight')
     args.reward_profile = args.reward_profile or ('hands42' if args.spatial_model is not None else 'legacy')
     if args.pose_only and (args.spatial_model is not None or args.reward_profile != 'legacy'):
         parser.error('--pose-only cannot be combined with SpatialReward or the hands42 profile')
@@ -192,11 +203,31 @@ def _summarize(rows):
     swaps = [r['id_swap'] for r in rows if r.get('id_swap') is not None]
     if swaps:
         metrics['id_swap_rate'] = sum(swaps) / len(swaps)
-    for key in ('two_person_detected', 'person0_hand_pck_002', 'person1_hand_pck_002', 'hands_placement', 'hands_gesture',
+    for key in ('two_person_detected', 'person_count_error', 'person0_hand_pck_002', 'person1_hand_pck_002',
+                'worst_person_pose', 'worst_person_identity', 'worst_person_hands', 'hands_placement', 'hands_gesture',
                 'source_background_l1', 'source_background_mse'):
         values = [row[key] for row in rows if row.get(key) is not None]
         if values:
             metrics['two_person_detection_rate' if key == 'two_person_detected' else key] = sum(values) / len(values)
+    for field in ('person_face_scores', 'person_hand_anatomy'):
+        scores = [min(row['spatial'][field].values()) for row in rows if row.get('spatial', {}).get(field)]
+        if scores:
+            metrics['worst_' + field] = sum(scores) / len(scores)
+    regions = [region for row in rows for region in row.get('spatial', {}).get('regions', {}).values()]
+    assessed = [region for region in regions if any(region.get(stream, {}).get('assessable') for stream in ('sc', 'pq'))]
+    if regions:
+        metrics['spatial_assessed_regions'] = len(assessed)
+        metrics['spatial_eligible_regions'] = len(regions)
+    if assessed:
+        metrics['spatial_severe_rate'] = sum(any(region.get(stream, {}).get('severity') == 'severe'
+                                                 for stream in ('sc', 'pq')) for region in assessed) / len(assessed)
+    structure = [row['spatial']['structure'] for row in rows if row.get('spatial', {}).get('structure', {}).get('assessable')]
+    if structure:
+        metrics['structure_severe_rate'] = sum(item['severity'] == 'severe' for item in structure) / len(structure)
+    contacts = [row for row in rows if row.get('contact_status') == 'eligible_2d_proxy']
+    if contacts:
+        metrics['contact_labeled_subset'] = {'samples': len(contacts), 'contact_proxy': sum(
+            row['reward']['contact'] for row in contacts) / len(contacts)}
     metrics['background_applicable_rate'] = sum('background' in r for r in rewards) / len(rows)
     if any('occlusion_consistency' in row for row in rows):
         metrics['occlusion_consistency'] = None
@@ -208,8 +239,9 @@ def _evaluate(backend, data, route, bank, targets, keys, args, directory):
 
     directory.mkdir()
     rows = []
+    eval_args = argparse.Namespace(**{**vars(args), 'steps': args.eval_steps})
     for i, key in enumerate(keys):
-        rollout = _generator(backend, route, key, args)
+        rollout = _generator(backend, route, key, eval_args)
         condition, _ = data.conditions[key]
         if condition['sha256'] != rollout.pair['condition_sha256']:
             raise ValueError('ODE image is not bound to the validation condition')
@@ -220,7 +252,7 @@ def _evaluate(backend, data, route, bank, targets, keys, args, directory):
         reward, detail = bank.score(*targets[key], image)
         asset = {'path': str(path.resolve()), 'sha256': file_sha(path)}
         row = {'source': key[0], 'pair_id': data.datasets[key[0]].rows[key[1]]['pair_id'],
-               'seed': seed, 'image': asset, 'condition': condition, 'reward': reward, **detail}
+               'seed': seed, 'steps': args.eval_steps, 'image': asset, 'condition': condition, 'reward': reward, **detail}
         _add_spatial(bank, targets[key][0], [asset], [row], directory, key)
         rows.append(row)
     return _summarize(rows), rows
@@ -235,6 +267,7 @@ def _add_spatial(bank, target, paths, candidates, directory, key):
     if spatial is None:
         return
     from ..native_v62.training.io import file_sha, write_json
+    from .spatial_reward import visual_components
 
     try:
         files = []
@@ -247,8 +280,7 @@ def _add_spatial(bank, target, paths, candidates, directory, key):
                 files.append(path)
         rows = spatial.score_group(target.spatial, files)
         for candidate, result in zip(candidates, rows, strict=True):
-            if result['reward'] is not None:
-                candidate['reward']['spatial'] = result['reward']
+            candidate['reward'].update(visual_components(result))
             candidate['spatial'] = {**result, 'prompt_sha256': target.spatial.prompt_sha256}
     except Exception as exc:
         write_json(directory / 'evaluation-failed.json', {'status': 'evaluator_error', 'evaluator': 'spatialreward',
@@ -264,7 +296,8 @@ def _collect_batch(backend, data, route, bank, targets, keys, args, selector, we
     import torch
     from ..native_v62.observation import DiagnosticsV62
     from ..native_v62.training.io import write_json
-    from .objective import advantages
+    from .objective import advantages, apply_absolute_cost
+    from .spatial_reward import spatial_floors
 
     started = time.monotonic()
     reward_seconds = 0.
@@ -306,10 +339,26 @@ def _collect_batch(backend, data, route, bank, targets, keys, args, selector, we
         if getattr(bank, 'spatial', None) is not None:
             detail.update(condition=data.conditions[key][0], spatial_target=targets[key][0].spatial.record())
         details.append(detail)
-    floors = {'spatial': args.spatial_std_floor} if args.spatial_std_floor is not None else None
     diagnostics = {}
-    adv, stats = advantages(reward_groups, weights, mode=args.aggregation, std_floor=args.std_floor, std_floors=floors,
+    adv, stats = advantages(reward_groups, weights, mode=args.aggregation, std_floor=args.std_floor,
+                            std_floors=spatial_floors(args.spatial_std_floor),
                             diagnostics=diagnostics)
+    if args.constraint_weight:
+        costs = []
+        for detail in details:
+            group_cost = []
+            for candidate in detail['candidates']:
+                reasons = []
+                if candidate.get('person_count_error'):
+                    reasons.append('person_count')
+                margin = candidate.get('identity_swap_margin')
+                if (margin is not None and margin <= -args.swap_margin
+                        and min(candidate['identity_cross_gains']) > 0):
+                    reasons.append('identity_swap')
+                candidate['confirmed_cost'] = reasons
+                group_cost.append(float(bool(reasons)))
+            costs.append(group_cost)
+        adv = apply_absolute_cost(adv, costs, weight=args.constraint_weight)
     groups = [(rows, a, predict) for (rows, predict), a in zip(replay_groups, adv)]
     if args.keep_replay:
         torch.save([[{k: v.cpu() if torch.is_tensor(v) else v for k, v in vars(row).items()}
@@ -368,6 +417,7 @@ def _run(args, resources):
     from .spatial_worker import SpatialWorker
     from .background import BACKGROUND_METRIC, BACKGROUND_SCALE
     from .rewards import ImageRewardBank, evaluator_assets
+    from .regularization import bind_region_fm, region_fm_loss
     from .runner import FrozenReference, RunCounters, audit_replay, fixed_reference_means, rollout_sde_step, update_policy
     from ..region_rewards import HAND_REWARD
 
@@ -384,6 +434,14 @@ def _run(args, resources):
         val_rows = [r for r in data.records if r['eligible'] and r['role'] == 'observation']
     if not train_rows or not val_rows:
         raise ValueError('Native RL requires eligible training and evaluation conditions')
+    scene = 'single' if config.qwen_condition_profile == 'single_2ref' else 'dual'
+    if scene != 'dual' and (args.constraint_weight or args.reward_profile == 'dual-unlabeled'):
+        raise ValueError('Dual constraints and dual-unlabeled rewards require a dual condition profile')
+    fm_keys, fm_ref = [], None
+    if args.region_fm_manifest is not None:
+        if architecture != 'native_full_v7' or config.experiment_mode != 'standard':
+            raise ValueError('RegionFM is an experimental Native V7 standard-training option')
+        fm_keys, fm_ref = bind_region_fm(args.region_fm_manifest, data, train_rows)
     if training:
         saved, initialization, _ = load_committed(config.initialization, schema=config.schema)
     else:
@@ -429,7 +487,6 @@ def _run(args, resources):
     val_keys = [(r['source_id'], r['index']) for r in val_rows if (r['source_id'], r['index']) in targets][:args.val_limit]
     if len(train_keys) < args.groups_per_update or not val_keys:
         raise ValueError(f'Insufficient scorable Native tasks ({len(train_keys)} train, {len(val_keys)} eval): {skipped[:6]}')
-    scene = 'single' if config.qwen_condition_profile == 'single_2ref' else 'dual'
     selection_weights = _reward_weights(scene, pose_only=args.pose_only, background_weight=args.background_weight,
                                         profile=args.reward_profile)
     weights = _reward_weights(scene, pose_only=args.pose_only, background_weight=args.background_weight,
@@ -442,6 +499,8 @@ def _run(args, resources):
                 'background_metric': BACKGROUND_METRIC, 'background_scale': BACKGROUND_SCALE,
                 'hand_reward': HAND_REWARD,
                 'spatial_worker': spatial.identity if spatial else None,
+                'region_fm': {'manifest': fm_ref, 'eligible_pairs': len(fm_keys), 'weight': args.region_fm_weight},
+                'test_tasks': sum(r['role'] == 'test' and r['eligible'] for r in data.records),
                 'scene': scene, 'weights': weights, 'selection_weights': selection_weights,
                 'train_tasks': len(train_keys), 'eval_tasks': len(val_keys),
                 'evaluation_kind': config.experiment_mode, 'skipped_targets': skipped, 'route': route.name,
@@ -602,9 +661,14 @@ def _run(args, resources):
         replay_seconds, validation_seconds = 0., 0.
         for epoch in range(cursor, epochs):
             started = time.monotonic()
+            fm = {}
+            if fm_keys:
+                next_update = counters.optimizer_updates
+                fm = {'region_fm': lambda: region_fm_loss(backend, route, fm_keys, seed=config.seed, update=next_update),
+                      'region_fm_weight': args.region_fm_weight}
             stats = update_policy(optimizer, groups, active, frozen, reference_means=means,
                                   noise_level=args.noise_level, clip=args.clip, beta=args.beta,
-                                  tolerance=args.parity_tolerance, check_parity=(epoch == 0))
+                                  tolerance=args.parity_tolerance, check_parity=(epoch == 0), **fm)
             replay_seconds += time.monotonic() - started
             counters.updated(sum(len(rows) for rows, _, _ in groups))
             update = counters.optimizer_updates

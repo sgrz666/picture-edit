@@ -11,10 +11,10 @@ def test_face_hand_reward_preserves_slots_and_penalizes_worst_hand():
                '1:left_hand': {'pq': severe}, '1:right_hand': {'pq': occluded}}
     result = region_score(regions, tuple(regions))
     assert result['face_consistency'] == 1.
-    assert result['hand_anatomy'] == pytest.approx(.5 * ((1 + .12 + .8) / 3) + .5 * .12)
+    assert result['hand_anatomy'] == pytest.approx(.7 * (1 + .03) / 2 + .3 * .03)
     assert result['reward'] == pytest.approx(.4 + .6 * result['hand_anatomy'])
     regions['1:left_hand'] = None
-    assert region_score(regions, tuple(regions))['hand_anatomy'] == pytest.approx(.3)
+    assert region_score(regions, tuple(regions))['hand_anatomy'] == pytest.approx(.35)
     assert region_score({}, ())['reward'] is None
     with pytest.raises(ValueError, match='region'):
         region_score({}, ('0:face',))
@@ -25,7 +25,7 @@ def test_crop_worker_preserves_original_source_resolution_and_dual_binding(tmp_p
 
     from PIL import Image
     from src.data.canvas_contract import CanvasSpec, native_pad
-    from src.pose_control.qwen21_full.native_rl.spatial_reward import DEFAULT_MODE, FACE_SC_PROMPT, spatial_target
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import DEFAULT_MODE, FACE_SC_PROMPT, STRUCTURE_PROMPT, spatial_target
     from src.pose_control.qwen21_full.native_rl.spatial_worker import _Model, ordered_results
     from src.pose_control.qwen21_full.native_v62.training.io import file_sha
 
@@ -53,10 +53,12 @@ def test_crop_worker_preserves_original_source_resolution_and_dual_binding(tmp_p
         spatial_target(condition, 'rgb', slot_sources=[0, 1], region_plan=plan)
 
     model = _Model.__new__(_Model)
-    model.args = SimpleNamespace(mode=DEFAULT_MODE, batch_size=2)
+    model.args = SimpleNamespace(mode=DEFAULT_MODE, batch_size=2, structure_audit=True, max_pixels=262144)
     seen = []
-    def predict(batches, prompt, *, stream):
+    def predict(batches, prompt, *, stream, max_pixels=None):
         assert stream == 'region'
+        if prompt == STRUCTURE_PROMPT:
+            assert max_pixels == 65536 and all(batch[0].size == (64, 64) for batch in batches)
         seen.extend((prompt, [im.size for im in batch], [im.getpixel((0, 0)) for im in batch]) for batch in batches)
         return [{'assessable': True, 'score': [25, 25], 'severity': 'normal'} for _ in batches]
     model._predict = predict
@@ -66,6 +68,7 @@ def test_crop_worker_preserves_original_source_resolution_and_dual_binding(tmp_p
     first, second = ordered_results(rows, 2, DEFAULT_MODE, region_ids=(face, hand))
     assert seen[0] == (FACE_SC_PROMPT, [(32, 32), (16, 16)], [(0, 0, 255), (0, 255, 0)])
     assert first['reward'] == 1. and second['reward'] == .4
+    assert first['structure']['severity'] == 'normal'
     assert second['regions'][hand]['status'] == 'missing_detection'
 
 
@@ -120,9 +123,11 @@ def test_spatial_crop_uses_bound_canvas_at_scoring_time(tmp_path):
 
 
 @pytest.mark.parametrize('scene,expected', [
-    ('single', {'pose': .25, 'hands': 1/6, 'identity': 5/24, 'background': .125, 'spatial': .25}),
-    ('dual', {'pose': 1/6, 'hands': .125, 'identity': 1/6, 'binding': .125, 'layout': 1/15,
-              'contact': 7/120, 'background': 1/24, 'spatial': .25}),
+    ('single', {'pose': .25, 'hands': 1/6, 'identity': 5/24, 'background': .125,
+                'spatial_face': .10, 'spatial_hand': .15}),
+    ('dual', {'pose': .95/6, 'hands': .95*.125, 'identity': .95/6, 'binding': .95*.125, 'layout': .95/15,
+              'contact': .95*7/120, 'background': .95/24, 'person_count': .0375,
+              'spatial_face': .10, 'spatial_hand': .15}),
 ])
 def test_fixed_weight_ablation_keeps_nonvisual_ratios(scene, expected):
     from src.pose_control.qwen21_full.native_rl.cli import _arguments, _reward_weights
@@ -135,9 +140,9 @@ def test_fixed_weight_ablation_keeps_nonvisual_ratios(scene, expected):
     assert _reward_weights(scene, pose_only=False, profile='hands42', spatial_weight=.25) == pytest.approx(expected)
     for weight in (.10, .25, .40):
         weights = _reward_weights(scene, pose_only=False, profile='hands42', spatial_weight=weight)
-        assert weights['spatial'] == weight
+        assert weights['spatial_face'] + weights['spatial_hand'] == pytest.approx(weight)
         assert sum(weights.values()) == pytest.approx(1.)
-        for name in expected.keys() - {'spatial'}:
+        for name in expected.keys() - {'spatial_face', 'spatial_hand'}:
             assert weights[name] / (1 - weight) == pytest.approx(expected[name] / .75)
 
 
@@ -185,7 +190,7 @@ def test_spatial_worker_validates_candidate_identity_and_weight_is_opt_in():
         ordered_results([a], 2, 'official')
     base = _reward_weights('dual', pose_only=False)
     mixed = _reward_weights('dual', pose_only=False, spatial_weight=.1)
-    assert mixed['spatial'] == .1 and 'spatial' not in base
+    assert mixed['spatial_face'] + mixed['spatial_hand'] == pytest.approx(.1) and 'spatial_face' not in base
     assert mixed['binding'] == pytest.approx(.9 * base['binding'])
     assert sum(mixed.values()) == pytest.approx(1.)
 

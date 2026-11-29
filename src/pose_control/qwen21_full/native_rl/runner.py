@@ -166,7 +166,8 @@ def restrict_optimizer(optimizer, active):
 
 
 def update_policy(optimizer, groups, active, frozen, *, reference_means=None, noise_level=.7,
-                  clip=.001, beta=.001, max_grad=1., tolerance=1e-4, check_parity=True):
+                  clip=.001, beta=.001, max_grad=1., tolerance=1e-4, check_parity=True,
+                  region_fm=None, region_fm_weight=0.):
     if beta and reference_means is None:
         raise ValueError('Nonzero KL beta requires the fixed SFT reference means')
     optimizer_ids = {id(p) for group in optimizer.param_groups for p in group['params']}
@@ -180,6 +181,7 @@ def update_policy(optimizer, groups, active, frozen, *, reference_means=None, no
         raise ValueError('Replay candidates and advantages must agree')
     metrics = {'max_ratio_error': 0., 'policy_loss': 0., 'kl': 0., 'clip_fraction': 0.,
                'ratio_min': float('inf'), 'ratio_max': 0.}
+    token_buckets = {}
     optimizer.zero_grad(set_to_none=True)
     try:
         for rows, adv, predict in groups:
@@ -197,6 +199,20 @@ def update_policy(optimizer, groups, active, frozen, *, reference_means=None, no
                     metrics[key] += stats[key] / count
                 metrics['ratio_min'] = min(metrics['ratio_min'], stats['ratio_min'])
                 metrics['ratio_max'] = max(metrics['ratio_max'], stats['ratio_max'])
+                bucket = token_buckets.setdefault(str(row.state.shape[-2]), {'transitions': 0, 'kl': 0., 'clip_fraction': 0.})
+                bucket['transitions'] += 1
+                bucket['kl'] += stats['kl']
+                bucket['clip_fraction'] += stats['clip_fraction']
+        for bucket in token_buckets.values():
+            for key in ('kl', 'clip_fraction'):
+                bucket[key] /= bucket['transitions']
+        metrics['latent_token_buckets'] = token_buckets
+        if region_fm is not None:
+            loss = region_fm()
+            if loss.ndim or not torch.isfinite(loss) or not loss.requires_grad:
+                raise ValueError('RegionFM must produce a finite differentiable scalar')
+            (region_fm_weight * loss).backward()
+            metrics['region_fm_loss'] = float(loss.detach())
         if any(p.grad is not None or p._version != version for p, version in zip(frozen, frozen_versions)):
             raise RuntimeError('Frozen parameter mutated or received a gradient')
         norm = float(torch.nn.utils.clip_grad_norm_(active, max_grad, error_if_nonfinite=True))

@@ -69,6 +69,50 @@ def test_reward_conflict_diagnostics_do_not_change_advantages():
     assert diagnostics['groups'][0]['cancellation'] == 0.
 
 
+def test_confirmed_cost_is_not_removed_by_group_normalization():
+    from src.pose_control.qwen21_full.native_rl.objective import apply_absolute_cost
+    scores = torch.tensor([[-1., 1.]])
+    torch.testing.assert_close(apply_absolute_cost(scores, [[1., 1.]], weight=2.), torch.tensor([[-3., -1.]]))
+    torch.testing.assert_close(apply_absolute_cost(scores, [[1., 0.]], weight=2.), torch.tensor([[-3., 1.]]))
+
+
+def test_region_fm_requires_vetted_training_evidence_and_is_deterministic(tmp_path, monkeypatch):
+    from types import SimpleNamespace as Box
+    from src.pose_control.qwen21_full.native_rl.regularization import bind_region_fm, region_fm_loss
+    from src.pose_control.qwen21_full.native_v62.training import data
+    from src.pose_control.qwen21_full.native_v62.training.io import write_json
+    from src.pose_control.qwen21_full.region_config import FAMILIES
+
+    training = [{'source_id': 'sft', 'index': 0, 'region_eligible': {'background': True}}]
+    condition = {('sft', 0): ({'sha256': 'condition'}, {})}
+    source = Box(conditions=condition, sample=lambda *_: {
+        'local_condition_v4': Box(metadata=[{'driver_rgb_sha256': 'target'}])})
+    entry = {'source': 'sft', 'index': 0, 'condition_sha256': 'condition', 'target_rgb_sha256': 'target',
+             'source_a_appearance_ok': True, 'source_a_background_ok': True}
+    path = tmp_path / 'pairs.json'
+    ref = write_json(path, {'schema': 'native_rl_region_fm_v1', 'pairs': [entry]})
+    keys, bound = bind_region_fm(path, source, training)
+    assert bound == ref and keys == [('sft', 0)]
+    with pytest.raises(ValueError, match='training membership'):
+        bind_region_fm(path, source, [])
+
+    coverage = torch.ones(1, 20)
+    regional = {'coverage': coverage,
+                'supports': {name: torch.ones(slots, 20) for name, slots in FAMILIES.items()},
+                'quality': {name: torch.ones(slots) for name, slots in FAMILIES.items()}}
+    param = torch.nn.Parameter(torch.tensor(.2))
+    target = torch.zeros(1, 20, 2)
+    backend = Box(device='cpu', pair=lambda *_: ({'native_scene_kind': 'single'},
+                  {'spatial_weights_v5': {'regional': regional}}, {'target_latent': target}),
+                  forward=lambda batch, pair, route, sigma, noise, *_:
+                             (param.expand_as(noise) * sigma, noise, coverage, None))
+    monkeypatch.setattr(data, 'route_options', lambda *_: (None, None))
+    first = region_fm_loss(backend, None, keys, seed=42, update=3)
+    torch.testing.assert_close(first, region_fm_loss(backend, None, keys, seed=42, update=3), rtol=0, atol=0)
+    first.backward()
+    assert param.grad.isfinite() and param.grad.abs() > 0
+
+
 def test_clipping_and_frozen_reference_penalty():
     new = torch.tensor([.4, -.4], requires_grad=True)
     mean = torch.ones(2, 4, requires_grad=True)
@@ -165,12 +209,13 @@ def test_native_reward_bank_scores_only_eligible_source_background():
     assert scores['background'] < 1e-6 and details['source_background_l1'] == details['source_background_mse'] == 1.
 
 
-@pytest.mark.parametrize('scene, expected', [('single', .15), ('dual', .10)])
+@pytest.mark.parametrize('scene, expected', [('single', .15), ('dual', .095)])
 def test_masked_l1_default_weights(scene, expected):
     from src.pose_control.qwen21_full.native_rl.cli import _reward_weights
 
     weights = _reward_weights(scene, pose_only=False)
     assert weights['background'] == expected and sum(weights.values()) == pytest.approx(1.)
+    assert _reward_weights(scene, pose_only=False, background_weight=.2)['background'] == .2
     assert 'background' not in _reward_weights(scene, pose_only=False, background_weight=0.)
 
 

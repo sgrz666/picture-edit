@@ -17,7 +17,8 @@ from ..native_v5.conditioning import verified
 from ..native_v62.training.io import file_sha
 from .spatial_reward import (
     DEFAULT_MODE, FACE_PQ_PROMPT, FACE_SC_PROMPT, FUSION_MODES, HAND_PQ_PROMPT, PQ_PROMPT, ROI_POLICY,
-    SC_PROMPT, SCORE_VERSION, UPSTREAM, checked_crop, parse_region_response, parse_response, region_score, spatial_score,
+    SC_PROMPT, SCORE_VERSION, STRUCTURE_PROMPT, UPSTREAM, checked_crop, parse_region_response, parse_response,
+    region_score, spatial_score,
 )
 
 
@@ -31,13 +32,15 @@ def ordered_results(rows, count, mode, *, region_ids=()):
             raise ValueError('SpatialReward returned an invalid or duplicate candidate ID')
         if mode == DEFAULT_MODE:
             by_id[candidate] = {'id': candidate, **region_score(row.get('regions'), region_ids)}
+            if 'structure' in row:
+                by_id[candidate]['structure'] = row['structure']
         else:
             by_id[candidate] = {'id': candidate, **spatial_score(row.get('sc'), row.get('pq'), mode),
                                 'sc_evidence': row.get('sc_evidence', {}), 'pq_evidence': row.get('pq_evidence', {})}
     return [by_id[i] for i in range(count)]
 
 
-def model_identity(model_path, mode=DEFAULT_MODE):
+def model_identity(model_path, mode=DEFAULT_MODE, *, structure_audit=False):
     root = Path(model_path).resolve()
     index = json.loads((root / 'model.safetensors.index.json').read_text(encoding='utf8'))
     shards = set(index['weight_map'].values())
@@ -48,9 +51,12 @@ def model_identity(model_path, mode=DEFAULT_MODE):
     files = {name: file_sha(root / name) for name in sorted(required | assets)}
     regional = mode == DEFAULT_MODE
     prompts = (FACE_SC_PROMPT, FACE_PQ_PROMPT, HAND_PQ_PROMPT) if regional else (SC_PROMPT, PQ_PROMPT)
+    if structure_audit:
+        prompts += (STRUCTURE_PROMPT,)
     return {'model_path': str(root), 'files': files, 'upstream_code': UPSTREAM,
             'score_version': SCORE_VERSION if regional else 'spatialreward_native_v2',
             'roi_policy': ROI_POLICY if regional else None,
+            'structure_audit': structure_audit,
             'template_sha256': sha256('\n'.join(prompts).encode('utf8')).hexdigest()}
 
 
@@ -59,24 +65,31 @@ class SpatialWorker:
     def from_args(cls, args):
         return cls(args.spatial_model, python=args.spatial_python, device=args.spatial_device,
                    mode=args.spatial_mode, references=args.spatial_references, batch_size=args.spatial_batch_size,
-                   max_pixels=args.spatial_max_pixels, timeout=args.spatial_timeout)
+                   max_pixels=args.spatial_max_pixels, timeout=args.spatial_timeout,
+                   structure_audit=args.spatial_structure_audit)
 
     def __init__(self, model, *, python=None, device='cpu', mode=DEFAULT_MODE, references='rgb',
-                 batch_size=2, max_pixels=262144, max_new_tokens=512, timeout=900):
+                 batch_size=2, max_pixels=262144, max_new_tokens=512, timeout=900, structure_audit=False):
         if min(batch_size, max_pixels, max_new_tokens, timeout) < 1:
             raise ValueError('SpatialReward worker limits must be positive')
+        if structure_audit and mode != DEFAULT_MODE:
+            raise ValueError('SpatialReward structure audit requires face-hand mode')
         self.model = Path(model).resolve()
         self.python = str(Path(python or sys.executable).absolute())
         self.device, self.mode, self.references = device, mode, references
+        self.structure_audit = structure_audit
         self.batch_size, self.max_pixels, self.max_new_tokens, self.timeout = batch_size, max_pixels, max_new_tokens, timeout
 
     def __enter__(self):
         repo = Path(__file__).resolve().parents[4]
         env = {k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME', 'VIRTUAL_ENV')}
-        self.process = subprocess.Popen([self.python, '-u', '-m', __name__, '--model', str(self.model),
-                                         '--device', self.device, '--batch-size', str(self.batch_size),
-                                         '--max-pixels', str(self.max_pixels), '--max-new-tokens', str(self.max_new_tokens),
-                                         '--mode', self.mode],
+        command = [self.python, '-u', '-m', __name__, '--model', str(self.model),
+                   '--device', self.device, '--batch-size', str(self.batch_size),
+                   '--max-pixels', str(self.max_pixels), '--max-new-tokens', str(self.max_new_tokens),
+                   '--mode', self.mode]
+        if self.structure_audit:
+            command.append('--structure-audit')
+        self.process = subprocess.Popen(command,
                                         cwd=repo, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.replies = Queue()
         self.reader = Thread(target=self._read, daemon=True)
@@ -135,7 +148,9 @@ class SpatialWorker:
         output = ordered_results(self._response('ok')['results'], len(files), self.mode, region_ids=regions)
         if regional:
             for row, file in zip(output, files, strict=True):
-                if {key: region['crop'] for key, region in row['regions'].items() if region['status'] == 'scored'} != file['rois']:
+                if ('structure' in row) != self.structure_audit:
+                    raise ValueError('SpatialReward structure audit differs from its configuration')
+                if {key: region['crop'] for key, region in row['regions'].items() if 'crop' in region} != file['rois']:
                     raise ValueError('SpatialReward returned different candidate crops')
         return output
 
@@ -170,7 +185,7 @@ class _Model:
         import transformers
         from qwen_vl_utils import process_vision_info
 
-        self.identity = model_identity(args.model, args.mode)
+        self.identity = model_identity(args.model, args.mode, structure_audit=args.structure_audit)
         self.device = torch.device(args.device)
         self.processor = transformers.AutoProcessor.from_pretrained(args.model, local_files_only=True, trust_remote_code=False)
         self.processor.tokenizer.padding_side = 'left'
@@ -184,9 +199,9 @@ class _Model:
                              qwen_vl_utils=metadata.version('qwen-vl-utils'),
                              batch_size=args.batch_size, max_pixels=args.max_pixels, max_new_tokens=args.max_new_tokens)
 
-    def _predict(self, images, prompt, *, stream):
+    def _predict(self, images, prompt, *, stream, max_pixels=None):
         messages = [[{'role': 'user', 'content': [
-            *({'type': 'image', 'image': image, 'max_pixels': self.args.max_pixels} for image in group),
+            *({'type': 'image', 'image': image, 'max_pixels': max_pixels or self.args.max_pixels} for image in group),
             {'type': 'text', 'text': prompt}]}] for group in images]
         texts = [self.processor.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) for msg in messages]
         inputs, _ = self.vision_info(messages)
@@ -201,11 +216,14 @@ class _Model:
     def _score_regions(self, request):
         source = {key: _image(ref) for key, ref in request['face_references'].items()}
         results = []
+        audits = []
         jobs = {'sc': (FACE_SC_PROMPT, []), 'face': (FACE_PQ_PROMPT, []), 'hand': (HAND_PQ_PROMPT, [])}
         for candidate in request['candidates']:
             row = dict.fromkeys(request['region_ids'])
             results.append({'id': candidate['id'], 'regions': row})
             image = _image({**candidate, 'crop': None})
+            if getattr(self.args, 'structure_audit', False):
+                audits.append([image.crop(candidate['crop'])])
             for key, box in candidate['rois'].items():
                 if key not in row:
                     raise ValueError('Unexpected SpatialReward candidate ROI')
@@ -222,6 +240,11 @@ class _Model:
                 scores = self._predict([images for _, images in batch], prompt, stream='region')
                 for (region, _), score in zip(batch, scores, strict=True):
                     region['sc' if kind == 'sc' else 'pq'] = score
+        for offset in range(0, len(audits), self.args.batch_size):
+            images = audits[offset:offset + self.args.batch_size]
+            scores = self._predict(images, STRUCTURE_PROMPT, stream='region', max_pixels=min(self.args.max_pixels, 65536))
+            for row, score in zip(results[offset:offset + len(images)], scores, strict=True):
+                row['structure'] = score
         return results
 
     def score(self, request):
@@ -249,6 +272,7 @@ def main():
     parser.add_argument('--max-pixels', type=int, default=262144)
     parser.add_argument('--max-new-tokens', type=int, default=512)
     parser.add_argument('--mode', choices=FUSION_MODES, default=DEFAULT_MODE)
+    parser.add_argument('--structure-audit', action='store_true')
     args = parser.parse_args()
     with os.fdopen(os.dup(sys.stdout.fileno()), 'w', encoding='utf8') as reply:
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())

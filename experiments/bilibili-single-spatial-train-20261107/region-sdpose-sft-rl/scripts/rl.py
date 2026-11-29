@@ -118,12 +118,14 @@ def render_candidate(policy, seed, path):
 
 
 def score_columns(records, eligible):
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import visual_components
+
     columns = {name: [] for name, applicable in eligible.items() if applicable}
     for row in records:
         values = {name: row['pose'][name]['reward'] for name in ('body', 'hands')}
         values['hands'] = row['pose']['hands'].get('training_reward', values['hands'])
         values.update(identity=row['identity']['identity_reward'], background=row['pixel']['background_reward'])
-        values['spatial'] = (row.get('spatial') or {}).get('reward')
+        values.update(visual_components(row.get('spatial') or {}))
         if {name for name, score in values.items() if score is not None} != set(columns):
             raise ValueError('Candidate rewards disagree with fixed target eligibility')
         for name in columns:
@@ -240,7 +242,7 @@ def train(args, resources):
     from src.pose_control.qwen21_full.native_rl.objective import advantages
     from src.pose_control.qwen21_full.native_rl.rewards import reward_weights
     from src.pose_control.qwen21_full.region_rewards import HAND_REWARD
-    from src.pose_control.qwen21_full.native_rl.spatial_reward import spatial_arguments, with_spatial_weight
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import spatial_arguments, spatial_floors, with_spatial_weight
     from src.pose_control.qwen21_full.native_rl.spatial_worker import SpatialWorker
     from src.pose_control.qwen21_full.native_rl.validation import regression_limits, regressions
     from src.pose_control.qwen21_full.native_rl.runner import (FrozenReference, NativeRollout, RunCounters,
@@ -281,7 +283,7 @@ def train(args, resources):
     if args.spatial_model is not None:
         spatial=resources.enter_context(SpatialWorker.from_args(args))
         algorithm.update(spatial_worker=spatial.identity, spatial_std_floor=args.spatial_std_floor)
-    floors={'spatial':args.spatial_std_floor} if args.spatial_std_floor is not None else None
+    floors=spatial_floors(args.spatial_std_floor)
     evaluation_manifest=args.root/'data/evaluation.json'
     manifest_ref=verify({'path':str(evaluation_manifest.resolve())})
     pairs=read(evaluation_manifest)
@@ -425,7 +427,9 @@ def train(args, resources):
             if condition_ref['sha256'] != pair['condition_sha256']:
                 raise ValueError('SpatialReward condition differs from rollout condition')
             visual_target=regional_spatial_target(condition,training_pair,targets,spatial.references)
-            eligible={**eligible, 'spatial':bool(visual_target.region_plan['target_rois'])}
+            regions=visual_target.region_plan['target_rois']
+            eligible={**eligible, 'spatial_face':any(key.endswith(':face') for key in regions),
+                      'spatial_hand':any(not key.endswith(':face') for key in regions)}
         folder=args.root/f'output/grpo/rollouts/update_{completed:04d}_attempt_{attempts:04d}_{run_id}'
         replays=[];images=[];sde_index=rollout_sde_step(algorithm['sde_indices'], counters.rollout_batches)
         options,base=route_options(route,sample['native_scene_kind'])

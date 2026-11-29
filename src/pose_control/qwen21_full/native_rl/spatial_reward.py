@@ -13,7 +13,7 @@ from ..native_v5.conditioning import ROLES, SOURCE_ROLES, verified
 
 
 UPSTREAM = '0222484b6a30f865525e8dc3a90acf24654e096a'
-SCORE_VERSION = 'spatialreward_native_face_hand_v1'
+SCORE_VERSION = 'spatialreward_native_face_hand_v2'
 DEFAULT_MODE = 'face-hand'
 FUSION_MODES = (DEFAULT_MODE, 'visual-linear', 'official', 'complementary')
 DEFAULT_WEIGHT = .25
@@ -33,7 +33,7 @@ PQ_PROMPT = (
     'Higher means more natural or fewer artifacts, respectively.'
 )
 ROI_POLICY = 'sdpose_hands42_scrfd_slots_v1'
-UNASSESSABLE = .80
+VISUAL_REWARDS = {'spatial_face': ('face_consistency', .4), 'spatial_hand': ('hand_anatomy', .6)}
 SEVERITIES = ('normal', 'mild', 'obvious', 'severe')
 REGION_FORMAT = (
     'Return one JSON object with assessable (boolean), score (exactly two numbers in [0,25]), '
@@ -55,6 +55,12 @@ HAND_PQ_PROMPT = (
     'then palm shape and wrist attachment. Treat clear extra fingers, fusion or severe deformation as severe. '
     'Allow natural occlusion and normal finger contact. Judge visible evidence and ignore the background. ' + REGION_FORMAT
 )
+STRUCTURE_PROMPT = (
+    'Inspect the whole generated image for major human topology defects. Count visible people and examine extra arms '
+    'or hands, duplicated limbs, hands attached to the wrong wrist, and unnaturally fused limbs across people. '
+    'Allow natural occlusion and contact. Score overall limb connectivity first, then freedom from duplication. '
+    + REGION_FORMAT
+)
 
 
 def add_spatial_arguments(parser):
@@ -68,11 +74,13 @@ def add_spatial_arguments(parser):
     parser.add_argument('--spatial-batch-size', type=int, default=2)
     parser.add_argument('--spatial-max-pixels', type=int, default=262144)
     parser.add_argument('--spatial-timeout', type=int, default=900)
+    parser.add_argument('--spatial-structure-audit', action='store_true',
+                        help='Add one low-resolution whole-image topology check for diagnostics')
 
 
 def configure_spatial(parser, args):
     weight, floor = args.spatial_weight, args.spatial_std_floor
-    if (args.spatial_model is None and (weight is not None or floor is not None) or
+    if (args.spatial_model is None and (weight is not None or floor is not None or args.spatial_structure_audit) or
             weight is not None and not 0 <= weight < 1 or floor is not None and not 0 <= floor <= .5 or
             min(args.spatial_batch_size, args.spatial_max_pixels, args.spatial_timeout) < 1):
         parser.error('Invalid SpatialReward model, weight, variance floor or worker settings')
@@ -88,8 +96,14 @@ def configure_spatial(parser, args):
 def spatial_arguments(args):
     if args.spatial_model is None:
         return []
-    return [part for name, value in vars(args).items() if name.startswith('spatial_') and value is not None
-            for part in ('--' + name.replace('_', '-'), str(value.absolute() if isinstance(value, Path) else value))]
+    arguments = []
+    for name, value in vars(args).items():
+        if not name.startswith('spatial_') or value is None or value is False:
+            continue
+        arguments.append('--' + name.replace('_', '-'))
+        if value is not True:
+            arguments.append(str(value.absolute() if isinstance(value, Path) else value))
+    return arguments
 
 
 @dataclass(frozen=True)
@@ -117,7 +131,16 @@ def with_spatial_weight(weights, weight):
     if not weight:
         return dict(weights)
     total = sum(weights.values())
-    return {**{name: value * (1 - weight) / total for name, value in weights.items()}, 'spatial': weight}
+    return {**{name: value * (1 - weight) / total for name, value in weights.items()},
+            **{name: weight * fraction for name, (_, fraction) in VISUAL_REWARDS.items()}}
+
+
+def visual_components(report):
+    return {name: report[field] for name, (field, _) in VISUAL_REWARDS.items() if report.get(field) is not None}
+
+
+def spatial_floors(floor):
+    return {name: floor for name in VISUAL_REWARDS} if floor is not None else None
 
 
 def roi_box(box, bounds, *, margin=.25):
@@ -310,7 +333,7 @@ def _region_value(record):
     assessable = record.get('assessable')
     severity = record.get('severity')
     if assessable is False and record.get('score') is None and severity is None:
-        return UNASSESSABLE
+        return 0.
     if assessable is not True or severity not in SEVERITIES:
         raise ValueError('SpatialReward regional assessability or severity is invalid')
     value = sum(_two_scores(record.get('score'))) / 50.
@@ -324,9 +347,11 @@ def parse_region_response(text):
 
 
 def region_score(rows, region_ids):
+    from ..region_rewards import person_balance
+
     if not isinstance(rows, dict) or set(rows) != set(region_ids):
         raise ValueError('SpatialReward returned a different region set')
-    regions, faces, hands = {}, [], []
+    regions, faces, hands = {}, {}, {}
     for key, row in sorted(rows.items()):
         face = key.endswith(':face')
         if row is None:
@@ -340,10 +365,17 @@ def region_score(rows, region_ids):
                 score = .5 * (_region_value(sc) + score)
                 if 'severe' in (sc.get('severity'), pq.get('severity')):
                     score = min(score, .12)
-            regions[key] = {**row, 'status': 'scored', 'score': score}
-        (faces if face else hands).append(score)
-    face_score = sum(faces) / len(faces) if faces else None
-    hand_score = .5 * (sum(hands) / len(hands) + min(hands)) if hands else None
+            status = 'scored' if pq['assessable'] and (not face or sc['assessable']) else 'unassessable'
+            regions[key] = {**row, 'status': status, 'score': score}
+        slot = key.split(':')[0]
+        if face:
+            faces[slot] = score
+        else:
+            hands.setdefault(slot, []).append(score)
+    hands = {slot: .5 * (sum(scores) / len(scores) + min(scores)) for slot, scores in hands.items()}
+    face_score = person_balance(list(faces.values())) if faces else None
+    hand_score = person_balance(list(hands.values())) if hands else None
     active = [(weight, value) for weight, value in ((.4, face_score), (.6, hand_score)) if value is not None]
     reward = sum(weight * value for weight, value in active) / sum(weight for weight, _ in active) if active else None
-    return {'reward': reward, 'face_consistency': face_score, 'hand_anatomy': hand_score, 'regions': regions}
+    return {'reward': reward, 'face_consistency': face_score, 'hand_anatomy': hand_score, 'regions': regions,
+            'person_face_scores': faces, 'person_hand_anatomy': hands}

@@ -8,6 +8,7 @@ from scipy.optimize import linear_sum_assignment
 
 SINGLE_WEIGHTS = {'pose': .45, 'identity': .40, 'background': .15}
 DUAL_WEIGHTS = {'pose': .27, 'identity': .23, 'binding': .18, 'layout': .13, 'contact': .09, 'background': .10}
+DUAL_UNLABELED = {'pose': 20, 'hands': 15, 'identity': 15, 'binding': 15, 'layout': 5, 'background': 5}
 HANDS42_RATIOS = {
     'single': {'pose': 30, 'hands': 20, 'identity': 25, 'background': 15},
     'dual': {'pose': 20, 'hands': 15, 'identity': 20, 'binding': 15, 'layout': 8, 'contact': 7, 'background': 5},
@@ -23,12 +24,17 @@ def reward_weights(scene, *, pose_only, background_weight=None, profile='legacy'
 
     if pose_only:
         return {'pose': 1.}
-    if profile == 'hands42':
-        ratios = HANDS42_RATIOS[scene]
+    if profile == 'dual-unlabeled' and scene != 'dual':
+        raise ValueError('dual-unlabeled requires a dual Native profile')
+    if profile in ('hands42', 'dual-unlabeled'):
+        ratios = DUAL_UNLABELED if profile == 'dual-unlabeled' else HANDS42_RATIOS[scene]
         total = sum(ratios.values())
         weights = {name: value / total for name, value in ratios.items()}
     else:
         weights = dict(SINGLE_WEIGHTS if scene == 'single' else DUAL_WEIGHTS)
+    if scene == 'dual':
+        weights = {name: weight * .95 for name, weight in weights.items()}
+        weights['person_count'] = .05
     if background_weight is not None:
         factor = (1 - background_weight) / (1 - weights.pop('background'))
         weights = {name: weight * factor for name, weight in weights.items()}
@@ -120,7 +126,7 @@ def rendered_rgb(image):
 
 
 def score_candidate(target, poses, identities, *, face_boxes=None):
-    from ..region_rewards import pose_metrics
+    from ..region_rewards import person_balance, pose_metrics
 
     if len(poses) != len(identities):
         raise ValueError('Generated face features must follow the detected pose order')
@@ -135,17 +141,22 @@ def score_candidate(target, poses, identities, *, face_boxes=None):
     faces = [identities[j] if j is not None else None for j in match]
     pose_rows = [_pose_score(gt, pred, diagonal) for gt, pred in zip(target.poses, assigned)]
     oks, pck, recall = np.asarray(pose_rows).T
-    reward = {'pose': float(.7 * oks.mean() + .3 * oks.min())}
+    reward = {'pose': float(person_balance(oks))}
     eligible = [i for i, source in enumerate(target.identities) if source is not None]
     seen = [i for i in eligible if faces[i] is not None]
     cosines = {i: _cosine(faces[i], target.identities[i]) for i in seen}
     details = {'person_pose': oks.tolist(), 'pck_002': float(pck.mean()), 'joint_recall': float(recall.mean()),
                'matched_people': sum(j is not None for j in match), 'detections': len(poses),
                'id_eligible': len(eligible), 'id_missing': len(eligible) - len(seen),
-               'id_cosine': [cosines.get(i) for i in range(len(target.poses))]}
+               'id_cosine': [cosines.get(i) for i in range(len(target.poses))],
+               'worst_person_pose': float(oks.min())}
     if eligible:
-        reward['identity'] = sum((v + 1.) / 2. for v in cosines.values()) / len(eligible)
+        identity = [(cosines[i] + 1.) / 2. if i in seen else 0. for i in eligible]
+        reward['identity'] = person_balance(identity)
+        details['worst_person_identity'] = min(identity)
+        details['person_identity'] = dict(zip(map(str, eligible), identity, strict=True))
     eligible_hands = []
+    person_hands = []
     for i, (gt, pred) in enumerate(zip(target.poses, assigned)):
         hand_pck = None
         if gt.wholebody is not None:
@@ -155,10 +166,14 @@ def score_candidate(target, poses, identities, *, face_boxes=None):
             hand_pck = regions['hands']['pck_002']
             eligible_hands.extend(regions[side] for side in ('left_hand', 'right_hand')
                                 if regions[side]['applicable'])
+            if regions['hands']['applicable']:
+                person_hands.append(regions['hands']['training_reward'])
+                details[f'person{i}_hands_reward'] = person_hands[-1]
         details[f'person{i}_hand_pck_002'] = hand_pck
     details['eligible_hands'] = len(eligible_hands)
     if eligible_hands:
-        reward['hands'] = float(np.mean([hand['training_reward'] for hand in eligible_hands]))
+        reward['hands'] = person_balance(person_hands)
+        details['worst_person_hands'] = min(person_hands)
         details['hands_placement'] = float(np.mean([hand['placement_reward'] for hand in eligible_hands]))
         gesture = [hand['gesture_reward'] for hand in eligible_hands if hand['gesture_reward'] is not None]
         details['hands_gesture'] = float(np.mean(gesture)) if gesture else None
@@ -178,6 +193,8 @@ def score_candidate(target, poses, identities, *, face_boxes=None):
             rois.update(hand_rois(pose.wholebody, pose.wholebody_valid, bounds, slot=slot, minimum=4))
         details['spatial_rois'] = {key: value for key, value in rois.items() if key in target.spatial.region_plan['target_rois']}
     if len(target.poses) == 2:
+        details['person_count_error'] = len(poses) != 2
+        reward['person_count'] = float(not details['person_count_error'])
         details['two_person_detected'] = len(poses) == details['matched_people'] == 2
         details['occlusion_consistency'] = None
         details['occlusion_status'] = 'generated_depth_order_unavailable'
@@ -200,9 +217,12 @@ def score_candidate(target, poses, identities, *, face_boxes=None):
             reward['binding'] = 0.
             details['id_swap'] = None
             if len(seen) == 2:
-                margin = cosines[0] + cosines[1] - _cosine(faces[0], target.identities[1]) - _cosine(faces[1], target.identities[0])
+                gains = [_cosine(faces[i], target.identities[1 - i]) - cosines[i] for i in (0, 1)]
+                margin = -sum(gains)
                 reward['binding'] = float((1 + np.tanh(margin / .4)) / 2)
                 details['id_swap'] = bool(margin < 0)
+                details['identity_swap_margin'] = margin
+                details['identity_cross_gains'] = gains
         if target.contacts:
             contacts = []
             for a, b, expected in target.contacts:

@@ -7,7 +7,8 @@
 ## 奖励与对照
 
 - `--reward-profile legacy` 单人 Pose / ID / Background 为 `0.45 / 0.40 / 0.15`，双人 Pose / ID / Binding / Layout / Contact / Background 为 `0.27 / 0.23 / 0.18 / 0.13 / 0.09 / 0.10`。Pose 用 SDPose-Wholebody + YOLO11x，以 `geometry` 序映射 COCO17 计算 OKS，目标按置信度 `0.30` 固定可见点分母，候选漏点计零。双人 Pose 给较弱一人额外权重。Binding 比较正确与交叉的 ID 相似度，Contact 用已确认的 Part14 接触对和可见 COCO 关节代理。遮挡关系仍记为 `null`。
-- 双人 `contact_status` 区分缺少证据、没有正接触标签、目标部位不可见和可评分的二维代理。未获资格的任务省略 Contact，该组优势融合按其余适用项计算。可在 `check-data` 核对每对的标签数和可评分数，rollout 与 ODE 汇总记录覆盖率。缺少生成侧深度或网格时只记录对应状态。
+- 新双人运行使用 `0.7×逐人均分 + 0.3×最差人物分` 聚合 Pose、ID、Hands42、VLM 脸和 VLM 手。Hands42 先在各人物内对合格的手求均值。双人 `person_count` 在 SDPose 的有效人物数恰为 2 时为 1，其余为 0。人数项占非 VLM 权重的 5%，其余非 VLM 项同比缩放。身份交换按两人交叉脸分与对应脸分检查。
+- 双人 `contact_status` 区分缺少证据、没有正接触标签、目标部位不可见和可评分的二维代理。未获资格的任务省略 Contact，该组优势融合按其余适用项计算。`--reward-profile dual-unlabeled` 明确移除 Contact 权重，非 VLM 其余比例为 Pose / Hands / ID / Binding / Layout / Background `20:15:15:15:5:5`，再留出上述人数份额。独立记录带接触标签子集的样本数和二维分。缺少生成侧深度或网格时保留相应的证据状态。
 - `--reward-profile hands42` 把 SDPose 左右手各 21 点接入独立 Hands Reward。目标至少有 8 个有效手部关节时计入整图位置分。目标腕点有效、至少 7 个手指关节有效且手框对角线 ≥ 8 px 时，再按腕点对齐计算手指相对误差，以目标手框对角线归一化，Gaussian 的 σ 为 0.10。两项各占该手一半，手势不适用时用整图位置分。各只合格手等权，候选漏手、漏点或漏人计零。记录位置、手势和逐槽位 PCK。通用入口启用 SpatialReward 时默认用此 profile，其余情况默认用 `legacy`。
 - ID 默认用 SCRFD + glintr100。Source 和目标都能按人体槽位绑定人脸时启用，候选漏脸计零。通用入口可指定 `--adaface-model` 与 `--adaface-rpe-extension`，仅在 rollout 使用 AdaFace-KPRPE，在固定 ODE 验证继续使用 glintr100。两个后端都按头部框一对一匹配，训练代码、模型、RPE 扩展与参考权重 SHA 进入训练签名。 [KP-RPE 论文](https://arxiv.org/abs/2403.14852) [仓库人脸识别对照](../../../../experiments/face-identity-reward-20261123/README.md)
 - 背景默认用 `exp(-Masked L1 / 0.05)`，L1 归一到 `0..1`。单人、同源双人和独立双源统一以条件列表的第一张参考图 A 为背景源。双源的第二张图提供第二个人的外观，输出侧排除两个人。资格在 rollout 前固定。相同 Canvas 用像素恒等映射，同宽高比的内容框作等比重采样。排除 A 中所有已绑定的前景、目标各人前景和 16 px 边界，保留至少 10% 有效画布。A/B 背景差异不影响资格。无法对齐或缺少 mask 时记录原因。`--background-weight 0` 将该项从训练和 checkpoint 选点权重移除，评分日志继续报告背景指标。
@@ -17,8 +18,8 @@
 
 `--spatial-model` 启用独立的 SpatialReward-8B 进程。通用和区域 RL 使用 `face-hand`，只评估 SDPose / SCRFD 定位的脸和手。源脸按 Native 人物槽位绑定，独立双源分别取对应的 Source A 或 B。源图是原图时，先把框还原到原始像素再裁剪。候选框限制在有效画布内，裁剪保持候选的原始像素。背景继续由 Source A 专用奖励评价。 [SpatialReward 论文](https://proceedings.mlr.press/v306/long26a.html) [官方模型](https://huggingface.co/SpatialReward/SpatialReward-8B)
 
-- SC 比较对应源脸与候选脸，PQ 分别检查候选脸的五官结构和每只手的解剖。每个子分按 25 归一化，脸分等权融合 SC 和 PQ，再对合格脸等权平均。手分取 `0.5×均值 + 0.5×最低分`。SpatialReward 内部按脸 `0.40`、手 `0.60` 融合，仅有一类适用时用该类。严重区域缺陷只把该区域的分数封顶为 `3/25`。
-- 资格在 rollout 前从目标确定。脸需要对应源脸；手需至少 8 个有效 SDPose 关节且手框对角线至少 8 px。候选手用至少 4 个有效关节定位，以保留异常但仍可定位的手。目标未获资格时不参与，合格区域在候选中漏检时计零。已定位但 VLM 无法可靠判断的区域暂用 `0.80`，可在报告中按 `assessable=false` 区分，正式训练前需和真实缺陷样本一起校准。
+- SC 比较对应源脸与候选脸，PQ 分别检查候选脸的五官结构和每只手的解剖。每个子分按 25 归一化，脸分等权融合 SC 和 PQ。每个人的手分取 `0.5×均值 + 0.5×最低分`，再聚合逐人分数。独立的 `spatial_face` 与 `spatial_hand` 分别进入 GDPO，默认权重为 `0.10`、`0.15`，分别使用 SpatialReward 方差门。原融合分继续写到 VLM 明细用于诊断。严重区域缺陷将该区域的分数封顶为 `3/25`。
+- 资格在 rollout 前从目标确定。脸需要对应源脸，手需至少 8 个有效 SDPose 关节且手框对角线至少 8 px。候选手用至少 4 个有效关节定位。目标未获资格的区域不参与，已具备资格但候选漏检或不可评估的分支计零，并分别记录状态。可加 `--spatial-structure-audit` 以 65536 像素上限额外检查整图多肢体和错接，结果只用于诊断。
 - 日志记录候选图 SHA、目标资格、原图／Canvas 裁剪框、SC/PQ 原始子分、严重程度、理由和模型返回的定位。模型定位以局部裁剪的 0～1000 坐标解释。错序、裁剪不符、应答缺失或解析失败会阻断该批更新。模型文件、Prompt、ROI 协议和环境都绑定到 run identity，旧训练按原快照续训。
 - 启用后的默认权重是 `0.25`，其他奖励同比缩放。通用 `hands42` profile 的单人基础比例为 `30:20:25:15`（Body / Hands / ID / Background），双人为 `20:15:20:15:8:7:5`（Body / Hands / ID / Binding / Layout / Contact / Background）。`--spatial-weight 0` 保留评分用于观察。Guarded-GDPO 默认取 `max(0.005, --std-floor)` 作为 SpatialReward 的临时门槛，可用 `--spatial-std-floor` 固定校准值。日志记录每项的 std 和实际阈值。 [GDPO](https://arxiv.org/abs/2601.05242)
 - 通用入口的 ODE 门禁检查 Pose / ID、适用的 Hands 总分及局部手势分，以及双人任务的双人检出率。启用 SpatialReward 后还检查适用的 Background / Binding。默认相对 SFT 基线可下降 `0.02`，双人检出率要求两个槽位均匹配且恰好检出两人。评分进程默认 CPU、batch 2，可用 `--spatial-python`、`--spatial-device` 和 `--spatial-batch-size` 配置。
@@ -64,9 +65,15 @@ RUN=/data/shangguanrz/pic-edit-experiments/native-rl-$(date -u +%Y%m%dT%H%M%SZ)
   --groups-per-update 1 --group-size 4 --steps 3 --sde-step 1 --val-limit 1 --output "$RUN/spatial-preflight"
 ```
 
-正式训练需要 `experiment_mode=standard` 和按视频或序列隔离的 validation。启动时打印 SFT 路径、SHA256、阶段和父链。先用固定 seed 生成 SFT 的 ODE 基线，再按 `--validate-every` 个 optimizer updates 和结尾复测。连续触发门禁达到 `--patience` 次会停止。`--hands-drop` 同时设 Hands 总分和手势分容忍度，`--two-person-drop` 设双人检出率容忍度。`--sde-step 3` 固定单步，`--sde-cycle 1 2 3` 按 rollout 批次循环，每个候选仍只保存一个随机转移。通用入口默认固定 `3`，区域入口默认循环 `1 2 3`。首轮 Global GRPO 可用 `--steps 10 --sde-cycle 1 2 3 --group-size 8 --groups-per-update 2 --validate-every 10`。
+正式训练需要 `experiment_mode=standard` 和按视频或序列隔离的 validation。扩大预算前在配置中准备独立的 `test` source，数据签名包含其 manifest，`test_tasks` 报告覆盖。训练与选点只用 train 和 validation 各自的结果。启动时打印 SFT 路径、SHA256、阶段和父链。通用 ODE 用独立的 `--eval-steps`，默认 20，配合同一 validation seed 生成 SFT 基线和 RL 候选。ODE 报告逐人最差分、身份交换率、严重畸形率及其可评估分母。Replay 按目标 latent token 数分桶记录 KL 和 clipping，监控分辨率影响。连续触发门禁达到 `--patience` 次会停止。`--hands-drop` 同时设 Hands 总分和手势分容忍度，`--two-person-drop` 设双人检出率容忍度。首轮 Global GRPO 可用 `--steps 10 --eval-steps 20 --sde-cycle 1 2 3 --group-size 8 --groups-per-update 2 --validate-every 10`。单步循环每个候选保存一个随机转移。
 
 以后做真实链路冒烟时，先核对验收过的 SFT 父权重与实验签名，按同配置完成 `preflight`，再用新输出目录运行 `train --updates 1` 到 `5`。检查实际 optimizer 更新、梯度、非零 Advantage、门禁、显存和续训。仅 `preflight` 时检查评分和 Replay 一致性。
+
+### 双人约束与 RegionFM 消融
+
+`--constraint-weight` 默认 0。双人 Guarded-GDPO 可显式加正值，在优势归一化和 clipping 后对人数错误或双向交叉脸分均占优的明显身份交换扣一次成本。用 `--swap-margin` 控制双向增益之和阈值，默认 0.20。模型报告的严重畸形先做校准与诊断。需要保证已标记候选的优势非正时可用 `--constraint-weight 5`。
+
+Native V7 通用入口的可选 `--region-fm-weight` 与 `--region-fm-manifest` 复用 `region_balanced_v1` 的区域 Flow Matching。manifest 的 schema 为 `native_rl_region_fm_v1`。每条 `pairs` 记录 `source`、`index`、`condition_sha256`、`target_rgb_sha256`，并确认 `source_a_appearance_ok` 与 `source_a_background_ok`。只接受配置中合格的训练对及有背景支持的区域侧车。每次 RL 更新按固定顺序和 seed 加一对有监督 FM，沿用同一 optimizer、梯度裁剪和 checkpoint。单独对照 `--region-fm-weight 0` 与启用该项的结果。设计借鉴在采样状态以外加入数据分布正则的思路。 [DDRL](https://arxiv.org/abs/2512.04332)
 
 ### 独立视觉选点
 

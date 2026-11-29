@@ -143,7 +143,8 @@ def test_cli_resume_mid_batch_matches_ten_continuous_updates(tmp_path, monkeypat
             results = []
             for i, path in enumerate(paths):
                 with Image.open(path['path'] if isinstance(path, dict) else path) as image:
-                    results.append({'id': i, 'reward': (image.getpixel((0, 0))[0] % 37) / 36.})
+                    reward = (image.getpixel((0, 0))[0] % 37) / 36.
+                    results.append({'id': i, 'reward': reward, 'face_consistency': reward, 'hand_anatomy': reward})
             return results
 
     class Rollout:
@@ -207,6 +208,8 @@ def test_cli_resume_mid_batch_matches_ten_continuous_updates(tmp_path, monkeypat
     expected = [10, 6, 24, 40] if with_spatial else [10, 5, 20, 40]
     assert [second[k] for k in keys] == [continuous[k] for k in keys] == expected
     assert second['baseline'] == continuous['baseline']
+    baseline_rows = json.loads((tmp_path / 'continuous' / 'ode-sft.json').read_text(encoding='utf8'))['rows']
+    assert all(row['steps'] == 20 for row in baseline_rows)
     assert continuous['best_rl'] is None
     for run_result in (continuous, second):
         eligible = run_result['visual_review']['eligible']
@@ -228,9 +231,10 @@ def test_cli_resume_mid_batch_matches_ten_continuous_updates(tmp_path, monkeypat
     assert calls == continuous_calls
     if with_spatial:
         manifest = json.loads((tmp_path / 'continuous' / 'run.json').read_text(encoding='utf8'))
-        assert manifest['weights']['spatial'] == .25 and 'spatial' not in manifest['selection_weights']
+        assert manifest['weights']['spatial_face'] == .10 and manifest['weights']['spatial_hand'] == .15
+        assert 'spatial_face' not in manifest['selection_weights']
         assert manifest['identity_backends'] == {'rollout': 'adaface_kprpe' if with_adaface else 'glintr100',
                                                   'evaluation': 'glintr100'}
         assert calls.count(2) == expected[1] * 2
         group = rollouts('resumed')[0][0]
-        assert all('spatial' in row['reward'] for row in group['candidates'])
+        assert all({'spatial_face','spatial_hand'} <= row['reward'].keys() for row in group['candidates'])
