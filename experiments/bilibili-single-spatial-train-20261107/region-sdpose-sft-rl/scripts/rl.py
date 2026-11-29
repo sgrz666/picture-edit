@@ -244,7 +244,7 @@ def train(args, resources):
     from src.pose_control.qwen21_full.region_rewards import HAND_REWARD
     from src.pose_control.qwen21_full.native_rl.spatial_reward import spatial_arguments, spatial_floors, with_spatial_weight
     from src.pose_control.qwen21_full.native_rl.spatial_worker import SpatialWorker
-    from src.pose_control.qwen21_full.native_rl.validation import regression_limits, regressions
+    from src.pose_control.qwen21_full.native_rl.validation import regression_limits, regressions, upper_regression_limits
     from src.pose_control.qwen21_full.native_rl.runner import (FrozenReference, NativeRollout, RunCounters,
                                                               audit_replay, fixed_reference_means, restrict_optimizer,
                                                               rollout_sde_step, update_policy)
@@ -293,8 +293,9 @@ def train(args, resources):
     cohort=ode_cohort(backend.data,pairs,limit=args.val_limit,seed=config.generation_seed)
     limits=regression_limits(args)
     limits['background']=args.background_drop
+    upper_limits=upper_regression_limits(args)
     ode_policy={'cohort':cohort,'steps':config.generation_steps,'validate_every':args.validate_every,
-                'patience':args.patience,'limits':limits,'sdpose_device':args.ode_pose_device,
+                'patience':args.patience,'limits':limits,'upper_limits':upper_limits,'sdpose_device':args.ode_pose_device,
                 'identity_backend':validation_evaluator.identity_backend}
     policy_identity={'algorithm':algorithm,'config_sha256':config.signature(),'parent':parent,
         'requested_updates':args.updates,'ode_policy':ode_policy,
@@ -374,7 +375,7 @@ def train(args, resources):
     def validate():
         folder=ode_root/f'update_{counters.optimizer_updates:06d}'
         metrics=measure(folder)
-        failed=regressions(metrics,validation['baseline'],limits)
+        failed=regressions(metrics,validation['baseline'],limits,upper_limits=upper_limits)
         streak=validation['streak']+1 if failed else 0
         report=write_json(folder/'gate.json',{'sft_reference':parent,'baseline':validation['baseline_report'],
             'metrics':metrics,'regressed_metrics':failed,'consecutive_regressions':streak,**counters.record()})

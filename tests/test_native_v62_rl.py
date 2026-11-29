@@ -371,6 +371,31 @@ def test_native_scheduler_rollout_replay_with_installed_qwen(architecture, reque
     assert first['max_ratio_error'] == 0 and first['grad_norm'] > 0 and first['kl'] == 0
     second = update_policy(optim, replay, active, frozen, reference_means=means, check_parity=False)
     assert second['kl'] > 0
+    if architecture == 'installed_v7':
+        from src.pose_control.qwen21_full.region_config import FAMILIES
+        from src.pose_control.qwen21_full.region_objective import regional_micro_loss
+
+        tokens = pair['target_token_hw'][0] * pair['target_token_hw'][1]
+        coverage = torch.ones(1, tokens, device=device)
+        regional = {
+            'coverage': coverage,
+            'supports': {name: torch.ones(slots, tokens, device=device) for name, slots in FAMILIES.items()},
+            'quality': {name: torch.ones(slots, device=device) for name, slots in FAMILIES.items()},
+        }
+        counts = {'velocity': 1, **{'region_' + name: 1 for name in FAMILIES}}
+        target_v = torch.zeros_like(rows[0].state, dtype=torch.float32)
+
+        def real_region_fm():
+            pred = rollout.predict(rows[0])
+            loss, _ = regional_micro_loss(pred, target_v, coverage, regional, 'region_balanced_v1', counts)
+            return loss
+
+        third = update_policy(
+            optim, replay, active, frozen, reference_means=means, check_parity=False,
+            region_fm=[real_region_fm], region_fm_weight=.2, region_fm_max_grad_ratio=2.,
+        )
+        assert third['region_fm_loss'] > 0 and third['rl_grad_norm'] > 0 and third['region_fm_grad_norm'] > 0
+        assert third['region_fm_grad_ratio'] > 0 and third['region_fm_grad_cosine'] is not None
     with torch.no_grad(), sft.use():
         assert all(torch.equal(p, ref) for p, ref in zip(active, sft.weights))
 def test_sum_keeps_low_variance_components_before_normalization():

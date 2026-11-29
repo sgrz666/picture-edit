@@ -114,6 +114,8 @@ def validate_evaluation_split(config,groups,targets,images=None):
     others=set().union(*(v for k,v in groups.items() if k!='test'))
     if groups.get('test',set()) & others:raise ValueError('Original note/sequence leakage into test')
     if images is not None:
+        if config.experiment_mode=='standard' and (images.get('train',set()) & images.get('validation',set())):
+            raise ValueError('Source/Target RGB leakage between train and validation')
         others=set().union(*(v for k,v in images.items() if k!='test'))
         if images.get('test',set()) & others:raise ValueError('Source/Target RGB leakage into test')
 
