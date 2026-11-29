@@ -1,6 +1,74 @@
 import pytest
 
 
+def test_face_hand_reward_preserves_slots_and_penalizes_worst_hand():
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import parse_region_response, region_score
+
+    normal = parse_region_response('{"assessable":true,"score":[25,25],"severity":"normal","reasoning":"clear"}')
+    severe = parse_region_response('{"assessable":true,"score":[20,20],"severity":"severe","reasoning":"extra fingers"}')
+    occluded = parse_region_response('{"assessable":false,"score":null,"severity":null,"reasoning":"occluded"}')
+    regions = {'0:face': {'sc': normal, 'pq': normal}, '0:left_hand': {'pq': normal},
+               '1:left_hand': {'pq': severe}, '1:right_hand': {'pq': occluded}}
+    result = region_score(regions, tuple(regions))
+    assert result['face_consistency'] == 1.
+    assert result['hand_anatomy'] == pytest.approx(.5 * ((1 + .12 + .8) / 3) + .5 * .12)
+    assert result['reward'] == pytest.approx(.4 + .6 * result['hand_anatomy'])
+    regions['1:left_hand'] = None
+    assert region_score(regions, tuple(regions))['hand_anatomy'] == pytest.approx(.3)
+    assert region_score({}, ())['reward'] is None
+    with pytest.raises(ValueError, match='region'):
+        region_score({}, ('0:face',))
+
+
+def test_crop_worker_preserves_original_source_resolution_and_dual_binding(tmp_path):
+    from types import SimpleNamespace
+
+    from PIL import Image
+    from src.data.canvas_contract import CanvasSpec, native_pad
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import DEFAULT_MODE, FACE_SC_PROMPT, spatial_target
+    from src.pose_control.qwen21_full.native_rl.spatial_worker import _Model, ordered_results
+    from src.pose_control.qwen21_full.native_v62.training.io import file_sha
+
+    def asset(name, size, color):
+        path = tmp_path / f'{name}.png'
+        Image.new('RGB', size, color).save(path)
+        return {'path': str(path), 'sha256': file_sha(path)}
+
+    source = CanvasSpec((64, 64), (32, 32), (64, 64), (16, 16), policy='letterbox')
+    target_canvas = native_pad((64, 64))
+    assets = []
+    for index, role in enumerate(('source_a', 'source_b', 'person_0_pose', 'person_1_pose', 'combined_pose')):
+        canvas = source if index < 2 else target_canvas
+        assets.append({'role': role, 'space': 'original' if index < 2 else 'canvas',
+                       'file': asset(role, (64, 64), ('red', 'blue', 'black', 'black', 'black')[index]),
+                       'canvas': canvas.metadata(), 'canvas_id': canvas.fingerprint()})
+    condition = {'profile': 'dual_source_5ref', 'primary_source_index': 0, 'images': assets,
+                 'target_canvas_id': target_canvas.fingerprint()}
+    box = [20, 20, 36, 36]
+    face, hand = '0:face', '1:right_hand'
+    plan = {'target_rois': {face: box, hand: box}, 'source_faces': {face: {'source_index': 1, 'box': box}}}
+    target = spatial_target(condition, 'rgb', slot_sources=[1, 0], region_plan=plan)
+    assert target.face_references[face]['crop'] == [8, 8, 40, 40]
+    with pytest.raises(ValueError, match='source binding'):
+        spatial_target(condition, 'rgb', slot_sources=[0, 1], region_plan=plan)
+
+    model = _Model.__new__(_Model)
+    model.args = SimpleNamespace(mode=DEFAULT_MODE, batch_size=2)
+    seen = []
+    def predict(batches, prompt, *, stream):
+        assert stream == 'region'
+        seen.extend((prompt, [im.size for im in batch], [im.getpixel((0, 0)) for im in batch]) for batch in batches)
+        return [{'assessable': True, 'score': [25, 25], 'severity': 'normal'} for _ in batches]
+    model._predict = predict
+    files = [{'id': i, **asset(f'candidate-{i}', (64, 64), 'lime'), **target.candidate_canvas,
+              'rois': {face: box, hand: box} if i == 0 else {face: box}} for i in range(2)]
+    rows = model.score({'face_references': target.face_references, 'region_ids': [face, hand], 'candidates': files})
+    first, second = ordered_results(rows, 2, DEFAULT_MODE, region_ids=(face, hand))
+    assert seen[0] == (FACE_SC_PROMPT, [(32, 32), (16, 16)], [(0, 0, 255), (0, 255, 0)])
+    assert first['reward'] == 1. and second['reward'] == .4
+    assert second['regions'][hand]['status'] == 'missing_detection'
+
+
 def test_spatial_score_uses_two_strict_subscores():
     from src.pose_control.qwen21_full.native_rl.spatial_reward import parse_scores, spatial_score
 
@@ -60,7 +128,7 @@ def test_fixed_weight_ablation_keeps_nonvisual_ratios(scene, expected):
     from src.pose_control.qwen21_full.native_rl.cli import _arguments, _reward_weights
 
     defaults = _arguments(['check-data', '--config', 'c.json', '--spatial-model', 'model'])
-    assert defaults.spatial_mode == 'visual-linear'
+    assert defaults.spatial_mode == 'face-hand'
     assert defaults.spatial_weight == .25
     assert defaults.spatial_std_floor == .005
     assert defaults.reward_profile == 'hands42'

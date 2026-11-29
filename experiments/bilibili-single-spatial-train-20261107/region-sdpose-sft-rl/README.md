@@ -24,7 +24,7 @@ V4 修复了抽出预测接口时遗留的局部变量引用；回归确认预�
 
 区域 RL 的 Background 权重为 `0.15`，Body、Hands 与 ID 按原比例分享剩余 `0.85`。复用 Native 前景，或读取 `data/evaluation.json` 中带 SHA 的原图 `source_mask`。Source A 到输出使用恒等映射或同宽高比的内容框等比重采样，前景并集外扩 16 px，剩余支持至少占有效画布的 10%。在该区域计算 `exp(-Masked L1 / 0.05)`。前景不合格或画布无法对齐时 `background_reward` 写 `null` 并标注原因。`valid_mse` 保留作 Target GT 诊断指标。
 
-新的 B 站或小红书区域实验可给 `scripts/run.py` 传 `--spatial-model /data/shangguanrz/models/rl/SpatialReward-8B --spatial-weight 0.25`。默认 `rgb + visual-linear`，区域其他奖励同比缩放。加 `--reward-profile hands42` 可使用通用单人奖励比例。Hands 部分共享全图位置与局部手势评分。新运行可用 `--sde-step` 或 `--sde-cycle` 对照固定与循环 SDE。每组 `spatial.json` 绑定候选 SHA 和评分细节，checkpoint 固定模型、权重、方差和 SDE 配置。可选 AdaFace-KPRPE 用于训练身份，离线留出照常用 SDPose 和 glintr100。 [参数与环境](../../../src/pose_control/qwen21_full/native_rl/README.md#spatialreward-8b)
+新的 B 站或小红书区域实验可给 `scripts/run.py` 传 `--spatial-model /data/shangguanrz/models/rl/SpatialReward-8B --spatial-weight 0.25`。默认 `face-hand`，按 SDPose 与 SCRFD 的局部裁剪评估手部解剖及人脸一致性。加 `--reward-profile hands42` 可使用通用单人奖励比例。新运行可用 `--sde-step` 或 `--sde-cycle` 对照固定与循环 SDE。每组 `spatial.json` 绑定候选 SHA、ROI 和评分细节，checkpoint 固定模型、权重、方差和 SDE 配置。可选 AdaFace-KPRPE 用于训练身份，离线留出照常用 SDPose 和 glintr100。 [参数与环境](../../../src/pose_control/qwen21_full/native_rl/README.md#spatialreward-8b)
 
 区域 RL 从原 SFT 权重生成 ODE 基线，默认绑定前 8 个合格 validation 对的条件 SHA、seed 和配置中的 ODE 步数。每 10 个更新和训练结束时复测 Pose、ID、Hands、局部手势及适用的 Source A 背景分。默认容忍每项下降 0.02，连续两次退化时停止。保存在 `report/grpo/ode_*/` 的门禁、连续退化计数和已通过选点随 checkpoint 恢复。终态 `checkpoint` 指最近通过门禁的 RL 权重，若没有通过则指向 SFT。末次优化产物单列为 `last_checkpoint`。可用 `--validate-every`、`--val-limit`、`--patience` 和各项 `--*-drop` 配置新运行。门禁中的 SDPose 进程默认走 CPU，`--ode-pose-device` 可显式选择。已锁定的实验用原快照恢复。
 

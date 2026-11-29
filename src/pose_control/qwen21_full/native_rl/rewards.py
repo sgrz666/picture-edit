@@ -119,7 +119,7 @@ def rendered_rgb(image):
     return image.convert('RGB')
 
 
-def score_candidate(target, poses, identities):
+def score_candidate(target, poses, identities, *, face_boxes=None):
     from ..region_rewards import pose_metrics
 
     if len(poses) != len(identities):
@@ -163,6 +163,20 @@ def score_candidate(target, poses, identities):
         gesture = [hand['gesture_reward'] for hand in eligible_hands if hand['gesture_reward'] is not None]
         details['hands_gesture'] = float(np.mean(gesture)) if gesture else None
         details['eligible_gestures'] = len(gesture)
+    if face_boxes is not None:
+        from .spatial_reward import hand_rois, roi_box
+
+        bounds = target.spatial.candidate_canvas['crop']
+        rois = {}
+        for slot, index in enumerate(match):
+            if index is None:
+                continue
+            pose = poses[index]
+            face = roi_box(face_boxes[index], bounds)
+            if face is not None:
+                rois[f'{slot}:face'] = face
+            rois.update(hand_rois(pose.wholebody, pose.wholebody_valid, bounds, slot=slot, minimum=4))
+        details['spatial_rois'] = {key: value for key, value in rois.items() if key in target.spatial.region_plan['target_rois']}
     if len(target.poses) == 2:
         details['two_person_detected'] = len(poses) == details['matched_people'] == 2
         details['occlusion_consistency'] = None
@@ -226,18 +240,19 @@ class ImageRewardBank:
                                          wholebody + [x0, y0], whole_valid))
         return tuple(output)
 
-    def _faces(self, image, boxes):
+    def _faces(self, image, boxes, *, return_boxes=False):
         import cv2
         from src.evaluation.native_kprpe import normalized_embedding
 
         if not boxes:
-            return ()
+            return ((), ()) if return_boxes else ()
         bgr = cv2.cvtColor(np.asarray(image.convert('RGB')), cv2.COLOR_RGB2BGR)
         detected, landmarks = self.identity.det.detect(bgr)
         if not len(detected):
-            return (None,) * len(boxes)
+            missing = (None,) * len(boxes)
+            return (missing, missing) if return_boxes else missing
         scores = np.array([[_iou(box, face[:4]) if box is not None else 0. for face in detected] for box in boxes])
-        output = []
+        output, crops = [], []
         for i in _assign(scores, .10):
             embedding = None
             if i is not None:
@@ -248,7 +263,8 @@ class ImageRewardBank:
                     feature = self.identity.recognition.get_feat(crop).reshape(-1).astype(np.float32)
                 embedding = normalized_embedding(feature)
             output.append(embedding)
-        return tuple(output)
+            crops.append(None if i is None else detected[i][:4])
+        return (tuple(output), tuple(crops)) if return_boxes else tuple(output)
 
     def target(self, sample, condition, background_entry=None, *, background_failure=None):
         from src.data.canvas_contract import CanvasSpec
@@ -275,21 +291,34 @@ class ImageRewardBank:
         if any(j is None or detections[j].valid.sum() < 4 for j in match):
             raise UnscorableTarget('No reliable SDPose match for each Native person slot')
         poses = tuple(detections[j] for j in match)
-        gt_faces = self._faces(target_image, [_head_box(p) for p in poses])
+        use_spatial = self.spatial is not None
+        gt_faces = self._faces(target_image, [_head_box(p) for p in poses], return_boxes=use_spatial)
+        if use_spatial:
+            gt_faces, gt_face_boxes = gt_faces
         bank = sample.get('source_bank_v5')
         source_image = dataset_image_to_pil(sample['src_image'])
         background, reason = ((None, background_failure) if background_failure else
                               native_background(sample, condition, source_image, masks, background_entry))
         if bank is None:
             head_masks = sample['source_head_mask']
-            source_faces = self._faces(source_image, [_mask_box(head_masks[int(local.source_indices[0, i])]) for i in slots])
+            source_faces = self._faces(source_image, [_mask_box(head_masks[int(local.source_indices[0, i])]) for i in slots],
+                                       return_boxes=use_spatial)
+            source_indices = [0] * len(slots)
+            if use_spatial:
+                source_faces, source_face_boxes = source_faces
         else:
             images = reference_images(condition)
-            source_faces = []
+            source_faces, source_face_boxes, source_indices = [], [], []
             for i in slots:
                 source = bank.sources[int(bank.target_qwen_image_indices[0, i])]
                 physical = int(bank.target_person_indices[0, i])
-                source_faces.append(self._faces(images[source.qwen_image_index], [_mask_box(source.head_mask[0, physical])])[0])
+                index = source.qwen_image_index
+                found = self._faces(images[index], [_mask_box(source.head_mask[0, physical])], return_boxes=use_spatial)
+                if use_spatial:
+                    found, boxes = found
+                    source_face_boxes.append(boxes[0])
+                source_faces.append(found[0])
+                source_indices.append(index)
         faces = tuple(src if gt is not None else None for src, gt in zip(source_faces, gt_faces))
         contacts = []
         contact_status, contact_label_count = 'no_contact_evidence', 0
@@ -305,18 +334,33 @@ class ImageRewardBank:
             if contacts:
                 contact_status = 'eligible_2d_proxy'
         spatial = None
-        if self.spatial is not None:
-            from .spatial_reward import spatial_target
+        if use_spatial:
+            from .spatial_reward import hand_rois, roi_box, spatial_target
 
-            slots = bank.target_qwen_image_indices[0].tolist() if bank is not None else None
-            spatial = spatial_target(condition, self.spatial.references, slot_sources=slots)
+            target_rois, source_boxes = {}, {}
+            for slot, (pose, index) in enumerate(zip(poses, source_indices, strict=True)):
+                target_rois.update(hand_rois(pose.wholebody, pose.wholebody_valid, canvas.valid_rect, slot=slot))
+                source_canvas = CanvasSpec.from_record(condition['images'][index]['canvas'])
+                src_box = roi_box(source_face_boxes[slot], source_canvas.valid_rect)
+                tgt_box = roi_box(gt_face_boxes[slot], canvas.valid_rect)
+                if src_box is not None and tgt_box is not None:
+                    key = f'{slot}:face'
+                    target_rois[key] = tgt_box
+                    source_boxes[key] = {'source_index': index, 'box': src_box}
+            spatial = spatial_target(condition, self.spatial.references, slot_sources=source_indices,
+                                     region_plan={'target_rois': target_rois, 'source_faces': source_boxes})
         return RewardTarget(poses, faces, canvas.resized_hw, tuple(contacts), background, reason or 'aligned', spatial,
                             contact_status, contact_label_count), canvas
 
     def score(self, target, canvas, image):
         image = rendered_rgb(image)
         poses = self._poses(image, canvas)
-        reward, details = score_candidate(target, poses, self._faces(image, [_head_box(p) for p in poses]))
+        head_boxes = [_head_box(p) for p in poses]
+        if target.spatial is None:
+            faces, face_boxes = self._faces(image, head_boxes), None
+        else:
+            faces, face_boxes = self._faces(image, head_boxes, return_boxes=True)
+        reward, details = score_candidate(target, poses, faces, face_boxes=face_boxes)
         details['background_status'] = target.background_status
         if target.background is not None:
             metrics = target.background.score(image)

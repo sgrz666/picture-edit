@@ -131,18 +131,56 @@ def score_columns(records, eligible):
     return columns
 
 
-def score_spatial_group(worker, target, records, folder):
+def score_spatial_group(worker, target, records, folder, *, condition=None):
     try:
         rows = worker.score_group(target, records)
-        report = [{'file': {'path': record['path'], 'sha256': record['sha256']}, **row}
+        report = [{'file': {'path': record['path'], 'sha256': record['sha256']},
+                   'spatial_rois': record.get('spatial_rois'), **row}
                   for record, row in zip(records, rows, strict=True)]
-        write(folder / 'spatial.json', {'target': target.record(), 'candidates': report})
+        write(folder / 'spatial.json', {'condition': condition, 'target': target.record(), 'candidates': report})
     except Exception as exc:
         write(folder / 'evaluation-failed.json', {'status': 'evaluator_error', 'evaluator': 'spatialreward',
                                                  'message': str(exc)})
         raise
     for record, row in zip(records, rows, strict=True):
         record['spatial'] = row
+
+
+def regional_spatial_target(condition, pair, fixed, reference_mode):
+    from src.data.canvas_contract import CanvasSpec
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import hand_rois, roi_box, spatial_target
+
+    source=CanvasSpec.from_record(pair['source_canvas'])
+    canvas=CanvasSpec.from_record(pair['target_canvas'])
+    reference=condition['images'][0]
+    if (reference['file']['sha256']!=pair['source_rgb']['sha256'] or reference['canvas_id']!=source.fingerprint()
+            or condition['target_canvas_id']!=canvas.fingerprint()):
+        raise ValueError('Regional SpatialReward ROI records differ from the Native condition')
+    rois=hand_rois(pair['target_points134'],pair['target_valid134'],canvas.valid_rect)
+    source_face=roi_box(fixed['source_face_box'],source.valid_rect)
+    target_face=roi_box(fixed['target_face_box'],canvas.valid_rect)
+    sources={}
+    if source_face is not None and target_face is not None:
+        rois['0:face']=target_face
+        sources['0:face']={'source_index':0,'box':source_face}
+    return spatial_target(condition,reference_mode,slot_sources=[0],
+                          region_plan={'target_rois':rois,'source_faces':sources})
+
+
+def regional_spatial_rois(target, row):
+    import numpy as np
+    from src.evaluation.sdpose import DEFAULT_SCORE_THRESHOLD
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import hand_rois, roi_box
+
+    if row['detected_persons'] != 1:
+        return {}
+    bounds=target.candidate_canvas['crop']
+    valid=np.asarray(row['predicted_scores134'],dtype=float)>=DEFAULT_SCORE_THRESHOLD
+    rois=hand_rois(row['predicted_points134'],valid,bounds,minimum=4)
+    face=roi_box(row['generated_face_box'],bounds)
+    if face is not None:
+        rois['0:face']=face
+    return {key:box for key,box in rois.items() if key in target.region_plan['target_rois']}
 
 
 def audit_rewards(root,pairs,folder,evaluator):
@@ -202,7 +240,7 @@ def train(args, resources):
     from src.pose_control.qwen21_full.native_rl.objective import advantages
     from src.pose_control.qwen21_full.native_rl.rewards import reward_weights
     from src.pose_control.qwen21_full.region_rewards import HAND_REWARD
-    from src.pose_control.qwen21_full.native_rl.spatial_reward import spatial_arguments, spatial_target, with_spatial_weight
+    from src.pose_control.qwen21_full.native_rl.spatial_reward import spatial_arguments, with_spatial_weight
     from src.pose_control.qwen21_full.native_rl.spatial_worker import SpatialWorker
     from src.pose_control.qwen21_full.native_rl.validation import regression_limits, regressions
     from src.pose_control.qwen21_full.native_rl.runner import (FrozenReference, NativeRollout, RunCounters,
@@ -380,13 +418,14 @@ def train(args, resources):
             break
         route_name,source,index=ctx['sampler'].draw();route={r.name:r for r in config.stage.routes}[route_name]
         sample,batch,pair=backend.pair(source,index);pair_id=sample['pair_metadata']['pair_id'];attempts+=1
-        targets=evaluator.prepare(train_by_id[pair_id],sample=sample);eligible=targets['eligible']
+        training_pair=train_by_id[pair_id]
+        targets=evaluator.prepare(training_pair,sample=sample);eligible=targets['eligible']
         if spatial is not None:
             condition_ref, condition=backend.data.conditions[source,index]
             if condition_ref['sha256'] != pair['condition_sha256']:
                 raise ValueError('SpatialReward condition differs from rollout condition')
-            visual_target=spatial_target(condition, spatial.references)
-            eligible={**eligible, 'spatial':True}
+            visual_target=regional_spatial_target(condition,training_pair,targets,spatial.references)
+            eligible={**eligible, 'spatial':bool(visual_target.region_plan['target_rois'])}
         folder=args.root/f'output/grpo/rollouts/update_{completed:04d}_attempt_{attempts:04d}_{run_id}'
         replays=[];images=[];sde_index=rollout_sde_step(algorithm['sde_indices'], counters.rollout_batches)
         options,base=route_options(route,sample['native_scene_kind'])
@@ -404,7 +443,9 @@ def train(args, resources):
         if [r['sha256'] for r in measured['records']]!=[r['sha256'] for r in images]:
             raise ValueError('Reward output differs from rollout candidate order')
         if spatial is not None:
-            score_spatial_group(spatial, visual_target, measured['records'], folder)
+            for row in measured['records']:
+                row['spatial_rois']=regional_spatial_rois(visual_target,row)
+            score_spatial_group(spatial, visual_target, measured['records'], folder, condition=condition_ref)
         components=score_columns(measured['records'],eligible)
         diagnostics={}
         advantage, reward_stats=advantages([components],algorithm['reward_weights'],mode=algorithm['advantage'],
