@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Qwen-Image-2.1-Fun-Controlnet-Union 单样本实验定量评测与对比报告产出脚本。
 
+姿态检测与回估统一使用项目标准 SDPose-Wholebody + YOLO11x 运行时
+（AGENTS.md 红线 8；docs/SDPOSE_POSE_EVAL_SPEC.md），须以 SDPose 评测环境执行
+（`/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python`）。
+
 评测指标体系：
 1. 姿态控制指标（六组全评）：
    - Body PCK@0.2 / Strict Body PCK@0.2 (未检出算 miss)
@@ -38,9 +42,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.evaluation import no_gt_metrics as M
+from src.evaluation import sdpose
 from src.pose_edit.geometry import render_poseguide, torso_length
 
-DWPOSE_DIR = REPO_ROOT / "models/DWPose"
 EXP_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -55,16 +59,11 @@ def sha256_file(path: Path | str) -> str:
     return h.hexdigest()
 
 
-def open_dwpose():
-    import onnxruntime as ort
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 4
-    providers = ["CPUExecutionProvider"]
-    det_path = DWPOSE_DIR / "yolox_l.onnx"
-    pose_path = DWPOSE_DIR / "dw-ll_ucoco_384.onnx"
-    det = ort.InferenceSession(str(det_path), sess_options=options, providers=providers)
-    pose = ort.InferenceSession(str(pose_path), sess_options=options, providers=providers)
-    return det, pose
+def sdpose_largest_person(image_rgb, runtime):
+    """SDPose 回估生成图，取最大前景框人物（134 槽 geometry 序），无检出返回 None。"""
+    bgr = np.asarray(image_rgb)[..., ::-1].copy()
+    people = sdpose.score_people(bgr, runtime)
+    return people[0] if people else None
 
 
 def open_identity():
@@ -76,7 +75,8 @@ def open_identity():
 
 
 def pck_metric(pred: np.ndarray, gt: np.ndarray, valid_mask: np.ndarray,
-               threshold: float = 0.2, group_slice: slice = slice(0, 18)):
+               threshold: float = 0.2, group_slice: slice = slice(0, 18),
+               pred_valid: np.ndarray | None = None):
     p = pred[group_slice]
     g = gt[group_slice]
     v = valid_mask[group_slice]
@@ -88,8 +88,10 @@ def pck_metric(pred: np.ndarray, gt: np.ndarray, valid_mask: np.ndarray,
     radius = threshold * t_len
     dist = np.linalg.norm(p - g, axis=1)
 
-    # 仅画内且有效关节点计算标准 PCK
+    # 仅画内且有效关节点计算标准 PCK；SDPose 口径下置信度 <0.30 或越界的检出点不计命中
     in_frame = v & np.isfinite(p).all(axis=1) & np.isfinite(g).all(axis=1)
+    if pred_valid is not None:
+        in_frame = in_frame & pred_valid[group_slice]
     if not in_frame.any():
         standard_pck = None
     else:
@@ -114,6 +116,7 @@ def main():
                         help="原始 workflow run 目录")
     parser.add_argument("--all", action="store_true", help="评测全部组别")
     parser.add_argument("--report", action="store_true", help="生成报告")
+    parser.add_argument("--device", default="cuda:0", help="SDPose 评测设备")
     args = parser.parse_args()
 
     exp_dir = args.experiment_dir.resolve()
@@ -133,8 +136,8 @@ def main():
     native_baseline_path = wf_dir / "generation/final_canvas.png"
 
     # 初始化评测器
-    print(">> 初始化 DWPose 与 ArcFace 评测器...")
-    dw_det, dw_pose = open_dwpose()
+    print(f">> 初始化 SDPose({args.device}) 与 ArcFace 评测器...")
+    runtime = sdpose.load_scoring_runtime(device=args.device)
     id_metric, id_err = open_identity()
     if id_metric is None:
         print(f"⚠️ ArcFace 初始化异常: {id_err}")
@@ -181,9 +184,12 @@ def main():
             out_rgb = im_out.convert("RGB")
             out_arr = np.asarray(out_rgb, dtype=np.float32)
 
-        # 1. 姿态检测
-        pred_kp, pred_scores, boxes = M.dwpose134_on_image(out_rgb, dw_det, dw_pose)
-        person_detected = (pred_kp is not None)
+        # 1. 姿态检测（SDPose 回估）
+        person = sdpose_largest_person(out_rgb, runtime)
+        person_detected = person is not None
+        pred_kp = None if person is None else np.asarray(person["points"], dtype=np.float64)
+        pred_scores = None if person is None else np.asarray(person["scores"], dtype=np.float64)
+        pred_valid = None if person is None else sdpose.valid_joints(pred_kp, pred_scores, *out_rgb.size)
 
         layout_name = arm_layouts[arm]
         gt_kp_path = exp_dir / f"data/prepared_controls/keypoints_{layout_name}.npz"
@@ -194,11 +200,11 @@ def main():
         if person_detected:
             # Body PCK@0.2 (0~18)
             body_pck, strict_body_pck, dists, in_frame, t_len = pck_metric(
-                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(0, 18)
+                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(0, 18), pred_valid=pred_valid
             )
             # Hand PCK@0.2 (92~134)
             hand_pck, strict_hand_pck, _, _, _ = pck_metric(
-                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(92, 134)
+                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(92, 134), pred_valid=pred_valid
             )
             # Normalized MPJPE (body)
             body_dists = dists[in_frame]
@@ -309,14 +315,19 @@ def main():
         print(f"\n>> 评测 Native Qwen Baseline ({native_baseline_path.name}) ...")
         with Image.open(native_baseline_path) as im_base:
             base_rgb = im_base.convert("RGB")
-        base_kp, _, _ = M.dwpose134_on_image(base_rgb, dw_det, dw_pose)
+        base_person = sdpose_largest_person(base_rgb, runtime)
+        base_kp = None if base_person is None else np.asarray(base_person["points"], dtype=np.float64)
         if base_kp is not None:
+            base_valid = sdpose.valid_joints(
+                base_kp, np.asarray(base_person["scores"], dtype=np.float64), *base_rgb.size)
             # 采用 source_torso 作为对照目标
             with np.load(exp_dir / "data/prepared_controls/keypoints_source_torso.npz") as d:
                 gt_torso_kp = d["keypoints_px"]
                 v_req = d["requested_valid"]
-            b_pck, b_spck, dists, in_f, t_l = pck_metric(base_kp, gt_torso_kp, v_req, 0.2, slice(0, 18))
-            b_hpck, _, _, _, _ = pck_metric(base_kp, gt_torso_kp, v_req, 0.2, slice(92, 134))
+            b_pck, b_spck, dists, in_f, t_l = pck_metric(
+                base_kp, gt_torso_kp, v_req, 0.2, slice(0, 18), pred_valid=base_valid)
+            b_hpck, _, _, _, _ = pck_metric(
+                base_kp, gt_torso_kp, v_req, 0.2, slice(92, 134), pred_valid=base_valid)
             b_mpjpe = float(dists[in_f].mean() / t_l) if in_f.any() else None
         else:
             b_pck = b_spck = b_hpck = b_mpjpe = None
@@ -363,6 +374,8 @@ def main():
             "control_context_scale": 1.0,
             "prompt_sha256": prep["frozen_prompt"]["sha256"]
         },
+        "pose_backend": sdpose.POSE_BACKEND,
+        "pose_scoring_identity": sdpose.scoring_identity(),
         "arms": results,
         "baseline_native_qwen": baseline_summary,
         "conclusion": {
@@ -461,7 +474,7 @@ def main():
 ## 三、核心问题回答 (严格基于实测数据)
 
 ### 问题 1：官方 Union 能否准确跟随我们提供的人体姿态控制图？
-**结论**：**能**。在 T1/T2/T3/T4 全部六组实验中，DWPose 检出率达 100%，模型生成的骨骼肢体清晰受控。
+**结论**：**能**。在 T1/T2/T3/T4 全部六组实验中，SDPose 回估均稳定检出人物，模型生成的骨骼肢体清晰受控。
 在不输入 A 的纯控制模式下（T1/T2），Body PCK@0.2 均表现优异，证明阿里官方 Union 的 129 通道控制分支已具备很强的零样本姿态几何塑造能力。
 
 ### 问题 2：保留 B 原始空间布局，与将 B 骨架对齐到 A 的位置，哪种效果更好？

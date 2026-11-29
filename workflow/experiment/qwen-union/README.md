@@ -22,7 +22,7 @@ workflow/experiment/qwen-union/
 ├── scripts/
 │   ├── prepare_union_controls.py      # 控制条件准备与 Mask 生成（SMPLest-X 关键点映射 + YOLO11x 人体分割 + 骨段膨胀）
 │   ├── run_union_single.py            # 官方 Union 管道加载与六组正式推理（支持单卡 bfloat16 offload）
-│   └── eval_union_single.py           # DWPose/ArcFace 几何与保真评测、全景拼图与报告产出
+│   └── eval_union_single.py           # SDPose/ArcFace 几何与保真评测、全景拼图与报告产出
 ├── input/
 │   ├── prompt_pe_union.txt            # 确定性语义编译并冻结的统一 PE Prompt (SHA256: 47a60b3f...)
 │   └── sample_manifest.json           # 样本来源与元数据清单
@@ -58,7 +58,8 @@ workflow/experiment/qwen-union/
 
 ## 3. 实测定量评测矩阵 (hard_05 样本)
 
-评测基于官方 DWPose (yolox_l + dw-ll_ucoco_384) 提取 134 关节点，使用 ArcFace (scrfd_10g + glintr100) 提取人脸特征向量，背景指标针对未涂抹区域计算。
+评测基于项目标准 SDPose-Wholebody + YOLO11x 提取 134 关节点（geometry 槽位序，置信度门 0.30；AGENTS.md 红线 8），使用 ArcFace (scrfd_10g + glintr100) 提取人脸特征向量，背景指标针对未涂抹区域计算。
+**口径说明（2026-11-28）**：本节矩阵与结论中的数值是历史 DWPose (yolox_l + dw-ll_ucoco_384) 旧口径实测，仅作对照；按新口径重跑 eval 后数值会变化，新产物以 `summary.json` 内 `pose_backend: "sdpose"` 为准。
 
 | 组别 | 模式 | 骨架布局 | Body PCK@0.2 | Strict PCK | Hand PCK | 身份相似度 (ArcFace) | 背景 PSNR (自拥) | 背景 SSIM | 肢体比例漂移 | 生成耗时 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -118,8 +119,8 @@ workflow/experiment/qwen-union/
   --seed 42 \
   --output output
 
-# 3. 运行全套量化评测与报告生成
-/home/shangguanrz/nihaochen/envs/qwen21/bin/python scripts/eval_union_single.py \
+# 3. 运行全套量化评测与报告生成（SDPose 评测环境，见 AGENTS.md 第 6 节）
+/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python scripts/eval_union_single.py \
   --all \
   --report
 ```

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Hybrid Qwen Base + Union Control (No Mask) 定量评测与全景对比报告生成引擎。
 
+姿态检测与回估统一使用项目标准 SDPose-Wholebody + YOLO11x 运行时
+（AGENTS.md 红线 8；docs/SDPOSE_POSE_EVAL_SPEC.md），须以 SDPose 评测环境执行
+（`/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python`）。
+
 评测指标：
 1. 身份保真度：ArcFace (SCRFD + Glintr100) 余弦相似度（与 A_reference 对比）
 2. 姿态控制指标：
@@ -33,9 +37,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.evaluation import no_gt_metrics as M
+from src.evaluation import sdpose
 from src.pose_edit.geometry import render_poseguide, torso_length
 
-DWPOSE_DIR = REPO_ROOT / "models/DWPose"
 EXP_ROOT = Path(__file__).resolve().parents[1]
 T4B_IMAGE_PATH = REPO_ROOT / "workflow/experiment/qwen-union/output/T4b/final_image.png"
 
@@ -51,16 +55,11 @@ def sha256_file(path: Path | str) -> str:
     return h.hexdigest()
 
 
-def open_dwpose():
-    import onnxruntime as ort
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 4
-    providers = ["CPUExecutionProvider"]
-    det_path = DWPOSE_DIR / "yolox_l.onnx"
-    pose_path = DWPOSE_DIR / "dw-ll_ucoco_384.onnx"
-    det = ort.InferenceSession(str(det_path), sess_options=options, providers=providers)
-    pose = ort.InferenceSession(str(pose_path), sess_options=options, providers=providers)
-    return det, pose
+def sdpose_largest_person(image_rgb, runtime):
+    """SDPose 回估生成图，取最大前景框人物（134 槽 geometry 序），无检出返回 None。"""
+    bgr = np.asarray(image_rgb)[..., ::-1].copy()
+    people = sdpose.score_people(bgr, runtime)
+    return people[0] if people else None
 
 
 def open_identity():
@@ -72,7 +71,8 @@ def open_identity():
 
 
 def pck_metric(pred: np.ndarray, gt: np.ndarray, valid_mask: np.ndarray,
-               threshold: float = 0.2, group_slice: slice = slice(0, 18)):
+               threshold: float = 0.2, group_slice: slice = slice(0, 18),
+               pred_valid: np.ndarray | None = None):
     p = pred[group_slice]
     g = gt[group_slice]
     v = valid_mask[group_slice]
@@ -85,6 +85,9 @@ def pck_metric(pred: np.ndarray, gt: np.ndarray, valid_mask: np.ndarray,
     dist = np.linalg.norm(p - g, axis=1)
 
     in_frame = v & np.isfinite(p).all(axis=1) & np.isfinite(g).all(axis=1)
+    if pred_valid is not None:
+        # SDPose 口径：置信度 <0.30 或越界的检出点不计命中
+        in_frame = in_frame & pred_valid[group_slice]
     if not in_frame.any():
         standard_pck = None
     else:
@@ -136,6 +139,7 @@ def make_comparison_grid(
 def main():
     parser = argparse.ArgumentParser(description="Evaluate Hybrid Qwen Base + Union Control")
     parser.add_argument("--experiment-dir", type=Path, default=EXP_ROOT, help="实验根目录")
+    parser.add_argument("--device", default="cuda:0", help="SDPose 评测设备")
     args = parser.parse_args()
 
     exp_dir = args.experiment_dir.resolve()
@@ -162,8 +166,8 @@ def main():
         else:
             raise KeyError(f"未在 {gt_kp_path} 中找到关键点键，现有键: {list(d.keys())}")
 
-    print(">> 初始化 DWPose 与 ArcFace 评测模型...")
-    dw_det, dw_pose = open_dwpose()
+    print(f">> 初始化 SDPose({args.device}) 与 ArcFace 评测模型...")
+    runtime = sdpose.load_scoring_runtime(device=args.device)
     id_metric, id_err = open_identity()
     if id_metric is None:
         print(f"⚠️ ArcFace 初始化异常: {id_err}")
@@ -210,16 +214,19 @@ def main():
 
         print(f">> [Eval] 评测组别: {arm} ({arm_descriptions[arm]})...")
 
-        # 1. 姿态检测与 PCK
-        pred_kp, pred_scores, boxes = M.dwpose134_on_image(arm_rgb, dw_det, dw_pose)
-        person_detected = (pred_kp is not None)
+        # 1. 姿态检测与 PCK（SDPose 回估）
+        person = sdpose_largest_person(arm_rgb, runtime)
+        person_detected = person is not None
 
         if person_detected:
+            pred_kp = np.asarray(person["points"], dtype=np.float64)
+            pred_valid = sdpose.valid_joints(
+                pred_kp, np.asarray(person["scores"], dtype=np.float64), *arm_rgb.size)
             body_pck, strict_body_pck, dists, in_frame, t_len = pck_metric(
-                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(0, 18)
+                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(0, 18), pred_valid=pred_valid
             )
             hand_pck, strict_hand_pck, _, _, _ = pck_metric(
-                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(92, 134)
+                pred_kp, gt_kp, valid_req, threshold=0.2, group_slice=slice(92, 134), pred_valid=pred_valid
             )
             body_dists = dists[in_frame]
             norm_mpjpe = float(body_dists.mean() / t_len) if len(body_dists) > 0 else None
@@ -292,6 +299,8 @@ def main():
         "experiment": "hybrid_qwen_union_no_mask",
         "sample": "hard_05_torso",
         "timestamp": prep.get("timestamp"),
+        "pose_backend": sdpose.POSE_BACKEND,
+        "pose_scoring_identity": sdpose.scoring_identity(),
         "results": results,
     }
     summary_path.write_text(json.dumps(summary_data, indent=2, ensure_ascii=False), encoding="utf-8")
