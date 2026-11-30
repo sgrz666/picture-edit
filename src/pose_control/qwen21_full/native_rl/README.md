@@ -19,7 +19,7 @@
 `--spatial-model` 启用独立的 SpatialReward-8B 进程。通用和区域 RL 使用 `face-hand`，只评估 SDPose / SCRFD 定位的脸和手。源脸按 Native 人物槽位绑定，独立双源分别取对应的 Source A 或 B。源图是原图时，先把框还原到原始像素再裁剪。候选框限制在有效画布内，裁剪保持候选的原始像素。背景继续由 Source A 专用奖励评价。 [SpatialReward 论文](https://proceedings.mlr.press/v306/long26a.html) [官方模型](https://huggingface.co/SpatialReward/SpatialReward-8B)
 
 - SC 比较对应源脸与候选脸，PQ 分别检查候选脸的五官结构和每只手的解剖。每个子分按 25 归一化，脸分等权融合 SC 和 PQ；当单分支不可评估时该分支计零并标记 `partial_unassessable`（双分支不可评估时标记 `unassessable`）。每个人的手分取 `0.5×均值 + 0.5×最低分`，再聚合逐人分数。独立的 `spatial_face` 与 `spatial_hand` 分别进入 GDPO，默认权重为 `0.10`、`0.15`，分别使用 SpatialReward 方差门。原融合分继续写到 VLM 明细用于诊断。严重区域缺陷将该区域的分数封顶为 `3/25`。
-- 资格在 rollout 前从目标确定。脸需要对应源脸，且可用 `--spatial-min-face-px`（默认 `0`，大规模舞蹈场景建议 `64 px`）过滤过小的远景糊脸避免 VLM 评分抖动（被过滤的小脸记入 `skipped_faces`，不影响 `glintr100`/AdaFace 身份奖励）；手需至少 8 个有效 SDPose 关节且手框对角线至少 `--spatial-min-hand-px`（默认 `24 px`，大规模建议 `36 px`），裁框锚定对应体腕并按 `min_aspect_ratio=0.75` 对称补足窄长手条避免截断腕部或出现过窄条带，被排除的小手计入 `skipped_hands`。候选手用至少 4 个有效关节定位，并记录跨人物手框重叠 IoU。可加 `--spatial-dual-scale-hand` 对每只手追加扩大至前臂的语境裁剪（`0.7×紧凑 + 0.3×前臂`，任一 `severe` 封顶 `0.12`），可加 `--spatial-interaction-crop` 对双人重叠/近手区新增 `0_1:interaction` 交互评价，可加 `--spatial-structure-audit` 以 65536 像素上限检查整图多肢体和错接（仅诊断）。
+- 资格在 rollout 前从目标确定。脸需要对应源脸，且可用 `--spatial-min-face-px`（默认 `0`，小红书双人全身舞蹈实测推荐 `48 px`，覆盖 `65.6%` 训练任务并过滤 `<48 px` 远景糊脸；半身近景可用 `64 px`）避免 VLM 评分抖动（被过滤的小脸记入 `skipped_faces`，不影响 `glintr100`/AdaFace 身份奖励）；手需至少 8 个有效 SDPose 关节且手框对角线至少 `--spatial-min-hand-px`（默认 `24 px`，大规模建议 `36 px`），裁框锚定对应体腕并按 `min_aspect_ratio=0.75` 对称补足窄长手条避免截断腕部或出现过窄条带，被排除的小手计入 `skipped_hands`。候选手用至少 4 个有效关节定位，并记录跨人物手框重叠 IoU。可加 `--spatial-dual-scale-hand` 对每只手追加扩大至前臂的语境裁剪（`0.7×紧凑 + 0.3×前臂`，任一 `severe` 封顶 `0.12`），可加 `--spatial-interaction-crop` 对双人重叠/近手区新增 `0_1:interaction` 交互评价，可加 `--spatial-structure-audit` 以 65536 像素上限检查整图多肢体和错接（仅诊断）。
 - 日志记录候选图 SHA、目标资格、原图／Canvas 裁剪框、SC/PQ 原始子分、严重程度、理由和模型返回的定位。模型定位以局部裁剪的 0～1000 坐标解释。单条 JSON 解析异常支持 `--spatial-parse-retries`（默认 `2`）次确定性单样本重试并计数；重试耗尽、错序、裁剪不符或应答缺失仍阻断该批更新。模型文件、Prompt、ROI 协议和环境都绑定到 run identity，旧训练按原快照续训。
 - 启用后的默认权重是 `0.25`，其他奖励同比缩放。通用 `hands42` profile 的单人基础比例为 `30:20:25:15`（Body / Hands / ID / Background），双人为 `20:15:20:15:8:7:5`（Body / Hands / ID / Binding / Layout / Contact / Background）。`--spatial-weight 0` 保留评分用于观察。Guarded-GDPO 默认取 `max(0.005, --std-floor)` 作为 SpatialReward 的临时门槛，可用 `--spatial-std-floor` 固定校准值。日志记录每项的 std、实际阈值以及 `effective_weights`（配置权重、适用率、激活率、有效权重均值与占比）。 [GDPO](https://arxiv.org/abs/2601.05242)
 - 通用入口的 ODE 门禁检查 Pose / ID、适用的 Hands 总分及局部手势分、双人检出率、最差人物分（`worst_person_pose/identity/hands`，默认容忍下降 `0.03`）、可选外观分（`appearance`），以及错误率上限（`id_swap_rate` / `identity_collapse_rate` / `person_count_error` 默认容忍上升 `0.02`，`spatial_severe_rate` / `structure_severe_rate` 默认容忍上升 `0.03`）。启用 SpatialReward 后还检查适用的 Background / Binding。评分进程默认 CPU、batch 2，可用 `--spatial-python`、`--spatial-device` 和 `--spatial-batch-size` 配置。
@@ -122,7 +122,7 @@ nohup env PYTHONNOUSERSITE=1 "$HOME/nihaochen/envs/qwen21/bin/python" -u \
   --sft-checkpoint /abs/path/to/committed_sft.pt --sft-sha256 <sha256> \
   --policy-gpu 2 --reward-gpu 0 --updates 100 --groups-per-update 2 --group-size 8 \
   --background-weight 0.14 --spatial-weight 0.25 \
-  --spatial-min-hand-px 36 --spatial-min-face-px 64 \
+  --spatial-min-hand-px 36 --spatial-min-face-px 48 \
   > /data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/<exp_name>/logs/launcher.log 2>&1 < /dev/null &
 
 # 随时查询状态（锁文件进程存活、当前段、最新 commit / replay / ODE 门禁）

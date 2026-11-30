@@ -373,6 +373,39 @@ def run_check_data(args, config_path: Path) -> None:
     print(json.dumps(summary, indent=2, ensure_ascii=False), flush=True)
 
 
+def _preflight_config(exp_root: Path, config_path: Path, *, max_train: int = 4, max_val: int = 2) -> Path:
+    """Build a small subset config for fast preflight parity/VRAM verification when dataset is large."""
+    cfg = json.loads(config_path.read_text(encoding='utf8'))
+    train_src = next((s for s in cfg['sources'] if s['role'] == 'train'), None)
+    if train_src is None or len(read_jsonl(Path(train_src['manifest']['path']))) <= max_train:
+        return config_path
+    pre_dir = exp_root / 'data/preflight'
+    pre_dir.mkdir(parents=True, exist_ok=True)
+    full_cache = json.loads(Path(cfg['cache_identity']['path']).read_text(encoding='utf8'))
+    sources, sub_entries, sub_bindings = [], {}, {}
+    limits = {'train': max_train, 'validation': max_val, 'test': 1}
+    for src in cfg['sources']:
+        role, src_id = src['role'], src['source_id']
+        rows = read_jsonl(Path(src['manifest']['path']))
+        raw_groups = json.loads(Path(src['groups']['path']).read_text(encoding='utf8'))
+        groups = {r['pair_id']: raw_groups.get(r['pair_id']) or r.get('video_id') or r['pair_id'] for r in rows}
+        picked, picked_groups = select_distinct_groups(rows, groups, limits.get(role, 2))
+        for r in picked:
+            key = f"{src_id}\0{r['pair_id']}"
+            sub_entries[key] = full_cache['entries'][key]
+            sub_bindings[key] = full_cache['condition_bindings'][key]
+        m_ref = write_jsonl(pre_dir / f'{src_id}.jsonl', picked)
+        g_ref = write_json(pre_dir / f'{src_id}-groups.json', picked_groups)
+        sources.append({**src, 'manifest': m_ref, 'groups': g_ref})
+    cache_ref = write_json(pre_dir / 'cache-index.json', {
+        **full_cache, 'condition_bindings': sub_bindings, 'entries': sub_entries,
+    })
+    pre_cfg = {**cfg, 'sources': sources, 'cache_identity': cache_ref}
+    pre_cfg_path = pre_dir / 'config-preflight.json'
+    write_json(pre_cfg_path, pre_cfg)
+    return pre_cfg_path
+
+
 def run_preflight(args, config_path: Path) -> None:
     exp_root = args.exp_root.resolve()
     preflight_dir = exp_root / 'output/preflight'
@@ -385,9 +418,10 @@ def run_preflight(args, config_path: Path) -> None:
     log_path = exp_root / 'logs/preflight.log'
     log_path.parent.mkdir(parents=True, exist_ok=True)
     env, reward_device = child_env(args.code_root, args.policy_gpu, args.reward_gpu)
+    pre_cfg_path = _preflight_config(exp_root, config_path)
     # Lightweight 1-group, 2-candidate preflight matching full training configuration
     pre_args = argparse.Namespace(**{**vars(args), 'groups_per_update': 1, 'group_size': 2, 'val_limit': 1, 'updates': 1})
-    cmd = build_rl_args(pre_args, config_path, reward_device, action='preflight', output_dir=preflight_dir)
+    cmd = build_rl_args(pre_args, pre_cfg_path, reward_device, action='preflight', output_dir=preflight_dir)
     update_state(exp_root, phase='preflight_running')
     with log_path.open('ab') as log_f:
         proc = subprocess.run(cmd, cwd=args.code_root, env=env, stdout=log_f, stderr=subprocess.STDOUT)
@@ -713,7 +747,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--spatial-batch-size', type=int, default=4)
     p.add_argument('--spatial-weight', type=float, default=.25)
     p.add_argument('--spatial-min-hand-px', type=float, default=36.)
-    p.add_argument('--spatial-min-face-px', type=float, default=64.)
+    p.add_argument('--spatial-min-face-px', type=float, default=48.)
     p.add_argument('--spatial-parse-retries', type=int, default=2)
     p.add_argument('--spatial-dual-scale-hand', action='store_true')
     p.add_argument('--spatial-structure-audit', action='store_true')

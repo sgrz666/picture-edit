@@ -60,7 +60,7 @@ def test_select_distinct_groups_and_build_rl_args(tmp_path):
     assert pairs['--background-weight'] == '0.14'
     assert pairs['--spatial-weight'] == '0.25'
     assert pairs['--spatial-min-hand-px'] == '36.0'
-    assert pairs['--spatial-min-face-px'] == '64.0'
+    assert pairs['--spatial-min-face-px'] == '48.0'
     assert pairs['--sampling-mode'] == 'stratified'
     assert pairs['--max-replay-kl'] == '0.05'
     assert pairs['--pose-device'] == 'cuda:1'
@@ -138,3 +138,10 @@ def test_run_prepare_verifies_commit_and_custom_test_manifest(tmp_path):
     ])
     with pytest.raises(ValueError, match='differs from pinned'):
         mod.run_prepare(bad_args)
+
+    # Fast preflight subset slicing keeps full config intact and shrinks large datasets
+    pre_cfg = mod._preflight_config(exp_root, cfg_path, max_train=2, max_val=1)
+    assert pre_cfg != cfg_path and pre_cfg.is_file()
+    pre_data = json.loads(pre_cfg.read_text(encoding='utf8'))
+    train_src = next(s for s in pre_data['sources'] if s['role'] == 'train')
+    assert len(mod.read_jsonl(Path(train_src['manifest']['path']))) == 2
