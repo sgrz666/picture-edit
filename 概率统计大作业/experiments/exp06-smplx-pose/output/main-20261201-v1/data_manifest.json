@@ -1,0 +1,3552 @@
+{
+  "dataset_root": "/data/shangguanrz/pic-edit-datasets-test/TikTokDataset",
+  "split_manifest": {
+    "path": "TikTok_v3/manifests/usable_frame_pool_split.jsonl",
+    "frames": 6909,
+    "sha256": "b968c7c37aa80f5bb4905f4f586449da6dc7bb70959399181d402a55682740fa"
+  },
+  "frame_order": "Original split-manifest order within each split",
+  "fingerprint_scope": "Per-sequence selected raw body_pose rows before exclusions, in split-manifest order as little-endian float64 C-order bytes",
+  "representation": {
+    "tensor": "body_pose",
+    "source": "SMPLest-X fits of SMPL-X",
+    "joints": 21,
+    "dimension": 63,
+    "rotation": "Principal axis-angle rotation vectors in radians",
+    "reparameterization_coordinate_tolerance": 1e-12
+  },
+  "validation": {
+    "unique_sequence_stem_pairs": true,
+    "disjoint_sequences": true,
+    "disjoint_source_video_groups": true
+  },
+  "exact_pose_duplicates": {
+    "rule": "Exclude every copy of a pose key seen in several splits, before or after principal conversion. Compare float64 rows exactly with signed zero normalized. Retain within-split repeats.",
+    "raw_cross_split_keys": 0,
+    "principal_cross_split_keys": 0,
+    "total_cross_split_rows_rejected": 0
+  },
+  "splits": {
+    "train": {
+      "manifest_frames": 5524,
+      "manifest_sequences": 229,
+      "manifest_groups": 20,
+      "nonfinite_rows_rejected": 0,
+      "reparameterized_rows": 0,
+      "reparameterized_joints": 0,
+      "cross_split_exact_rows_rejected": 0,
+      "within_split_exact_duplicate_rows": 0,
+      "frames": 5524,
+      "sequences": 229,
+      "groups": 20,
+      "frames_per_group": {
+        "seq_00001_00009": 101,
+        "seq_00029_00049": 591,
+        "seq_00050_00057": 488,
+        "seq_00058_00077": 299,
+        "seq_00078_00088": 280,
+        "seq_00089_00116": 380,
+        "seq_00117_00124": 265,
+        "seq_00140_00147": 64,
+        "seq_00148_00156": 131,
+        "seq_00157_00166": 245,
+        "seq_00167_00188": 548,
+        "seq_00189_00197": 293,
+        "seq_00198_00203": 188,
+        "seq_00204_00230": 349,
+        "seq_00245_00248": 77,
+        "seq_00249_00262": 222,
+        "seq_00263_00273": 226,
+        "seq_00274_00281": 163,
+        "seq_00308_00328": 282,
+        "seq_00329_00340": 332
+      },
+      "shape": [
+        5524,
+        63
+      ]
+    },
+    "val": {
+      "manifest_frames": 682,
+      "manifest_sequences": 28,
+      "manifest_groups": 3,
+      "nonfinite_rows_rejected": 0,
+      "reparameterized_rows": 0,
+      "reparameterized_joints": 0,
+      "cross_split_exact_rows_rejected": 0,
+      "within_split_exact_duplicate_rows": 0,
+      "frames": 682,
+      "sequences": 28,
+      "groups": 3,
+      "frames_per_group": {
+        "seq_00125_00139": 267,
+        "seq_00231_00240": 255,
+        "seq_00282_00288": 160
+      },
+      "shape": [
+        682,
+        63
+      ]
+    },
+    "test": {
+      "manifest_frames": 703,
+      "manifest_sequences": 29,
+      "manifest_groups": 3,
+      "nonfinite_rows_rejected": 0,
+      "reparameterized_rows": 0,
+      "reparameterized_joints": 0,
+      "cross_split_exact_rows_rejected": 0,
+      "within_split_exact_duplicate_rows": 0,
+      "frames": 703,
+      "sequences": 29,
+      "groups": 3,
+      "frames_per_group": {
+        "seq_00010_00028": 123,
+        "seq_00241_00244": 56,
+        "seq_00289_00307": 524
+      },
+      "shape": [
+        703,
+        63
+      ]
+    }
+  },
+  "sources": {
+    "00001": {
+      "frame_map": "TikTok_3d_assets_native/00001/smplestx/frame_map.json",
+      "frame_map_sha256": "38bf0c7f80dcac13ef761ef1d2a280922b61f053714bec551133e82c09b30056",
+      "params": "TikTok_3d_assets_native/00001/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        127,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "7c655bd0d4a0b85cc165f8d2bdeece18dd3c40a3a43f4e580691e199e7c3acb6"
+    },
+    "00002": {
+      "frame_map": "TikTok_3d_assets_native/00002/smplestx/frame_map.json",
+      "frame_map_sha256": "f15659d4fb969cdee6c9fede4197cc088ee4b9b3b7e61d1be8cb07b015aba06f",
+      "params": "TikTok_3d_assets_native/00002/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        223,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "a5c1e561c17461fb75676c6f5eb2ba4a180dd4d82a5bf1d1f648c0ba20355b4b"
+    },
+    "00006": {
+      "frame_map": "TikTok_3d_assets_native/00006/smplestx/frame_map.json",
+      "frame_map_sha256": "6a212dee499e3e68b9bfb63e08779a3317309584d56b9aa7aba55edea8d4d6bb",
+      "params": "TikTok_3d_assets_native/00006/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        402,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "bc02e9d013246a1e551b13a719039eac0bbb343866cbb4232b4761e1985442ec"
+    },
+    "00008": {
+      "frame_map": "TikTok_3d_assets_native/00008/smplestx/frame_map.json",
+      "frame_map_sha256": "888b69017198a8362e827519c317213bddc8f12ca13420f27746a90d8709d110",
+      "params": "TikTok_3d_assets_native/00008/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        235,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "6da112c0161b30a48e93b37b5590f7bbfb66aff896881101ee79d4b128aa443d"
+    },
+    "00009": {
+      "frame_map": "TikTok_3d_assets_native/00009/smplestx/frame_map.json",
+      "frame_map_sha256": "73cd100adec65386d24714136e844c0716151318020d21355e52b088c9a632bb",
+      "params": "TikTok_3d_assets_native/00009/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        116,
+        63
+      ],
+      "selected_rows": 9,
+      "selected_rows_sha256": "76ef651ff02ba7db9d80fa7de98129e0ed899622404b27bf42d36b137260aeb3"
+    },
+    "00012": {
+      "frame_map": "TikTok_3d_assets_native/00012/smplestx/frame_map.json",
+      "frame_map_sha256": "772eac202ac1097813f6cf83360172c025a530bd4dc2c84efade19aaceac2bef",
+      "params": "TikTok_3d_assets_native/00012/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        411,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "a304c072d3c9efbaf166b3fbd0603ca0a2cb8e95d7ccf3051a006a5163b80193"
+    },
+    "00014": {
+      "frame_map": "TikTok_3d_assets_native/00014/smplestx/frame_map.json",
+      "frame_map_sha256": "1b617c1e51d23e96597e96c3302cbd173e39e06bd39960616dd77407ab0dd140",
+      "params": "TikTok_3d_assets_native/00014/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        73,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "613ad26d8faefc045279227134f8365caf3413bae56f5636ed3305f2f4100f89"
+    },
+    "00015": {
+      "frame_map": "TikTok_3d_assets_native/00015/smplestx/frame_map.json",
+      "frame_map_sha256": "727e64ddea834d274216cd013fbf08e2934d890ae5ccaedcc89c2416798f7124",
+      "params": "TikTok_3d_assets_native/00015/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        61,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "c83074492478bdc151329b73ca0d70f6f6791ba29f04135b117ad99131e49b2b"
+    },
+    "00016": {
+      "frame_map": "TikTok_3d_assets_native/00016/smplestx/frame_map.json",
+      "frame_map_sha256": "6b7c7dbbc0b8cc5631e91a23496cd6942a3ad49ea96b251e4f1d82a140b63141",
+      "params": "TikTok_3d_assets_native/00016/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        54,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "2f1ecad7909aa468090f48cd68dfa23591c75e1af0f6c141cc2d850bce5defe9"
+    },
+    "00017": {
+      "frame_map": "TikTok_3d_assets_native/00017/smplestx/frame_map.json",
+      "frame_map_sha256": "eba274f47c4e798964be58a438fed46951d7b206e3a40c2e2e6744b39770b92d",
+      "params": "TikTok_3d_assets_native/00017/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        54,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "9ae4d12f31ad61ef203e5453f4935c32aa4516a32a07fd201509a03aa9539f90"
+    },
+    "00018": {
+      "frame_map": "TikTok_3d_assets_native/00018/smplestx/frame_map.json",
+      "frame_map_sha256": "dcce78ef684337b726256081965c358d8efb23ebc1ce457a721e843e7f81f8f3",
+      "params": "TikTok_3d_assets_native/00018/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        74,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "b7cfcfab6a3e268353779c4252b595b3f99ddb36a5221e7a63f95d12d171b88b"
+    },
+    "00020": {
+      "frame_map": "TikTok_3d_assets_native/00020/smplestx/frame_map.json",
+      "frame_map_sha256": "217098b53e4f562ba509bc7d5ab46e9bd2113524347b0c60c79c7615c2a68c6f",
+      "params": "TikTok_3d_assets_native/00020/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "bf7df61dee393943149dbdcddb293b958bdbb1e2939f4e79324913a6c45eee9e"
+    },
+    "00021": {
+      "frame_map": "TikTok_3d_assets_native/00021/smplestx/frame_map.json",
+      "frame_map_sha256": "25c7d4c3f6fa1dccefb74dc0e7224a73f00b83e64a5387397ab9c148feb11919",
+      "params": "TikTok_3d_assets_native/00021/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        154,
+        63
+      ],
+      "selected_rows": 15,
+      "selected_rows_sha256": "9263f4bdcce84f34930b951339b5da1bb73642b18fb59f92969b9c6277d0527d"
+    },
+    "00023": {
+      "frame_map": "TikTok_3d_assets_native/00023/smplestx/frame_map.json",
+      "frame_map_sha256": "9eb576375f992f7e13a385d846614dee0e8b8cc15fba0e463be77a4ae34041a5",
+      "params": "TikTok_3d_assets_native/00023/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        97,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "d54d09a08de06a5baece2ebc2ffb5391ce53f8290cdc1a0fb05cb8b67b014132"
+    },
+    "00024": {
+      "frame_map": "TikTok_3d_assets_native/00024/smplestx/frame_map.json",
+      "frame_map_sha256": "eb8c1c7fb240a1a9bd5aaa6aa7fc61139f96cdea7997a13257ee7aa9a34d327f",
+      "params": "TikTok_3d_assets_native/00024/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "e57c58ed9402b5ab57530f5ae652f76e59fbc0c1126a43d575f472e8c332ed7d"
+    },
+    "00027": {
+      "frame_map": "TikTok_3d_assets_native/00027/smplestx/frame_map.json",
+      "frame_map_sha256": "8882b9bf561de37552bd4eb2aa2fad7d2566566a0676e41f2563c40206777092",
+      "params": "TikTok_3d_assets_native/00027/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        55,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "7d514534151e9de4919f32b664374c85a380220e57ab0b11f604122aeb5ddea1"
+    },
+    "00028": {
+      "frame_map": "TikTok_3d_assets_native/00028/smplestx/frame_map.json",
+      "frame_map_sha256": "d26807695a54e3a779f0c33c3ff7384c5db5a2778a62495da02ab2032eaca061",
+      "params": "TikTok_3d_assets_native/00028/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        192,
+        63
+      ],
+      "selected_rows": 18,
+      "selected_rows_sha256": "c8d7f359d3bbf4e5226b3ecef65a1521d6ad360b07ff066f6e933bc04ccfc8ee"
+    },
+    "00030": {
+      "frame_map": "TikTok_3d_assets_native/00030/smplestx/frame_map.json",
+      "frame_map_sha256": "fd90152cf891021e30400818ffc4df054f10e8abe28fdbc1939988b3e34d69f3",
+      "params": "TikTok_3d_assets_native/00030/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        258,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "99ffc064f8ca0a2e8e84998bd7396ef0bb085d156ac0d24009f485c6cff8ded8"
+    },
+    "00031": {
+      "frame_map": "TikTok_3d_assets_native/00031/smplestx/frame_map.json",
+      "frame_map_sha256": "5a141487a38dab9830347cd8495b56bc734ad7e2b99ea193e7f77435e2e45b18",
+      "params": "TikTok_3d_assets_native/00031/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 44,
+      "selected_rows_sha256": "bfeec510a21a84742eb4c32a8665478dbe4ae79754621524047078b8cfe759cd"
+    },
+    "00032": {
+      "frame_map": "TikTok_3d_assets_native/00032/smplestx/frame_map.json",
+      "frame_map_sha256": "a3059cb92eb44e66ce5beb7ee61e0211c392d8162200f05d71aa1599bd4ee64c",
+      "params": "TikTok_3d_assets_native/00032/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        509,
+        63
+      ],
+      "selected_rows": 48,
+      "selected_rows_sha256": "4e7415687a34b1f4c88e4383958ac7b2a7d40887bb5a8b3de41086130776d726"
+    },
+    "00033": {
+      "frame_map": "TikTok_3d_assets_native/00033/smplestx/frame_map.json",
+      "frame_map_sha256": "3c7584d15813959dc349ad94b0dc493ed91220283f5ec49608f0812acaaba55c",
+      "params": "TikTok_3d_assets_native/00033/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "1495db0510936f66895c68eb076a7c9afff9a9324299a140a8c54e295ff64f58"
+    },
+    "00034": {
+      "frame_map": "TikTok_3d_assets_native/00034/smplestx/frame_map.json",
+      "frame_map_sha256": "7073b3fb8cfd3e53e9d803c479589bdc7d75f1d4b5f69c0068a4e966347966e1",
+      "params": "TikTok_3d_assets_native/00034/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 42,
+      "selected_rows_sha256": "7a7b53b06dffdba3faf7ce294745560e036eb44f52a5ea6239a5b15249420e8f"
+    },
+    "00036": {
+      "frame_map": "TikTok_3d_assets_native/00036/smplestx/frame_map.json",
+      "frame_map_sha256": "8f60d77bf1e456fe6ae8507980589cac11d1b5ab5f7a7275a898da5061252964",
+      "params": "TikTok_3d_assets_native/00036/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 44,
+      "selected_rows_sha256": "5b49dbdf0608fdeab2a5a66e595bc4f890be47fd35b6b3af9bf5a0c65cd4752e"
+    },
+    "00038": {
+      "frame_map": "TikTok_3d_assets_native/00038/smplestx/frame_map.json",
+      "frame_map_sha256": "53bd826c14063ade81244c9547cdfb1ee586cf48aea6685b8926cfa8e28d61a8",
+      "params": "TikTok_3d_assets_native/00038/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        501,
+        63
+      ],
+      "selected_rows": 42,
+      "selected_rows_sha256": "fbb182999cc121dd4e2d29e4f8bcd98d615c3630f4b824e21439d8db865f73a7"
+    },
+    "00040": {
+      "frame_map": "TikTok_3d_assets_native/00040/smplestx/frame_map.json",
+      "frame_map_sha256": "3a1084feaf30a07077cb0a5f0d4499823e2a8d634630abfe62dd958bf46e58c4",
+      "params": "TikTok_3d_assets_native/00040/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 45,
+      "selected_rows_sha256": "e22d664fcbf386e311b57ef33bfac331d7cd01f52753f62e5aa9c838444f7bc5"
+    },
+    "00041": {
+      "frame_map": "TikTok_3d_assets_native/00041/smplestx/frame_map.json",
+      "frame_map_sha256": "b260815a18453148f564ea4a9249075c8d65c5e19ac887394f9be8bd9a49b007",
+      "params": "TikTok_3d_assets_native/00041/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        249,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "0c2e3108bde27d2934fcdac3cdf8f490c45ca38852ce1617e28e10796996c25b"
+    },
+    "00043": {
+      "frame_map": "TikTok_3d_assets_native/00043/smplestx/frame_map.json",
+      "frame_map_sha256": "6319e6d410974293cd1a76048788664ed13b1340752faeda3e8e0297624be2b6",
+      "params": "TikTok_3d_assets_native/00043/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 41,
+      "selected_rows_sha256": "8fff9ab671230d0607b4db71665f13f571417927ac1b1b444c10785bb586cdc1"
+    },
+    "00044": {
+      "frame_map": "TikTok_3d_assets_native/00044/smplestx/frame_map.json",
+      "frame_map_sha256": "ce781286f95f772dcf72fd2e279dd681e997198be26c4d5777e05c376d6b22eb",
+      "params": "TikTok_3d_assets_native/00044/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 49,
+      "selected_rows_sha256": "43ae1e4cae5b69e482477ca9d963ba0255be14a56b80e516a6b7314568c08e62"
+    },
+    "00045": {
+      "frame_map": "TikTok_3d_assets_native/00045/smplestx/frame_map.json",
+      "frame_map_sha256": "66ef42db55354f10b4bb24f7cf3c573ec613fb99883021a5237564444230ae04",
+      "params": "TikTok_3d_assets_native/00045/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 41,
+      "selected_rows_sha256": "34b089f92954075241c4db55253132cfddd518a17aa76894e9ff2c8620bf19aa"
+    },
+    "00046": {
+      "frame_map": "TikTok_3d_assets_native/00046/smplestx/frame_map.json",
+      "frame_map_sha256": "75ab7a2da1ec062c56ce3fe232b9582ca47cb45f01001bf710a0787551b9a7d2",
+      "params": "TikTok_3d_assets_native/00046/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        509,
+        63
+      ],
+      "selected_rows": 45,
+      "selected_rows_sha256": "31d3b913e0118f4df54253c9cee2eeece275034d06b515f8a7f0cd5588a598f5"
+    },
+    "00047": {
+      "frame_map": "TikTok_3d_assets_native/00047/smplestx/frame_map.json",
+      "frame_map_sha256": "290d4af867b930d622f28eb51f15d4fbdd679a62f0d1a11651d16b75d8cbda3e",
+      "params": "TikTok_3d_assets_native/00047/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        58,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "77826b945b649e6a7a65291849d1d6fb5001ceb2b350c0ae2f76fcd3223990d9"
+    },
+    "00049": {
+      "frame_map": "TikTok_3d_assets_native/00049/smplestx/frame_map.json",
+      "frame_map_sha256": "f820d8882b89ec536ab872309b8dd138c5b52136f7e67433235c12f73d85b53b",
+      "params": "TikTok_3d_assets_native/00049/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        508,
+        63
+      ],
+      "selected_rows": 50,
+      "selected_rows_sha256": "7291391d997ad3173d54345f58e75ade32a342638e2b7ecab2570337c00ac888"
+    },
+    "00050": {
+      "frame_map": "TikTok_3d_assets_native/00050/smplestx/frame_map.json",
+      "frame_map_sha256": "e4da9fdb6291dea9ab628b5b70dc695fba9774676b8a67fad1b8ae21af04a50a",
+      "params": "TikTok_3d_assets_native/00050/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        812,
+        63
+      ],
+      "selected_rows": 78,
+      "selected_rows_sha256": "91d06fb301ef4f656878fc9fe3b5b65824213b6805da074f1e91c56492c80fbe"
+    },
+    "00051": {
+      "frame_map": "TikTok_3d_assets_native/00051/smplestx/frame_map.json",
+      "frame_map_sha256": "776026ef3562d00360cc4ab668ae319da272fadc4b284fdf3cc0366cca8372cc",
+      "params": "TikTok_3d_assets_native/00051/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        492,
+        63
+      ],
+      "selected_rows": 45,
+      "selected_rows_sha256": "404b1191bbe89fbf97d30fa6134048cf6433879cf769f9f5ef52b86984a59ab3"
+    },
+    "00052": {
+      "frame_map": "TikTok_3d_assets_native/00052/smplestx/frame_map.json",
+      "frame_map_sha256": "dd05407d6a8c7c2feddcd0b9bbde0946dbe36ee33031d14f95874fbe57bde802",
+      "params": "TikTok_3d_assets_native/00052/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        267,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "bdd9255e5ad3326411dee58c37a2769347b03ffcabdd3ffff6ded470967dbe02"
+    },
+    "00053": {
+      "frame_map": "TikTok_3d_assets_native/00053/smplestx/frame_map.json",
+      "frame_map_sha256": "d1c39e50c8881a793db911c4a8da08375f35643c28c0cccf0dc54f79b2458759",
+      "params": "TikTok_3d_assets_native/00053/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        812,
+        63
+      ],
+      "selected_rows": 73,
+      "selected_rows_sha256": "7f101369f6b6598ce94094ce1017c30315154cb0015f6174cd2740ee7f7397e4"
+    },
+    "00054": {
+      "frame_map": "TikTok_3d_assets_native/00054/smplestx/frame_map.json",
+      "frame_map_sha256": "7a05c87fef491a80173a3bb1efe11e49d9be64aa862bfb23561ba9521bc622ba",
+      "params": "TikTok_3d_assets_native/00054/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        766,
+        63
+      ],
+      "selected_rows": 68,
+      "selected_rows_sha256": "af8aa8afd82f42f610aa46f79c3311d503c5ce653e90073d9d35bacf3ef1686c"
+    },
+    "00055": {
+      "frame_map": "TikTok_3d_assets_native/00055/smplestx/frame_map.json",
+      "frame_map_sha256": "e52d6f9637b21b6acd215d39ac2e040aba8f19c8764e77402a16a6e90d27a279",
+      "params": "TikTok_3d_assets_native/00055/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        815,
+        63
+      ],
+      "selected_rows": 65,
+      "selected_rows_sha256": "a37db83defa1ef14767ef4ee799c917550e854bfdff9ecbae27016b5c7c7ec28"
+    },
+    "00056": {
+      "frame_map": "TikTok_3d_assets_native/00056/smplestx/frame_map.json",
+      "frame_map_sha256": "335fc6f085ebafdadb8f4729091016e926e64d9c4e3d247d079e23298660571c",
+      "params": "TikTok_3d_assets_native/00056/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        793,
+        63
+      ],
+      "selected_rows": 72,
+      "selected_rows_sha256": "8c31db4140bc24ef77c6a1bf191472f599de79469313e358a95fb3fc4e5c52aa"
+    },
+    "00057": {
+      "frame_map": "TikTok_3d_assets_native/00057/smplestx/frame_map.json",
+      "frame_map_sha256": "64c3d399262f80ffa6af5dfd57481b05eccf02b97f0771828d9bdbebbcda6aa1",
+      "params": "TikTok_3d_assets_native/00057/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        798,
+        63
+      ],
+      "selected_rows": 65,
+      "selected_rows_sha256": "a63b088e0dcea5fc7e54fdbe5a7f287db9efd8088dad5d7f2ee606d863885988"
+    },
+    "00058": {
+      "frame_map": "TikTok_3d_assets_native/00058/smplestx/frame_map.json",
+      "frame_map_sha256": "626d02c0416c2238ca96713cda2a4cb2ee9ae675b2eddc41fdcc6d43ebb643a8",
+      "params": "TikTok_3d_assets_native/00058/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        162,
+        63
+      ],
+      "selected_rows": 18,
+      "selected_rows_sha256": "2a320e89064a00b955c1399e706daf07db7b9f66ef8f329fc5cd06cae4e5e8f8"
+    },
+    "00059": {
+      "frame_map": "TikTok_3d_assets_native/00059/smplestx/frame_map.json",
+      "frame_map_sha256": "60b22b2c1b3b931f9683c7830c4ed16bfe602366dde2f4ac379131762cec7806",
+      "params": "TikTok_3d_assets_native/00059/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        239,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "922a85a10264151643182d8cb3885e2b7768d868783cf813b84e0f82a8d92ec1"
+    },
+    "00060": {
+      "frame_map": "TikTok_3d_assets_native/00060/smplestx/frame_map.json",
+      "frame_map_sha256": "57ab879e4136d0e96caa06f1c669f88d9ec7529292b9d241d1e10f7cf5ab13d6",
+      "params": "TikTok_3d_assets_native/00060/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        216,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "e23a8e8aca55ac205765234aa97984abd629cf6794acc94d6835038823fc6b5f"
+    },
+    "00061": {
+      "frame_map": "TikTok_3d_assets_native/00061/smplestx/frame_map.json",
+      "frame_map_sha256": "0a46defce0432d577bb54ff50976ad30afbb42b0219e8e7b348f1fbbdf31e3c2",
+      "params": "TikTok_3d_assets_native/00061/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        79,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "c72f1e58034d82609ff14d3e9508cc22705b3a1ab52c8a86c8fc4868c04bd5d8"
+    },
+    "00062": {
+      "frame_map": "TikTok_3d_assets_native/00062/smplestx/frame_map.json",
+      "frame_map_sha256": "6ffa16a05ddff0c8f0fa6e07f8061e3bd3df26aef950dbeeacb7d0161780671c",
+      "params": "TikTok_3d_assets_native/00062/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        243,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "5b3dce551a81c3eb3d2a2171be9246113b82cb6f438a5aad663350afef887bb5"
+    },
+    "00064": {
+      "frame_map": "TikTok_3d_assets_native/00064/smplestx/frame_map.json",
+      "frame_map_sha256": "e2891a107691e8518f8b69c09b7bbd790eb6595c65ccd2dc0216939b1424cf53",
+      "params": "TikTok_3d_assets_native/00064/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        400,
+        63
+      ],
+      "selected_rows": 37,
+      "selected_rows_sha256": "cc90193ad176df6ad04957484351842a9888466546693e8b9817338ae6621883"
+    },
+    "00065": {
+      "frame_map": "TikTok_3d_assets_native/00065/smplestx/frame_map.json",
+      "frame_map_sha256": "d5d3ba4edf41b05c3aabec3d196b9f4210c9b6ae8c781e958f3e220b6c7acd12",
+      "params": "TikTok_3d_assets_native/00065/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        234,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "7f4a43d7be002bd114615ea6dc832dc6570c100e32209771f0ff4835c9b20940"
+    },
+    "00066": {
+      "frame_map": "TikTok_3d_assets_native/00066/smplestx/frame_map.json",
+      "frame_map_sha256": "e8b75bdf53f05cd80bd6a3138a0e81a5d50bde016d43a90c57984a37b8231525",
+      "params": "TikTok_3d_assets_native/00066/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "2bda64c4a7ec656ec90429dab801230e743345cf506317a8c8219a9fe6c02231"
+    },
+    "00067": {
+      "frame_map": "TikTok_3d_assets_native/00067/smplestx/frame_map.json",
+      "frame_map_sha256": "e393fa87ac0381b4d24325f0e3de55a9f96a77a885fceaa1b44f8ef5b60850b9",
+      "params": "TikTok_3d_assets_native/00067/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        90,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "73dfdec5db52f2385d3bff6986afd33be5b70364a2cb2933dea24d1283694463"
+    },
+    "00068": {
+      "frame_map": "TikTok_3d_assets_native/00068/smplestx/frame_map.json",
+      "frame_map_sha256": "fd718a01d47327ec6bb40d30f7a4a009252194bbd3231c03dc68dec1cfe2f6b9",
+      "params": "TikTok_3d_assets_native/00068/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        76,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "5678949d2ac7b6fada549b98b7e5359e6624efd13e35e5e356d75582aedef4ac"
+    },
+    "00069": {
+      "frame_map": "TikTok_3d_assets_native/00069/smplestx/frame_map.json",
+      "frame_map_sha256": "8ce7b89c6b655db8f58a478b7d178b4f7a39ed787561e1b227461c9225bd0396",
+      "params": "TikTok_3d_assets_native/00069/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        268,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "de45d8afbc0516f5a377c9e6a01c1aeb86ca4d5279d995232aea9de0c5d67523"
+    },
+    "00070": {
+      "frame_map": "TikTok_3d_assets_native/00070/smplestx/frame_map.json",
+      "frame_map_sha256": "8481215e99c2a4f62d20b1bf76b76d3938b637d4729230093903e6768a3bf34c",
+      "params": "TikTok_3d_assets_native/00070/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        129,
+        63
+      ],
+      "selected_rows": 13,
+      "selected_rows_sha256": "a4ca30cbe678afa12cf5bbf403f2e8de741805e560ef1392fb361dc8f6f6d67f"
+    },
+    "00071": {
+      "frame_map": "TikTok_3d_assets_native/00071/smplestx/frame_map.json",
+      "frame_map_sha256": "41078bb4a4e8d8b3285cf7afa2fd9a376c5b388edf6898a99a45cc4f0b9cc221",
+      "params": "TikTok_3d_assets_native/00071/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        167,
+        63
+      ],
+      "selected_rows": 15,
+      "selected_rows_sha256": "faf9b41b32ee4eb03e3504fecc00099bf363a4fa7bd66c4ee42ee099bcaf981d"
+    },
+    "00072": {
+      "frame_map": "TikTok_3d_assets_native/00072/smplestx/frame_map.json",
+      "frame_map_sha256": "25fe11884674ab7150787227866c2235532804c69fcb04aa33f3fc17200e5a88",
+      "params": "TikTok_3d_assets_native/00072/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        287,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "a80865eb7b59a7cdd3836e85fc68bc90c5873df58d0791aae306b1b1a592144d"
+    },
+    "00073": {
+      "frame_map": "TikTok_3d_assets_native/00073/smplestx/frame_map.json",
+      "frame_map_sha256": "cdaf2686fb35e7ce88e19c9d8ab499809ec9894568ed8f55d0ec1ad52fb32d85",
+      "params": "TikTok_3d_assets_native/00073/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        74,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "71be91cd0d1700dfe3597ea72f374c1ac871186acb834c17074336acee27ae3d"
+    },
+    "00074": {
+      "frame_map": "TikTok_3d_assets_native/00074/smplestx/frame_map.json",
+      "frame_map_sha256": "0bd42dd001aeba1c3151813517b9520084b6c81e1e0dd16dfee2671ac101ed9d",
+      "params": "TikTok_3d_assets_native/00074/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        304,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "5f30cfe019d8e95cc84be29edd9c453dd888f436e0e35c06a0be356489b45e03"
+    },
+    "00075": {
+      "frame_map": "TikTok_3d_assets_native/00075/smplestx/frame_map.json",
+      "frame_map_sha256": "526b1561f960d88efc9b7c60a96d5510b1ef3884c7bb7bd1b06ccd551c6133c7",
+      "params": "TikTok_3d_assets_native/00075/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        107,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "7972cf661fb5f461d2ecfa1b0700aec8383680916f4abb96294ebf82da8eb579"
+    },
+    "00076": {
+      "frame_map": "TikTok_3d_assets_native/00076/smplestx/frame_map.json",
+      "frame_map_sha256": "3bdf341c608ae00baaf1a606e0a00cb80b263066e08eb7096e2cdac08e0e59d6",
+      "params": "TikTok_3d_assets_native/00076/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        53,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "cc457be6d5bc1584725ead33b56013a37ccca5f3e84c570e8e469fd81887e8c2"
+    },
+    "00077": {
+      "frame_map": "TikTok_3d_assets_native/00077/smplestx/frame_map.json",
+      "frame_map_sha256": "4fe06b9d5a0ea33d19b9244379f79d51e27f777796efa0e962920b91a729f374",
+      "params": "TikTok_3d_assets_native/00077/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        57,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "c353f3d2f47a1631fcf989246ee7080a0d8b302e5d998d1958342bab30cb2d00"
+    },
+    "00078": {
+      "frame_map": "TikTok_3d_assets_native/00078/smplestx/frame_map.json",
+      "frame_map_sha256": "8b2f10af15f183391935af4554d290333fecdfa5f0727953a7a94be0515b3f50",
+      "params": "TikTok_3d_assets_native/00078/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        228,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "870113de670900b146b622ed1aca9d52b55ecd8f115fc324fb1929e21e74234f"
+    },
+    "00079": {
+      "frame_map": "TikTok_3d_assets_native/00079/smplestx/frame_map.json",
+      "frame_map_sha256": "69fee50ac814dee287156b17dcc2f32ef97164a16cb48bcbed6a4a31b830b09d",
+      "params": "TikTok_3d_assets_native/00079/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        323,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "19781cf5c54a9f63e3008bf2e72662a70b722e3a08ca19cfbe3ca2728b278dd8"
+    },
+    "00080": {
+      "frame_map": "TikTok_3d_assets_native/00080/smplestx/frame_map.json",
+      "frame_map_sha256": "631672971b608bb0b2a34da5c03236cf93e0a4981ec04e32378cf38168868e8e",
+      "params": "TikTok_3d_assets_native/00080/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        300,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "ecbf858b3106c6e9c874376679397ce72e3afe1c068f049ed5ab5cd28e9ad6d7"
+    },
+    "00081": {
+      "frame_map": "TikTok_3d_assets_native/00081/smplestx/frame_map.json",
+      "frame_map_sha256": "46a36da085cbf41b69cfcac068ce8e5e73e4eea6c75064dad2cb4a5d63d8e065",
+      "params": "TikTok_3d_assets_native/00081/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        367,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "babeb10979530e0f95403b5a9ad31888667757b123c46b953a1a3543d572f7c5"
+    },
+    "00082": {
+      "frame_map": "TikTok_3d_assets_native/00082/smplestx/frame_map.json",
+      "frame_map_sha256": "faa9cdf718b15d00eef1d964035f4922ca4351ba5497a2aeaf3889eba5b3216b",
+      "params": "TikTok_3d_assets_native/00082/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        374,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "66a9b208ec5853bbb83c98ab9d117afd934850c5ccaaad189954154dd003d4fc"
+    },
+    "00083": {
+      "frame_map": "TikTok_3d_assets_native/00083/smplestx/frame_map.json",
+      "frame_map_sha256": "a88a5ee61af893495c9d412a196a6cb4f3b9c65c8a0e978ae7906b5ab6c45671",
+      "params": "TikTok_3d_assets_native/00083/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        372,
+        63
+      ],
+      "selected_rows": 31,
+      "selected_rows_sha256": "48f4e84faad30ac0156463fbe80376b236ff32f14f777c782c23e3a560718c1e"
+    },
+    "00084": {
+      "frame_map": "TikTok_3d_assets_native/00084/smplestx/frame_map.json",
+      "frame_map_sha256": "ea933a88f3a0d3c28bc361dd175f0ece0799da7c7fe9692de18a0fa8caa8fa14",
+      "params": "TikTok_3d_assets_native/00084/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        293,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "4371d80621a936ebca85459cf7d5a1e32e1ffdf5e4e64e28908a57f7f8e46c0c"
+    },
+    "00085": {
+      "frame_map": "TikTok_3d_assets_native/00085/smplestx/frame_map.json",
+      "frame_map_sha256": "3c8154b2084c6a46adf048ba885008ae113ac86cda6dc06b0f551adf6307c7d8",
+      "params": "TikTok_3d_assets_native/00085/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        292,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "9c722d775827623fa7c97d51bf1c47bd396c7121fb2a2714ce30352ae22fdc57"
+    },
+    "00086": {
+      "frame_map": "TikTok_3d_assets_native/00086/smplestx/frame_map.json",
+      "frame_map_sha256": "600e87ccaa925dfece8223e928f1aacc9a90fed49d991fc57384ebca26be2de3",
+      "params": "TikTok_3d_assets_native/00086/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        109,
+        63
+      ],
+      "selected_rows": 12,
+      "selected_rows_sha256": "22f35d98256048e12ebe10380f67e48f880c83a12b3f55a2660b64c225c36e71"
+    },
+    "00087": {
+      "frame_map": "TikTok_3d_assets_native/00087/smplestx/frame_map.json",
+      "frame_map_sha256": "33247681c2e473a364eefcd68999cc3431525829eb592da85c0b9ed2688ecc57",
+      "params": "TikTok_3d_assets_native/00087/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        344,
+        63
+      ],
+      "selected_rows": 31,
+      "selected_rows_sha256": "433c7dd392ea7e6203a8765122a3a3b32ec8fa22253d168ed17df558edbc5c82"
+    },
+    "00089": {
+      "frame_map": "TikTok_3d_assets_native/00089/smplestx/frame_map.json",
+      "frame_map_sha256": "7c57df2aedb1b489b1e1fa08ce4daed3a0ef4ae62207be6c610906b682976605",
+      "params": "TikTok_3d_assets_native/00089/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "62f772c9ae40b9f560112110de0dc08c5d18d14035bed98df016b162dbda4385"
+    },
+    "00090": {
+      "frame_map": "TikTok_3d_assets_native/00090/smplestx/frame_map.json",
+      "frame_map_sha256": "0410d34b166f59d59b09a589ed072d2a38aecae29d194b3efd0327fdcae43c2d",
+      "params": "TikTok_3d_assets_native/00090/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        73,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "0dadb016d16a52481b29e9f6298c8f5406028a47b10bc8114f81e3e02346e02c"
+    },
+    "00091": {
+      "frame_map": "TikTok_3d_assets_native/00091/smplestx/frame_map.json",
+      "frame_map_sha256": "41bdccfff5bd2fb16d9bdc1e250de14bb9dcb9517ea2baba5a7c0112dd9a75a4",
+      "params": "TikTok_3d_assets_native/00091/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        62,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "55ec6b9593c3afc6e4d68f538b915731ea195151030391946e0972b139bcb2d6"
+    },
+    "00094": {
+      "frame_map": "TikTok_3d_assets_native/00094/smplestx/frame_map.json",
+      "frame_map_sha256": "e2847757765846d02f311817e592b6ad4f307adaa26695ee6f54fa2dd156b947",
+      "params": "TikTok_3d_assets_native/00094/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "c71e6a4920be87a4021e40e82ccf968aa6d002cfb2e35f9354fae01dd45caef2"
+    },
+    "00095": {
+      "frame_map": "TikTok_3d_assets_native/00095/smplestx/frame_map.json",
+      "frame_map_sha256": "1ad3005bb896dc938c8c9799214c14bf8436b19d176123e14520511b638bd595",
+      "params": "TikTok_3d_assets_native/00095/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        105,
+        63
+      ],
+      "selected_rows": 9,
+      "selected_rows_sha256": "4c00ed571472d12696f9a8832d7cf08c1065e393d3e3889bf83cc4a9c51eda43"
+    },
+    "00096": {
+      "frame_map": "TikTok_3d_assets_native/00096/smplestx/frame_map.json",
+      "frame_map_sha256": "51c61c9b6cbbbb9732013533d4a5442a548d642edd952b2108babc95144c5e81",
+      "params": "TikTok_3d_assets_native/00096/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        58,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "fbe82188e6bcc753cf943d24328bd9e0695babf8a51b358baf90047c39919153"
+    },
+    "00100": {
+      "frame_map": "TikTok_3d_assets_native/00100/smplestx/frame_map.json",
+      "frame_map_sha256": "aaf8b56cfb2d3b2d55aa9a7f8e860fa88859f6c7e89e078bcd6b8a05334dd183",
+      "params": "TikTok_3d_assets_native/00100/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        267,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "c24ea9d32f339ef9a2dee8deb5434466edf6a754a484de76813349b648a70dfd"
+    },
+    "00101": {
+      "frame_map": "TikTok_3d_assets_native/00101/smplestx/frame_map.json",
+      "frame_map_sha256": "9a5ec58c470f414e3f2d47a25585544ba9021b67ccbadd4564c110d4fe5cd32c",
+      "params": "TikTok_3d_assets_native/00101/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        59,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "8c5238564ee87259b03c0d90b704911000d76e1746b717821fa24f0a299fd0ad"
+    },
+    "00102": {
+      "frame_map": "TikTok_3d_assets_native/00102/smplestx/frame_map.json",
+      "frame_map_sha256": "a2ff792412476d101acd76ad91799b5a9a103808ba6f4e48675ba74209cd8925",
+      "params": "TikTok_3d_assets_native/00102/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        57,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "4467fc0c4fdbc0316837710b62087a4c97871e3130f29ae19088aa966a3dbe6e"
+    },
+    "00103": {
+      "frame_map": "TikTok_3d_assets_native/00103/smplestx/frame_map.json",
+      "frame_map_sha256": "03b5bc8b8ae20de1cbd3a787ca2ebb9a9673876fb6df91ca2a473b63cc4b4afc",
+      "params": "TikTok_3d_assets_native/00103/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        392,
+        63
+      ],
+      "selected_rows": 37,
+      "selected_rows_sha256": "36afa0d8a69ad69f6442464c574241722ac7056d799b095bfe91aeb75868cf7b"
+    },
+    "00104": {
+      "frame_map": "TikTok_3d_assets_native/00104/smplestx/frame_map.json",
+      "frame_map_sha256": "32d37da00192077fe83f975d8622f219f24eabbc4757a6918f5f5888cc87453a",
+      "params": "TikTok_3d_assets_native/00104/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        573,
+        63
+      ],
+      "selected_rows": 54,
+      "selected_rows_sha256": "5620e9e0d9428f107039bc1f90f41356b4db6f1d54f85b30e371a4761e988aee"
+    },
+    "00105": {
+      "frame_map": "TikTok_3d_assets_native/00105/smplestx/frame_map.json",
+      "frame_map_sha256": "f44fca5b37212b36a287fe71c56276a954ee53ac17d03bd48da874f2d2958ce5",
+      "params": "TikTok_3d_assets_native/00105/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        193,
+        63
+      ],
+      "selected_rows": 17,
+      "selected_rows_sha256": "f2678471bcbb43a598643802ce24d7ca23c20b8cf644c9b726f44d41845e2fba"
+    },
+    "00108": {
+      "frame_map": "TikTok_3d_assets_native/00108/smplestx/frame_map.json",
+      "frame_map_sha256": "3b46add270caf72504a5ad2abb41cd05b64a46280e33b90b6f1a4a5dc4425650",
+      "params": "TikTok_3d_assets_native/00108/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        572,
+        63
+      ],
+      "selected_rows": 50,
+      "selected_rows_sha256": "03681121b804967b7df3b53c31e1a79c31dc5e03d4a6bc2f91d50749565647d9"
+    },
+    "00110": {
+      "frame_map": "TikTok_3d_assets_native/00110/smplestx/frame_map.json",
+      "frame_map_sha256": "2dd9b2c2872a4dafb6273738da0d581fb9d9c1c528dffd72489c25907a7be1a8",
+      "params": "TikTok_3d_assets_native/00110/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        165,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "afe905658474e6e2fd996f8fba424acac9a0ffda5eb0eeb92cbc122973f675b4"
+    },
+    "00111": {
+      "frame_map": "TikTok_3d_assets_native/00111/smplestx/frame_map.json",
+      "frame_map_sha256": "419baef475ea9ff265924d0b8f6f7d7201b9a9d7e2a481540cd338f4c24728c2",
+      "params": "TikTok_3d_assets_native/00111/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        196,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "64432d1424a5c65af7675358f23c757230ee509164a6ab47ca97c3ba2404b034"
+    },
+    "00112": {
+      "frame_map": "TikTok_3d_assets_native/00112/smplestx/frame_map.json",
+      "frame_map_sha256": "c88a6f9ca2c62476b8a7e4da73f5dc2754a43ef2492d8566d38610bf08d0f766",
+      "params": "TikTok_3d_assets_native/00112/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        257,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "e72e86f7f5122a51170af6ad32c2bc5a13fad9d4227791c8ed8a8faac1f04307"
+    },
+    "00113": {
+      "frame_map": "TikTok_3d_assets_native/00113/smplestx/frame_map.json",
+      "frame_map_sha256": "58f0c7a562bd00f103d63440b1ec000331b3790f522fd833f5c846c87d15ddce",
+      "params": "TikTok_3d_assets_native/00113/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        57,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "aeb3a1c747b764b18548f3608dc481af41bd2df00e9b62fe7915734148b08e51"
+    },
+    "00114": {
+      "frame_map": "TikTok_3d_assets_native/00114/smplestx/frame_map.json",
+      "frame_map_sha256": "f53b1a264175d404d07383e5d3d493efb0c67ee4acf1fd329c7d0d291e2e6cdb",
+      "params": "TikTok_3d_assets_native/00114/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "65d7f2eb65818ab1c2807ba2d0f52978b000ad065bd1f5f9d4f093fc3badc3b4"
+    },
+    "00115": {
+      "frame_map": "TikTok_3d_assets_native/00115/smplestx/frame_map.json",
+      "frame_map_sha256": "6224b4106163b07b9692571f84082f4519af00d2480881f38d35329c991cf439",
+      "params": "TikTok_3d_assets_native/00115/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        359,
+        63
+      ],
+      "selected_rows": 32,
+      "selected_rows_sha256": "3201faecbd1d675ed01358b271e130c39da63d50808c23b37a258f34b87219f5"
+    },
+    "00116": {
+      "frame_map": "TikTok_3d_assets_native/00116/smplestx/frame_map.json",
+      "frame_map_sha256": "de6afbc281d27e6442942ad1700f4931c48b03d08b0d8d500dc0482d27af19e8",
+      "params": "TikTok_3d_assets_native/00116/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        254,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "dae482304c0c9237cb42813f543873b71aa6fc59023e141911922f790bf6b04f"
+    },
+    "00117": {
+      "frame_map": "TikTok_3d_assets_native/00117/smplestx/frame_map.json",
+      "frame_map_sha256": "992c0e96f114ca82a326ed0dbb0bf1cddc6bad8e1a21afbe361ae763f0934b50",
+      "params": "TikTok_3d_assets_native/00117/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        403,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "4b9504ad05f8efe1831584a63aadbcc58e5b9f5fee72a696b184a5d52858579a"
+    },
+    "00118": {
+      "frame_map": "TikTok_3d_assets_native/00118/smplestx/frame_map.json",
+      "frame_map_sha256": "2b81ae6eac6b8b3c00cd9281e4698a7d1becbfa3fbfdb27ca33bb1053b9664fd",
+      "params": "TikTok_3d_assets_native/00118/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        333,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "2497ee5a7d66f47dbda003db1a2fed3fcf147c9e8a001941474a33de6753b809"
+    },
+    "00119": {
+      "frame_map": "TikTok_3d_assets_native/00119/smplestx/frame_map.json",
+      "frame_map_sha256": "2d77fce7c0cacfa133aa168ca70812c5116e1a61246fbdd94e46f3ae18a4a65c",
+      "params": "TikTok_3d_assets_native/00119/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        365,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "cd594e9d35023d5eeb58583c7b3d612024d43d5e9ce4cb203ba70a9270c2c952"
+    },
+    "00120": {
+      "frame_map": "TikTok_3d_assets_native/00120/smplestx/frame_map.json",
+      "frame_map_sha256": "05ea1ffdc9e25347974f2698b4559da0a69a811fffd9fe70c52dd5fa6dc1de17",
+      "params": "TikTok_3d_assets_native/00120/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        404,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "0380bf1e51bf18a4cba915be90c27b20826e4eb6b0de640e35361dd04ee8e082"
+    },
+    "00121": {
+      "frame_map": "TikTok_3d_assets_native/00121/smplestx/frame_map.json",
+      "frame_map_sha256": "60d870e62b9867df220d330a52aa4aad41dd52d8ae4c0c1decff68e2390f0eb1",
+      "params": "TikTok_3d_assets_native/00121/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        394,
+        63
+      ],
+      "selected_rows": 34,
+      "selected_rows_sha256": "b051c4346d3927be2e16ef4593408be728e30a6f332429ef44480dd14e26b6b5"
+    },
+    "00122": {
+      "frame_map": "TikTok_3d_assets_native/00122/smplestx/frame_map.json",
+      "frame_map_sha256": "ad95f41203ad09c6602ff89c0ee3eb7c415a81bc47fff233b71729d2b8983c09",
+      "params": "TikTok_3d_assets_native/00122/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        312,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "6cee89cb38fc4be06ddd3825e6a1ba4d16106a6cbe13a56eccf814d9bd2b9b32"
+    },
+    "00123": {
+      "frame_map": "TikTok_3d_assets_native/00123/smplestx/frame_map.json",
+      "frame_map_sha256": "fae1d6235fc38b212fb19d41cf86ef8cfe5e0396c76d39f6c81010422c93f0c6",
+      "params": "TikTok_3d_assets_native/00123/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        346,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "d90cd6552745dc8bd7fec80d4af295f18368fcf1448a621b058ea669ef4ed968"
+    },
+    "00124": {
+      "frame_map": "TikTok_3d_assets_native/00124/smplestx/frame_map.json",
+      "frame_map_sha256": "901e42ad213f7ca84306af8a608f93a7d4de9f60293ae1e37049d4c41a386c1c",
+      "params": "TikTok_3d_assets_native/00124/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        403,
+        63
+      ],
+      "selected_rows": 41,
+      "selected_rows_sha256": "fde727342c992f3cf43702f5366c218bcf32c94e39d779538d982386c08ad765"
+    },
+    "00126": {
+      "frame_map": "TikTok_3d_assets_native/00126/smplestx/frame_map.json",
+      "frame_map_sha256": "7f2a1c7f0e266405934d051f676e70a54b72160d76b790bd4c3e0a7531eb64f3",
+      "params": "TikTok_3d_assets_native/00126/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        122,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "2ed053e844dab789dba30f19b94eaa97133712316da50bec87e9c5526f9b07b0"
+    },
+    "00127": {
+      "frame_map": "TikTok_3d_assets_native/00127/smplestx/frame_map.json",
+      "frame_map_sha256": "2e7a205362d33053e2739c2ee0fe533f094e3eda07cda824ed27822211603ca7",
+      "params": "TikTok_3d_assets_native/00127/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        131,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "85664a674ca637a0f24fd7661a1f6732c0544d7c84862e2d6f1d228dcaf9d9eb"
+    },
+    "00128": {
+      "frame_map": "TikTok_3d_assets_native/00128/smplestx/frame_map.json",
+      "frame_map_sha256": "5f78966ae3f98a88f4c3bcd700b1ff06e100d86a5f787b79912bb6700a6a730f",
+      "params": "TikTok_3d_assets_native/00128/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        388,
+        63
+      ],
+      "selected_rows": 31,
+      "selected_rows_sha256": "7643cda4afa953690e2bcc0a17daf9441998ac9c0bf35bd7d40110001570aa7c"
+    },
+    "00129": {
+      "frame_map": "TikTok_3d_assets_native/00129/smplestx/frame_map.json",
+      "frame_map_sha256": "8d507a590c1ef6373a53be4e2cad767898cd3016fe08baf369aa6efa5f78123c",
+      "params": "TikTok_3d_assets_native/00129/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        72,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "23eda7d36289ed849ce255f12597f7aef4c227d8f8be72b1df432c046885570d"
+    },
+    "00130": {
+      "frame_map": "TikTok_3d_assets_native/00130/smplestx/frame_map.json",
+      "frame_map_sha256": "d8bb97da3512f60ffe1d37e46068b63e369940fa749fdc3ef5ad5f9e9d6ae9a6",
+      "params": "TikTok_3d_assets_native/00130/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        263,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "ffe5e381faf757f0ade44bd1b6343c8a24c3497a8c732db86c2c3a47576f7aa1"
+    },
+    "00131": {
+      "frame_map": "TikTok_3d_assets_native/00131/smplestx/frame_map.json",
+      "frame_map_sha256": "76e8ef93a80885f8681bbd25bc247ffe156088a8ffb64f806d0c5bee11484750",
+      "params": "TikTok_3d_assets_native/00131/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        384,
+        63
+      ],
+      "selected_rows": 32,
+      "selected_rows_sha256": "2daf6d95253837701760f0f9470f929a92e63a4e0daa6c0a9418f3e5a48040b9"
+    },
+    "00132": {
+      "frame_map": "TikTok_3d_assets_native/00132/smplestx/frame_map.json",
+      "frame_map_sha256": "f5882037a659428d1d04dfa1a207a5ab7151a85e316937f91eec599867db8506",
+      "params": "TikTok_3d_assets_native/00132/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        178,
+        63
+      ],
+      "selected_rows": 17,
+      "selected_rows_sha256": "d768d5f24110d7eac8b18a8cd11a8c81c8fcbb1b7b8d4972b7f179b4cfdcf5c4"
+    },
+    "00133": {
+      "frame_map": "TikTok_3d_assets_native/00133/smplestx/frame_map.json",
+      "frame_map_sha256": "11bd27dc582c76e501dc5d62db5c7d0b86033132f265edf51db056ca3d25f3ce",
+      "params": "TikTok_3d_assets_native/00133/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        161,
+        63
+      ],
+      "selected_rows": 16,
+      "selected_rows_sha256": "36b68653b95171b74dac21b3a74d304273a3c4bf9fbd7d3707505585bd58cb75"
+    },
+    "00134": {
+      "frame_map": "TikTok_3d_assets_native/00134/smplestx/frame_map.json",
+      "frame_map_sha256": "591091f43d5a2f17fad6dba0dbb318eebc2643eee54bcd5b3557cd31a3a6c8f9",
+      "params": "TikTok_3d_assets_native/00134/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        196,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "61c4b260292f857b6dbe2831dfe8b2db8b3fc57e682748f3eb5ae4e81a5b74e5"
+    },
+    "00135": {
+      "frame_map": "TikTok_3d_assets_native/00135/smplestx/frame_map.json",
+      "frame_map_sha256": "7bcba350c1e08b7d5cb03e2f81d2d552eeb6fdb061bd8af338cfa25c0da38f82",
+      "params": "TikTok_3d_assets_native/00135/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        344,
+        63
+      ],
+      "selected_rows": 31,
+      "selected_rows_sha256": "944a2de797d8cb66c90a8b7a99e0f27b9b1ef3aa61f53ed09a59e36053067993"
+    },
+    "00136": {
+      "frame_map": "TikTok_3d_assets_native/00136/smplestx/frame_map.json",
+      "frame_map_sha256": "904a9d65a2fc5a5f59d219747568d55f65b2cfddbaffd78e7863fa7386208d0c",
+      "params": "TikTok_3d_assets_native/00136/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        140,
+        63
+      ],
+      "selected_rows": 15,
+      "selected_rows_sha256": "47b289496b7be34740e0daedc4ee596589c9a85a2f64dfdf9a8206dad35551e5"
+    },
+    "00137": {
+      "frame_map": "TikTok_3d_assets_native/00137/smplestx/frame_map.json",
+      "frame_map_sha256": "ac73479a56109ada2eea7e180b37fa515859e4e69cefff05b88832ff3152c0ec",
+      "params": "TikTok_3d_assets_native/00137/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        388,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "e2e655d0f8bcc53fba550506f9bcb717800e14153591a2ef8207e1de92f2cc28"
+    },
+    "00138": {
+      "frame_map": "TikTok_3d_assets_native/00138/smplestx/frame_map.json",
+      "frame_map_sha256": "5d20826b0fee1017abc2d5f56f0856bcb807e74205df64e5adf5342f5cc0455d",
+      "params": "TikTok_3d_assets_native/00138/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        77,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "f5e608512a541ac6c431a8e81208861bf82780fad2874521a2a11a5d1e1e227d"
+    },
+    "00139": {
+      "frame_map": "TikTok_3d_assets_native/00139/smplestx/frame_map.json",
+      "frame_map_sha256": "85245c102e7844e9f04fd16b80a274908518fd87ba2025257c3bee3b7a9c6029",
+      "params": "TikTok_3d_assets_native/00139/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        123,
+        63
+      ],
+      "selected_rows": 9,
+      "selected_rows_sha256": "6f6bf08b22ceb69069ec6a63159340396708a22860d228e4e29fd5d995e50a00"
+    },
+    "00140": {
+      "frame_map": "TikTok_3d_assets_native/00140/smplestx/frame_map.json",
+      "frame_map_sha256": "dc5c72939251a22d570718df2b5f5c02b2d0414c07963c67cc1e354de86f70bd",
+      "params": "TikTok_3d_assets_native/00140/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        131,
+        63
+      ],
+      "selected_rows": 12,
+      "selected_rows_sha256": "fc49449e765be7dae86b82e9e0ac306dc1b7115f52d672a5683b7f4582c0b52d"
+    },
+    "00141": {
+      "frame_map": "TikTok_3d_assets_native/00141/smplestx/frame_map.json",
+      "frame_map_sha256": "d23a5248b33b17579c1418eba180368937d582ce6019d3c4d006cec9714fd084",
+      "params": "TikTok_3d_assets_native/00141/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        121,
+        63
+      ],
+      "selected_rows": 9,
+      "selected_rows_sha256": "795bfb07b04f7b719e5bf5ad4f96135d97fcd06c994693beff326ddd6c7dd722"
+    },
+    "00143": {
+      "frame_map": "TikTok_3d_assets_native/00143/smplestx/frame_map.json",
+      "frame_map_sha256": "da888fb298d07873c78aa46da29b947b2c95924ad6231e92b727393666af02bd",
+      "params": "TikTok_3d_assets_native/00143/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        121,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "33b15e11cf39c8336ee510e0ad247114b64fce35e4ea8af7e4619a1a12cb1bf6"
+    },
+    "00144": {
+      "frame_map": "TikTok_3d_assets_native/00144/smplestx/frame_map.json",
+      "frame_map_sha256": "5c865fec3183e221bdf5fd8fbac534c7e100f61989da4db8793d64d485d65fd3",
+      "params": "TikTok_3d_assets_native/00144/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        121,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "78dba68e185289f99ead47a32f23bd3d29a842a4e658099ff068e68664a880b6"
+    },
+    "00145": {
+      "frame_map": "TikTok_3d_assets_native/00145/smplestx/frame_map.json",
+      "frame_map_sha256": "6620b973d07df18e0197596b9584c8754ef8f15be40e8e8ba6411e4b012a017e",
+      "params": "TikTok_3d_assets_native/00145/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        121,
+        63
+      ],
+      "selected_rows": 11,
+      "selected_rows_sha256": "97756a3f93a0252fa1206e7ab51d3d40168fb5bbf1e03736f14631a794fa2aea"
+    },
+    "00146": {
+      "frame_map": "TikTok_3d_assets_native/00146/smplestx/frame_map.json",
+      "frame_map_sha256": "14e4eea296317ae738a29b9b7e4bd2e223e86fab5035f3cc4b4e21bf4b4943a0",
+      "params": "TikTok_3d_assets_native/00146/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        121,
+        63
+      ],
+      "selected_rows": 1,
+      "selected_rows_sha256": "cd5a6377537e7e468f7ce8c2272adefc8bbe88e59dbb568b39b1316669bba4f8"
+    },
+    "00147": {
+      "frame_map": "TikTok_3d_assets_native/00147/smplestx/frame_map.json",
+      "frame_map_sha256": "7cf9b4362544be69309ce102cc316a89e06ff77b598e9309089ae53261bbaf6a",
+      "params": "TikTok_3d_assets_native/00147/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        121,
+        63
+      ],
+      "selected_rows": 11,
+      "selected_rows_sha256": "6925ef5f0f330e63be8950fccee83ae4ac0879813c85140a20502cdbf3d5432d"
+    },
+    "00148": {
+      "frame_map": "TikTok_3d_assets_native/00148/smplestx/frame_map.json",
+      "frame_map_sha256": "0ffc206e3f74f45144a1296e6929452b912fe13f11cea72e0d5f2aeb6fb9e624",
+      "params": "TikTok_3d_assets_native/00148/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        283,
+        63
+      ],
+      "selected_rows": 23,
+      "selected_rows_sha256": "89b67d8f02097dbf97d46d4dc4d55cbd0060ddb3e836772f4c6a233d81f5d928"
+    },
+    "00149": {
+      "frame_map": "TikTok_3d_assets_native/00149/smplestx/frame_map.json",
+      "frame_map_sha256": "d60783ced6a43cdb7628e689c24baf56a5d05732823d1144485bc666e20e8487",
+      "params": "TikTok_3d_assets_native/00149/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        282,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "69d2b2b22bc8dd15180aeb4fa7f641b34a26b4358bc1f6b9e82a9072a80c31f8"
+    },
+    "00150": {
+      "frame_map": "TikTok_3d_assets_native/00150/smplestx/frame_map.json",
+      "frame_map_sha256": "f137d5d0c3dba7fe8187e4d60a9a0b22ee78bd92fedce61f44900d9a0a398771",
+      "params": "TikTok_3d_assets_native/00150/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        212,
+        63
+      ],
+      "selected_rows": 12,
+      "selected_rows_sha256": "cc50fce4d0ec32939fd7e2259fdf32bf3e5b73e0004d1d544dbca4213afcfbc1"
+    },
+    "00151": {
+      "frame_map": "TikTok_3d_assets_native/00151/smplestx/frame_map.json",
+      "frame_map_sha256": "c5bbd8561e9310b5e504168a30012cd15bc54969044b3b52ef0af549b8bd033e",
+      "params": "TikTok_3d_assets_native/00151/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        228,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "400180cdaeff4873fa38c172cf7cae2af05c70bec4ab9e5db51665e4b168eb34"
+    },
+    "00152": {
+      "frame_map": "TikTok_3d_assets_native/00152/smplestx/frame_map.json",
+      "frame_map_sha256": "68f7063a338fb5eec15383a34dd2c79595ed1bf85585d6a24e840246f2570881",
+      "params": "TikTok_3d_assets_native/00152/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        282,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "800a6e61e4202811a8cf3b4860c53036cc5e1de89c1e3c5e61e1331f4f2c527c"
+    },
+    "00155": {
+      "frame_map": "TikTok_3d_assets_native/00155/smplestx/frame_map.json",
+      "frame_map_sha256": "dcd86bdb2cd9e748f89dabfdafa6d2e070028d7c37cb4b052643854fb162bad2",
+      "params": "TikTok_3d_assets_native/00155/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        284,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "6bf761e7d2610363c8172491d25a12f102b349e06bd172c9907237af922ab2e3"
+    },
+    "00157": {
+      "frame_map": "TikTok_3d_assets_native/00157/smplestx/frame_map.json",
+      "frame_map_sha256": "c84843a68c2d6d9b2fb256cff1a8211208ee6dd7966243043067d9dc2c6063fe",
+      "params": "TikTok_3d_assets_native/00157/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        350,
+        63
+      ],
+      "selected_rows": 31,
+      "selected_rows_sha256": "78e046004175d7205bca2d758d1babecae6253d3353dde38e214da40a0e25dfc"
+    },
+    "00158": {
+      "frame_map": "TikTok_3d_assets_native/00158/smplestx/frame_map.json",
+      "frame_map_sha256": "03ca8f0a989b3fb6ca2a9405996ce3bee1b4cddc6dc0e5cd6845d64faeb093f1",
+      "params": "TikTok_3d_assets_native/00158/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        289,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "c2b1305bbafd434793b330b406283580ba7a1391c4f73d044cba119748e5568e"
+    },
+    "00159": {
+      "frame_map": "TikTok_3d_assets_native/00159/smplestx/frame_map.json",
+      "frame_map_sha256": "9a862bcae0cbef3012d659408deba65c38c54d16204505e0557eeac948fd32c8",
+      "params": "TikTok_3d_assets_native/00159/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        341,
+        63
+      ],
+      "selected_rows": 34,
+      "selected_rows_sha256": "3d79be96b55f450f3707b7eb8fd820554eef5fd9be60b6fe0012793b32689916"
+    },
+    "00161": {
+      "frame_map": "TikTok_3d_assets_native/00161/smplestx/frame_map.json",
+      "frame_map_sha256": "122d090ef4b71c831d89c67699b263eaac60e2e47209b9cf0a87666ac950face",
+      "params": "TikTok_3d_assets_native/00161/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        315,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "c213900ad80790a080f69e2e41a1ce127c2459b7206fa7525e0b4b836b6b95a9"
+    },
+    "00162": {
+      "frame_map": "TikTok_3d_assets_native/00162/smplestx/frame_map.json",
+      "frame_map_sha256": "a032b5f1c41c6c2a2f041e733404a109f4f0e9cfd2b710adddddd86d1ed17c74",
+      "params": "TikTok_3d_assets_native/00162/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        154,
+        63
+      ],
+      "selected_rows": 11,
+      "selected_rows_sha256": "5093aed6263d24a5ef79ac03b6b376c32fffaf1c53b14fa7632d7ce62d8d25d2"
+    },
+    "00163": {
+      "frame_map": "TikTok_3d_assets_native/00163/smplestx/frame_map.json",
+      "frame_map_sha256": "649bd27a8fd97e7f8e264c4da86338daf95edb3bf87225c661657b60e9229650",
+      "params": "TikTok_3d_assets_native/00163/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "ebf5b1fb0cebef4d2176ebea54221082ccf19d74e7df61fc04ac86cb75b0dcf2"
+    },
+    "00164": {
+      "frame_map": "TikTok_3d_assets_native/00164/smplestx/frame_map.json",
+      "frame_map_sha256": "4cb0ddd1bf155f55855e5564e5a8995cba7ce6d04b4758d87931ba26a0e1eb14",
+      "params": "TikTok_3d_assets_native/00164/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        402,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "21fb0e3fbfd0caeccfe5c389a8e0686f326a7c07c8313e06b2668c36808a7903"
+    },
+    "00165": {
+      "frame_map": "TikTok_3d_assets_native/00165/smplestx/frame_map.json",
+      "frame_map_sha256": "0687980f87d9e695223432086c9f132d7bff86fc5e7b10dd6bff3e9b3c015e9b",
+      "params": "TikTok_3d_assets_native/00165/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        349,
+        63
+      ],
+      "selected_rows": 37,
+      "selected_rows_sha256": "fdb91e7ecc32a5cd2364ec6f05d0f6682c46b51613e6034ea1db2c7aceb28788"
+    },
+    "00166": {
+      "frame_map": "TikTok_3d_assets_native/00166/smplestx/frame_map.json",
+      "frame_map_sha256": "47a7b5f9b7e2bf39c2deb92d1854304642e3ce50289b7aa66cbd8f2893e5c091",
+      "params": "TikTok_3d_assets_native/00166/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        347,
+        63
+      ],
+      "selected_rows": 3,
+      "selected_rows_sha256": "0f47cded1c4a19e9686f76e686419d25d96ca9320e340f3005256a74ec2370ca"
+    },
+    "00167": {
+      "frame_map": "TikTok_3d_assets_native/00167/smplestx/frame_map.json",
+      "frame_map_sha256": "25294f02ab0ee76c67e751469851006a6e2bd0d4906dc8b96740c3cb9008037d",
+      "params": "TikTok_3d_assets_native/00167/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        399,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "87fe9c04b295e219ea0db559d046a8ed0039f9034832ba42106ea5ba18a858a2"
+    },
+    "00168": {
+      "frame_map": "TikTok_3d_assets_native/00168/smplestx/frame_map.json",
+      "frame_map_sha256": "5e43e9cb413715dcf8c9bb5dbb1a3441b817f53712313184f3f2d68358d010f2",
+      "params": "TikTok_3d_assets_native/00168/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        400,
+        63
+      ],
+      "selected_rows": 3,
+      "selected_rows_sha256": "63cacf91e10636ee27d2e8ca6f59fce52eb3a104998043e7121268700aa0bbae"
+    },
+    "00169": {
+      "frame_map": "TikTok_3d_assets_native/00169/smplestx/frame_map.json",
+      "frame_map_sha256": "ea1f517d7be022d2bf5579e40f50878dbc16808b9012e5d3837f713495c1bdb9",
+      "params": "TikTok_3d_assets_native/00169/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        249,
+        63
+      ],
+      "selected_rows": 18,
+      "selected_rows_sha256": "2d00a714ef0396ace26147c087e90736c1beed675f30e0d0ede1c8465a9bfc62"
+    },
+    "00170": {
+      "frame_map": "TikTok_3d_assets_native/00170/smplestx/frame_map.json",
+      "frame_map_sha256": "d897fa60e88875e7eef919030af61f7a50e4883b763fa3d0ce0d54c6b869bd1b",
+      "params": "TikTok_3d_assets_native/00170/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        370,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "aef9f416a1317219be09c05f0eeb2f92af564c7cf8c1821a96ffdc88629574ff"
+    },
+    "00171": {
+      "frame_map": "TikTok_3d_assets_native/00171/smplestx/frame_map.json",
+      "frame_map_sha256": "d191597cd21f1168fd8c48d49030fc1ec8470e08e5ae8a99fdc214d3d4613574",
+      "params": "TikTok_3d_assets_native/00171/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        277,
+        63
+      ],
+      "selected_rows": 23,
+      "selected_rows_sha256": "45faa2d93ac462dbdfd52cc3a378ca16d66a5c92ee89ca29fe0001fec168ccc8"
+    },
+    "00172": {
+      "frame_map": "TikTok_3d_assets_native/00172/smplestx/frame_map.json",
+      "frame_map_sha256": "32d4d387e61fed7fbd9dd77ad838815179e2420ce4b96f3e0b0437408de69d29",
+      "params": "TikTok_3d_assets_native/00172/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        263,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "481486f61068dfef3f96d41fde375bc2f994178a10ff58313afe46c342c7b061"
+    },
+    "00173": {
+      "frame_map": "TikTok_3d_assets_native/00173/smplestx/frame_map.json",
+      "frame_map_sha256": "15d2b2cd53e737b61ec705af8718ebaae03f28532e530c751caf24528bda6bf0",
+      "params": "TikTok_3d_assets_native/00173/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        224,
+        63
+      ],
+      "selected_rows": 11,
+      "selected_rows_sha256": "f642135d97ee2c0bc5368d0bed55bcbda0921335d439bca74add40e2160b637a"
+    },
+    "00174": {
+      "frame_map": "TikTok_3d_assets_native/00174/smplestx/frame_map.json",
+      "frame_map_sha256": "a6d7659a4484d8b72515208ff2a1cf7205cea7c5c40b71481e05a12601642062",
+      "params": "TikTok_3d_assets_native/00174/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        245,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "b373a5680ae7fd26072c37faa0a91c3c44a84843e1abbf530041caa3653d8b53"
+    },
+    "00175": {
+      "frame_map": "TikTok_3d_assets_native/00175/smplestx/frame_map.json",
+      "frame_map_sha256": "c55e5c542836d95eb426de6d68026fbfb6ff6d49678eacfafd397eddb877ddab",
+      "params": "TikTok_3d_assets_native/00175/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        222,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "536835969b7c82891c71fecef086339daf09b0f7edf88ecaa1e1dd1cb67f688e"
+    },
+    "00176": {
+      "frame_map": "TikTok_3d_assets_native/00176/smplestx/frame_map.json",
+      "frame_map_sha256": "7d49d31f758bd99d59657f19b2814f65a4f29de64c6e21ec9ab6d99e40cccefc",
+      "params": "TikTok_3d_assets_native/00176/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        386,
+        63
+      ],
+      "selected_rows": 39,
+      "selected_rows_sha256": "5a9716e213728c14c16a942daace1f5f5d66f1b1fa5bc2dfe5bda10ff98fe538"
+    },
+    "00177": {
+      "frame_map": "TikTok_3d_assets_native/00177/smplestx/frame_map.json",
+      "frame_map_sha256": "69ba90d0e256bfe349e71d2c6863acea54482fba3213439aec67232f3cb9a4c2",
+      "params": "TikTok_3d_assets_native/00177/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        192,
+        63
+      ],
+      "selected_rows": 15,
+      "selected_rows_sha256": "603f13ad30b5bcbc5e3ad8e2444cca432cdf05942b0355e31b1a629b08e52258"
+    },
+    "00178": {
+      "frame_map": "TikTok_3d_assets_native/00178/smplestx/frame_map.json",
+      "frame_map_sha256": "0daf0fe30413e4d4e5c7181a2631eff0399d86a3b6528589ae061df6dd23496f",
+      "params": "TikTok_3d_assets_native/00178/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        741,
+        63
+      ],
+      "selected_rows": 48,
+      "selected_rows_sha256": "fa1a716510f9c3144aa50b136dee8776e70f2179d26fee7ebf1b99e9ab6113cc"
+    },
+    "00179": {
+      "frame_map": "TikTok_3d_assets_native/00179/smplestx/frame_map.json",
+      "frame_map_sha256": "f187c254e3b98a1b26e378b8c6b98665d552c2165cfa1f8c06a250e9545e3066",
+      "params": "TikTok_3d_assets_native/00179/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        285,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "423d05bc0553456e7ee9e316da6964f60634d0f5fb2c20c12609a4a1eb8ce8d7"
+    },
+    "00180": {
+      "frame_map": "TikTok_3d_assets_native/00180/smplestx/frame_map.json",
+      "frame_map_sha256": "77745edbb79f673f51e9ffaece9fe6929e391fe6eb8098028330ae9551f08618",
+      "params": "TikTok_3d_assets_native/00180/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        409,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "1b14e398043304cfb1752df31536d4484d490b1de1b52b3d0adbd80e95e86af7"
+    },
+    "00181": {
+      "frame_map": "TikTok_3d_assets_native/00181/smplestx/frame_map.json",
+      "frame_map_sha256": "307959506059319a4daaf12d327a3e831b1db3c181fb04f29dc3bcb73550a342",
+      "params": "TikTok_3d_assets_native/00181/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        277,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "8b2a5e99fcaa042785681f4501752e6f2ce08d4e5f1037fb83a2cc638b39675d"
+    },
+    "00182": {
+      "frame_map": "TikTok_3d_assets_native/00182/smplestx/frame_map.json",
+      "frame_map_sha256": "477c8c9d6786fcab84078dd936685dfdd543a8d812fd1e10dd08d85d1a62f053",
+      "params": "TikTok_3d_assets_native/00182/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        357,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "7d7b6b61669007afc96fbf9e65b6f72f653bfe30a8b0ca6ef11ce64e133aef16"
+    },
+    "00183": {
+      "frame_map": "TikTok_3d_assets_native/00183/smplestx/frame_map.json",
+      "frame_map_sha256": "0b5db61d9357c0c4260100d9b001bf703c7e232ac533ea5d26306113fede52c4",
+      "params": "TikTok_3d_assets_native/00183/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 39,
+      "selected_rows_sha256": "4e32c13ee50c6d1f992acb4eafb45e0b288a015a84d825972e5ef85d11176726"
+    },
+    "00185": {
+      "frame_map": "TikTok_3d_assets_native/00185/smplestx/frame_map.json",
+      "frame_map_sha256": "08d687f11cd074c47df89a152c68fad725d95406f689b20c96a44ddcf9984846",
+      "params": "TikTok_3d_assets_native/00185/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        399,
+        63
+      ],
+      "selected_rows": 32,
+      "selected_rows_sha256": "439eb081d0f4fb2d68ad31a94d5e25d50fb39977f3f99a9f03c244ccdbe66658"
+    },
+    "00186": {
+      "frame_map": "TikTok_3d_assets_native/00186/smplestx/frame_map.json",
+      "frame_map_sha256": "0712f476b38f2a4bdaf69af57a46e566cd9b1d5857a629eb0fe90127dd7c8b9a",
+      "params": "TikTok_3d_assets_native/00186/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        402,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "3351fb49ea911f3fa0c7e9d0b4a664951a394748af39f953ff0c6908aa0343aa"
+    },
+    "00187": {
+      "frame_map": "TikTok_3d_assets_native/00187/smplestx/frame_map.json",
+      "frame_map_sha256": "2671c33b2142ef1876c96594f5d607a7d09c66649a21d2f0015f64727cf3f060",
+      "params": "TikTok_3d_assets_native/00187/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        337,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "25419728b1998c6adb64252de2c1973174df91c9b7df91f6d1c75f932c1cea35"
+    },
+    "00189": {
+      "frame_map": "TikTok_3d_assets_native/00189/smplestx/frame_map.json",
+      "frame_map_sha256": "9a2f42389f7ed882f6618738b56a8b356159651e38f6ce62f6a45619206ef690",
+      "params": "TikTok_3d_assets_native/00189/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        404,
+        63
+      ],
+      "selected_rows": 44,
+      "selected_rows_sha256": "c2c733173c17bb67a43f092ab678b89164e3376d8f6f68fd05dcd6490cd3a473"
+    },
+    "00190": {
+      "frame_map": "TikTok_3d_assets_native/00190/smplestx/frame_map.json",
+      "frame_map_sha256": "8e38fa654e535b749578ced76e1ca5492a6c79bcf6c31b8213c403bd14b308ed",
+      "params": "TikTok_3d_assets_native/00190/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        344,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "05c5e02e56981969344bdafd83054a8b3a145c5792715295cfc8777161e50b45"
+    },
+    "00191": {
+      "frame_map": "TikTok_3d_assets_native/00191/smplestx/frame_map.json",
+      "frame_map_sha256": "4fec31d5f3210df8685d42359851af4d8a99d282c8afb84f701bc029519591a3",
+      "params": "TikTok_3d_assets_native/00191/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        403,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "44eb6a17169374be995fa95016764af5542150932e865c3c3885d658a3de5fbf"
+    },
+    "00192": {
+      "frame_map": "TikTok_3d_assets_native/00192/smplestx/frame_map.json",
+      "frame_map_sha256": "4a7a1028c8d15b48275203f398dcff01ac34664dd6e066cd057289dd379044d4",
+      "params": "TikTok_3d_assets_native/00192/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        403,
+        63
+      ],
+      "selected_rows": 41,
+      "selected_rows_sha256": "6e1638e4a278fbac35a7ada7f8403b939891065d8178cbb5136195faea91b4fe"
+    },
+    "00193": {
+      "frame_map": "TikTok_3d_assets_native/00193/smplestx/frame_map.json",
+      "frame_map_sha256": "898255316be646ff1cc1b0dde6001d4eccd55b7a38fb4ef1ddda58c4a15fb9e7",
+      "params": "TikTok_3d_assets_native/00193/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        404,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "707e440b99408f02a29fce87c7c7907d091c3de1238ed2a8e11817129bd2fc26"
+    },
+    "00194": {
+      "frame_map": "TikTok_3d_assets_native/00194/smplestx/frame_map.json",
+      "frame_map_sha256": "12d7e29eee8030aac98126474240b62bebb14a1d64931abf72b9e479f3f8e140",
+      "params": "TikTok_3d_assets_native/00194/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        422,
+        63
+      ],
+      "selected_rows": 42,
+      "selected_rows_sha256": "08fe448f8719fe10cb10b8429f343b739342647849b39709b467ff3a5faca2f1"
+    },
+    "00195": {
+      "frame_map": "TikTok_3d_assets_native/00195/smplestx/frame_map.json",
+      "frame_map_sha256": "f7d28bbb2a6b7f8f73cf6571b603f530ed71b31d591e5399b0354a7bdd2bc884",
+      "params": "TikTok_3d_assets_native/00195/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        405,
+        63
+      ],
+      "selected_rows": 42,
+      "selected_rows_sha256": "349e04e8636fae1cfe1eee7da2de2f4528c9b85a4b7dc8ab520a1164db00d858"
+    },
+    "00197": {
+      "frame_map": "TikTok_3d_assets_native/00197/smplestx/frame_map.json",
+      "frame_map_sha256": "e1641f8558e8a62971f5e59f4c2b50fddf985851f9af51e8fb818e0105b9e378",
+      "params": "TikTok_3d_assets_native/00197/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        404,
+        63
+      ],
+      "selected_rows": 41,
+      "selected_rows_sha256": "9511e1291f339a28e0df4775d4448c3ada85ced7023035b0c9e1166ba7c0789d"
+    },
+    "00198": {
+      "frame_map": "TikTok_3d_assets_native/00198/smplestx/frame_map.json",
+      "frame_map_sha256": "38153d1f40e42dd0de98e7d50f2a9bb92dc171b1164b50dca261c879a28d2b7e",
+      "params": "TikTok_3d_assets_native/00198/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        323,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "7d4aa9ed74ea745045e7f4e51db00f444bef47eb0e84027024ac7732808b6f24"
+    },
+    "00199": {
+      "frame_map": "TikTok_3d_assets_native/00199/smplestx/frame_map.json",
+      "frame_map_sha256": "a4360d7ab7113fe8c87c559b666cc2473e14358ecdabc5048682864dbd226bf5",
+      "params": "TikTok_3d_assets_native/00199/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        403,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "c5d6225f8ec14c10b330cd45d82ac3502c343d950714490bf598d20f83c9f0ca"
+    },
+    "00200": {
+      "frame_map": "TikTok_3d_assets_native/00200/smplestx/frame_map.json",
+      "frame_map_sha256": "ac42690e326cdc5011f10b1c4791d6485ef3a6200c3ce326f55783eb2665a74f",
+      "params": "TikTok_3d_assets_native/00200/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        390,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "680a16f47af5e2616813327530596d691bd01d8eff21bde2e8925b9ff089616c"
+    },
+    "00201": {
+      "frame_map": "TikTok_3d_assets_native/00201/smplestx/frame_map.json",
+      "frame_map_sha256": "098162517c30e6335631532178ee315f1c351881c2fdf248637b11c83b2ab8ed",
+      "params": "TikTok_3d_assets_native/00201/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        396,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "227f9b5e4aa43175bb374c9e51dbfce8f097a483de18f55285c48ab9efc580fe"
+    },
+    "00202": {
+      "frame_map": "TikTok_3d_assets_native/00202/smplestx/frame_map.json",
+      "frame_map_sha256": "b28c215aad227b08117d743120571bac50b89646d78861c9096f5d3bd66af578",
+      "params": "TikTok_3d_assets_native/00202/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        271,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "79fdb40bfd16bc603b1520d44a6c76f0f9ce0d45ad7b540968b9cbffa324425e"
+    },
+    "00203": {
+      "frame_map": "TikTok_3d_assets_native/00203/smplestx/frame_map.json",
+      "frame_map_sha256": "b791b47bba6555437b3cf4a0e4329f196d4460dd2523eeae89430614f1edb818",
+      "params": "TikTok_3d_assets_native/00203/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        250,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "2fb19b9e9a466ac39d6e7c1e620aa729fcfb36f85b7e72457889fb7a1e2f50a8"
+    },
+    "00204": {
+      "frame_map": "TikTok_3d_assets_native/00204/smplestx/frame_map.json",
+      "frame_map_sha256": "4fd5ddcf9883e4d6310d9155d5c842dddb94ff0b1f8bd02e51eef5ffad870d7a",
+      "params": "TikTok_3d_assets_native/00204/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        145,
+        63
+      ],
+      "selected_rows": 14,
+      "selected_rows_sha256": "6f7ffa76c1c68df4cda2c0714c5db5e383b148b8c8f9e2979282517bc535fe7f"
+    },
+    "00205": {
+      "frame_map": "TikTok_3d_assets_native/00205/smplestx/frame_map.json",
+      "frame_map_sha256": "2119b00e509f2419ec1fba9dc15de0ed20d357989a244388c81efb9ecfc52c48",
+      "params": "TikTok_3d_assets_native/00205/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        78,
+        63
+      ],
+      "selected_rows": 3,
+      "selected_rows_sha256": "15d783ae6199b42f13a618df8875271d94309f761a547145d74bec8a87414489"
+    },
+    "00206": {
+      "frame_map": "TikTok_3d_assets_native/00206/smplestx/frame_map.json",
+      "frame_map_sha256": "a96aadc705e2ac13d97353e09ba9d3eadc82041da5c13bb110d6a15138e708c4",
+      "params": "TikTok_3d_assets_native/00206/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        80,
+        63
+      ],
+      "selected_rows": 2,
+      "selected_rows_sha256": "c32814a3507c0cfa244cd168d67f4f2a3956e80db4ca2670414557d6f7084781"
+    },
+    "00207": {
+      "frame_map": "TikTok_3d_assets_native/00207/smplestx/frame_map.json",
+      "frame_map_sha256": "95afc41a53ec0bbc181a13eca5a1482af3533648bf5537285ed8f62f1ec95588",
+      "params": "TikTok_3d_assets_native/00207/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        72,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "015f07252ad3687a8d95c1d43ac8d95aefd433c957914e848e247306c8f3ec7f"
+    },
+    "00208": {
+      "frame_map": "TikTok_3d_assets_native/00208/smplestx/frame_map.json",
+      "frame_map_sha256": "c086deaf8f0bb7a562c846692e8b32b44225b261ebd96c97b41e3bae63d6d6fb",
+      "params": "TikTok_3d_assets_native/00208/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        54,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "348424ffe38568e68f847a1c36c0fe35345c809707712f0b80bbd93764d0af4d"
+    },
+    "00209": {
+      "frame_map": "TikTok_3d_assets_native/00209/smplestx/frame_map.json",
+      "frame_map_sha256": "0c082d9ff69c1062cfd854b45571e4ae6290ec06a948aa9e1757a968acc4e236",
+      "params": "TikTok_3d_assets_native/00209/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        77,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "8e8d234c40d1a7bac76b8c19db11a6c4cfa2b0a8a653876f4c42902fc3eec617"
+    },
+    "00210": {
+      "frame_map": "TikTok_3d_assets_native/00210/smplestx/frame_map.json",
+      "frame_map_sha256": "36de97fbfd6ce8208c095838b4c19ea515cda8d3ad4dd89ee02e09b9fcae4493",
+      "params": "TikTok_3d_assets_native/00210/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        170,
+        63
+      ],
+      "selected_rows": 16,
+      "selected_rows_sha256": "879575e1c80e9cdaa1d69c7391c3e7f9efc466cc7be8655bc3614d65a78e8dfe"
+    },
+    "00211": {
+      "frame_map": "TikTok_3d_assets_native/00211/smplestx/frame_map.json",
+      "frame_map_sha256": "deb7e9dd5071a0e188084e829f695683328c970acf6d0b2e8058c1d6c4fc88a3",
+      "params": "TikTok_3d_assets_native/00211/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        194,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "aa4496f9eb58bb469462fcf2ac34f22b4291a205449bd2dd757adc03ceea1736"
+    },
+    "00212": {
+      "frame_map": "TikTok_3d_assets_native/00212/smplestx/frame_map.json",
+      "frame_map_sha256": "84e0afde94fa1b68cf500eca295a0ccc74e95e7ea7ed9f94c099cfbf12aa3e03",
+      "params": "TikTok_3d_assets_native/00212/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        365,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "5113816fcf1a652881e39561c248de3b00fbd99036beb764d6754f4cb2ab16d2"
+    },
+    "00213": {
+      "frame_map": "TikTok_3d_assets_native/00213/smplestx/frame_map.json",
+      "frame_map_sha256": "3fecc06c6aff2e24c18f527329a0961fe53d1c1c2fa908423484b102a5a1301b",
+      "params": "TikTok_3d_assets_native/00213/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        117,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "eb97c0e06db0f97ab829cbcacfbe02e581a0d7412703979583634624ebc47658"
+    },
+    "00215": {
+      "frame_map": "TikTok_3d_assets_native/00215/smplestx/frame_map.json",
+      "frame_map_sha256": "e4c3afcc58dd87b241fc65c98a128a48d9bc81239abf49b3c2c9867c99dfd502",
+      "params": "TikTok_3d_assets_native/00215/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        359,
+        63
+      ],
+      "selected_rows": 32,
+      "selected_rows_sha256": "bb494490963a27d968ad946fcefd62b54f7f2708f40505689c685df2f8e741a8"
+    },
+    "00216": {
+      "frame_map": "TikTok_3d_assets_native/00216/smplestx/frame_map.json",
+      "frame_map_sha256": "3ccef168ea186dcd5d00195a9bbca5ed880e8b617c55dce40111f3a67a4066a8",
+      "params": "TikTok_3d_assets_native/00216/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        71,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "044d083dd84b708c5b83073bc71c90f3e6679fbb6adc20d7a75ec78d039b593f"
+    },
+    "00218": {
+      "frame_map": "TikTok_3d_assets_native/00218/smplestx/frame_map.json",
+      "frame_map_sha256": "0cd31fe171da75486d49e0550a5df3e4c39d6a835f681fa828b43d3a1f9a5cb2",
+      "params": "TikTok_3d_assets_native/00218/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "0f6797f55ff81951fae66eddfe80e3e2783a53a9fed79cd6308d13619bee7275"
+    },
+    "00219": {
+      "frame_map": "TikTok_3d_assets_native/00219/smplestx/frame_map.json",
+      "frame_map_sha256": "d8ee352479e41e87c8a2751cc64011775249306149534631d35b23d914b74c4d",
+      "params": "TikTok_3d_assets_native/00219/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        56,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "178da0548389b12ddcf4355d417dc9bb7ae427b3535f802339fc584f6de7c588"
+    },
+    "00220": {
+      "frame_map": "TikTok_3d_assets_native/00220/smplestx/frame_map.json",
+      "frame_map_sha256": "5e549b01e75e3b912073a6b63c398efe9f97237b10e3638c6c62d3e6c16a91f2",
+      "params": "TikTok_3d_assets_native/00220/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        65,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "4da12cb6f7f670e791fcdf81e28e29b902fdc17c24cabeb15623499a09b28121"
+    },
+    "00221": {
+      "frame_map": "TikTok_3d_assets_native/00221/smplestx/frame_map.json",
+      "frame_map_sha256": "db7e00205933f894eccae92c98ef183a56ee4002b0b10f90fc430a0b55e9f6a3",
+      "params": "TikTok_3d_assets_native/00221/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        204,
+        63
+      ],
+      "selected_rows": 14,
+      "selected_rows_sha256": "dd8a83a44b85325e185cf4a0d00c96ea21638ffb5dbf636bdd8e13e30075a4db"
+    },
+    "00223": {
+      "frame_map": "TikTok_3d_assets_native/00223/smplestx/frame_map.json",
+      "frame_map_sha256": "a3bd7f6b688d20b69626e2f8f318ca0d18beaba92e76894f803535b3f73f2852",
+      "params": "TikTok_3d_assets_native/00223/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        93,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "9ae1aea4b87122f29bc4475dd9111f3670345282f0d33d7aad81cb4aa7927c20"
+    },
+    "00224": {
+      "frame_map": "TikTok_3d_assets_native/00224/smplestx/frame_map.json",
+      "frame_map_sha256": "441ce6dfc9566f765baa689b7a26aa33184c9b481c1515589c640ea9babc6a7c",
+      "params": "TikTok_3d_assets_native/00224/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        272,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "c301bdf53071c2f3e1499cb2f1624537fcec13025a6c828e73cfd1eb312c1b4b"
+    },
+    "00225": {
+      "frame_map": "TikTok_3d_assets_native/00225/smplestx/frame_map.json",
+      "frame_map_sha256": "d17f17c99015b8b12b3e7a5cb815fcc137dd22f115f1fe488ef2c716e034c538",
+      "params": "TikTok_3d_assets_native/00225/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        389,
+        63
+      ],
+      "selected_rows": 35,
+      "selected_rows_sha256": "072b648b3d5ab78c38c9ca249781d99fe3fea841baaa7a632a591668861bdf83"
+    },
+    "00226": {
+      "frame_map": "TikTok_3d_assets_native/00226/smplestx/frame_map.json",
+      "frame_map_sha256": "50bb4defb8608ee1fc506fe70565458b0850857b567fc4b0586a8640ca9bc2ed",
+      "params": "TikTok_3d_assets_native/00226/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        277,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "55918540b9c36f2aa21b53806972ec8c8a4548c65c736fe8cf1845f31da542be"
+    },
+    "00227": {
+      "frame_map": "TikTok_3d_assets_native/00227/smplestx/frame_map.json",
+      "frame_map_sha256": "ea6fb9542dbeb467bb51ea72d42207935e010a07998a3060f580c6f82fca03b5",
+      "params": "TikTok_3d_assets_native/00227/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        185,
+        63
+      ],
+      "selected_rows": 16,
+      "selected_rows_sha256": "f75ef3d64023d4e376f839077be8811b81edfe2c703b2db6b63fc56b3afd506b"
+    },
+    "00228": {
+      "frame_map": "TikTok_3d_assets_native/00228/smplestx/frame_map.json",
+      "frame_map_sha256": "cc75db8515f41a029b7c77a32675ba651b10b5d3f84534abaa7764a8af049d47",
+      "params": "TikTok_3d_assets_native/00228/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        400,
+        63
+      ],
+      "selected_rows": 41,
+      "selected_rows_sha256": "f16772c7a3da1eaa785b8c4e356da4208ec9e68078c5d9c62c00d444ea1b18e7"
+    },
+    "00229": {
+      "frame_map": "TikTok_3d_assets_native/00229/smplestx/frame_map.json",
+      "frame_map_sha256": "d6c74f24b25dd94796758dc157637c93a94e379581f91e3800d5bc2d0dc56a47",
+      "params": "TikTok_3d_assets_native/00229/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        164,
+        63
+      ],
+      "selected_rows": 12,
+      "selected_rows_sha256": "4ca7ce61a180c87931f0683a97cca1b307be97c1ce8736fd6dcecb3f58e4bd4c"
+    },
+    "00230": {
+      "frame_map": "TikTok_3d_assets_native/00230/smplestx/frame_map.json",
+      "frame_map_sha256": "5c0c3c660dca5a4552e929f25502399df29ca9f6a603eb5a7776e7afba289a75",
+      "params": "TikTok_3d_assets_native/00230/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        63,
+        63
+      ],
+      "selected_rows": 8,
+      "selected_rows_sha256": "473bb067ead980524a0cc70f67cf47de21e2fed53e9956e6d0df58bdb5c63867"
+    },
+    "00231": {
+      "frame_map": "TikTok_3d_assets_native/00231/smplestx/frame_map.json",
+      "frame_map_sha256": "7259c0351db5f67ac8c24c6c6c61518d2a16deb35021fbd02e62474369e620d0",
+      "params": "TikTok_3d_assets_native/00231/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        281,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "3968974dd7ffa7c0a2f35c83890ac333e5d881aca0c749e53ed335bffdc157ba"
+    },
+    "00232": {
+      "frame_map": "TikTok_3d_assets_native/00232/smplestx/frame_map.json",
+      "frame_map_sha256": "587e87a9beebd493a803f345194e50a02206ae7622fc0bdb0798a744b4003ab7",
+      "params": "TikTok_3d_assets_native/00232/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        359,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "96029b8e1e36fbc6de19a2e80d31a9d88e3f29bfb7ebc998b18c7300579fd777"
+    },
+    "00233": {
+      "frame_map": "TikTok_3d_assets_native/00233/smplestx/frame_map.json",
+      "frame_map_sha256": "3d5bd814faf7e8f9a0c988d28a3133dad5cd38ef3598611d39ea00ac311b8466",
+      "params": "TikTok_3d_assets_native/00233/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        402,
+        63
+      ],
+      "selected_rows": 34,
+      "selected_rows_sha256": "9b646dde74fb362036ebe9f2af5d3938f00fce25b5e35906f58f416df899b44e"
+    },
+    "00235": {
+      "frame_map": "TikTok_3d_assets_native/00235/smplestx/frame_map.json",
+      "frame_map_sha256": "3b7ad548a0621efb3d4a9b7ad8a5b4ebb4f0ae8f2b47a5b28bfc45f888d891a6",
+      "params": "TikTok_3d_assets_native/00235/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        359,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "fc5c6615f804da84f50c57b5f06be6122d2ef8d4d82eb351c3de119cc9db1206"
+    },
+    "00236": {
+      "frame_map": "TikTok_3d_assets_native/00236/smplestx/frame_map.json",
+      "frame_map_sha256": "182de8d9fb4c15c74aae412d5e5d9d389b157e0fd9315188153a282cee062755",
+      "params": "TikTok_3d_assets_native/00236/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        359,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "8da8724355789a0ae99afd205dd2d2ea29d660e28ff1d46c5f03508700cbcc19"
+    },
+    "00238": {
+      "frame_map": "TikTok_3d_assets_native/00238/smplestx/frame_map.json",
+      "frame_map_sha256": "f29e8df7c88f82f4e1a20e241896f5533ac162c2513e936861e3c3b8f3be7f7d",
+      "params": "TikTok_3d_assets_native/00238/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 32,
+      "selected_rows_sha256": "e4f8e0069d08bce8796eb4d53de8bd466820a34f865e78d6559f9b06fd4389c9"
+    },
+    "00239": {
+      "frame_map": "TikTok_3d_assets_native/00239/smplestx/frame_map.json",
+      "frame_map_sha256": "5a10e6ba8f297a237514d5c4b233fd3c340b26350c05039bc284bbbd624d0e7e",
+      "params": "TikTok_3d_assets_native/00239/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        403,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "89e9610099dfd565504fdcb0a248539ac2010cfa87476c4dae5d48cde9c35e43"
+    },
+    "00240": {
+      "frame_map": "TikTok_3d_assets_native/00240/smplestx/frame_map.json",
+      "frame_map_sha256": "c61d2071672bfe29cb63c6c2542193201e4d084a8e0a9217878cda87701cf9bc",
+      "params": "TikTok_3d_assets_native/00240/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        361,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "00aeb898c59f070a2e31bdd514cfaa52095c5f1850634742dc28c7453138fc2a"
+    },
+    "00242": {
+      "frame_map": "TikTok_3d_assets_native/00242/smplestx/frame_map.json",
+      "frame_map_sha256": "485d962458542cc924a38cceb565f97b0618621556d295e19a684afacaeb7e88",
+      "params": "TikTok_3d_assets_native/00242/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        155,
+        63
+      ],
+      "selected_rows": 16,
+      "selected_rows_sha256": "0329794b69491596613d0b2d3665e5e2931a5bde6980775c310165e204d71f05"
+    },
+    "00243": {
+      "frame_map": "TikTok_3d_assets_native/00243/smplestx/frame_map.json",
+      "frame_map_sha256": "421a3780a6d36da3710776a3c2b404b06456d4c1721b1850716047e8495788c5",
+      "params": "TikTok_3d_assets_native/00243/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        216,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "843d7f1cb5d57876f1e281886788ce7d0f9448489eaa8d39cbbeee1666c7ff9f"
+    },
+    "00244": {
+      "frame_map": "TikTok_3d_assets_native/00244/smplestx/frame_map.json",
+      "frame_map_sha256": "715daaa2dcbf1ae530e8c2630bd2c078f99d0a9c7d9544ee4b57f6e8575b4c98",
+      "params": "TikTok_3d_assets_native/00244/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        248,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "a748692feea8c1886028ca69aadeb827bc092e8f6a0f1c8793a45802d70d25c2"
+    },
+    "00245": {
+      "frame_map": "TikTok_3d_assets_native/00245/smplestx/frame_map.json",
+      "frame_map_sha256": "3ba53a5448f6520587bf91fb882bb2b179499fa17701626643945788c1f8076b",
+      "params": "TikTok_3d_assets_native/00245/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        272,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "ab0388af0450ed2c30fa4b04bb82e6d9d6ac44ac9e6e36fbc1c57d73879381f1"
+    },
+    "00246": {
+      "frame_map": "TikTok_3d_assets_native/00246/smplestx/frame_map.json",
+      "frame_map_sha256": "c7e7d64ef17bd29b03caa85f39da93b8c7915352017342d413998d22e3abdcab",
+      "params": "TikTok_3d_assets_native/00246/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        270,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "29a89a4ac74aeee3d7b95fe674edec5cb55885c73f815d84ac0eb4ce54b59e77"
+    },
+    "00248": {
+      "frame_map": "TikTok_3d_assets_native/00248/smplestx/frame_map.json",
+      "frame_map_sha256": "2cdce544488cea98d142a56e3a71958a80cc3af096a14b16baa554782be9b4a5",
+      "params": "TikTok_3d_assets_native/00248/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        270,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "b59003623de5f672883decd209d90665f8671211853a7550b446cc74405ae913"
+    },
+    "00249": {
+      "frame_map": "TikTok_3d_assets_native/00249/smplestx/frame_map.json",
+      "frame_map_sha256": "51cdc41db1616e0618c962b5ef332fac4e41895375c779ab38b6c049666f568d",
+      "params": "TikTok_3d_assets_native/00249/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        274,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "88c0da9df248aa6759a0bb0bf8260bee7aaa506e62eb6ce3a36b2c0d6f887caa"
+    },
+    "00250": {
+      "frame_map": "TikTok_3d_assets_native/00250/smplestx/frame_map.json",
+      "frame_map_sha256": "4bfb02e2516ad2a3037b4f3b01536a7d33363794adff9dfb7c25f57f04195e5f",
+      "params": "TikTok_3d_assets_native/00250/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        272,
+        63
+      ],
+      "selected_rows": 23,
+      "selected_rows_sha256": "a73490b7452c451470dda695afc5ecc1934a830bd706e9db1de07607bc0ac842"
+    },
+    "00251": {
+      "frame_map": "TikTok_3d_assets_native/00251/smplestx/frame_map.json",
+      "frame_map_sha256": "931b384c7400e008e1717daf516a64c6ff160beadee71ff638e9e4dfb5575b81",
+      "params": "TikTok_3d_assets_native/00251/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        272,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "bea188a80ef879389926008fe6b83730755d58b1fde48049fdc3cb833eb916f0"
+    },
+    "00252": {
+      "frame_map": "TikTok_3d_assets_native/00252/smplestx/frame_map.json",
+      "frame_map_sha256": "97dd22b9f0cb9228531bb09beb879f00461cb23498a8b26bf1fe221c41722662",
+      "params": "TikTok_3d_assets_native/00252/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        273,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "e466138b04af5aca7d092b415a2e4da7ab7c276739b4c2a1d9a44590ecf8b5bb"
+    },
+    "00253": {
+      "frame_map": "TikTok_3d_assets_native/00253/smplestx/frame_map.json",
+      "frame_map_sha256": "55c398abad4087f55d68ec3d01ed84feaad9f2ce35241376119dd5646b5fc7ce",
+      "params": "TikTok_3d_assets_native/00253/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        229,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "56e612b1929d2a3676a0740b24a0e90684eb76c043b6782db506222429d789c1"
+    },
+    "00254": {
+      "frame_map": "TikTok_3d_assets_native/00254/smplestx/frame_map.json",
+      "frame_map_sha256": "6fa89143cabeb2761fd3aa5c2a32719889e9af72e34ff19b9d1b1c3cb2a589cc",
+      "params": "TikTok_3d_assets_native/00254/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        106,
+        63
+      ],
+      "selected_rows": 12,
+      "selected_rows_sha256": "c59a7b3c4863c0ba2e8f975ddec57dd36ba9bc14cccfa4c730bef7de6af0aa97"
+    },
+    "00255": {
+      "frame_map": "TikTok_3d_assets_native/00255/smplestx/frame_map.json",
+      "frame_map_sha256": "40f88d61f06dd7702a0361a8f52dae0b1ea6f49b510cc6ef6020d37581b99bef",
+      "params": "TikTok_3d_assets_native/00255/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        140,
+        63
+      ],
+      "selected_rows": 13,
+      "selected_rows_sha256": "762efbe6e25fa0df80e357e098c5967ae8e0c9371efd4165fe55e2f053779a53"
+    },
+    "00256": {
+      "frame_map": "TikTok_3d_assets_native/00256/smplestx/frame_map.json",
+      "frame_map_sha256": "945becce5b1df8ef180ee022f68e397228f3d29202f84f167818957bf03e194d",
+      "params": "TikTok_3d_assets_native/00256/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "f644243cb1955dfa7bc193776d4a9a8b2e0194147796eb202561b839f9917fcb"
+    },
+    "00257": {
+      "frame_map": "TikTok_3d_assets_native/00257/smplestx/frame_map.json",
+      "frame_map_sha256": "585e4779a169b288a91dfc53d0e47a8dd90b249d3f5a6672e79d9c73f04e36a2",
+      "params": "TikTok_3d_assets_native/00257/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        256,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "4ff426e612a7b4b56cc29961ac001e15a624df31674726bc84ef88c3b66ca5fe"
+    },
+    "00258": {
+      "frame_map": "TikTok_3d_assets_native/00258/smplestx/frame_map.json",
+      "frame_map_sha256": "190c8d78f8829d42fb11bd6bbd31c4bdc7270c920889b3680b5eab6380751cd1",
+      "params": "TikTok_3d_assets_native/00258/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        134,
+        63
+      ],
+      "selected_rows": 14,
+      "selected_rows_sha256": "bc5dad7ffdde69766a57fcc55e0ef8e961e4ca8156fc542cce511c24d7298613"
+    },
+    "00259": {
+      "frame_map": "TikTok_3d_assets_native/00259/smplestx/frame_map.json",
+      "frame_map_sha256": "899a9e5bdf86e3525ce1ba46888ca59eeed73e29efcc2fe41ea769ee7cfdc152",
+      "params": "TikTok_3d_assets_native/00259/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        90,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "4b28c390b0f9160f9ed7ea601bc8b0f2525daeaa27da36356640f602994d3fb7"
+    },
+    "00260": {
+      "frame_map": "TikTok_3d_assets_native/00260/smplestx/frame_map.json",
+      "frame_map_sha256": "874e6c7bbebc7014069e7eb600cf014a5137968c98390a6f3f24a9fa8a423622",
+      "params": "TikTok_3d_assets_native/00260/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        273,
+        63
+      ],
+      "selected_rows": 9,
+      "selected_rows_sha256": "fc97be033fbf15f5eafcae4bcbc36d3a1f327f03f06a2113069d136aa54c7d9c"
+    },
+    "00261": {
+      "frame_map": "TikTok_3d_assets_native/00261/smplestx/frame_map.json",
+      "frame_map_sha256": "ee8e500f575a6155252522e47aea636a3e235c469444195a06e2d1f71c938ef8",
+      "params": "TikTok_3d_assets_native/00261/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "ea01f631708b1ce20aabf8b6bbf6d8a3491e7b0db2c3e57b6372cd70495492be"
+    },
+    "00262": {
+      "frame_map": "TikTok_3d_assets_native/00262/smplestx/frame_map.json",
+      "frame_map_sha256": "4fcc2156b4e06d6b8a51a27ab04a9a2a361d6749a91a4ce2f4ec162df938c396",
+      "params": "TikTok_3d_assets_native/00262/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        100,
+        63
+      ],
+      "selected_rows": 10,
+      "selected_rows_sha256": "536ef947289e900181ed56d7937246a3b010b2ee8dad7d15ea44504298c33efe"
+    },
+    "00263": {
+      "frame_map": "TikTok_3d_assets_native/00263/smplestx/frame_map.json",
+      "frame_map_sha256": "e2bf42e432b1dad48e09f94685ca21cabbddcb212a79409f3b4d1ce2243eca33",
+      "params": "TikTok_3d_assets_native/00263/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        232,
+        63
+      ],
+      "selected_rows": 23,
+      "selected_rows_sha256": "110ce59d69ac351d6cfc8682b924d929467d3d5bb2f2ed87b1f1785fb3a3024a"
+    },
+    "00264": {
+      "frame_map": "TikTok_3d_assets_native/00264/smplestx/frame_map.json",
+      "frame_map_sha256": "b151c08e0cf86080a76000b3f62579a03c41f9b5c2a276974d25db736065b204",
+      "params": "TikTok_3d_assets_native/00264/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        233,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "cffd3d055aa5c2c64e75aec11d4e611dca77a511ae44b0c32cd8713bdf619c9b"
+    },
+    "00265": {
+      "frame_map": "TikTok_3d_assets_native/00265/smplestx/frame_map.json",
+      "frame_map_sha256": "e54c052b3e6f7400e7e81ee6262964e73087f26f9babf60ca435a5390890eeb0",
+      "params": "TikTok_3d_assets_native/00265/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        231,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "7d89c8ff761f60f50655c453ed4a65bf5b0dfb63609ebf753c87e3adcf78d9e3"
+    },
+    "00266": {
+      "frame_map": "TikTok_3d_assets_native/00266/smplestx/frame_map.json",
+      "frame_map_sha256": "b8de5523eecd8f193371ec52f9034abf859ca384061437af6ebc6bd6926704cf",
+      "params": "TikTok_3d_assets_native/00266/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        228,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "b7945fd6d53c37df4d4a9dcbaacbb432583068665d43f5b9fe672bc920fbc964"
+    },
+    "00267": {
+      "frame_map": "TikTok_3d_assets_native/00267/smplestx/frame_map.json",
+      "frame_map_sha256": "9dc3048d87b17ae5ade8e849a7a05426f8624e589582b6965ddcc0360825be38",
+      "params": "TikTok_3d_assets_native/00267/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        231,
+        63
+      ],
+      "selected_rows": 18,
+      "selected_rows_sha256": "4ad64fc548c20545c9c4022447240cdcd5db5c7de9ebd0f89d015d126a738656"
+    },
+    "00268": {
+      "frame_map": "TikTok_3d_assets_native/00268/smplestx/frame_map.json",
+      "frame_map_sha256": "227d441cd4f6eddecb7dd6d5076fe15eb5d86f6a666aba8149bea90fdd9f15fb",
+      "params": "TikTok_3d_assets_native/00268/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        220,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "37f468535666455c3accb34d22be7e2fd3972a81ba490155efd85aa144965b03"
+    },
+    "00269": {
+      "frame_map": "TikTok_3d_assets_native/00269/smplestx/frame_map.json",
+      "frame_map_sha256": "4da6ce9b4bb9c25e17f33aa56dd192573eba24796de6d271780cc33dc00e7f80",
+      "params": "TikTok_3d_assets_native/00269/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        233,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "7e25f0833cb5c6891381866b6cf63501a9299628d98d72db01cfb4599f5f54f6"
+    },
+    "00270": {
+      "frame_map": "TikTok_3d_assets_native/00270/smplestx/frame_map.json",
+      "frame_map_sha256": "52e8931ece4f9f4b75834d5b3d2e3b44ec368fe972bd7c44512bfa3e80dd9d63",
+      "params": "TikTok_3d_assets_native/00270/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        231,
+        63
+      ],
+      "selected_rows": 15,
+      "selected_rows_sha256": "9e2a12e3669f05f807a50087c9fbc5d5889246cf5fa40625d5b9b3319b8de04f"
+    },
+    "00271": {
+      "frame_map": "TikTok_3d_assets_native/00271/smplestx/frame_map.json",
+      "frame_map_sha256": "d969f91168cdfb30390a83ed33ea2164312b0f0a65a922343890942405a68536",
+      "params": "TikTok_3d_assets_native/00271/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        231,
+        63
+      ],
+      "selected_rows": 20,
+      "selected_rows_sha256": "256051e91ff380665a735848f6ef3cfd52ece58f81e94ee613b7eb535396f108"
+    },
+    "00272": {
+      "frame_map": "TikTok_3d_assets_native/00272/smplestx/frame_map.json",
+      "frame_map_sha256": "d1350be004eb3ceada74d2376429e750377ae46c3fa954b2c24c32b654d96b41",
+      "params": "TikTok_3d_assets_native/00272/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        231,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "1615c548f3c03fa70b07543fd7c998aa041af3a5cc8375064c18cd04869851a7"
+    },
+    "00273": {
+      "frame_map": "TikTok_3d_assets_native/00273/smplestx/frame_map.json",
+      "frame_map_sha256": "c84c3e6f65a37eb5c4f3141e8511ae5497805cae4be0db3f6fc9c71cf1481f99",
+      "params": "TikTok_3d_assets_native/00273/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        230,
+        63
+      ],
+      "selected_rows": 24,
+      "selected_rows_sha256": "58a692594afada13557a3a8f7da76599f3d77cc82109ef06a61e5ad1e06060a0"
+    },
+    "00274": {
+      "frame_map": "TikTok_3d_assets_native/00274/smplestx/frame_map.json",
+      "frame_map_sha256": "46b27181324fa354ea91ed4929987cc3da0593e68f32bfdaad611584da7aa228",
+      "params": "TikTok_3d_assets_native/00274/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        282,
+        63
+      ],
+      "selected_rows": 25,
+      "selected_rows_sha256": "0ef97176337a021714c5876fe44bd6174d4ed45a0266600150c8ee1e512c893f"
+    },
+    "00275": {
+      "frame_map": "TikTok_3d_assets_native/00275/smplestx/frame_map.json",
+      "frame_map_sha256": "0a713c1a4ce2a9ff470bc19afeb93766b39637d20b8ecd008c2ceb3f34f3a377",
+      "params": "TikTok_3d_assets_native/00275/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        110,
+        63
+      ],
+      "selected_rows": 1,
+      "selected_rows_sha256": "41f72eb5b1c94b66b3c3606283eefa19c94ee3532bde382e53c03545a945b047"
+    },
+    "00277": {
+      "frame_map": "TikTok_3d_assets_native/00277/smplestx/frame_map.json",
+      "frame_map_sha256": "69f2515df35f8cc1cc37fd0ad55e5646fb10651d87a6c912a277b5aecb059bba",
+      "params": "TikTok_3d_assets_native/00277/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        321,
+        63
+      ],
+      "selected_rows": 32,
+      "selected_rows_sha256": "fd4fd60a4cd43963b5160507f434fef65611fd33e613f788af7af647040d21f0"
+    },
+    "00278": {
+      "frame_map": "TikTok_3d_assets_native/00278/smplestx/frame_map.json",
+      "frame_map_sha256": "f00c258ff1e9729053d260543501dd2b08c73f31a7f9f5d9c7f4686658ddbbe6",
+      "params": "TikTok_3d_assets_native/00278/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        134,
+        63
+      ],
+      "selected_rows": 11,
+      "selected_rows_sha256": "f5182e2b5c6e1cdc6682b7e8dbaccfa990a5e6f92843b47a65802cd2ad9945f6"
+    },
+    "00279": {
+      "frame_map": "TikTok_3d_assets_native/00279/smplestx/frame_map.json",
+      "frame_map_sha256": "97734a7b908132cd3d2c6b44d42af880bffd42afd5afccbfb4e761b6f17fd922",
+      "params": "TikTok_3d_assets_native/00279/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        304,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "08c73e2168dfce6c5ae4bc3460b1c1481e97dad3a8c5eaf67f9118b0ec279312"
+    },
+    "00280": {
+      "frame_map": "TikTok_3d_assets_native/00280/smplestx/frame_map.json",
+      "frame_map_sha256": "7c0a5b5ecfcaae913c1c18564197ff58ce733c1d85e11659078d3c1d27f138c9",
+      "params": "TikTok_3d_assets_native/00280/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 37,
+      "selected_rows_sha256": "22acf6aa2935711c318c568cf556fed4d87c26eb8515d6296a58b80ad622b8ca"
+    },
+    "00281": {
+      "frame_map": "TikTok_3d_assets_native/00281/smplestx/frame_map.json",
+      "frame_map_sha256": "8fce31d7091ab0154becdb80133802a1c71093b8040237a74cf5e8ec946846d9",
+      "params": "TikTok_3d_assets_native/00281/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        284,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "39f5a898c2afa76a086a73a4db57565f8c9ee524e11b613a890a9e8eb7dd9cd8"
+    },
+    "00282": {
+      "frame_map": "TikTok_3d_assets_native/00282/smplestx/frame_map.json",
+      "frame_map_sha256": "ea8a56c40a49a084115013e4f85b1011676e6c5fc993b36871ccd6984df38e8f",
+      "params": "TikTok_3d_assets_native/00282/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        309,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "dbb6278db19d85e385c66e13a5fb77115ac42676253839ce2dddb22f9b2d5591"
+    },
+    "00283": {
+      "frame_map": "TikTok_3d_assets_native/00283/smplestx/frame_map.json",
+      "frame_map_sha256": "5050f0c397ce94aed98b4a071db0a0268ad4c393c3e8eef91cdcf1d532c5bd65",
+      "params": "TikTok_3d_assets_native/00283/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        289,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "6b87f4ce351c41bc05064d688fd243b0ba4efcc23f52c305c4d539db55302fb0"
+    },
+    "00284": {
+      "frame_map": "TikTok_3d_assets_native/00284/smplestx/frame_map.json",
+      "frame_map_sha256": "9964885e6a973a406d87447f0522eb0d4cd7d6fe4289ee9aa74901b5101466d3",
+      "params": "TikTok_3d_assets_native/00284/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        307,
+        63
+      ],
+      "selected_rows": 17,
+      "selected_rows_sha256": "7c75d804ef6e5a0ab480238a315865b6a811be328750fd884c1bedc1bbcbcaed"
+    },
+    "00285": {
+      "frame_map": "TikTok_3d_assets_native/00285/smplestx/frame_map.json",
+      "frame_map_sha256": "8a3cd9214629205f286eabc3ccdc2848853d5c0e3835a926202675489bd40dfc",
+      "params": "TikTok_3d_assets_native/00285/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        309,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "d05df12e013422c6e5efb86b312ef6759ee06f0e011fa1df81131615cd9b85e1"
+    },
+    "00286": {
+      "frame_map": "TikTok_3d_assets_native/00286/smplestx/frame_map.json",
+      "frame_map_sha256": "0bbb43b29eab206b434a99ec7edb8940247ac61ad4bd93f66f3617140fc7cf5e",
+      "params": "TikTok_3d_assets_native/00286/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        310,
+        63
+      ],
+      "selected_rows": 31,
+      "selected_rows_sha256": "192cf9f6ec06f5787277334fb7a8100ab061742b97818ce3c5390777e9277636"
+    },
+    "00287": {
+      "frame_map": "TikTok_3d_assets_native/00287/smplestx/frame_map.json",
+      "frame_map_sha256": "94a796b2fbb07238fbdde48eaed5f92650f8ba9b58f242df618f381422b5d874",
+      "params": "TikTok_3d_assets_native/00287/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        310,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "a5c7a687aeec84a0bc98409a0ad33803aec997b5d690a32ab2b12a6e9b52777c"
+    },
+    "00289": {
+      "frame_map": "TikTok_3d_assets_native/00289/smplestx/frame_map.json",
+      "frame_map_sha256": "67947e9564d2b638cf783fb1ce6f2eafe7663b90a98c7f98449a02520fe737e3",
+      "params": "TikTok_3d_assets_native/00289/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "7450ceab6bc3786f8cfddc3edd2e3059904a443278add38c232a6734411ebdc4"
+    },
+    "00290": {
+      "frame_map": "TikTok_3d_assets_native/00290/smplestx/frame_map.json",
+      "frame_map_sha256": "c18ed11a6578fe7641826b0c43ebac60e16fe375d9170cc06a2d7c367d73c189",
+      "params": "TikTok_3d_assets_native/00290/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 39,
+      "selected_rows_sha256": "8499ca93e9fa9ff780aae3449e3994f03ea2401f2e592b43770da025604c42c1"
+    },
+    "00291": {
+      "frame_map": "TikTok_3d_assets_native/00291/smplestx/frame_map.json",
+      "frame_map_sha256": "e619bff432f3430e75db58040f602950ee4e87fe4a4be6a32a2bab994f9c0114",
+      "params": "TikTok_3d_assets_native/00291/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 43,
+      "selected_rows_sha256": "f942888322b3e84d439b9018756acec32e2e56f84df6ea761598ca49abaacec7"
+    },
+    "00292": {
+      "frame_map": "TikTok_3d_assets_native/00292/smplestx/frame_map.json",
+      "frame_map_sha256": "383eedd6c83e2a95ecee75e19f903a370afcfb877be22175345b37da2cfa6ae6",
+      "params": "TikTok_3d_assets_native/00292/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        267,
+        63
+      ],
+      "selected_rows": 26,
+      "selected_rows_sha256": "a98cd06d98636d0a6b2d1b3585f764ad8385045ec11aaa93d48cbc81828caea7"
+    },
+    "00295": {
+      "frame_map": "TikTok_3d_assets_native/00295/smplestx/frame_map.json",
+      "frame_map_sha256": "2ed2d2782e1be6447181fb527a42154d5332046d2bae2483a5cbe23c491a720b",
+      "params": "TikTok_3d_assets_native/00295/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        431,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "8c0765f4cc8b7925e5bba37a325e3815b124b573a0fd88451fc2c306aafb3cf6"
+    },
+    "00296": {
+      "frame_map": "TikTok_3d_assets_native/00296/smplestx/frame_map.json",
+      "frame_map_sha256": "cbfd907a5bd15012df23502c1081f6dddfe64b9acf6e7f3cb5a9b78495c1ce90",
+      "params": "TikTok_3d_assets_native/00296/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        419,
+        63
+      ],
+      "selected_rows": 34,
+      "selected_rows_sha256": "3e84ede68c8c54d542770f8d2ef5f2167cee5a63e7ca5f57d23fb45ca2fcf894"
+    },
+    "00299": {
+      "frame_map": "TikTok_3d_assets_native/00299/smplestx/frame_map.json",
+      "frame_map_sha256": "726ec4b2ddfc4f2bffdae2cf3bff73c65bc40818561fd9ba07ca40b091cd1c0c",
+      "params": "TikTok_3d_assets_native/00299/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        431,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "0029bf63da446c15cf55a2744c0c6ddbdbfe6e33482f572a478635c97c553008"
+    },
+    "00301": {
+      "frame_map": "TikTok_3d_assets_native/00301/smplestx/frame_map.json",
+      "frame_map_sha256": "0dad98e65f1af16253e8c5657dff5442941b2ba3cfbff3121541fd6841658afe",
+      "params": "TikTok_3d_assets_native/00301/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 39,
+      "selected_rows_sha256": "f4d88bfb6f1ec921ef8183a0791d8d627fe027d78a3736f8ce00756571ce939d"
+    },
+    "00302": {
+      "frame_map": "TikTok_3d_assets_native/00302/smplestx/frame_map.json",
+      "frame_map_sha256": "3ce4154b3b9cc69e54237b3f692ef69454d65a6e054fa8c48f8c95f10602eff5",
+      "params": "TikTok_3d_assets_native/00302/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 39,
+      "selected_rows_sha256": "836d823de36685da877d31f7b5e9ce8ae97e1c6cf3c108f309fc2a31f66f4b7d"
+    },
+    "00303": {
+      "frame_map": "TikTok_3d_assets_native/00303/smplestx/frame_map.json",
+      "frame_map_sha256": "e7bceb6f5a319dadabef84a5cb5a01378493c1ddc71a958c17ec477a25878ec7",
+      "params": "TikTok_3d_assets_native/00303/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 42,
+      "selected_rows_sha256": "1080b6c4b0c62304212333d378b9b13d375969c0bfd0e19a0905a75ea41f46ff"
+    },
+    "00304": {
+      "frame_map": "TikTok_3d_assets_native/00304/smplestx/frame_map.json",
+      "frame_map_sha256": "c10841fd81cae7d767688eeef5ebdafb39df01047ebc21117966fe779b57b810",
+      "params": "TikTok_3d_assets_native/00304/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        417,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "468300982923e9212a73dc97e6756981b897c4a48c48a42c77bef5a0c1d55e3e"
+    },
+    "00305": {
+      "frame_map": "TikTok_3d_assets_native/00305/smplestx/frame_map.json",
+      "frame_map_sha256": "2395009b52587b35206d17408b646ce8e03c2e3826e7120b6a2f60d5567f34b1",
+      "params": "TikTok_3d_assets_native/00305/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        430,
+        63
+      ],
+      "selected_rows": 36,
+      "selected_rows_sha256": "1fd24cd79e9636df21c831e378b13c8044322f63e22494182dd2b6b049e9a813"
+    },
+    "00306": {
+      "frame_map": "TikTok_3d_assets_native/00306/smplestx/frame_map.json",
+      "frame_map_sha256": "8cca87ffe44eca29bfe0d0ff97172f073488c2f376d14b41042a4ff5888402c0",
+      "params": "TikTok_3d_assets_native/00306/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        421,
+        63
+      ],
+      "selected_rows": 40,
+      "selected_rows_sha256": "dab485103ce0c04413d4b4e31c57e18cb3fa42072215e4e67a1de60475f08446"
+    },
+    "00307": {
+      "frame_map": "TikTok_3d_assets_native/00307/smplestx/frame_map.json",
+      "frame_map_sha256": "53081be7bc6d7bd4473952b591bcb5f3a1978a3fd87996a04d4d1accae44acf3",
+      "params": "TikTok_3d_assets_native/00307/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        329,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "c7dba34d42c8ec7bf2753584d3d9840f701fde46c9fdf95a88058a650562ccaf"
+    },
+    "00308": {
+      "frame_map": "TikTok_3d_assets_native/00308/smplestx/frame_map.json",
+      "frame_map_sha256": "ef14d69626c3479d82647ff5077eba355145157799693f81614541eff9fcaf94",
+      "params": "TikTok_3d_assets_native/00308/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        62,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "2d93d0e19cdd56372526adda482176ed2b165b5e2aa2888ea0db760d0f31c7fb"
+    },
+    "00311": {
+      "frame_map": "TikTok_3d_assets_native/00311/smplestx/frame_map.json",
+      "frame_map_sha256": "6ba156c674b390a805061e5bf28306c372e6c3540b2fd30422b86be817a0d6a0",
+      "params": "TikTok_3d_assets_native/00311/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        397,
+        63
+      ],
+      "selected_rows": 38,
+      "selected_rows_sha256": "184b6d29490d92c3b176e5f82b9b60a991c65f074ae2e514cc8166ef62b4ae99"
+    },
+    "00312": {
+      "frame_map": "TikTok_3d_assets_native/00312/smplestx/frame_map.json",
+      "frame_map_sha256": "73ed65d8166ba9862691837753e62cfcfb39f0b6d2fe521adaaf9199f9f1af01",
+      "params": "TikTok_3d_assets_native/00312/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        54,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "98817be86b9821a2b6143c176ccc31c9d9365a28c85d9d6d0f19388ffe015af9"
+    },
+    "00313": {
+      "frame_map": "TikTok_3d_assets_native/00313/smplestx/frame_map.json",
+      "frame_map_sha256": "792991987334923f8e4e38afa02eb087796a33d32fc34099f26ccf733d63ac3e",
+      "params": "TikTok_3d_assets_native/00313/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        191,
+        63
+      ],
+      "selected_rows": 19,
+      "selected_rows_sha256": "66e9a8af8614b85dca144b0d85c64010f68dd3dfb7ae95dd4a619e20302c7841"
+    },
+    "00314": {
+      "frame_map": "TikTok_3d_assets_native/00314/smplestx/frame_map.json",
+      "frame_map_sha256": "5fc2de8c3f63889ca970cb233dc0eebf9f56051afbae477e053d6f9c1aa5c9a9",
+      "params": "TikTok_3d_assets_native/00314/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        216,
+        63
+      ],
+      "selected_rows": 22,
+      "selected_rows_sha256": "7e424d33e4eca7dbff819913f13542914e56e32a70b67fde85e06d9922b1adaa"
+    },
+    "00315": {
+      "frame_map": "TikTok_3d_assets_native/00315/smplestx/frame_map.json",
+      "frame_map_sha256": "89a9cefd2e70fb17359f64bab084c20c40a906c98aabe1ea41eab8740c985a08",
+      "params": "TikTok_3d_assets_native/00315/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        70,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "936b3129759f4ff8434b1e9ce801e4fbe3270bcf7eadcdbe9ab28107520d25f9"
+    },
+    "00316": {
+      "frame_map": "TikTok_3d_assets_native/00316/smplestx/frame_map.json",
+      "frame_map_sha256": "de8d1fce606302f4917670f9065bbb3270b1bae814118d8c294625c139443efd",
+      "params": "TikTok_3d_assets_native/00316/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        194,
+        63
+      ],
+      "selected_rows": 14,
+      "selected_rows_sha256": "936548d32d9f55f9cae7d0e7183af090878286a21ec561fc38e68b8eb753ea5b"
+    },
+    "00317": {
+      "frame_map": "TikTok_3d_assets_native/00317/smplestx/frame_map.json",
+      "frame_map_sha256": "de9fe45472d9ca55ad43701721994d9d4ea77d0c7970ece702c152a285885266",
+      "params": "TikTok_3d_assets_native/00317/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        85,
+        63
+      ],
+      "selected_rows": 7,
+      "selected_rows_sha256": "86c281abeda6ddc1be64001082f8a3846fd7d7b24bfdb42dce5f66f88941ab44"
+    },
+    "00318": {
+      "frame_map": "TikTok_3d_assets_native/00318/smplestx/frame_map.json",
+      "frame_map_sha256": "7202ae55717a55f95eeb0e7a92b7deba0dd8740b67fc3044e7cfefddc842016c",
+      "params": "TikTok_3d_assets_native/00318/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "72242a43a4aa2007484efa953e0bce22fc4453febf6980c9d2107ac7c65ce12f"
+    },
+    "00319": {
+      "frame_map": "TikTok_3d_assets_native/00319/smplestx/frame_map.json",
+      "frame_map_sha256": "9108c5822d45b4de8c684857977917ec11413abaf0c1d8cdaf74fb106d99dcad",
+      "params": "TikTok_3d_assets_native/00319/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        184,
+        63
+      ],
+      "selected_rows": 16,
+      "selected_rows_sha256": "53ebce19c9d18090460f63abace3d7fb251f3433406e27631f8e6ceeabc42cda"
+    },
+    "00320": {
+      "frame_map": "TikTok_3d_assets_native/00320/smplestx/frame_map.json",
+      "frame_map_sha256": "76f0a7999b12f7afdfc3cca34a45cccb23ab410454eae37cb392cdd55ceb9c51",
+      "params": "TikTok_3d_assets_native/00320/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        61,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "faa2f7b9a6de33b031edce2a02339b4acf3b2d09769cc62bd4e2314be2e2c373"
+    },
+    "00321": {
+      "frame_map": "TikTok_3d_assets_native/00321/smplestx/frame_map.json",
+      "frame_map_sha256": "e8a9e75788f3ee8f6ee3b3ea9dc3f21e93be32a536bbc17f037cd24e8a73979b",
+      "params": "TikTok_3d_assets_native/00321/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 5,
+      "selected_rows_sha256": "eff3cc0cee529a520a2914c5d87d7d4509495450a1c1d1b4a3f2dbd579d66b28"
+    },
+    "00322": {
+      "frame_map": "TikTok_3d_assets_native/00322/smplestx/frame_map.json",
+      "frame_map_sha256": "b9bb224ace6ba8343422798be7a0bc75d2578f028b29d7fa5152b6abb51c5972",
+      "params": "TikTok_3d_assets_native/00322/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        273,
+        63
+      ],
+      "selected_rows": 27,
+      "selected_rows_sha256": "fb79d33387428c2aa1846f7ef0bef296fe12d4ab2f5ab2f7b2e08c2b6dad46a5"
+    },
+    "00324": {
+      "frame_map": "TikTok_3d_assets_native/00324/smplestx/frame_map.json",
+      "frame_map_sha256": "c886cb7f04fde4f4f6496e1e89856bf0503ab15ad95ee52a381fe5f8896183d3",
+      "params": "TikTok_3d_assets_native/00324/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        63,
+        63
+      ],
+      "selected_rows": 6,
+      "selected_rows_sha256": "1a9ce6b37e9de9b49affc3b02cd04d6bdd5d7d595cf071addc7d576ec22b84e4"
+    },
+    "00325": {
+      "frame_map": "TikTok_3d_assets_native/00325/smplestx/frame_map.json",
+      "frame_map_sha256": "19e29b65cfdef1365942e101ee2e5b5538fcb33cc4de6e981eb4aaef8b79a26a",
+      "params": "TikTok_3d_assets_native/00325/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        52,
+        63
+      ],
+      "selected_rows": 4,
+      "selected_rows_sha256": "3c474a6245cf40fb7fe55b62bf43318bb857c9ed0fd3d4b9bf6b9c4a87981c12"
+    },
+    "00326": {
+      "frame_map": "TikTok_3d_assets_native/00326/smplestx/frame_map.json",
+      "frame_map_sha256": "b53c258fbdbc07578a7e2096d56ae00d0736ce4d1b32a0813d286be35f0f4032",
+      "params": "TikTok_3d_assets_native/00326/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        401,
+        63
+      ],
+      "selected_rows": 39,
+      "selected_rows_sha256": "53dda261a6880ea9f0414ed41ce1e1dbb00e5835592a3433216be711bb30d2dc"
+    },
+    "00327": {
+      "frame_map": "TikTok_3d_assets_native/00327/smplestx/frame_map.json",
+      "frame_map_sha256": "ba7547d04e4c79f934ac360b649eff52700ce00b8880ff9f40fdc85f5d0abc25",
+      "params": "TikTok_3d_assets_native/00327/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        395,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "0b5c9bbbbf10b7c5c2b009b451af5e1c4c5897df109a8a1f58f842fdb3abb368"
+    },
+    "00328": {
+      "frame_map": "TikTok_3d_assets_native/00328/smplestx/frame_map.json",
+      "frame_map_sha256": "5b5a66ff330dc142079b77f6e8a6a4e11a833e089740fbf9d2a6bf70cafc12b1",
+      "params": "TikTok_3d_assets_native/00328/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        250,
+        63
+      ],
+      "selected_rows": 21,
+      "selected_rows_sha256": "22ad4b624edd4a1daa0a6398033bd87087bfcd789ad68664c5898fb417b53916"
+    },
+    "00329": {
+      "frame_map": "TikTok_3d_assets_native/00329/smplestx/frame_map.json",
+      "frame_map_sha256": "2b6f7d26fb53cc3deadd1ba7c96b1bb7889946f7422a41f4fad069aa4590c64a",
+      "params": "TikTok_3d_assets_native/00329/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        305,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "bfef541b01ab944f749b80500226139675dab6936e0f6f1f3f616dd121494b94"
+    },
+    "00330": {
+      "frame_map": "TikTok_3d_assets_native/00330/smplestx/frame_map.json",
+      "frame_map_sha256": "6d8041324b84a16519bdf5008322e3a6ed904ebc2c969c68758bef4e6bc6ff9c",
+      "params": "TikTok_3d_assets_native/00330/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        305,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "a94f65577ac1a1799bf9533f8002c227d5c3e3988f2650e80ebd6ac6cba8700b"
+    },
+    "00331": {
+      "frame_map": "TikTok_3d_assets_native/00331/smplestx/frame_map.json",
+      "frame_map_sha256": "bc89957299f1d7f42f526ce9a41e9f330b52ba1906a206a597ddb9f853a175b9",
+      "params": "TikTok_3d_assets_native/00331/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        275,
+        63
+      ],
+      "selected_rows": 28,
+      "selected_rows_sha256": "8a8217bee573566e7b8383c0140be20915c6274ee40f6e82b964f5f8f269bc84"
+    },
+    "00332": {
+      "frame_map": "TikTok_3d_assets_native/00332/smplestx/frame_map.json",
+      "frame_map_sha256": "3c2912d99fd49bbcfbaac652c5ea3b36246b40fdc09ca1124a8dbf0bc9de4f63",
+      "params": "TikTok_3d_assets_native/00332/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        305,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "4641edba50b01ff4d0c758ddcf33ee84f07b5e838b86a9c4209a033dbeb23882"
+    },
+    "00333": {
+      "frame_map": "TikTok_3d_assets_native/00333/smplestx/frame_map.json",
+      "frame_map_sha256": "35cde8bfec15255120c6a8534520cd380191f334658eac336a3a04159306cf1d",
+      "params": "TikTok_3d_assets_native/00333/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        306,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "59384dfcf64a405a92dd303114081d6cc28621a823559d93e941440af5ebe6bc"
+    },
+    "00334": {
+      "frame_map": "TikTok_3d_assets_native/00334/smplestx/frame_map.json",
+      "frame_map_sha256": "19fb039201b15db9f74c7410c4d143124e9e7328b97be1430cadc79be708243a",
+      "params": "TikTok_3d_assets_native/00334/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        305,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "2faed4518cfd0870f403975faf5655ace21482f8014a8aff3ff9b265dd2c050c"
+    },
+    "00335": {
+      "frame_map": "TikTok_3d_assets_native/00335/smplestx/frame_map.json",
+      "frame_map_sha256": "6393388a34b672a199bbf9d3336619d2b9ac14f5f1b78c1a3cb9ea0f8de63244",
+      "params": "TikTok_3d_assets_native/00335/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        306,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "8e5560dbb481c7c05e2e143427d9130218f052e256a119b48899dbaaa4a0f570"
+    },
+    "00337": {
+      "frame_map": "TikTok_3d_assets_native/00337/smplestx/frame_map.json",
+      "frame_map_sha256": "fc7d6f7ed8629b376b112ae95153f20e7cdf6bd15a04d5f42a17e12baf9d16f4",
+      "params": "TikTok_3d_assets_native/00337/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        306,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "6118545d44e86b962abc8255c8720aa0079b4ac5caa92999429801350b2beae1"
+    },
+    "00338": {
+      "frame_map": "TikTok_3d_assets_native/00338/smplestx/frame_map.json",
+      "frame_map_sha256": "7f9ad7baba54546120f2c4abd7f9d7f8ed74534945ba6bc4450b343aaaeb6baa",
+      "params": "TikTok_3d_assets_native/00338/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        305,
+        63
+      ],
+      "selected_rows": 30,
+      "selected_rows_sha256": "46d839affb9080c580b1ef3a4efa536aa940ab2eabacf1e4c31ae94b34b06f4a"
+    },
+    "00339": {
+      "frame_map": "TikTok_3d_assets_native/00339/smplestx/frame_map.json",
+      "frame_map_sha256": "0cdfde726c981e49cd35ebee1a108e4273abb43fda0d8421adb344d7aaa1ca14",
+      "params": "TikTok_3d_assets_native/00339/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        303,
+        63
+      ],
+      "selected_rows": 29,
+      "selected_rows_sha256": "e25908e3ab49ff6eb731170bec5cc50746c9baf0abacc42addaea560ba0ff792"
+    },
+    "00340": {
+      "frame_map": "TikTok_3d_assets_native/00340/smplestx/frame_map.json",
+      "frame_map_sha256": "741ed12bfb6293cefc28009518df3c9e4eb523d1ed312d9ce530fb436397a1b8",
+      "params": "TikTok_3d_assets_native/00340/smplestx/params.pt",
+      "body_pose_source_dtype": "torch.float32",
+      "body_pose_tensor_shape": [
+        303,
+        63
+      ],
+      "selected_rows": 33,
+      "selected_rows_sha256": "96ab02e1b13b2435751831e98c1ce4ba3f4ce621870f63ee06562cb9dba90b68"
+    }
+  },
+  "archive": {
+    "path": "poses.npz",
+    "sha256": "776458139a07e648b5173da2218a5a66c9bd62afb691d7dacbb83d6817d9b009"
+  }
+}

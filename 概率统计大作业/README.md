@@ -12,7 +12,8 @@
 - [实验协议](docs/实验协议.md)给出分布构造、共用的数据划分、指标和随机种子设计。
 - [EXP-01 高斯验证](experiments/exp01-gaussian/README.md)使用一维及相关二维高斯，依次比较中间分布统计量、解析 ODE 与离散求解、学习速度场与解析速度场。
 - [EXP-02 至 EXP-05 实验](experiments/complex-distributions/README.md)给出多峰、曲线、高维、样本量和求解器对照的运行方式与结果入口。
-- [研究报告](report/研究报告.md)汇总五组正式实验的主要结果、配对区间和局限。
+- [EXP-06 SMPL-X 姿态分布](experiments/exp06-smplx-pose/README.md)使用真实视频的 63 维身体姿态参数，包含视频组留出似然、旋转分布诊断和中性体型网格。
+- [研究报告](report/研究报告.md)汇总六组正式实验的主要结果、配对区间和局限。
 
 | 实验 | 研究对象 | 主要检验 |
 | --- | --- | --- |
@@ -21,7 +22,7 @@
 | EXP-03 | 带噪双月与螺旋 | 非线性结构的样本质量和留出似然 |
 | EXP-04 | 8、16、32、64、128 维分布 | 在固定分布族、样本量及预算下的维数效应 |
 | EXP-05 | 样本量、积分步数和种子 | 有限数据、数值积分与重复训练的影响 |
-| EXP-06（可选） | SMPL-X 姿态参数 | 实际数据的留出似然与姿态有效性 |
+| EXP-06 | 真实视频的 63 维 SMPL-X 身体姿态 | 视频组留出似然、旋转分布与网格解码 |
 
 ## 本地检查与复现
 
@@ -31,6 +32,7 @@
 Set-Location 'D:\codeplus\pictureedit\概率统计大作业'
 python -m unittest discover -s 'experiments/exp01-gaussian/tests' -v
 python -m unittest discover -s 'experiments/complex-distributions/tests' -v
+python -m unittest discover -s 'experiments/exp06-smplx-pose/tests' -v
 python 'experiments/exp01-gaussian/scripts/run_exp01.py' --quick --run-name gauss-check-01
 python 'experiments/complex-distributions/scripts/run_study.py' --quick --run-name complex-check-01
 ```
