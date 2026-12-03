@@ -12,8 +12,8 @@
 - [实验协议](docs/实验协议.md)给出分布构造、共用的数据划分、指标和随机种子设计。
 - [EXP-01 高斯验证](experiments/exp01-gaussian/README.md)使用一维及相关二维高斯，依次比较中间分布统计量、解析 ODE 与离散求解、学习速度场与解析速度场。
 - [EXP-02 至 EXP-05 实验](experiments/complex-distributions/README.md)给出多峰、曲线、高维、样本量和求解器对照的运行方式与结果入口。
-- [EXP-06 SMPL-X 姿态分布](experiments/exp06-smplx-pose/README.md)使用真实视频的 63 维身体姿态参数，包含视频组留出似然、旋转分布诊断和中性体型网格。
-- [研究报告](report/研究报告.md)汇总六组正式实验的主要结果、配对区间和局限。
+- [EXP-06 SMPL-X 姿态分布](experiments/exp06-smplx-pose/README.md)使用真实视频的 63 维身体姿态参数。原始留出集用于似然、旋转和网格诊断，五折交叉验证覆盖了全部 26 个来源视频组。
+- [完整 Word 作业](report/概率统计大作业_FlowMatching.docx)和[研究报告](report/研究报告.md)包含六组实验的数学推导、设置、结果、图表与复现方法。
 
 | 实验 | 研究对象 | 主要检验 |
 | --- | --- | --- |

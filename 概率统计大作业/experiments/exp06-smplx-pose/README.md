@@ -33,6 +33,21 @@ NLL 按帧加权，“±”为种子间样本标准差。NLL 基于弧度坐标�
 
 五个种子的精确迹与 autograd 抽核最大绝对差为 $1.53\times10^{-5}$。每个种子在 48 个验证点上加密至 64 步 RK4，32/64 步的每维对数密度平均绝对差均低于 $1.6\times10^{-7}$。正式结果见 [JSON](output/main-20261201-v1/results.json)、[指标图](output/main-20261201-v1/metrics.png)和[网格样本](output/main-20261201-v1/pose-mesh-grid.png)。
 
+## 五折视频组交叉验证
+
+将同一冻结数据中的 26 个来源视频组按组分入五折。折内目标帧分别为 1,411、1,382、1,377、1,373 和 1,366，组数为 6、5、5、5、5。每次用一折测试、下一折验证、其余训练。每折从随机初始化重训原定五个种子，FM 和 RealNVP 每次 2,400 次更新。6,909 帧均恰好贡献一次折外测试。
+
+| 方法 | 按帧汇总折外 NLL（nat/维） | 26 组等权 NLL（nat/维） |
+| --- | ---: | ---: |
+| Flow Matching | −1.9760 | −1.9974 |
+| 全协方差 Gaussian | −1.8294 | −1.8409 |
+| 对角协方差 GMM | −1.4404 | −1.4540 |
+| RealNVP | +0.0740 | +0.1219 |
+
+FM 在五折及 26 个视频组的平均 NLL 均低于三个基线。折内样本距离最低的方法依次是 Gaussian、Gaussian、FM、RealNVP、FM。RealNVP 的第一折内有一个 160 帧组的平均 NLL 为 17.1111，汇总保留该组。各折共享部分训练数据，折外汇总用于同一数据集的分组稳健性分析。网格证据沿用原始正式运行。
+
+[分折清单](output/group-cv-20261203-v1/cv_plan.json)和[折外汇总](output/group-cv-20261203-v1/cv_summary.json)保存每折和每组结果。原始分折运行及 25 份 FM 权重在 `sg:/data/shangguanrz/pic-edit-experiments/flow-matching-exp06-group-cv-20261203-hCKwW4`，本地证据附有 SHA256SUMS。
+
 ## 复现与使用
 
 在大作业目录执行不依赖授权几何模型的单元测试。
@@ -53,6 +68,15 @@ CUDA_VISIBLE_DEVICES=$GPU "$PY" experiments/exp06-smplx-pose/scripts/run_exp06.p
 ```
 
 加 `--quick` 可用一个种子和 4 次更新走完整的读取、训练、似然、采样、网格路径。重建姿态库时运行 `scripts/pose_data.py --dataset-root /data/shangguanrz/pic-edit-datasets-test/TikTokDataset --output <新目录>`，然后将 `--data` 指向新目录内的 `poses.npz`。每个生成归档的键为 `flow_matching`、`realnvp`、`gmm`、`gaussian`，数组每行是 63 个轴角分量，单位为弧度。
+
+用同一 `PY`、`DATA` 变量复现五折实验时，执行以下命令。选择尚未使用的 `RUN` 路径。
+
+```bash
+RUN=/data/shangguanrz/pic-edit-experiments/exp06-group-cv-repro-01
+CV=experiments/exp06-smplx-pose/scripts/run_group_cv.py
+CUDA_VISIBLE_DEVICES=$GPU "$PY" "$CV" run --device cuda --data "$DATA/poses.npz" --output "$RUN/folds"
+"$PY" "$CV" aggregate --runs "$RUN/folds" --output "$RUN/evidence"
+```
 
 ## 文件与上游
 
