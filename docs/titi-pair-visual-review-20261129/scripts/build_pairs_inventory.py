@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""4.是踢踢呀 SFT/RL 配对视觉筛选：全量清单构建。
+"""xiaohongshu 作者 SFT/RL 配对视觉筛选：全量清单构建。
 
+脚本放在 <作者>/pair_visual_review_<date>/scripts/ 下，自动推导作者目录。
 读 8 份 pairs_manifest_{photo,video}.json（one/two × sft/rl），
-合并为 pair_visual_review_20261129/pairs.json。
+合并为 pair_visual_review_<date>/pairs.json。
 
 条目键 = (tier, pair_id)；sets 记录该对出现在哪些档位目录。
-SFT 对必然也是 RL 对（RL 目录是超集），sets=["sft","rl"] 时目检一次即覆盖两档。
+sft/rl 两侧 pair_id 独立编号，"对应关系"按 note 级 src_key（tier|kind|note）成立。
 """
 import json
 import sys
 from pathlib import Path
 
-ROOT = Path("/data/shangguanrz/xiaohongshu/author/4.是踢踢呀")
-OUT_DIR = ROOT / "pair_visual_review_20261129"
-OUT = OUT_DIR / "pairs.json"
+REVIEW_DIR = Path(__file__).resolve().parent.parent
+ROOT = REVIEW_DIR.parent
+OUT = REVIEW_DIR / "pairs.json"
+print(f"[inventory] author root = {ROOT}")
 
 TIER_SETS = [("one", "sft"), ("one", "rl"), ("two", "sft"), ("two", "rl")]
 KEEP_METRICS = [
@@ -103,7 +105,7 @@ def main():
     stats["problems"] = problems[:50]
     stats["problem_count"] = len(problems)
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False, indent=1))
     print("saved", OUT)

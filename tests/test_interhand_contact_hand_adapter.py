@@ -103,6 +103,23 @@ def test_quality_focus_reserves_quota_for_difficult_hands():
     assert screen.audit["focus"] == "interacting_partial"
 
 
+def test_quality_screen_excludes_preexisting_pair_ids_before_quota_selection():
+    from types import SimpleNamespace
+    from src.pose_control.contact_hand_adapter.interhand_quality import HandPriorScreen
+
+    proposals = [
+        (SimpleNamespace(path="train/a.jpg"), SimpleNamespace(path="train/b.jpg"),
+         {"category": "left", "motion_bin": "small"}),
+        (SimpleNamespace(path="train/c.jpg"), SimpleNamespace(path="train/d.jpg"),
+         {"category": "left", "motion_bin": "large"}),
+    ]
+    excluded = hashlib.sha256(b"train/a.jpg\0train/b.jpg").hexdigest()[:24]
+    screen = HandPriorScreen(1, seed=3, excluded_pair_ids={excluded})
+    chosen = screen.sample(proposals)
+    assert [(item[0].path, item[1].path) for item in chosen] == [("train/c.jpg", "train/d.jpg")]
+    assert screen.audit["counters"]["excluded_existing_pair"] == 1
+
+
 def test_streaming_annotation_and_split_tar_member_reads(tmp_path):
     data = tmp_path / "data.json"
     data.write_text(json.dumps({"info": {"description": "x"}, "images": [{"id": 0}, {"id": 1}],

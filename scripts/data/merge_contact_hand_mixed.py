@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import copy
 import json
 import os
 from pathlib import Path
@@ -11,12 +12,24 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
+def _canonical_row(row):
+    result = copy.deepcopy(row)
+    for field in ("source_refs", "target", "condition", "source_condition", "context", "current_support", "regions"):
+        if field not in result or result[field] is None:
+            continue
+        if field == "source_refs":
+            result[field] = [{"sha256": entry["sha256"]} for entry in result[field]]
+        else:
+            result[field] = {"sha256": result[field]["sha256"]}
+    return json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
 def merge_rows(rows):
     merged = {}
     for row in rows:
         pair_id = row["id"]
         if pair_id in merged:
-            if merged[pair_id] != row:
+            if _canonical_row(merged[pair_id]) != _canonical_row(row):
                 raise ValueError(f"Conflicting duplicate manifest row: {pair_id}")
             continue
         merged[pair_id] = row
@@ -40,7 +53,6 @@ def main(argv=None):
     out = args.out.resolve()
     out.mkdir()
     rows, sources = [], []
-    seen = set()
     for manifest in args.input:
         manifest = manifest.resolve(strict=True)
         sources.append({"path": str(manifest), "sha256": sha256_file(manifest)})
@@ -48,9 +60,6 @@ def main(argv=None):
             if not line.strip():
                 continue
             row = json.loads(line)
-            if row["id"] in seen:
-                continue
-            seen.add(row["id"])
             for field in ("source_refs", "target", "condition", "source_condition", "context", "current_support", "regions"):
                 if field not in row or row[field] is None:
                     continue

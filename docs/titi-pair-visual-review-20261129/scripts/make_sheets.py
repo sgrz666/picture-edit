@@ -166,6 +166,7 @@ def main():
     batch = sel[args.start: args.start + args.count]
     if not batch:
         raise SystemExit("empty batch")
+    author = Path(args.pairs).resolve().parent.parent.name
     first_no = args.start // PER_SHEET + 1
     last_no = (args.start + len(batch) - 1) // PER_SHEET + 1
     made = []
@@ -176,7 +177,7 @@ def main():
         out = out_dir / f"s_{args.phase}_{no:03d}.png"
         w, h = render(
             chunk, out, IMG_H, CELL_W,
-            f"titi {args.phase} sheet {no:03d} | pairs {chunk[0]['_idx']}-{chunk[-1]['_idx']} "
+            f"{author} {args.phase} sheet {no:03d} | pairs {chunk[0]['_idx']}-{chunk[-1]['_idx']} "
             f"of {len(sel)}",
             f"left A (source) | right B (target) - flag bad pairs - "
             f"{Path(args.pairs).name}",

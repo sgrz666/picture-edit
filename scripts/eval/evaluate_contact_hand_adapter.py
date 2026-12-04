@@ -2,6 +2,7 @@
 """Generate matched native/Adapter Global-Local comparisons for held-out InterHand pairs."""
 
 import argparse
+from dataclasses import asdict
 import json
 import math
 from pathlib import Path
@@ -19,6 +20,19 @@ def _square_canvas(hw, size):
     resized = (max(1, round(height * scale)), max(1, round(width * scale)))
     offset = ((size - resized[1]) // 2, (size - resized[0]) // 2)
     return CanvasSpec(hw, resized, (size, size), offset, LETTERBOX)
+
+
+def apply_injection_mask_override(adapter, mode):
+    if mode is None:
+        return adapter
+    if mode not in ("routing", "independent"):
+        raise ValueError("Injection mask override must be routing or independent")
+    if adapter.config.architecture_version != 3:
+        raise ValueError("Injection mask override requires a V3 Adapter")
+    from dataclasses import replace
+
+    adapter.config = replace(adapter.config, injection_mask_mode=mode)
+    return adapter
 
 
 def generation_options(args, condition, source):
@@ -95,6 +109,8 @@ def main(argv=None):
     parser.add_argument("--adapter", required=True, type=Path)
     parser.add_argument("--adapter-sha", required=True)
     parser.add_argument("--adapter-strength", type=float, default=1.)
+    parser.add_argument("--injection-mask-mode", choices=("routing", "independent"),
+                        help="Optional matched inference-only override recorded in every receipt")
     parser.add_argument("--mode", choices=("global", "global-local"), default="global-local")
     parser.add_argument("--hand-prior", type=Path)
     parser.add_argument("--hand-prior-sha")
@@ -141,6 +157,7 @@ def main(argv=None):
     for module in (pipe.transformer, pipe.vae, pipe.text_encoder):
         module.eval().requires_grad_(False)
     adapter, info = load_adapter(args.adapter, base_sha=base_sha)
+    apply_injection_mask_override(adapter, args.injection_mask_mode)
     prior = None
     if args.hand_prior is not None:
         if _sha(args.hand_prior) != args.hand_prior_sha:
@@ -213,10 +230,12 @@ def main(argv=None):
                     if background.any() else None,
                 }
             receipt = {
-                "split": "validation", "id": record["id"], "group": record["group"], "seed": seed,
+                "split": record["split"], "id": record["id"], "group": record["group"], "seed": seed,
                 "base_manifest_sha256": manifest_sha, "comparison_adapter_sha256": args.adapter_sha,
                 "adapter_step": info["step"], "base_sha256": base_sha, "steps": args.steps,
                 "mode": args.mode, "adapter_strength": args.adapter_strength,
+                "adapter_config": asdict(adapter.config),
+                "injection_mask_mode_override": args.injection_mask_mode,
                 "hand_prior": None if prior is None else prior.provenance(),
                 "hand_prior_strength": args.hand_prior_strength, "hand_prior_mode": args.hand_prior_mode,
                 "interhand": {key: record.get("interhand", {}).get(key) for key in

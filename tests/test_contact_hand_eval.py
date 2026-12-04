@@ -62,6 +62,18 @@ def test_local_edit_mask_is_union_of_joint_roi_and_dilation():
     assert sum(tight.getdata()) <= sum(expanded.getdata())
 
 
+def test_injection_mask_override_changes_config_without_touching_weights():
+    from scripts.eval.evaluate_contact_hand_adapter import apply_injection_mask_override
+    from src.pose_control.contact_hand_adapter import AdapterConfig, ContactHandAdapter
+
+    adapter = ContactHandAdapter(AdapterConfig(architecture_version=3, injection_mask_mode="independent"))
+    before = {name: value.detach().clone() for name, value in adapter.state_dict().items()}
+    result = apply_injection_mask_override(adapter, "routing")
+    assert result is adapter and adapter.config.injection_mask_mode == "routing"
+    assert all(value.equal(before[name]) for name, value in adapter.state_dict().items())
+    assert apply_injection_mask_override(adapter, None) is adapter
+
+
 def test_eval_letterbox_preserves_aspect_and_target_joints():
     from scripts.eval.evaluate_contact_hand_adapter import letterbox_image, target_joint_record
 

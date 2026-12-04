@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict
 from functools import lru_cache
+import hashlib
 import io
 import math
 import random
@@ -79,14 +80,15 @@ def rgb_quality(data, points, valid, hands):
 
 
 class HandPriorScreen:
-    def __init__(self, limit, *, seed, max_candidates=None, focus=None):
+    def __init__(self, limit, *, seed, max_candidates=None, focus=None, excluded_pair_ids=None):
         if focus is not None and focus not in PAIR_QUOTAS:
             raise ValueError(f"Unknown quality focus: {focus}")
         self.limit = limit
         self.seed = seed
         self.focus = focus
         self.max_candidates = max_candidates
-        self.stats = Counter()
+        self.excluded_pair_ids = frozenset(excluded_pair_ids or ())
+        self.stats = Counter(excluded_existing_pair=0)
         self.rgb = lru_cache(maxsize=512)(self.rgb)
 
     @property
@@ -136,6 +138,12 @@ class HandPriorScreen:
         rng = random.Random(self.seed)
         for item in proposals:
             fields = item[2]
+            if self.excluded_pair_ids:
+                source, target = item[:2]
+                pair_id = hashlib.sha256(f"{source.path}\0{target.path}".encode()).hexdigest()[:24]
+                if pair_id in self.excluded_pair_ids:
+                    self.stats["excluded_existing_pair"] += 1
+                    continue
             if self.focus is not None and fields["category"] != self.focus:
                 continue
             key = fields["category"], fields["motion_bin"]

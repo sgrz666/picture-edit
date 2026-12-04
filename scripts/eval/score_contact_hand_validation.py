@@ -40,8 +40,8 @@ def _arm_summary(rows):
         "hand_pck_010": _mean(hand["hand_pck_010"] for hand in hands),
         "wrist_relative": _mean(hand["wrist_relative"] for hand in hands),
     }
-    for name in ("target_mae_0_255", "background_mae_0_255", "ssim_target", "lpips_target",
-                 "background_lpips", "elapsed_seconds", "peak_allocated_gib"):
+    for name in ("target_mae_0_255", "source_background_mae_0_255", "target_background_mae_0_255",
+                 "ssim_target", "lpips_target", "target_background_lpips", "elapsed_seconds", "peak_allocated_gib"):
         output[name] = _mean(row.get(name) for row in rows)
     return output
 
@@ -61,9 +61,10 @@ def summarize_validation(results):
 
 
 def _tensor(image, device):
+    import numpy as np
     import torch
 
-    array = image.convert("RGB").resize((512, 512), resample=3)
+    array = np.asarray(image.convert("RGB").resize((512, 512), resample=3))
     value = torch.from_numpy(array.copy()).permute(2, 0, 1).float().to(device) / 127.5 - 1
     return value[None]
 
@@ -85,10 +86,10 @@ def _image_metrics(reference, output, background, model, device):
     difference = np.abs(a - b)
     return {
         "target_mae_0_255": float(difference.mean()),
-        "background_mae_0_255": float(difference[background].mean()) if background.any() else None,
+        "target_background_mae_0_255": float(difference[background].mean()) if background.any() else None,
         "ssim_target": float(structural_similarity(a, b, channel_axis=2, data_range=255)),
         "lpips_target": _lpips(model, reference, output, device),
-        "background_lpips": _lpips(model, Image.fromarray((a * background[..., None]).astype("uint8")),
+        "target_background_lpips": _lpips(model, Image.fromarray((a * background[..., None]).astype("uint8")),
                                    Image.fromarray((b * background[..., None]).astype("uint8")), device)
         if background.any() else None,
     }

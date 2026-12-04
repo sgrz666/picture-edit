@@ -8,8 +8,8 @@ import json
 import shutil
 from pathlib import Path
 
-ROOT = Path("/data/shangguanrz/xiaohongshu/author/4.是踢踢呀")
-REVIEW = ROOT / "pair_visual_review_20261129"
+REVIEW = Path(__file__).resolve().parent.parent
+ROOT = REVIEW.parent
 ITEMS = json.loads((REVIEW / "pairs.json").read_text(encoding="utf-8"))
 BY_KEY = {(e["tier"], e["pair_id"]): e for e in ITEMS}
 
