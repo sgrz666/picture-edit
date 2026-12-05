@@ -50,7 +50,7 @@ def _payload(root, *, adapted_pck=.3):
         receipt = {"id": row["id"], "seed": row["seed"], "comparison_adapter_sha256": adapter_sha,
                    "base_sha256": "ee1727122c0e8f0533199fc284224de93dda7db5362c4485c4ff9be6e2adfaa5",
                    "base_manifest_sha256": manifest_sha, "steps": 40, "mode": "global-local",
-                   "png_sha256": hashes}
+                   "adapter_strength": 1., "png_sha256": hashes}
         (case / "verification.json").write_text(json.dumps(receipt), encoding="utf-8")
 
 
@@ -75,6 +75,20 @@ def test_s0_gate_rejects_reversed_pck(tmp_path):
     assert result.returncode == 1
     receipt = json.loads(out.read_text())
     assert not receipt["passed"] and not receipt["checks"]["pck_improved"]
+
+
+def test_s0_gate_rejects_wrong_adapter_strength(tmp_path):
+    _payload(tmp_path)
+    receipt_path = next((tmp_path / "output/s0-wrist3-fixed-eval-smoke-v1").glob("*/verification.json"))
+    receipt = json.loads(receipt_path.read_text())
+    receipt["adapter_strength"] = .5
+    receipt_path.write_text(json.dumps(receipt))
+    out = tmp_path / "gate.json"
+    result = subprocess.run([sys.executable, str(GATE), "--root", str(tmp_path), "--out", str(out)],
+                            capture_output=True, text=True)
+    assert result.returncode == 1
+    receipt = json.loads(out.read_text())
+    assert not receipt["checks"]["receipts_bind_fixed_checkpoint_base_manifest_and_budget"]
 
 
 def test_s0_gate_rejects_tampered_comparison_image(tmp_path):

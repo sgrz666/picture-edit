@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import nullcontext
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -36,6 +37,8 @@ def main(argv=None):
     parser.add_argument("--quality-focus", choices=("left", "right", "interacting", "interacting_partial"),
                         help="Reserve the full quota for one category, e.g. difficult interacting_partial hands")
     parser.add_argument("--quality-max-candidates", type=int, help="Optional bounded screening pilot")
+    parser.add_argument("--exclude-manifest", type=Path, action="append",
+                        help="Exclude existing pair IDs before quota selection; repeat for S0/validation manifests")
     parser.add_argument("--geometry-only", action="store_true", help="Keep target geometry without Adapter crops")
     parser.add_argument("--appearance-ownership-mask", action="store_true",
                         help="Exclude cross-hand pixels whose anatomical owner is ambiguous")
@@ -49,6 +52,24 @@ def main(argv=None):
         parser.error("--hand-prior-quality requires --max-pairs for its stratified quota")
     if args.quality_max_candidates is not None and (not args.hand_prior_quality or args.quality_max_candidates < 1):
         parser.error("--quality-max-candidates requires --hand-prior-quality and a positive limit")
+    if args.exclude_manifest and not args.hand_prior_quality:
+        parser.error("--exclude-manifest requires --hand-prior-quality")
+
+    excluded_pair_ids, excluded_manifests = set(), []
+    for manifest in args.exclude_manifest or ():
+        manifest = manifest.resolve(strict=True)
+        payload = manifest.read_bytes()
+        identifiers = []
+        for line in payload.decode("utf-8").splitlines():
+            if not line.strip():
+                continue
+            identifier = json.loads(line).get("id")
+            if not isinstance(identifier, str) or not identifier:
+                raise ValueError(f"Manifest row lacks a valid pair id: {manifest}")
+            identifiers.append(identifier)
+        excluded_pair_ids.update(identifiers)
+        excluded_manifests.append({"path": str(manifest), "sha256": hashlib.sha256(payload).hexdigest(),
+                                   "rows": len(identifiers), "unique_ids": len(set(identifiers))})
 
     if (args.min_gap < 1 or args.max_gap < args.min_gap or not math.isfinite(args.min_motion)
             or args.min_motion < 0 or args.cpu_threads < 1 or args.targets_per_source < 1
@@ -123,7 +144,8 @@ def main(argv=None):
                 from src.pose_control.contact_hand_adapter.interhand_quality import HandPriorScreen
 
                 quality = HandPriorScreen(args.max_pairs, seed=args.quality_seed,
-                                          max_candidates=args.quality_max_candidates, focus=args.quality_focus)
+                                          max_candidates=args.quality_max_candidates, focus=args.quality_focus,
+                                          excluded_pair_ids=excluded_pair_ids)
             converted, stats[split] = convert_split(
                 annotation_root, source, out, split, owners, excluded, min_gap=args.min_gap,
                 max_gap=args.max_gap, min_motion=args.min_motion, limit=args.max_pairs, filters=filters,
@@ -146,6 +168,8 @@ def main(argv=None):
                         "max_pairs_per_split": args.max_pairs, "hand_prior_quality": args.hand_prior_quality,
                         "targets_per_source": args.targets_per_source, "quality_focus": args.quality_focus},
         "mano": mano.provenance if mano is not None else None,
+        "excluded_pair_manifests": excluded_manifests,
+        "excluded_pair_ids": len(excluded_pair_ids),
         "geometry_only": args.geometry_only,
         "appearance_ownership_mask": args.appearance_ownership_mask,
         "visibility": "Cross-hand occlusion is mesh-derived when both MANO fits pass; other visibility is unknown.",

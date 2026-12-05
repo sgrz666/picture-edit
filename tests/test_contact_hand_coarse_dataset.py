@@ -1,5 +1,6 @@
 import json
 
+import pytest
 import torch
 from PIL import Image
 
@@ -11,6 +12,14 @@ from tests.test_contact_hand_adapter import condition
 
 def _asset(path, root):
     return {"path": path.relative_to(root).as_posix(), "sha256": sha256_file(path)}
+
+
+def test_coarse_builder_exposes_selected_adapter_strength(capsys):
+    from scripts.data.build_contact_hand_coarse_samples import main
+
+    with pytest.raises(SystemExit, match="0"):
+        main(["--help"])
+    assert "--adapter-strength" in capsys.readouterr().out
 
 
 def test_coarse_local_row_binds_generated_context_and_final_canvas(tmp_path):
@@ -48,3 +57,4 @@ def test_coarse_local_row_binds_generated_context_and_final_canvas(tmp_path):
     region = torch.load(out / local["regions"]["path"], weights_only=True)
     assert region["canvas_sha"] == plan.condition.canvas.fingerprint()
     assert region["wrists"].any() and not (region["wrists"].bool() & region["hands"].bool()).any()
+    assert local["wrist_token_area"] > 0

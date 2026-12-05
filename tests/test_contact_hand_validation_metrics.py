@@ -1,6 +1,27 @@
 import numpy as np
+import torch
+from PIL import Image
 
-from scripts.eval.score_contact_hand_validation import seam_metrics, summarize_validation
+from scripts.eval.score_contact_hand_validation import _tensor, seam_metrics, summarize_validation
+
+
+def test_lpips_tensor_accepts_pil_and_normalizes_to_minus_one_to_one():
+    tensor = _tensor(Image.new("RGB", (8, 8), "white"), torch.device("cpu"))
+    assert tensor.shape == (1, 3, 512, 512)
+    assert torch.all(tensor == 1)
+
+
+def test_image_metrics_name_target_background_separately(monkeypatch):
+    import scripts.eval.score_contact_hand_validation as scoring
+
+    monkeypatch.setattr(scoring, "_lpips", lambda model, reference, output, device: .1)
+    target = Image.new("RGB", (16, 16), "white")
+    output = Image.new("RGB", (16, 16), "black")
+    background = np.ones((16, 16), dtype=bool)
+    result = scoring._image_metrics(target, output, background, None, torch.device("cpu"))
+    assert result["target_background_mae_0_255"] == 255.
+    assert "background_mae_0_255" not in result
+    assert result["target_background_lpips"] == .1
 
 
 def test_seam_metrics_use_ring_outside_edit_mask():

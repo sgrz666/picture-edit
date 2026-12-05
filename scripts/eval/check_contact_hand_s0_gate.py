@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 
@@ -23,17 +24,24 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    args = parser.parse_args()
-    root = args.root
-    arm = "wrist3"
-    adapter = root / f"output/s0-{arm}-fixed-step100.pt"
-    score_path = root / f"report/s0-{arm}-fixed-sdpose-smoke-v1/scores.json"
-    summary_path = root / f"output/s0-{arm}-fixed-eval-smoke-v1/summary.json"
-    eval_root = summary_path.parent
+    parser.add_argument("--eval", type=Path)
+    parser.add_argument("--scores", type=Path)
+    parser.add_argument("--adapter", type=Path)
+    parser.add_argument("--adapter-strength", type=float, default=1.)
+    parser.add_argument("--arm", default="wrist3")
+    args = parser.parse_args(argv)
+    if not math.isfinite(args.adapter_strength) or args.adapter_strength < 0:
+        parser.error("adapter strength must be finite and nonnegative")
+    root = args.root.resolve()
+    arm = args.arm
+    adapter = args.adapter or root / f"output/s0-{arm}-fixed-step100.pt"
+    eval_root = args.eval or root / f"output/s0-{arm}-fixed-eval-smoke-v1"
+    score_path = args.scores or root / f"report/s0-{arm}-fixed-sdpose-smoke-v1/scores.json"
+    summary_path = eval_root / "summary.json"
     val_manifest = root / "input/val-global-v1/manifest.jsonl"
     for path in (adapter, score_path, summary_path, val_manifest):
         if not path.is_file():
@@ -52,6 +60,7 @@ def main():
         and row["base_sha256"] == BASE_SHA
         and row["base_manifest_sha256"] == manifest_sha
         and row["steps"] == 40 and row["mode"] == "global-local"
+        and row["adapter_strength"] == args.adapter_strength
         for row in receipt_rows
     )
     png_hashes_ok = all(
@@ -91,7 +100,8 @@ def main():
     checks["target_mae_improved_at_least_10_of_12"] = sum(row["target_delta"] < 0 for row in paired) >= 10 and target_delta < 0
     checks["background_mae_increase_at_most_0_10"] = background_delta is not None and background_delta <= .10
     receipt = {
-        "gate": "s0_fixed_cache_wrist3_v1", "passed": all(checks.values()), "checks": checks,
+        "gate": f"s0_{arm}_fixed_cache_strength_{args.adapter_strength:g}_v1", "passed": all(checks.values()), "checks": checks,
+        "adapter_strength": args.adapter_strength,
         "adapter": str(adapter), "adapter_sha256": adapter_sha,
         "validation_manifest": str(val_manifest), "validation_manifest_sha256": manifest_sha,
         "scores_sha256": sha256(score_path), "summary_sha256": sha256(summary_path),
