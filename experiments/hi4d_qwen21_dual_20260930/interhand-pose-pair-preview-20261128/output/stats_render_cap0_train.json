@@ -1,0 +1,88 @@
+{
+  "split": "train",
+  "capture": "0",
+  "annotated_frames": 103016,
+  "groups": 7736,
+  "samples": [
+    {
+      "image": "pair_train_cap0_0389_dh_nontouchROM_400010_77417_77507.png",
+      "sequence": "0389_dh_nontouchROM",
+      "camera": "400010",
+      "hand_type": "interacting",
+      "source_frame": 77417,
+      "target_frame": 77507,
+      "gap_native": 90,
+      "gap_seconds": 3.0,
+      "motion_px": 28.92
+    },
+    {
+      "image": "pair_train_cap0_0389_dh_nontouchROM_410028_77417_77489.png",
+      "sequence": "0389_dh_nontouchROM",
+      "camera": "410028",
+      "hand_type": "interacting",
+      "source_frame": 77417,
+      "target_frame": 77489,
+      "gap_native": 72,
+      "gap_seconds": 2.4,
+      "motion_px": 10.65
+    },
+    {
+      "image": "pair_train_cap0_0389_dh_nontouchROM_410236_77417_77489.png",
+      "sequence": "0389_dh_nontouchROM",
+      "camera": "410236",
+      "hand_type": "interacting",
+      "source_frame": 77417,
+      "target_frame": 77489,
+      "gap_native": 72,
+      "gap_seconds": 2.4,
+      "motion_px": 8.85
+    },
+    {
+      "image": "pair_train_cap0_0389_dh_nontouchROM_400053_77417_77489.png",
+      "sequence": "0389_dh_nontouchROM",
+      "camera": "400053",
+      "hand_type": "interacting",
+      "source_frame": 77417,
+      "target_frame": 77489,
+      "gap_native": 72,
+      "gap_seconds": 2.4,
+      "motion_px": 9.41
+    },
+    {
+      "image": "pair_train_cap0_0389_dh_nontouchROM_410062_77417_77489.png",
+      "sequence": "0389_dh_nontouchROM",
+      "camera": "410062",
+      "hand_type": "interacting",
+      "source_frame": 77417,
+      "target_frame": 77489,
+      "gap_native": 72,
+      "gap_seconds": 2.4,
+      "motion_px": 10.01
+    },
+    {
+      "image": "pair_train_cap0_0389_dh_nontouchROM_400041_77417_77507.png",
+      "sequence": "0389_dh_nontouchROM",
+      "camera": "400041",
+      "hand_type": "interacting",
+      "source_frame": 77417,
+      "target_frame": 77507,
+      "gap_native": 90,
+      "gap_seconds": 3.0,
+      "motion_px": 25.78
+    }
+  ],
+  "attempts": {
+    "candidate": 26,
+    "insufficient_motion": 20,
+    "groups_used": 6,
+    "groups_skipped": 0
+  },
+  "block_convention": {
+    "right:(0,)": 32120,
+    "left:(1,)": 33142,
+    "interacting:(0, 1)": 38933,
+    "interacting:(0,)": 970,
+    "interacting:(1,)": 1560,
+    "interacting:()": 1
+  }
+}

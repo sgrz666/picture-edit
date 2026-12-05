@@ -103,7 +103,7 @@ def test_active_bank_defaults_are_v5(prep):
 
 def pilot_module():
     paths = [ROOT / 'experiments' / name / 'scripts/build_v5_binding_pilot.py'
-             for name in ('hi4d_pe_prompt_rewrite_20261020', '4.two man /hi4d_pe_prompt_rewrite_20261020')]
+             for name in ('hi4d_pe_prompt_rewrite_20261020', '4.two-man/hi4d_pe_prompt_rewrite_20261020')]
     path = next((p for p in paths if p.is_file()), None)
     assert path is not None, 'Fresh V5 consumer builder is missing'
     return module(path, 'fresh_hi4d_builder')

@@ -1,0 +1,38 @@
+{
+  "schema": "hi4d_grounded_qa_selection_v1",
+  "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3",
+  "coverage": [
+    "actual_3d_across",
+    "nearly_aligned_centers",
+    "nearly_equal_wrists",
+    "val_A",
+    "val_B"
+  ],
+  "samples": [
+    {
+      "pair_id": "val_pair22_game22_cam4_000001_000031",
+      "reasons": [
+        "nearly_equal_wrists",
+        "val_A"
+      ]
+    },
+    {
+      "pair_id": "val_pair28_basketball28_cam4_000005_000075",
+      "reasons": [
+        "nearly_aligned_centers"
+      ]
+    },
+    {
+      "pair_id": "val_pair28_dance28_cam4_000001_000036",
+      "reasons": [
+        "val_B"
+      ]
+    },
+    {
+      "pair_id": "test_pair02_backhug02_cam64_000001_000052",
+      "reasons": [
+        "actual_3d_across"
+      ]
+    }
+  ]
+}

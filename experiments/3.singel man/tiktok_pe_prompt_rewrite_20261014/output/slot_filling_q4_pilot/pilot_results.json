@@ -1,0 +1,86 @@
+[
+  {
+    "sample_index": 1,
+    "pair_id": "test_0000001",
+    "sequence_id": "00012",
+    "source_stem": "0264",
+    "target_stem": "0003",
+    "pose_distance": 0.238,
+    "speed": {
+      "latency_seconds": 1.57,
+      "prompt_tokens": 6787,
+      "completion_tokens": 147,
+      "tokens_per_second": 93.7
+    },
+    "raw_q4_response": "{\"rewritten_prompt\": \"Transfer only the body posture from the skeleton in <image2> onto the person in <image1>. Replace the current raised-arm pose with the skeleton's configuration: head facing forward with a slight downward tilt, torso upright and facing the camera, both arms lowered and extended downward along the sides of the body with elbows gently bent and hands open near hip level, legs standing apart in a stable stance with weight evenly distributed. Keep the person's identity, facial appearance, clothing, and the outdoor backyard background with power lines, trees, fence, and lawn from <image1> completely unchanged; do not mention <image3>.\", \"wh_ratio\": \"\", \"ratio_follow\": \"<image1>\"}",
+    "extracted_pose_semantics": "Head facing forward with a slight downward tilt, torso upright and facing the camera, both arms lowered and extended downward along the sides of the body with elbows gently bent and hands open near hip level, legs standing apart in a stable stance with weight evenly distributed.",
+    "pose_words": 47,
+    "compiled_prompt_inference": "Edit the single person in <image1> to match the target pose in <image2>. Use <image2> only as a skeletal joint guide for body posture, head orientation, and limb placement, not as an appearance reference. Re-pose the person: Head facing forward with a slight downward tilt, torso upright and facing the camera, both arms lowered and extended downward along the sides of the body with elbows gently bent and hands open near hip level, legs standing apart in a stable stance with weight evenly distributed. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from <image1>, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guide, do not render skeleton lines, and preserve the existing TikTok watermark in <image1>.",
+    "compiled_prompt_training": "Edit the single person in the source image to match the target pose described in this instruction. Re-pose the person: Head facing forward with a slight downward tilt, torso upright and facing the camera, both arms lowered and extended downward along the sides of the body with elbows gently bent and hands open near hip level, legs standing apart in a stable stance with weight evenly distributed. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from the source image, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the target pose, do not render skeleton lines, and preserve the existing TikTok watermark in the source image.",
+    "total_words_inference": 136,
+    "panel_image": "/home/shangguanrz/project/pic-edit/experiments/3.singel man/tiktok_pe_prompt_rewrite_20261014/output/slot_filling_q4_pilot/test_0000001_panel.png"
+  },
+  {
+    "sample_index": 2,
+    "pair_id": "test_0000083",
+    "sequence_id": "00014",
+    "source_stem": "0065",
+    "target_stem": "0008",
+    "pose_distance": 0.16,
+    "speed": {
+      "latency_seconds": 1.89,
+      "prompt_tokens": 6787,
+      "completion_tokens": 216,
+      "tokens_per_second": 114.5
+    },
+    "raw_q4_response": "{\"rewritten_prompt\": \"On <image1>, transform the woman's body configuration to match the skeleton pose in <image2>: head tilted slightly upward with gaze directed up and toward the viewer's left, chin raised; torso upright and facing forward with the spine straight; left arm (viewer's left) hanging down along the body with the elbow slightly bent and the hand relaxed near the hip, while the right arm (viewer's right) is bent sharply at the elbow and raised across the front of the torso, with the forearm crossing horizontally in front of the chest and the hand tucked toward the left side of the body; legs in a standing stance with the weight shifted, matching the skeleton's leg angles. Preserve the woman's facial identity, hairstyle, clothing, the kitchen background with white cabinets and black refrigerator, and the TikTok watermark text \\\"TikTok\\\" and \\\"@mariah_amato\\\" in the upper-left corner exactly as in <image1>, with lighting and color grading unchanged.\", \"wh_ratio\": \"\", \"ratio_follow\": \"<image1>\"}",
+    "extracted_pose_semantics": "Head tilted slightly upward with gaze directed up and toward the viewer's left, chin raised; torso upright and facing forward with the spine straight; left arm (viewer's left) hanging down along the body with the elbow slightly bent and the hand relaxed near the hip, while the right arm (viewer's right) is bent sharply at the elbow and raised across the front of the torso, with the forearm crossing horizontally in front of the chest and the hand tucked toward the left side of the body; legs in a standing stance with the weight shifted, matching the skeleton's leg angles.",
+    "pose_words": 100,
+    "compiled_prompt_inference": "Edit the single person in <image1> to match the target pose in <image2>. Use <image2> only as a skeletal joint guide for body posture, head orientation, and limb placement, not as an appearance reference. Re-pose the person: Head tilted slightly upward with gaze directed up and toward the viewer's left, chin raised; torso upright and facing forward with the spine straight; left arm (viewer's left) hanging down along the body with the elbow slightly bent and the hand relaxed near the hip, while the right arm (viewer's right) is bent sharply at the elbow and raised across the front of the torso, with the forearm crossing horizontally in front of the chest and the hand tucked toward the left side of the body; legs in a standing stance with the weight shifted, matching the skeleton's leg angles. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from <image1>, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guide, do not render skeleton lines, and preserve the existing TikTok watermark in <image1>.",
+    "compiled_prompt_training": "Edit the single person in the source image to match the target pose described in this instruction. Re-pose the person: Head tilted slightly upward with gaze directed up and toward the viewer's left, chin raised; torso upright and facing forward with the spine straight; left arm (viewer's left) hanging down along the body with the elbow slightly bent and the hand relaxed near the hip, while the right arm (viewer's right) is bent sharply at the elbow and raised across the front of the torso, with the forearm crossing horizontally in front of the chest and the hand tucked toward the left side of the body; legs in a standing stance with the weight shifted, matching the skeleton's leg angles. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from the source image, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the target pose, do not render skeleton lines, and preserve the existing TikTok watermark in the source image.",
+    "total_words_inference": 189,
+    "panel_image": "/home/shangguanrz/project/pic-edit/experiments/3.singel man/tiktok_pe_prompt_rewrite_20261014/output/slot_filling_q4_pilot/test_0000083_panel.png"
+  },
+  {
+    "sample_index": 3,
+    "pair_id": "test_0000131",
+    "sequence_id": "00018",
+    "source_stem": "0058",
+    "target_stem": "0018",
+    "pose_distance": 0.2,
+    "speed": {
+      "latency_seconds": 1.81,
+      "prompt_tokens": 6787,
+      "completion_tokens": 192,
+      "tokens_per_second": 106.2
+    },
+    "raw_q4_response": "{\"rewritten_prompt\": \"Transition the woman in <image1> from her current pose into the target body configuration defined by the skeleton in <image2>: tilt the head back with the chin raised and the gaze directed upward, keep the torso upright while rotating the shoulders so the body faces the viewer's left, raise the right arm (viewer's right) sharply upward and outward with the elbow bent and the hand lifted above head height, and extend the left arm (viewer's left) downward and outward away from the body. Shift the stance into a wide open leg position with the left leg (viewer's left) extended outward and the weight settled onto the right leg, matching the skeleton's leg angles. Preserve the exact facial identity, hairstyle, clothing, accessories, kitchen background, and lighting of <image1> completely unchanged, with motion blur consistent with the original video frame.\", \"wh_ratio\": \"\", \"ratio_follow\": \"<image1>\"}",
+    "extracted_pose_semantics": "Tilt the head back with the chin raised and the gaze directed upward, keep the torso upright while rotating the shoulders so the body faces the viewer's left, raise the right arm (viewer's right) sharply upward and outward with the elbow bent and the hand lifted above head height, and extend the left arm (viewer's left) downward and outward away from the body. Shift the stance into a wide open leg position with the left leg (viewer's left) extended outward and the weight settled onto the right leg, matching the skeleton's leg angles.",
+    "pose_words": 93,
+    "compiled_prompt_inference": "Edit the single person in <image1> to match the target pose in <image2>. Use <image2> only as a skeletal joint guide for body posture, head orientation, and limb placement, not as an appearance reference. Re-pose the person: Tilt the head back with the chin raised and the gaze directed upward, keep the torso upright while rotating the shoulders so the body faces the viewer's left, raise the right arm (viewer's right) sharply upward and outward with the elbow bent and the hand lifted above head height, and extend the left arm (viewer's left) downward and outward away from the body. Shift the stance into a wide open leg position with the left leg (viewer's left) extended outward and the weight settled onto the right leg, matching the skeleton's leg angles. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from <image1>, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guide, do not render skeleton lines, and preserve the existing TikTok watermark in <image1>.",
+    "compiled_prompt_training": "Edit the single person in the source image to match the target pose described in this instruction. Re-pose the person: Tilt the head back with the chin raised and the gaze directed upward, keep the torso upright while rotating the shoulders so the body faces the viewer's left, raise the right arm (viewer's right) sharply upward and outward with the elbow bent and the hand lifted above head height, and extend the left arm (viewer's left) downward and outward away from the body. Shift the stance into a wide open leg position with the left leg (viewer's left) extended outward and the weight settled onto the right leg, matching the skeleton's leg angles. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from the source image, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the target pose, do not render skeleton lines, and preserve the existing TikTok watermark in the source image.",
+    "total_words_inference": 182,
+    "panel_image": "/home/shangguanrz/project/pic-edit/experiments/3.singel man/tiktok_pe_prompt_rewrite_20261014/output/slot_filling_q4_pilot/test_0000131_panel.png"
+  },
+  {
+    "sample_index": 4,
+    "pair_id": "test_0000139",
+    "sequence_id": "00020",
+    "source_stem": "0050",
+    "target_stem": "0002",
+    "pose_distance": 0.186,
+    "speed": {
+      "latency_seconds": 1.76,
+      "prompt_tokens": 6787,
+      "completion_tokens": 184,
+      "tokens_per_second": 104.7
+    },
+    "raw_q4_response": "{\"rewritten_prompt\": \"On <image1>, re-pose the woman to match the skeleton in <image2>: raise both arms fully upward in a wide V with elbows extended and hands lifted above head height, tilt the head back so the face points upward toward the ceiling with an open-mouth laughing expression, and spread the legs into a wide stride stance with the left leg extended to the viewer's left and the right leg to the viewer's right. The torso stays upright with a slight backward lean consistent with the raised-arm stretch. Keep the woman's facial identity, hairstyle, the pink-green-navy color-block jacket, light blue shorts, bracelets, and the kitchen background with white cabinets and the TikTok watermark \\\"TikTok\\\" and \\\"@mariah_amato\\\" exactly as in <image1>; only the body posture changes.\", \"wh_ratio\": \"\", \"ratio_follow\": \"<image1>\"}",
+    "extracted_pose_semantics": "Raise both arms fully upward in a wide V with elbows extended and hands lifted above head height, tilt the head back so the face points upward toward the ceiling with an open-mouth laughing expression, and spread the legs into a wide stride stance with the left leg extended to the viewer's left and the right leg to the viewer's right. The torso stays upright with a slight backward lean consistent with the raised-arm stretch.",
+    "pose_words": 75,
+    "compiled_prompt_inference": "Edit the single person in <image1> to match the target pose in <image2>. Use <image2> only as a skeletal joint guide for body posture, head orientation, and limb placement, not as an appearance reference. Re-pose the person: Raise both arms fully upward in a wide V with elbows extended and hands lifted above head height, tilt the head back so the face points upward toward the ceiling with an open-mouth laughing expression, and spread the legs into a wide stride stance with the left leg extended to the viewer's left and the right leg to the viewer's right. The torso stays upright with a slight backward lean consistent with the raised-arm stretch. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from <image1>, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guide, do not render skeleton lines, and preserve the existing TikTok watermark in <image1>.",
+    "compiled_prompt_training": "Edit the single person in the source image to match the target pose described in this instruction. Re-pose the person: Raise both arms fully upward in a wide V with elbows extended and hands lifted above head height, tilt the head back so the face points upward toward the ceiling with an open-mouth laughing expression, and spread the legs into a wide stride stance with the left leg extended to the viewer's left and the right leg to the viewer's right. The torso stays upright with a slight backward lean consistent with the raised-arm stretch. Preserve the person's facial identity, hairstyle, clothing, accessories, and the original background from the source image, letting fabric folds, shadows, and hair adapt naturally to the new pose. Do not add new objects, do not copy appearance from the target pose, do not render skeleton lines, and preserve the existing TikTok watermark in the source image.",
+    "total_words_inference": 164,
+    "panel_image": "/home/shangguanrz/project/pic-edit/experiments/3.singel man/tiktok_pe_prompt_rewrite_20261014/output/slot_filling_q4_pilot/test_0000139_panel.png"
+  }
+]

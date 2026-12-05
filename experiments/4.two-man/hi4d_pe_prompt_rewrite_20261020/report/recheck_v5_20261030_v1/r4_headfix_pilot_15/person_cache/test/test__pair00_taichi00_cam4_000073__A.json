@@ -1,0 +1,219 @@
+{
+  "schema": "hi4d_grounded_person_v5",
+  "status": "complete",
+  "target_key": "test__pair00_taichi00_cam4_000073",
+  "split": "test",
+  "pair": "pair00",
+  "action": "taichi00",
+  "camera_id": 4,
+  "target_frame_id": 73,
+  "identity": "A",
+  "official_actor_index": 0,
+  "code": {
+    "path": "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/r4_headfix_pilot_15/provenance/hi4d_grounded_v5.py",
+    "sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985",
+    "source_path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/hi4d_grounded_v5.py"
+  },
+  "code_sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985",
+  "coordinate_convention": "official world +Y up; SMPL-24 anatomical sides",
+  "npy_columns": [
+    "u",
+    "v",
+    "camera_Z",
+    "one"
+  ],
+  "thresholds": {
+    "elbow_knee_angle_deg": [
+      165,
+      145,
+      100
+    ],
+    "torso_inclination_deg": [
+      8,
+      20,
+      40
+    ],
+    "hand_relative_height_torso": 0.12,
+    "hand_above_head_torso": 0.08,
+    "torso_segment_distance_ratio": [
+      0.3,
+      0.8
+    ],
+    "ankle_separation_torso": [
+      0.55,
+      1.0
+    ],
+    "lateral_own_shoulder_widths": [
+      -0.7,
+      -0.25,
+      0.25
+    ],
+    "interperson_near_m": 0.2,
+    "projected_layout_gap_px": 20.0,
+    "source_resolvable_gap_fraction": 0.0390625,
+    "projection_xy_atol_px": 0.001,
+    "projection_depth_atol_m": 1e-05
+  },
+  "sources": {
+    "official_smpl": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair00/taichi00/smpl/000073.npz",
+      "sha256": "a52aa4c3796820c3d90258fbaef9133e2e7c712edbfac9f791cc3fa6646c5b3a"
+    },
+    "sequence_meta": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/taichi00/sequence_meta.json",
+      "sha256": "293c8f6b45b0598e868bcef2798b2e36721105b880ff27f52934bec43e4b11f5"
+    },
+    "official_camera_file": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair00/taichi00/cameras/rgb_cameras.npz",
+      "sha256": "c3342fff10c6800236b4067da362926045c489f503bdfdc721462ad11676874e"
+    },
+    "head_segmentation": {
+      "path": "/home/shangguanrz/project/pic-edit/add/hi4d_contact_semantics_v1/assets/smpl_vert_segmentation.json",
+      "sha256": "0af78b5c581a225998b4804b4c9dd8351e155b34253947eb2541160852105ab8"
+    },
+    "npy": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/taichi00/pose/A_npy/000073.npy",
+      "sha256": "7edea021115043aa5532950211fc382f92b070521d02e98e578b1070f57b486c"
+    },
+    "png": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/taichi00/pose/A/000073.png",
+      "sha256": "40878ca1a8c79370340687a2334fcd92275f0fc362a89ccb2780b76731c18573"
+    }
+  },
+  "projection": {
+    "official_actor_index": 0,
+    "xy_max_abs_error_px": 1.4922711898179841e-05,
+    "depth_max_abs_error_m": 1.1901905327960094e-07
+  },
+  "head_reference": {
+    "kind": "smpl_head_mesh_max_world_y",
+    "part": "head",
+    "vertex_count": 1194,
+    "official_actor_index": 0,
+    "mesh_source": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair00/taichi00/smpl/000073.npz",
+      "sha256": "a52aa4c3796820c3d90258fbaef9133e2e7c712edbfac9f791cc3fa6646c5b3a"
+    },
+    "segmentation_source": {
+      "path": "/home/shangguanrz/project/pic-edit/add/hi4d_contact_semantics_v1/assets/smpl_vert_segmentation.json",
+      "sha256": "0af78b5c581a225998b4804b4c9dd8351e155b34253947eb2541160852105ab8"
+    },
+    "status": "available",
+    "reference_y_m": 1.70433
+  },
+  "facts": {
+    "scale_m": 0.467494,
+    "world_up": [
+      0,
+      1,
+      0
+    ],
+    "head_reference": {
+      "kind": "smpl_head_mesh_max_world_y",
+      "part": "head",
+      "vertex_count": 1194,
+      "official_actor_index": 0,
+      "mesh_source": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair00/taichi00/smpl/000073.npz",
+        "sha256": "a52aa4c3796820c3d90258fbaef9133e2e7c712edbfac9f791cc3fa6646c5b3a"
+      },
+      "segmentation_source": {
+        "path": "/home/shangguanrz/project/pic-edit/add/hi4d_contact_semantics_v1/assets/smpl_vert_segmentation.json",
+        "sha256": "0af78b5c581a225998b4804b4c9dd8351e155b34253947eb2541160852105ab8"
+      },
+      "status": "available",
+      "reference_y_m": 1.70433
+    },
+    "torso": {
+      "inclination_deg": 7.292991,
+      "band": "upright"
+    },
+    "arms": {
+      "left": {
+        "joint_ids": [
+          16,
+          18,
+          20
+        ],
+        "elbow_angle_deg": 78.005096,
+        "elbow_band": "sharply bent",
+        "wrist_world_xyz_m": [
+          -0.096048,
+          1.329071,
+          0.21449
+        ],
+        "shoulder_height_delta_m": -0.046833,
+        "waist_height_delta_m": 0.341546,
+        "shoulder_height": "near",
+        "waist_height": "above",
+        "above_head": false,
+        "distance_to_torso_segment_m": 0.383954,
+        "nearest_torso_segment_fraction": 0.969317,
+        "reach_ratio": 0.821302,
+        "reach_band": "well_away",
+        "shoulder_axis_ratio": -0.838333,
+        "own_side_ratio": 0.838333,
+        "lateral_band": "own_side"
+      },
+      "right": {
+        "joint_ids": [
+          17,
+          19,
+          21
+        ],
+        "elbow_angle_deg": 77.007208,
+        "elbow_band": "sharply bent",
+        "wrist_world_xyz_m": [
+          0.077457,
+          1.377461,
+          -0.277051
+        ],
+        "shoulder_height_delta_m": 0.016194,
+        "waist_height_delta_m": 0.389935,
+        "shoulder_height": "near",
+        "waist_height": "above",
+        "above_head": false,
+        "distance_to_torso_segment_m": 0.378263,
+        "nearest_torso_segment_fraction": 1.0,
+        "reach_ratio": 0.809129,
+        "reach_band": "well_away",
+        "shoulder_axis_ratio": 0.814559,
+        "own_side_ratio": 0.814559,
+        "lateral_band": "own_side"
+      }
+    },
+    "legs": {
+      "left": {
+        "joint_ids": [
+          1,
+          4,
+          7
+        ],
+        "knee_angle_deg": 105.739798,
+        "knee_band": "bent"
+      },
+      "right": {
+        "joint_ids": [
+          2,
+          5,
+          8
+        ],
+        "knee_angle_deg": 103.710884,
+        "knee_band": "bent"
+      }
+    },
+    "stance": {
+      "ankle_separation_m": 0.392964,
+      "ratio": 0.840576,
+      "band": "moderate"
+    }
+  },
+  "clauses": {
+    "torso": "upright with the shoulders above the hips",
+    "stance": "held moderately apart",
+    "left_arm": "has a sharply bent elbow, with the hand near shoulder height and above waist height, on its own anatomical side",
+    "left_leg": "has a bent knee",
+    "right_arm": "has a sharply bent elbow, with the hand near shoulder height and above waist height, on its own anatomical side",
+    "right_leg": "has a bent knee"
+  }
+}

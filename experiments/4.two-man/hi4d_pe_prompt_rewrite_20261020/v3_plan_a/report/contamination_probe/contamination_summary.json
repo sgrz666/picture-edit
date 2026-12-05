@@ -1,0 +1,153 @@
+{
+  "summary": {
+    "n": 1200,
+    "expected_records": 6600,
+    "absent_bank_files": [
+      "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v3_plan_a/prompts/hi4d_train_prompts_v2.jsonl"
+    ],
+    "counts": {
+      "left_actor_B": 700,
+      "meta_geometry_assert": 178,
+      "colour_skeleton_claim": 194,
+      "negation_clause": 106,
+      "left_actor_A": 500,
+      "records_measured": 1200,
+      "rows_test": 600,
+      "rows_val": 600,
+      "rows_train": 0,
+      "coverage_shortfall": 5400
+    },
+    "rates": {
+      "meta_geometry_assert": 14.83,
+      "colour_skeleton_claim": 16.17,
+      "negation_clause": 8.83
+    },
+    "negation_vs_distance_matrix": {
+      "negation_and_touching_le5": 1,
+      "negation_and_touching_le16": 1,
+      "negation_and_touching_le50": 16
+    },
+    "dist_distribution_of_negation_items": [
+      2.6,
+      41.2,
+      45.8,
+      49.5,
+      51.2,
+      52.9,
+      53.3,
+      58.4,
+      63.0,
+      76.1,
+      87.1,
+      93.0,
+      96.0,
+      103.6,
+      107.6,
+      126.9,
+      141.2,
+      183.0,
+      202.1,
+      202.4,
+      215.9,
+      250.5
+    ]
+  },
+  "examples": {
+    "meta_geometry_assert": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000095",
+        "dist": 4.9,
+        "snippet": "t at the chest and torso, with both persons' hands gripping the other's back and shoulder as the skeletons show. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> "
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000100",
+        "dist": 6.7,
+        "snippet": "eg bent and the rear foot lifted off the ground. The two bodies must be in direct contact as the skeletons show: Person 1's hand on Person 2's back and Person 2's arm over Person 1's shoulder. Preserve both individuals' f"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000101",
+        "dist": 6.9,
+        "snippet": " leaning stance. The two torsos meet in close body contact at the chest and shoulder line as the skeletons show, heads tilted toward each other in profile. Preserve both individuals' facial identities, hairstyles, clothin"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000130",
+        "dist": 4.3,
+        "snippet": "foot pivoting toward the contact point. The two bodies must be in direct physical contact as the skeletons show, with arms interlocked around each other's backs and shoulders. Preserve both individuals' facial identities,"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000147",
+        "dist": 1.9,
+        "snippet": "oulder area and Person 2's hand rests on Person 1's upper back, with heads close together as the skeletons show. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> "
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000095",
+        "dist": 4.9,
+        "snippet": "off the ground. The two bodies meet at the chest and the hand-on-shoulder contact exactly as the skeletons show, with heads nearly touching in a mutual embrace. Preserve both individuals' facial identities, hairstyles, cl"
+      }
+    ],
+    "colour_skeleton_claim": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000101",
+        "dist": 6.9,
+        "snippet": " leaning stance. The two torsos meet in close body contact at the chest and shoulder line as the skeletons show, heads tilted toward each other in profile. Preserve both individuals' facial identities, hairstyles, clothin"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000122",
+        "dist": 7.6,
+        "snippet": "ns <image2>, <image3>, <image4>. Person 1 (the left person in <image1>, referenced by the blue skeleton in <image3>) stays on the left, leaning his torso toward Person 2 with his right arm extended forward to wrap"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000092",
+        "dist": 8.7,
+        "snippet": "d appearances from <image1>. Person 1 (the man on the left in <image1>, referenced by the blue skeleton in <image3>) remains on the left side, standing upright with his torso leaning slightly toward Person 2, his "
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000095",
+        "dist": 4.9,
+        "snippet": "off the ground. The two bodies meet at the chest and the hand-on-shoulder contact exactly as the skeletons show, with heads nearly touching in a mutual embrace. Preserve both individuals' facial identities, hairstyles, cl"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000108",
+        "dist": 7.5,
+        "snippet": "orso against torso with arms interlocked around each other's shoulders and backs, exactly as the skeletons show, preserving their facial identities, hairstyles, clothing, and the green-screen studio background from <image"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000029",
+        "dist": 250.5,
+        "snippet": "ersons are clearly separated, standing at roughly one step apart with no body contact and no touching arms, each standing on their own. Preserve both individuals' facial identities, hairstyles, clothing, and the"
+      }
+    ],
+    "negation_clause": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000029",
+        "dist": 250.5,
+        "snippet": "ersons are clearly separated, standing at roughly one step apart with no body contact and no touching arms, each standing on their own. Preserve both individuals' facial identities, hairstyles, clothing, and the"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000031",
+        "dist": 245.1,
+        "snippet": "th feet slightly apart. The two persons are clearly separated, standing a step apart with no physical contact and no embrace, each standing on their own. Preserve both individuals' facial identities, hairstyles, clothin"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000046",
+        "dist": 202.1,
+        "snippet": "learly separated at roughly one step apart, each standing independently on their own with no physical contact and no touching between them. Preserve both individuals' facial identities, hairstyles, clothing, and the stu"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000050",
+        "dist": 191.1,
+        "snippet": "ide, legs in a staggered stance with feet apart. The two bodies remain clearly separated, not touching, each standing independently on their own feet. Preserve both individuals' facial identities, hairstyles, clo"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000051",
+        "dist": 183.0,
+        "snippet": " The two persons are clearly separated, standing at arm's length apart on their own, with no physical contact and no overlap between bodies. Preserve both individuals' facial identities, hairstyles, clothing, and the st"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000054",
+        "dist": 168.4,
+        "snippet": "ies are clearly separated, standing on their own at roughly one arm-length distance, with no physical contact between them. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background f"
+      }
+    ]
+  }
+}

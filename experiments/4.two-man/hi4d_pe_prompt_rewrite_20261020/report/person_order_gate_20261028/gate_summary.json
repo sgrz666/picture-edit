@@ -1,0 +1,62 @@
+{
+  "records_checked": 6558,
+  "unresolvable_or_missing": 42,
+  "side_claims": {
+    "contradictory": 3342,
+    "left": 3216
+  },
+  "NEW_order_failures": 0,
+  "OLD_order_failures": 2972,
+  "NEW_failure_kinds": {},
+  "OLD_failure_kinds": {
+    "<image3> carries identity A but the source-left person is B;": 2972
+  },
+  "advisories": {
+    "prompt calls <image3> both the left and the right person": 3342,
+    "prompt names the <image3> skeleton blue (slot 0 holds id": 22,
+    "prompt refers to the target photograph the generator nev": 59,
+    "prompt names the <image3> skeleton red (slot 0 holds ide": 13
+  },
+  "unresolvable_examples": [
+    [
+      "train_pair01_fight01_cam52_000080_000001",
+      "train_pair01_fight01_cam52_000080_000001: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000002",
+      "train_pair01_fight01_cam52_000080_000002: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000003",
+      "train_pair01_fight01_cam52_000080_000003: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000004",
+      "train_pair01_fight01_cam52_000080_000004: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000005",
+      "train_pair01_fight01_cam52_000080_000005: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000006",
+      "train_pair01_fight01_cam52_000080_000006: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000007",
+      "train_pair01_fight01_cam52_000080_000007: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000008",
+      "train_pair01_fight01_cam52_000080_000008: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000009",
+      "train_pair01_fight01_cam52_000080_000009: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ],
+    [
+      "train_pair01_fight01_cam52_000080_000010",
+      "train_pair01_fight01_cam52_000080_000010: left/right unresolvable (source_centroids_within_20px, gap=12.1)"
+    ]
+  ]
+}

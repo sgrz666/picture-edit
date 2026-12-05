@@ -1,0 +1,33 @@
+{
+  "schema": "assistant_visual_prescreen_v1",
+  "reviewer": "assistant",
+  "scope": "3 of 20 frozen images, native_v5 full, 512 smoke; pending human review",
+  "blind": false,
+  "limitations": ["Image-only visual impressions, not ground truth", "Identity match and swap require source comparison and human verification", "No 3D contact or penetration conclusions from RGB"],
+  "samples": [
+    {
+      "id": "standing_512__native_v5__s42_full",
+      "image_sha256": "0cf556458792edce92d25a0d3a1aecef2fc2f9faf6030fb57382af628485c3df",
+      "visible_people": 2,
+      "observations": ["right-side person's extended hand appears blurred or partially clipped"],
+      "identity_swap": "not assessed",
+      "human_verified": false
+    },
+    {
+      "id": "handshake_512__native_v5__s42_full",
+      "image_sha256": "3e2614ee87f1eaf9a1101bd46465ea9b75b21e91bd00967338d013907315b50b",
+      "visible_people": 2,
+      "observations": ["hands appear to meet; fingers at the contact are difficult to distinguish"],
+      "identity_swap": "not assessed",
+      "human_verified": false
+    },
+    {
+      "id": "hug_512__native_v5__s42_full",
+      "image_sha256": "b0ffe73425cc79ad5333e4cc51d38a794b4631b248ef4b52c9038ed9b1b9f936",
+      "visible_people": 2,
+      "observations": ["overlapping arms and hands are hard to separate", "pink or red marks are visible near the touching hands"],
+      "identity_swap": "not assessed",
+      "human_verified": false
+    }
+  ]
+}

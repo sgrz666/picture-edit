@@ -1,0 +1,770 @@
+[
+  {
+    "n": 1,
+    "pair_id": "train_pair12_highfive12_cam4_000011_000079",
+    "split": "train",
+    "family": "highfive",
+    "action": "highfive12",
+    "is_contact": true,
+    "words": 195,
+    "audit_verdict": "wrong_reversed",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 146.0,
+        "B": 331.7
+      },
+      "src_cx": {
+        "A": 129.1,
+        "B": 334.2
+      },
+      "gap_npy": 185.7
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Extract the mutual interaction topology from <image1>: person 1 (left, <image3>) and person 2 (right, <image4>) stand face-to-face at close distance, raising their forearms and palms to meet in a high-five clapping hold with palms touching at chest-to-head height, both bodies upright with legs in a stable standing stance and heads tilted slightly upward toward the contact point, gazes directed at each other. Person 1 raises the right arm forward with palm open and fingers extended, elbow bent; person 2 mirrors the same clapping high-five with raised forearm and open palm meeting person 1's palm, elbow bent. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Extract the mutual interaction topology from <image1>: person 1 (left, <image3>) and person 2 (right, <image4>) stand face-to-face at close distance, raising their forearms and palms to meet in a high-five clapping hold with palms touching at chest-to-head height, both bodies upright with legs in a stable standing stance and heads tilted slightly upward toward the contact point, gazes directed at each other. Person 1 raises the right arm forward with palm open and fingers extended, elbow bent; person 2 mirrors the same clapping high-five with raised forearm and open palm meeting person 1's palm, elbow bent. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair12_highfive12_cam4_000011_000079.png"
+  },
+  {
+    "n": 2,
+    "pair_id": "train_pair14_dance14_cam16_000111_000189",
+    "split": "train",
+    "family": "dance",
+    "action": "dance14",
+    "is_contact": true,
+    "words": 278,
+    "audit_verdict": "internally_contradictory",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 347.8,
+        "B": 270.0
+      },
+      "src_cx": {
+        "A": 341.4,
+        "B": 230.6
+      },
+      "gap_npy": 77.7
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the dual-person interaction topology from <image1> onto the target pose configuration defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (left figure, referencing <image3>) stands in a side profile facing right, torso upright, with one arm raised diagonally upward and outward and the other arm angled downward and outward away from the body, legs in a staggered stance with the front leg slightly forward. Person 2 (right figure, referencing <image4>) stands facing left in near-profile, with one arm raised vertically upward beside the head and the other arm bent downward in front of the torso, legs in a grounded staggered stance. The mutual interaction is a close paired pose at arm's-reach distance: Person 1's raised hand contacts Person 2's raised hand at head height in a two-hand clasp or high-five configuration, while Person 2's other hand reaches toward Person 1's torso area, matching the combined skeleton in <image2> where the two figures stand side by side with overlapping raised-arm limbs and one interlocked arm line between them. Head tilts are slight and gazes are directed toward each other. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the dual-person interaction topology from <image1> onto the target pose configuration defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (left figure, referencing <image3>) stands in a side profile facing right, torso upright, with one arm raised diagonally upward and outward and the other arm angled downward and outward away from the body, legs in a staggered stance with the front leg slightly forward. Person 2 (right figure, referencing <image4>) stands facing left in near-profile, with one arm raised vertically upward beside the head and the other arm bent downward in front of the torso, legs in a grounded staggered stance. The mutual interaction is a close paired pose at arm's-reach distance: Person 1's raised hand contacts Person 2's raised hand at head height in a two-hand clasp or high-five configuration, while Person 2's other hand reaches toward Person 1's torso area, matching the combined skeleton in <image2> where the two figures stand side by side with overlapping raised-arm limbs and one interlocked arm line between them. Head tilts are slight and gazes are directed toward each other. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair14_dance14_cam16_000111_000189.png"
+  },
+  {
+    "n": 3,
+    "pair_id": "train_pair14_dance14_cam16_000111_000173",
+    "split": "train",
+    "family": "dance",
+    "action": "dance14",
+    "is_contact": true,
+    "words": 247,
+    "audit_verdict": "wrong_template_only",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 372.3,
+        "B": 258.0
+      },
+      "src_cx": {
+        "A": 341.4,
+        "B": 230.6
+      },
+      "gap_npy": 114.3
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Extract only the mutual interaction topology from the dual-person source photograph <image1>: person 1 (the woman on the left) and person 2 (the man on the right) stand facing each other at close interpersonal distance, engaged in a mutual embrace with hands joined at the center between them. Person 1 (referencing <image3>) stands in a side-facing posture with her torso turned toward person 2, both arms extended forward and raised to meet person 2's hands at chest height, head tilted slightly upward with gaze directed at person 2, legs in a staggered stance with the near leg forward. Person 2 (referencing <image4>) stands facing person 1 with his torso angled toward her, one arm raised and bent forward to clasp person 1's hands at chest height while the other arm hangs relaxed at his side, head turned toward person 1, legs in a staggered walking stance with weight shifted. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Extract only the mutual interaction topology from the dual-person source photograph <image1>: person 1 (the woman on the left) and person 2 (the man on the right) stand facing each other at close interpersonal distance, engaged in a mutual embrace with hands joined at the center between them. Person 1 (referencing <image3>) stands in a side-facing posture with her torso turned toward person 2, both arms extended forward and raised to meet person 2's hands at chest height, head tilted slightly upward with gaze directed at person 2, legs in a staggered stance with the near leg forward. Person 2 (referencing <image4>) stands facing person 1 with his torso angled toward her, one arm raised and bent forward to clasp person 1's hands at chest height while the other arm hangs relaxed at his side, head turned toward person 1, legs in a staggered walking stance with weight shifted. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair14_dance14_cam16_000111_000173.png"
+  },
+  {
+    "n": 4,
+    "pair_id": "val_pair28_basketball28_cam4_000075_000005",
+    "split": "val",
+    "family": "basketball",
+    "action": "basketball28",
+    "is_contact": false,
+    "words": 214,
+    "audit_verdict": "ok_silent",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 232.0,
+        "B": 365.1
+      },
+      "src_cx": {
+        "A": 230.7,
+        "B": 258.2
+      },
+      "gap_npy": 133.1
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Person 1 (the person in <image3>, currently the one reaching out with an extended arm in <image1>) keeps a standing stance with one arm extended forward at shoulder height and the other arm bent at the side, body angled toward person 2; person 2 (the person in <image4>) stands facing person 1 with one arm extended toward person 1's reaching hand and the other arm held low at the side, legs in a staggered stance. The two reach toward each other with open hands at mid-distance, forming a mutual reaching/handshake-like interaction with clear interpersonal gap, head tilted slightly toward each other as in the skeletons. Transfer only the interaction geometry and limb kinematics from the skeletons. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Person 1 (the person in <image3>, currently the one reaching out with an extended arm in <image1>) keeps a standing stance with one arm extended forward at shoulder height and the other arm bent at the side, body angled toward person 2; person 2 (the person in <image4>) stands facing person 1 with one arm extended toward person 1's reaching hand and the other arm held low at the side, legs in a staggered stance. The two reach toward each other with open hands at mid-distance, forming a mutual reaching/handshake-like interaction with clear interpersonal gap, head tilted slightly toward each other as in the skeletons. Transfer only the interaction geometry and limb kinematics from the skeletons. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/val_val_pair28_basketball28_cam4_000075_000005.png"
+  },
+  {
+    "n": 5,
+    "pair_id": "train_pair12_highfive12_cam4_000122_000082",
+    "split": "train",
+    "family": "highfive",
+    "action": "highfive12",
+    "is_contact": true,
+    "words": 244,
+    "audit_verdict": "ambiguous",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 146.5,
+        "B": 331.6
+      },
+      "src_cx": {
+        "A": 151.6,
+        "B": 330.3
+      },
+      "gap_npy": 185.0
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual interaction from <image1> onto the two skeletons: person 1 from <image3> and person 2 from <image4>, matching the combined dual-person pose in <image2>. Person 1 (left skeleton in <image3>) stands facing right toward person 2, with both arms raised and extended forward, one hand pressed palm-to-palm in a high-five contact and the other arm raised with open palm, head tilted upward with gaze directed at person 2's raised hand. Person 2 (right skeleton in <image4>) stands facing left toward person 1, with both arms extended upward and forward, palm meeting person 1's raised hand in a synchronized high-five, head tilted upward with gaze fixed on person 1's hand. The two stand apart at arm's reach with legs in a neutral standing stance, feet planted, forming the two-arm raised high-five topology shown in <image2>, with hand contact points aligned vertically between the two heads. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual interaction from <image1> onto the two skeletons: person 1 from <image3> and person 2 from <image4>, matching the combined dual-person pose in <image2>. Person 1 (left skeleton in <image3>) stands facing right toward person 2, with both arms raised and extended forward, one hand pressed palm-to-palm in a high-five contact and the other arm raised with open palm, head tilted upward with gaze directed at person 2's raised hand. Person 2 (right skeleton in <image4>) stands facing left toward person 1, with both arms extended upward and forward, palm meeting person 1's raised hand in a synchronized high-five, head tilted upward with gaze fixed on person 1's hand. The two stand apart at arm's reach with legs in a neutral standing stance, feet planted, forming the two-arm raised high-five topology shown in <image2>, with hand contact points aligned vertically between the two heads. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair12_highfive12_cam4_000122_000082.png"
+  },
+  {
+    "n": 6,
+    "pair_id": "train_pair10_argue10_cam52_000124_000095",
+    "split": "train",
+    "family": "argue",
+    "action": "argue10",
+    "is_contact": true,
+    "words": 263,
+    "audit_verdict": "WRONG_swapped",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 266.9,
+        "B": 156.4
+      },
+      "src_cx": {
+        "A": 343.5,
+        "B": 137.0
+      },
+      "gap_npy": 110.6
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: On <image1>, re-pose the two people to match the dual-person interaction topology defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (the woman on the left in <image1>, referencing her skeleton in <image3>) stands in a wide staggered leg stance, torso leaning slightly forward, head tilted upward toward the other person, with one arm raised diagonally upward and the other arm extended downward and outward away from the body. Person 2 (the man on the right in <image1>, referencing his skeleton in <image4>) stands close and facing her, one arm raised upward to meet her raised hand near head height, the other arm bent downward in front of the torso, legs in a staggered stance with one foot turned outward. The mutual interaction is a playful two-person reach: each raises one arm toward the other, hands approaching near head height, bodies angled toward each other at close interpersonal distance, gazes locked on each other, matching the embrace-like arm geometry in the combined skeleton <image2>. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "On <image1>, re-pose the two people to match the dual-person interaction topology defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (the woman on the left in <image1>, referencing her skeleton in <image3>) stands in a wide staggered leg stance, torso leaning slightly forward, head tilted upward toward the other person, with one arm raised diagonally upward and the other arm extended downward and outward away from the body. Person 2 (the man on the right in <image1>, referencing his skeleton in <image4>) stands close and facing her, one arm raised upward to meet her raised hand near head height, the other arm bent downward in front of the torso, legs in a staggered stance with one foot turned outward. The mutual interaction is a playful two-person reach: each raises one arm toward the other, hands approaching near head height, bodies angled toward each other at close interpersonal distance, gazes locked on each other, matching the embrace-like arm geometry in the combined skeleton <image2>. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair10_argue10_cam52_000124_000095.png"
+  },
+  {
+    "n": 7,
+    "pair_id": "train_pair12_highfive12_cam4_000011_000034",
+    "split": "train",
+    "family": "highfive",
+    "action": "highfive12",
+    "is_contact": true,
+    "words": 225,
+    "audit_verdict": "ok",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 145.9,
+        "B": 335.5
+      },
+      "src_cx": {
+        "A": 129.1,
+        "B": 334.2
+      },
+      "gap_npy": 189.7
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual interaction topology from the dual-person skeleton in <image2> onto the two people in <image1>, matching each person's individual limb kinematics from their isolated skeletons. Person 1 (left, referencing <image3>) raises one arm upward and outward with the elbow bent, head tilted back and turned toward Person 2, standing with legs slightly apart in a leaning-back stance. Person 2 (right, referencing <image4>) raises one arm upward and outward with the elbow bent, head tilted back and turned toward Person 1, standing with legs apart in a mirrored leaning-back stance. The two arms extend toward each other at the center of the frame with hands meeting in contact at mid-height, forming a symmetric back-to-back leaning pose with elbows raised and heads tilted away from each other. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual interaction topology from the dual-person skeleton in <image2> onto the two people in <image1>, matching each person's individual limb kinematics from their isolated skeletons. Person 1 (left, referencing <image3>) raises one arm upward and outward with the elbow bent, head tilted back and turned toward Person 2, standing with legs slightly apart in a leaning-back stance. Person 2 (right, referencing <image4>) raises one arm upward and outward with the elbow bent, head tilted back and turned toward Person 1, standing with legs apart in a mirrored leaning-back stance. The two arms extend toward each other at the center of the frame with hands meeting in contact at mid-height, forming a symmetric back-to-back leaning pose with elbows raised and heads tilted away from each other. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair12_highfive12_cam4_000011_000034.png"
+  },
+  {
+    "n": 8,
+    "pair_id": "train_pair12_fight12_cam16_000011_000080",
+    "split": "train",
+    "family": "fight",
+    "action": "fight12",
+    "is_contact": true,
+    "words": 254,
+    "audit_verdict": "wrong_reversed",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 198.3,
+        "B": 351.8
+      },
+      "src_cx": {
+        "A": 165.8,
+        "B": 332.4
+      },
+      "gap_npy": 153.6
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Person 1 (<image3>) stands facing right toward Person 2, with the left arm bent and hand raised at chest level in an open palm gesture and the right arm extended outward to the left side with the hand open, torso upright and weight evenly distributed on both legs. Person 2 (<image4>) stands facing left toward Person 1, with the right arm extended forward toward Person 1's chest and the left arm bent with the hand held open near the waist, knees slightly bent and weight shifted onto the rear leg. Both persons face each other at close interpersonal distance with heads tilted slightly toward the partner and gazes directed at each other's faces, reproducing the exact mutual gesture exchange and contact topology of the skeleton pair in <image2>. Render only the physical interaction geometry: limb positions, joint angles, facing directions, head tilts, gaze directions, and leg stances, with no clothing, identity, background, or rig elements described. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Person 1 (<image3>) stands facing right toward Person 2, with the left arm bent and hand raised at chest level in an open palm gesture and the right arm extended outward to the left side with the hand open, torso upright and weight evenly distributed on both legs. Person 2 (<image4>) stands facing left toward Person 1, with the right arm extended forward toward Person 1's chest and the left arm bent with the hand held open near the waist, knees slightly bent and weight shifted onto the rear leg. Both persons face each other at close interpersonal distance with heads tilted slightly toward the partner and gazes directed at each other's faces, reproducing the exact mutual gesture exchange and contact topology of the skeleton pair in <image2>. Render only the physical interaction geometry: limb positions, joint angles, facing directions, head tilts, gaze directions, and leg stances, with no clothing, identity, background, or rig elements described. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair12_fight12_cam16_000011_000080.png"
+  },
+  {
+    "n": 9,
+    "pair_id": "train_pair16_jump16_cam4_000100_000087",
+    "split": "train",
+    "family": "jump",
+    "action": "jump16",
+    "is_contact": true,
+    "words": 233,
+    "audit_verdict": "internally_contradictory",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 230.0,
+        "B": 160.9
+      },
+      "src_cx": {
+        "A": 232.3,
+        "B": 156.1
+      },
+      "gap_npy": 69.1
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the dual-person interaction topology from <image1> onto the skeleton poses in <image2>, <image3>, <image4>, matching the target configuration. Person 1 (<image3>) stands facing right in profile with a slight forward lean, head tilted toward Person 2, arms lowered and slightly bent at the sides, legs in a staggered stance with the rear leg bent. Person 2 (<image4>) faces left toward Person 1 in profile, one arm extended downward and outward away from the body, the other arm hidden behind Person 1, torso leaning slightly forward, one leg raised and bent with the foot lifted off the ground and the other leg extended downward. The two bodies are in close contact at the chest and shoulder region, heads nearly touching, forming an intimate face-to-face embrace with Person 2's raised leg pressed against Person 1's torso. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the dual-person interaction topology from <image1> onto the skeleton poses in <image2>, <image3>, <image4>, matching the target configuration. Person 1 (<image3>) stands facing right in profile with a slight forward lean, head tilted toward Person 2, arms lowered and slightly bent at the sides, legs in a staggered stance with the rear leg bent. Person 2 (<image4>) faces left toward Person 1 in profile, one arm extended downward and outward away from the body, the other arm hidden behind Person 1, torso leaning slightly forward, one leg raised and bent with the foot lifted off the ground and the other leg extended downward. The two bodies are in close contact at the chest and shoulder region, heads nearly touching, forming an intimate face-to-face embrace with Person 2's raised leg pressed against Person 1's torso. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair16_jump16_cam4_000100_000087.png"
+  },
+  {
+    "n": 10,
+    "pair_id": "train_pair16_jump16_cam4_000029_000060",
+    "split": "train",
+    "family": "jump",
+    "action": "jump16",
+    "is_contact": true,
+    "words": 217,
+    "audit_verdict": "wrong_template_only",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 256.1,
+        "B": 186.9
+      },
+      "src_cx": {
+        "A": 280.4,
+        "B": 208.3
+      },
+      "gap_npy": 69.2
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Extract from <image1> the mutual interaction topology and transfer it onto the dual-person skeleton layout in <image2>, using person 1's isolated skeleton in <image3> and person 2's isolated skeleton in <image4> as the identity and pose sources. The interaction is a close face-to-face confrontational stance: person 1 (from <image3>) stands angled toward person 2 with knees slightly bent and weight forward, arms relaxed at the sides, head tilted toward person 2 with gaze directed at person 2's face. Person 2 (from <image4>) stands in a staggered leg stance with the body turned toward person 1, one arm bent with the hand raised near the waist and the other arm hanging at the side, head turned to face person 1. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Extract from <image1> the mutual interaction topology and transfer it onto the dual-person skeleton layout in <image2>, using person 1's isolated skeleton in <image3> and person 2's isolated skeleton in <image4> as the identity and pose sources. The interaction is a close face-to-face confrontational stance: person 1 (from <image3>) stands angled toward person 2 with knees slightly bent and weight forward, arms relaxed at the sides, head tilted toward person 2 with gaze directed at person 2's face. Person 2 (from <image4>) stands in a staggered leg stance with the body turned toward person 1, one arm bent with the hand raised near the waist and the other arm hanging at the side, head turned to face person 1. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair16_jump16_cam4_000029_000060.png"
+  },
+  {
+    "n": 11,
+    "pair_id": "train_pair12_fight12_cam16_000064_000005",
+    "split": "train",
+    "family": "fight",
+    "action": "fight12",
+    "is_contact": false,
+    "words": 216,
+    "audit_verdict": "ok_silent",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 158.4,
+        "B": 335.8
+      },
+      "src_cx": {
+        "A": 196.5,
+        "B": 311.3
+      },
+      "gap_npy": 177.5
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: On <image1>, re-pose the two men to match the dual-person interaction topology defined by the skeletons in <image2>, <image3>, <image4>, transferring only the pose kinematics from the source photo in <image1>. Person 1 (left, bearded man) stands facing right toward Person 2, with his right arm bent and raised so his hand touches his own chin/jaw area, and his left arm extended forward toward Person 2's shoulder, while his legs remain in a wide staggered stance. Person 2 (right, clean-shaven man) stands facing left toward Person 1, with both arms bent at the elbows and held out in front of his torso in an open-palm receiving gesture, one leg advanced in a walking stance with the foot lifted. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "On <image1>, re-pose the two men to match the dual-person interaction topology defined by the skeletons in <image2>, <image3>, <image4>, transferring only the pose kinematics from the source photo in <image1>. Person 1 (left, bearded man) stands facing right toward Person 2, with his right arm bent and raised so his hand touches his own chin/jaw area, and his left arm extended forward toward Person 2's shoulder, while his legs remain in a wide staggered stance. Person 2 (right, clean-shaven man) stands facing left toward Person 1, with both arms bent at the elbows and held out in front of his torso in an open-palm receiving gesture, one leg advanced in a walking stance with the foot lifted. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair12_fight12_cam16_000064_000005.png"
+  },
+  {
+    "n": 12,
+    "pair_id": "train_pair10_argue10_cam52_000136_000102",
+    "split": "train",
+    "family": "argue",
+    "action": "argue10",
+    "is_contact": true,
+    "words": 256,
+    "audit_verdict": "ambiguous",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 275.5,
+        "B": 165.9
+      },
+      "src_cx": {
+        "A": 356.9,
+        "B": 142.0
+      },
+      "gap_npy": 109.6
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the dual-person interaction topology from <image1> onto the pose skeletons: person 1 (left, referencing <image3>) stands facing right with torso leaned slightly forward, head tilted upward toward person 2, one arm raised diagonally upward with elbow bent and fist near head height, the other arm extended downward and forward, legs in a staggered stance with weight on the back leg; person 2 (right, referencing <image4>) stands with back partly turned toward the camera, head turned upward and left toward person 1, one arm bent and raised toward person 1's raised hand in close mutual contact, the other arm held low and bent at the side, legs in a wide grounded stance. The two figures stand at close interpersonal distance with hands meeting near the center between them, exactly matching the joint angles, limb directions, and contact topology of the combined skeleton in <image2>, while preserving each person's identity, clothing, and the green-screen studio background from <image1> unchanged. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the dual-person interaction topology from <image1> onto the pose skeletons: person 1 (left, referencing <image3>) stands facing right with torso leaned slightly forward, head tilted upward toward person 2, one arm raised diagonally upward with elbow bent and fist near head height, the other arm extended downward and forward, legs in a staggered stance with weight on the back leg; person 2 (right, referencing <image4>) stands with back partly turned toward the camera, head turned upward and left toward person 1, one arm bent and raised toward person 1's raised hand in close mutual contact, the other arm held low and bent at the side, legs in a wide grounded stance. The two figures stand at close interpersonal distance with hands meeting near the center between them, exactly matching the joint angles, limb directions, and contact topology of the combined skeleton in <image2>, while preserving each person's identity, clothing, and the green-screen studio background from <image1> unchanged. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair10_argue10_cam52_000136_000102.png"
+  },
+  {
+    "n": 13,
+    "pair_id": "train_pair16_jump16_cam4_000011_000046",
+    "split": "train",
+    "family": "jump",
+    "action": "jump16",
+    "is_contact": false,
+    "words": 191,
+    "audit_verdict": "WRONG_swapped",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 262.8,
+        "B": 188.8
+      },
+      "src_cx": {
+        "A": 373.7,
+        "B": 151.4
+      },
+      "gap_npy": 74.1
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Person 1 (<image3>) adopts a walking stride with the left leg forward and planted, torso leaning slightly forward toward Person 2, arms bent with hands held low near the waist; Person 2 (<image4>) adopts a matching walking stride with the right leg extended forward and planted, body angled toward Person 1, arms relaxed at the sides. The two stand face to face at close interpersonal distance exactly as laid out in <image2>, bodies oriented toward each other with heads turned to face one another, recreating the mutual approach configuration of the dual skeleton. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Person 1 (<image3>) adopts a walking stride with the left leg forward and planted, torso leaning slightly forward toward Person 2, arms bent with hands held low near the waist; Person 2 (<image4>) adopts a matching walking stride with the right leg extended forward and planted, body angled toward Person 1, arms relaxed at the sides. The two stand face to face at close interpersonal distance exactly as laid out in <image2>, bodies oriented toward each other with heads turned to face one another, recreating the mutual approach configuration of the dual skeleton. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair16_jump16_cam4_000011_000046.png"
+  },
+  {
+    "n": 14,
+    "pair_id": "val_pair28_basketball28_cam4_000005_000039",
+    "split": "val",
+    "family": "basketball",
+    "action": "basketball28",
+    "is_contact": true,
+    "words": 266,
+    "audit_verdict": "ok",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 253.0,
+        "B": 302.1
+      },
+      "src_cx": {
+        "A": 232.3,
+        "B": 364.0
+      },
+      "gap_npy": 49.1
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual interaction from <image1> onto the target pose configuration defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (from <image3>) adopts the left figure's kinematics: torso leaning forward with head tilted down toward the partner, one arm extended diagonally upward overhead with elbow bent, the other arm stretched out to the side at waist height with open palm, legs in a staggered stance with weight on the front leg. Person 2 (from <image4>) adopts the right figure's kinematics: body angled sideways in profile with torso leaned forward, one arm raised straight overhead pointing upward, the other arm extended downward and outward with open hand, legs in a wide staggered stance with the rear leg bent. The two figures stand in close mutual contact facing each other, Person 1's raised arm and Person 2's raised arm crossing the shared space in a coordinated two-person hold. Render the interaction geometry exactly as the skeleton topology indicates, preserving identity, clothing, and the green studio background from <image1> unchanged. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual interaction from <image1> onto the target pose configuration defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (from <image3>) adopts the left figure's kinematics: torso leaning forward with head tilted down toward the partner, one arm extended diagonally upward overhead with elbow bent, the other arm stretched out to the side at waist height with open palm, legs in a staggered stance with weight on the front leg. Person 2 (from <image4>) adopts the right figure's kinematics: body angled sideways in profile with torso leaned forward, one arm raised straight overhead pointing upward, the other arm extended downward and outward with open hand, legs in a wide staggered stance with the rear leg bent. The two figures stand in close mutual contact facing each other, Person 1's raised arm and Person 2's raised arm crossing the shared space in a coordinated two-person hold. Render the interaction geometry exactly as the skeleton topology indicates, preserving identity, clothing, and the green studio background from <image1> unchanged. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/val_val_pair28_basketball28_cam4_000005_000039.png"
+  },
+  {
+    "n": 15,
+    "pair_id": "val_pair22_kiss22_cam4_000054_000075",
+    "split": "val",
+    "family": "kiss",
+    "action": "kiss22",
+    "is_contact": false,
+    "words": 229,
+    "audit_verdict": "wrong_reversed",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 185.2,
+        "B": 350.1
+      },
+      "src_cx": {
+        "A": 237.2,
+        "B": 309.9
+      },
+      "gap_npy": 165.0
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual embrace interaction from <image1> onto the two skeleton figures defined by <image2>, <image3>, and <image4>. Person 1 (<image3>) stands facing right toward Person 2, with the left arm bent and raised so the hand rests on the other person's upper arm, the right arm extended across the other person's waist, and the head tilted slightly upward in profile. Person 2 (<image4>) stands facing left toward Person 1, with the left arm bent and raised so the hand rests on the other person's upper arm, the right arm extended around the other person's waist, and the head tilted slightly downward in profile. The two bodies stand at close intimate distance with torsos nearly touching, knees softly bent, and feet planted apart on the ground plane exactly as in <image1>. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual embrace interaction from <image1> onto the two skeleton figures defined by <image2>, <image3>, and <image4>. Person 1 (<image3>) stands facing right toward Person 2, with the left arm bent and raised so the hand rests on the other person's upper arm, the right arm extended across the other person's waist, and the head tilted slightly upward in profile. Person 2 (<image4>) stands facing left toward Person 1, with the left arm bent and raised so the hand rests on the other person's upper arm, the right arm extended around the other person's waist, and the head tilted slightly downward in profile. The two bodies stand at close intimate distance with torsos nearly touching, knees softly bent, and feet planted apart on the ground plane exactly as in <image1>. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/val_val_pair22_kiss22_cam4_000054_000075.png"
+  },
+  {
+    "n": 16,
+    "pair_id": "train_pair09_bend09_cam88_000071_000006",
+    "split": "train",
+    "family": "bend",
+    "action": "bend09",
+    "is_contact": false,
+    "words": 255,
+    "audit_verdict": "internally_contradictory",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 228.8,
+        "B": 182.4
+      },
+      "src_cx": {
+        "A": 226.3,
+        "B": 167.5
+      },
+      "gap_npy": 46.4
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: On <image1>, re-pose the two people to match the mutual interaction topology defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (the standing man in the blue polo, referencing <image3>) stands upright behind person 2 with a slight forward lean, head tilted downward toward person 2's shoulder, one arm extended downward with hand placed on person 2's shoulder/upper back, legs in a relaxed standing stance. Person 2 (the crouching man in the patterned shirt, referencing <image4>) squats low in a deep crouch with knees bent and spread apart, torso leaned forward, head tilted downward with gaze directed toward the floor in front, both arms hanging down with hands near the knees, feet planted wide in a stable lunge-like stance. The combined pose must reproduce the dual-person skeleton layout in <image2>: person 1 positioned behind and above with arm contact on person 2's shoulder region, person 2 crouched in front with head lowered and torso inclined forward. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "On <image1>, re-pose the two people to match the mutual interaction topology defined by the skeletons in <image2>, <image3>, <image4>. Person 1 (the standing man in the blue polo, referencing <image3>) stands upright behind person 2 with a slight forward lean, head tilted downward toward person 2's shoulder, one arm extended downward with hand placed on person 2's shoulder/upper back, legs in a relaxed standing stance. Person 2 (the crouching man in the patterned shirt, referencing <image4>) squats low in a deep crouch with knees bent and spread apart, torso leaned forward, head tilted downward with gaze directed toward the floor in front, both arms hanging down with hands near the knees, feet planted wide in a stable lunge-like stance. The combined pose must reproduce the dual-person skeleton layout in <image2>: person 1 positioned behind and above with arm contact on person 2's shoulder region, person 2 crouched in front with head lowered and torso inclined forward. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair09_bend09_cam88_000071_000006.png"
+  },
+  {
+    "n": 17,
+    "pair_id": "train_pair10_argue10_cam52_000111_000126",
+    "split": "train",
+    "family": "argue",
+    "action": "argue10",
+    "is_contact": false,
+    "words": 244,
+    "audit_verdict": "wrong_template_only",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 351.2,
+        "B": 137.0
+      },
+      "src_cx": {
+        "A": 296.7,
+        "B": 161.2
+      },
+      "gap_npy": 214.2
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual interaction pose from <image1> onto the two people using the dual-person skeleton layout in <image2>, with <image3> defining person 1's isolated pose and <image4> defining person 2's isolated pose. Person 1 (left figure in <image1>) stands upright facing right toward person 2, head tilted slightly upward with a smiling gaze directed at person 2, left arm bent downward at the side with hand relaxed near the hip, right arm extended forward and slightly downward toward person 2, legs in a staggered stance with weight on the rear leg. Person 2 (right figure in <image1>) leans back with torso tilted away from person 1, head tilted upward looking toward person 1, left arm hanging at the side with hand open near the hip, right arm bent with hand raised toward the chest, knees bent in a wide grounded stance with both feet planted apart. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual interaction pose from <image1> onto the two people using the dual-person skeleton layout in <image2>, with <image3> defining person 1's isolated pose and <image4> defining person 2's isolated pose. Person 1 (left figure in <image1>) stands upright facing right toward person 2, head tilted slightly upward with a smiling gaze directed at person 2, left arm bent downward at the side with hand relaxed near the hip, right arm extended forward and slightly downward toward person 2, legs in a staggered stance with weight on the rear leg. Person 2 (right figure in <image1>) leans back with torso tilted away from person 1, head tilted upward looking toward person 1, left arm hanging at the side with hand open near the hip, right arm bent with hand raised toward the chest, knees bent in a wide grounded stance with both feet planted apart. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair10_argue10_cam52_000111_000126.png"
+  },
+  {
+    "n": 18,
+    "pair_id": "train_pair12_highfive12_cam4_000011_000102",
+    "split": "train",
+    "family": "highfive",
+    "action": "highfive12",
+    "is_contact": true,
+    "words": 212,
+    "audit_verdict": "ok_silent",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 149.4,
+        "B": 333.5
+      },
+      "src_cx": {
+        "A": 129.1,
+        "B": 334.2
+      },
+      "gap_npy": 184.1
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual interaction from <image1> onto the target pose defined by skeletons <image2>, <image3>, <image4>: two men facing each other at close distance, Person 1 (left, matching the man on the left in <image1>) raising his right arm forward with an open palm toward the other man, while Person 2 (right, matching the man on the right in <image1>) raises his left arm to meet it, palms nearly touching in a friendly high-five or hand-shake gesture; Person 1 stands with legs slightly apart and weight balanced, head tilted slightly upward toward Person 2, and Person 2 leans back slightly with his right arm extended downward and outward away from the body for balance. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual interaction from <image1> onto the target pose defined by skeletons <image2>, <image3>, <image4>: two men facing each other at close distance, Person 1 (left, matching the man on the left in <image1>) raising his right arm forward with an open palm toward the other man, while Person 2 (right, matching the man on the right in <image1>) raises his left arm to meet it, palms nearly touching in a friendly high-five or hand-shake gesture; Person 1 stands with legs slightly apart and weight balanced, head tilted slightly upward toward Person 2, and Person 2 leans back slightly with his right arm extended downward and outward away from the body for balance. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair12_highfive12_cam4_000011_000102.png"
+  },
+  {
+    "n": 19,
+    "pair_id": "train_pair16_jump16_cam4_000011_000036",
+    "split": "train",
+    "family": "jump",
+    "action": "jump16",
+    "is_contact": true,
+    "words": 237,
+    "audit_verdict": "ambiguous",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 254.8,
+        "B": 216.1
+      },
+      "src_cx": {
+        "A": 373.7,
+        "B": 151.4
+      },
+      "gap_npy": 38.7
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the mutual interaction from <image1> onto the dual-person skeleton layout in <image2>, with person 1 (left, referencing <image3>) and person 2 (right, referencing <image4>) re-posed into the target configuration shown in <image2>. Person 1 stands in a side-facing stance with the torso turned toward person 2, arms bent and lowered at the sides, one leg extended forward in a walking stride. Person 2 faces person 1 in profile, torso slightly leaned back, arms extended outward and downward away from the body, legs in a wide staggered stride with the front foot planted and the back foot trailing. The two maintain close interpersonal distance with bodies nearly touching, heads oriented toward each other, and gaze directed at one another, reproducing the mutual face-to-face confrontation topology of <image1> exactly as encoded in the skeleton joints of <image2>, <image3>, and <image4>. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the mutual interaction from <image1> onto the dual-person skeleton layout in <image2>, with person 1 (left, referencing <image3>) and person 2 (right, referencing <image4>) re-posed into the target configuration shown in <image2>. Person 1 stands in a side-facing stance with the torso turned toward person 2, arms bent and lowered at the sides, one leg extended forward in a walking stride. Person 2 faces person 1 in profile, torso slightly leaned back, arms extended outward and downward away from the body, legs in a wide staggered stride with the front foot planted and the back foot trailing. The two maintain close interpersonal distance with bodies nearly touching, heads oriented toward each other, and gaze directed at one another, reproducing the mutual face-to-face confrontation topology of <image1> exactly as encoded in the skeleton joints of <image2>, <image3>, and <image4>. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair16_jump16_cam4_000011_000036.png"
+  },
+  {
+    "n": 20,
+    "pair_id": "train_pair09_bend09_cam88_000040_000118",
+    "split": "train",
+    "family": "bend",
+    "action": "bend09",
+    "is_contact": true,
+    "words": 225,
+    "audit_verdict": "WRONG_swapped",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 230.7,
+        "B": 244.8
+      },
+      "src_cx": {
+        "A": 228.8,
+        "B": 187.7
+      },
+      "gap_npy": 14.1
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Perform pose and interaction transfer using only <image1>, <image2>, <image3>, <image4>. Person 1 (the left person in <image1>, matching the left skeleton in <image3>) stands behind person 2, leaning forward with both arms extended around person 2's shoulders and upper chest in a back-hug embrace, one hand gripping the front shoulder area. Person 2 (the right person in <image1>, matching the right skeleton in <image4>) crouches low in a deep squat with knees bent wide apart, torso leaning forward, head tilted downward and turned toward his own right, arms hanging loosely down at his sides with fingers spread. The mutual contact topology is a back hug: person 1's arms wrap from behind over person 2's shoulders, person 1's feet planted behind person 2's feet, close interpersonal contact. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Perform pose and interaction transfer using only <image1>, <image2>, <image3>, <image4>. Person 1 (the left person in <image1>, matching the left skeleton in <image3>) stands behind person 2, leaning forward with both arms extended around person 2's shoulders and upper chest in a back-hug embrace, one hand gripping the front shoulder area. Person 2 (the right person in <image1>, matching the right skeleton in <image4>) crouches low in a deep squat with knees bent wide apart, torso leaning forward, head tilted downward and turned toward his own right, arms hanging loosely down at his sides with fingers spread. The mutual contact topology is a back hug: person 1's arms wrap from behind over person 2's shoulders, person 1's feet planted behind person 2's feet, close interpersonal contact. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair09_bend09_cam88_000040_000118.png"
+  },
+  {
+    "n": 21,
+    "pair_id": "val_pair22_game22_cam4_000150_000090",
+    "split": "val",
+    "family": "game",
+    "action": "game22",
+    "is_contact": false,
+    "words": 246,
+    "audit_verdict": "ok",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 253.0,
+        "B": 378.5
+      },
+      "src_cx": {
+        "A": 155.5,
+        "B": 358.8
+      },
+      "gap_npy": 125.4
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Extract from <image1> the mutual interaction topology between the two people and reconfigure it onto the pose skeletons in <image2>, <image3>, and <image4>, transferring only the interaction geometry and limb kinematics without using the target interaction. Person 1 (left, referencing <image3>) stands with legs slightly apart and knees softly bent, torso leaning forward, one arm raised with the hand near head height and the other arm lowered and extended forward at waist level, head tilted downward toward Person 2. Person 2 (right, referencing <image4>) stands facing Person 1 with both forearms raised and palms open at chest-to-head height in a playful blocking gesture, head tilted downward with gaze directed at Person 1, legs in a staggered stance with weight shifted. The two faces approach each other at close interpersonal distance as in <image2>, with Person 1's raised hand and Person 2's open palms occupying the central interaction zone. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Extract from <image1> the mutual interaction topology between the two people and reconfigure it onto the pose skeletons in <image2>, <image3>, and <image4>, transferring only the interaction geometry and limb kinematics without using the target interaction. Person 1 (left, referencing <image3>) stands with legs slightly apart and knees softly bent, torso leaning forward, one arm raised with the hand near head height and the other arm lowered and extended forward at waist level, head tilted downward toward Person 2. Person 2 (right, referencing <image4>) stands facing Person 1 with both forearms raised and palms open at chest-to-head height in a playful blocking gesture, head tilted downward with gaze directed at Person 1, legs in a staggered stance with weight shifted. The two faces approach each other at close interpersonal distance as in <image2>, with Person 1's raised hand and Person 2's open palms occupying the central interaction zone. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/val_val_pair22_game22_cam4_000150_000090.png"
+  },
+  {
+    "n": 22,
+    "pair_id": "val_pair22_game22_cam4_000150_000005",
+    "split": "val",
+    "family": "game",
+    "action": "game22",
+    "is_contact": false,
+    "words": 254,
+    "audit_verdict": "wrong_reversed",
+    "geometry": {
+      "left_target": "A",
+      "left_source": "A",
+      "tgt_cx": {
+        "A": 259.1,
+        "B": 369.3
+      },
+      "src_cx": {
+        "A": 155.5,
+        "B": 358.8
+      },
+      "gap_npy": 110.3
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Person 1 (the man, referenced by <image3>) stands upright facing right toward person 2, torso nearly straight with a slight forward lean, his left arm bent and raised with the hand lifted near head height and his right arm extended downward and forward with the hand open at waist level, head tilted downward with gaze directed at person 2's hand. Person 2 (the woman, referenced by <image4>) stands facing left toward person 1, her right arm bent and raised with the palm open and held up at chest height and her left arm extended forward and downward with the hand open near the other's waist, head oriented toward person 1 with gaze fixed on his hand. The two stand close together at arm's reach, bodies angled toward each other in profile, with hands hovering near the center between them without touching, reproducing the exact limb angles, joint positions, and interpersonal distance shown in the skeleton layouts. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Person 1 (the man, referenced by <image3>) stands upright facing right toward person 2, torso nearly straight with a slight forward lean, his left arm bent and raised with the hand lifted near head height and his right arm extended downward and forward with the hand open at waist level, head tilted downward with gaze directed at person 2's hand. Person 2 (the woman, referenced by <image4>) stands facing left toward person 1, her right arm bent and raised with the palm open and held up at chest height and her left arm extended forward and downward with the hand open near the other's waist, head oriented toward person 1 with gaze fixed on his hand. The two stand close together at arm's reach, bodies angled toward each other in profile, with hands hovering near the center between them without touching, reproducing the exact limb angles, joint positions, and interpersonal distance shown in the skeleton layouts. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/val_val_pair22_game22_cam4_000150_000005.png"
+  },
+  {
+    "n": 23,
+    "pair_id": "train_pair10_argue10_cam52_000094_000145",
+    "split": "train",
+    "family": "argue",
+    "action": "argue10",
+    "is_contact": false,
+    "words": 252,
+    "audit_verdict": "internally_contradictory",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 362.2,
+        "B": 146.9
+      },
+      "src_cx": {
+        "A": 264.5,
+        "B": 159.6
+      },
+      "gap_npy": 215.3
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: On <image1>, re-pose the two people to match the dual-person interaction topology defined by the skeletons in <image2>, <image3>, and <image4>. Person 1 (the woman, referencing <image3>) stands upright in a side-facing stance with her torso angled toward Person 2, her right arm bent and raised with the hand reaching toward the other person's head area, and her left arm extended downward across the body toward the partner's side. Person 2 (the man, referencing <image4>) leans his upper body backward and to the side away from Person 1, with his left arm hanging down and slightly forward and his right arm pulled back behind the torso, legs in a staggered stance with the rear leg extended. The mutual interaction is a defensive dodge hold: Person 1 applies contact by pressing her raised hand against Person 2's head/face region while Person 2 recoils with a backward-leaning tilt, creating clear interpersonal distance with bodies offset laterally. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "On <image1>, re-pose the two people to match the dual-person interaction topology defined by the skeletons in <image2>, <image3>, and <image4>. Person 1 (the woman, referencing <image3>) stands upright in a side-facing stance with her torso angled toward Person 2, her right arm bent and raised with the hand reaching toward the other person's head area, and her left arm extended downward across the body toward the partner's side. Person 2 (the man, referencing <image4>) leans his upper body backward and to the side away from Person 1, with his left arm hanging down and slightly forward and his right arm pulled back behind the torso, legs in a staggered stance with the rear leg extended. The mutual interaction is a defensive dodge hold: Person 1 applies contact by pressing her raised hand against Person 2's head/face region while Person 2 recoils with a backward-leaning tilt, creating clear interpersonal distance with bodies offset laterally. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair10_argue10_cam52_000094_000145.png"
+  },
+  {
+    "n": 24,
+    "pair_id": "train_pair01_fight01_cam52_000015_000053",
+    "split": "train",
+    "family": "fight",
+    "action": "fight01",
+    "is_contact": true,
+    "words": 205,
+    "audit_verdict": "wrong_template_only",
+    "geometry": {
+      "left_target": "B",
+      "left_source": "B",
+      "tgt_cx": {
+        "A": 298.7,
+        "B": 200.5
+      },
+      "src_cx": {
+        "A": 337.6,
+        "B": 145.6
+      },
+      "gap_npy": 98.2
+    },
+    "templates_present": [
+      "T11_no_guide_appearance",
+      "T1_edit_two_existing",
+      "T7_false_premise",
+      "T8_repose_header"
+    ],
+    "prompt_for_generator": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides person 1 on the left and <image4> guides person 2 on the right. Re-pose both individuals into the target interaction: Transfer the dual-person interaction topology from <image1> onto the two skeletons in <image2>, <image3>, <image4>, matching the target pose in <image1>. Person 1 (<image3>): standing upright, torso leaning slightly forward, head tilted upward toward the other person, both arms extended forward and upward with hands open and palms facing the partner at chest-to-face height. Person 2 (<image4>): standing with body angled toward Person 1, head tilted downward toward Person 1, one arm raised with hand extended toward Person 1's face and the other arm hanging down at the side with hand open. The two stand face-to-face at close proximity, hands nearly touching in a mutual reach-and-touch configuration. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render any skeleton lines or guide colors.",
+    "prompt_without_boilerplate": "Transfer the dual-person interaction topology from <image1> onto the two skeletons in <image2>, <image3>, <image4>, matching the target pose in <image1>. Person 1 (<image3>): standing upright, torso leaning slightly forward, head tilted upward toward the other person, both arms extended forward and upward with hands open and palms facing the partner at chest-to-face height. Person 2 (<image4>): standing with body angled toward Person 1, head tilted downward toward Person 1, one arm raised with hand extended toward Person 1's face and the other arm hanging down at the side with hand open. The two stand face-to-face at close proximity, hands nearly touching in a mutual reach-and-touch configuration. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and contact occlusions adapt naturally to the new pose. Do not add new objects,",
+    "panel": "panels/train_train_pair01_fight01_cam52_000015_000053.png"
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "schema": "hi4d_grounded_v5_independent_audit_v1",
+  "status": "PASS",
+  "created_utc": "2026-10-29T17:48:05.292145+00:00",
+  "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_fixture",
+  "validator": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_audit/verify_hi4d_grounded_v5.py",
+    "sha256": "f3c2f01e1645c3062a57ed3933ff9c757edfe9946b0ef5d90ff65c63cacb04f9",
+    "source_path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py"
+  },
+  "producer": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_fixture/provenance/hi4d_grounded_v5.py",
+    "sha256": "7b275a34b36969e21a50d5d81d12e60946dc223ddef6d0a215854e0d13d8bdbd"
+  },
+  "counts": {
+    "rows": 1,
+    "rows_checked": 1,
+    "targets": 1,
+    "persons": 2,
+    "split_rows": {
+      "test": 1
+    },
+    "unresolvable_manifest_rows_excluded": 0,
+    "source_left": {
+      "B": 1
+    }
+  },
+  "checks": [
+    "official raw 3D SMPL24 joints",
+    "official camera ID/R/t/K and crop K_512",
+    "projection xy/camera_Z/one and A/B identity",
+    "all numeric facts and categories",
+    "all six clauses and exact full training/inference/semantic text",
+    "source-left masks and anatomical limb IDs",
+    "all source/cache/prompt SHA256",
+    "exact manifest row/split coverage, cache and record sets, bank aliases/build marker"
+  ],
+  "grammar_variant_counts": {
+    "arm.above_head:False": 4,
+    "arm.elbow_band:bent": 3,
+    "arm.elbow_band:slightly bent": 1,
+    "arm.lateral_band:own_side": 4,
+    "arm.shoulder_height:below": 4,
+    "arm.waist_height:above": 2,
+    "arm.waist_height:near": 2,
+    "leg.knee_band:bent": 2,
+    "leg.knee_band:slightly bent": 2,
+    "stance:moderate": 1,
+    "stance:wide": 1,
+    "torso:upright": 2
+  },
+  "nonverbalized_fact_counts": {
+    "torso_segment_reach_band:well_away": 4
+  },
+  "error_count": 0,
+  "errors_by_unit": {},
+  "unique_failed_rows": 0,
+  "error_examples": [],
+  "excluded_manifest_pair_ids": [],
+  "bank_sha256": {
+    "test": "8542b54cbc66b0872a2b7c4376f0003c3e4e28b4e6119fb643093cbb2d681120"
+  },
+  "limitations": [
+    "Joint nearness is not a surface-contact test.",
+    "No floor-contact or head-yaw facts are asserted or certified.",
+    "Visual semantic review and consumer/frozen-cache execution are separate checks."
+  ]
+}

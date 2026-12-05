@@ -10,4 +10,4 @@
 
 ## 去重说明（2026-11-21 清理）
 
-`qwen21_dual_v8/` 的权威全量版本（240 文件，1.2G）在 `experiments/4.two man /qwen21_dual_v8/`；本目录原先只有 5 张对比图板的残根（与 `4.two man /qwen21_dual_v8/eval_pair14_v8_300_v1/` 逐字节一致），已删除。备份：`/data/shangguanrz/pic-edit-cleanup-20261120/experiments_stub_backup.tar.gz`（清单见同目录 `cleanup_manifest.json`）。
+`qwen21_dual_v8/` 的权威全量版本（240 文件，1.2G）在 `experiments/4.two-man/qwen21_dual_v8/`；本目录原先只有 5 张对比图板的残根（与 `4.two-man/qwen21_dual_v8/eval_pair14_v8_300_v1/` 逐字节一致），已删除。备份：`/data/shangguanrz/pic-edit-cleanup-20261120/experiments_stub_backup.tar.gz`（清单见同目录 `cleanup_manifest.json`）。

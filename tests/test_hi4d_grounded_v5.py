@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATES = [ROOT / 'experiments' / family / 'scripts/hi4d_grounded_v5.py'
               for family in ('hi4d_pe_prompt_rewrite_20261020',
-                             '4.two man /hi4d_pe_prompt_rewrite_20261020')]
+                             '4.two-man/hi4d_pe_prompt_rewrite_20261020')]
 
 
 def producer():

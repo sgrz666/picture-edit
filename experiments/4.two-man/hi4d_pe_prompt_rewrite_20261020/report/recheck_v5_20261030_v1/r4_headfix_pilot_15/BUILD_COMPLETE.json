@@ -1,0 +1,22 @@
+{
+  "schema": "hi4d_pei2i_q4_plan_a_v5",
+  "summary_sha256": "6b362f75ce2d1ee0ef4bffbcb996f6a1b5ba0816baf7c3de728e6145aa5cff82",
+  "code_sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985",
+  "banks": {
+    "test": {
+      "rows": 6,
+      "bank": "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/r4_headfix_pilot_15/prompts/test.jsonl",
+      "sha256": "d71431cbf8e2d4125980c115d564b0de9b2294f36b640663f0f5c02d9a688ae3"
+    },
+    "val": {
+      "rows": 5,
+      "bank": "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/r4_headfix_pilot_15/prompts/val.jsonl",
+      "sha256": "ebf249a447387a9d0fd4dcf4b8c361f34c3c9d3a3e8ab184b375fd4f0e38f341"
+    },
+    "train": {
+      "rows": 4,
+      "bank": "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/r4_headfix_pilot_15/prompts/train.jsonl",
+      "sha256": "22f29bd65d2d3312c38366d376623b238f4836e8f24c4e8b12ebaa9414114ca4"
+    }
+  }
+}

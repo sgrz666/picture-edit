@@ -1,0 +1,415 @@
+{
+  "schema": "hi4d_live_bank_panels_audit_v1",
+  "input_mutated": false,
+  "banks": {
+    "train": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_train_prompts_v2.jsonl",
+      "sha256": "a0253a135bb590ea1fb76c6665ed1f8f808a32f463f7c4812327d32b35a4135c"
+    },
+    "val": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_val_prompts_v2.jsonl",
+      "sha256": "18c8d261cc63a1d0ac486ec9f2537f3d81141145de48a0d1905b1dd7a0c7e29b"
+    },
+    "test": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_test_prompts_v2.jsonl",
+      "sha256": "1b6ca38323d0bed660a2dc4ea1dbe88aa0c02ac4e045a24143f6109f6ac545e0"
+    }
+  },
+  "bank_stats": {
+    "train": {
+      "rows": 5358,
+      "prompt_sha_mismatches": 0
+    },
+    "val": {
+      "rows": 600,
+      "prompt_sha_mismatches": 0
+    },
+    "test": {
+      "rows": 600,
+      "prompt_sha_mismatches": 0
+    }
+  },
+  "selected_pairs": [
+    {
+      "pair_id": "test_pair00_yoga00_cam4_000001_000092",
+      "left_actor": "B",
+      "semantics": "Person 1, the person on the left in <image1>, stays on the left of the frame in the target pose, while Person 2 stays on the right of the frame. In the target skeletons, Person 1's hand meets Person 2's hand. Person 2's hand meets Person 1's hand. Person 1's torso is leaning slightly toward the left of the frame; the head is positioned toward the left of the frame relative to the shoulders; the arm whose wrist is higher is extended outward from the body with the wrist between the shoulder and the hip and the elbow nearly straight; the arm whose wrist is lower is held at waist height with a bent elbow and close to the body; the legs are set in a narrow stance with both knees bent. Person 2's torso is upright with shoulders stacked over the hips; the head is centered relative to the shoulders; the arm whose wrist is higher is held at waist height with a bent elbow and close to the body; the arm whose wrist is lower is positioned between the shoulder and the hip, extended outward from the body with the elbow bent; the legs are set in a narrow stance with both knees bent.",
+      "caches": {
+        "person_1": {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/person_cache/test/test__pair00_yoga00_cam4_000092__B.json",
+          "sha256": "a1468598bad9dd23ee0bfd04f034d3d53a8e6db1126c5513f31432ef2856b507",
+          "declared_sha_matches": true,
+          "facts": {
+            "scale": 110.2,
+            "torso": {
+              "visible": true,
+              "lean_deg": -12.6,
+              "lean": "toward the left of the frame"
+            },
+            "head": {
+              "visible": true,
+              "dx_from_shoulders": -36.2,
+              "turn": "toward the left of the frame",
+              "head_above_neck_px": 7.9
+            },
+            "arms": {
+              "arm_higher": {
+                "joint_side": "right",
+                "visible": true,
+                "wrist_xy": [
+                  320.5,
+                  170.4
+                ],
+                "dx_from_shoulder": 48.2,
+                "dy_from_shoulder": 41.1,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": true,
+                "reach_ratio": 0.437,
+                "across_body": false,
+                "viewer_side": "right",
+                "elbow_angle": 175.9
+              },
+              "arm_lower": {
+                "joint_side": "left",
+                "visible": true,
+                "wrist_xy": [
+                  278.9,
+                  220.3
+                ],
+                "dx_from_shoulder": 20.0,
+                "dy_from_shoulder": 84.2,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": false,
+                "reach_ratio": 0.181,
+                "across_body": true,
+                "viewer_side": "right",
+                "elbow_angle": 127.4
+              }
+            },
+            "legs": {
+              "visible": true,
+              "stance_ratio": 0.05,
+              "stance": "narrow",
+              "left_knee_angle": 150.0,
+              "right_knee_angle": 154.8,
+              "knees": "bent",
+              "one_foot_lifted": false
+            },
+            "centroid": [
+              279.5,
+              229.9
+            ]
+          },
+          "clauses": {
+            "torso": "leaning slightly toward the left of the frame",
+            "head": "positioned toward the left of the frame relative to the shoulders",
+            "arm_higher": "extended outward from the body with the wrist between the shoulder and the hip and the elbow nearly straight",
+            "arm_lower": "held at waist height with a bent elbow and close to the body",
+            "legs": "set in a narrow stance with both knees bent"
+          }
+        },
+        "person_2": {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/person_cache/test/test__pair00_yoga00_cam4_000092__A.json",
+          "sha256": "17d11981ea2cccef302412f543903fc9589539575836bf6dc858b192dd136d2f",
+          "declared_sha_matches": true,
+          "facts": {
+            "scale": 108.6,
+            "torso": {
+              "visible": true,
+              "lean_deg": -4.0,
+              "lean": "upright"
+            },
+            "head": {
+              "visible": true,
+              "dx_from_shoulders": 21.6,
+              "turn": "centered",
+              "head_above_neck_px": 4.1
+            },
+            "arms": {
+              "arm_higher": {
+                "joint_side": "left",
+                "visible": true,
+                "wrist_xy": [
+                  304.0,
+                  202.7
+                ],
+                "dx_from_shoulder": -30.4,
+                "dy_from_shoulder": 62.4,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": false,
+                "reach_ratio": 0.28,
+                "across_body": true,
+                "viewer_side": "left",
+                "elbow_angle": 122.5
+              },
+              "arm_lower": {
+                "joint_side": "right",
+                "visible": true,
+                "wrist_xy": [
+                  266.4,
+                  226.6
+                ],
+                "dx_from_shoulder": -57.2,
+                "dy_from_shoulder": 81.8,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": true,
+                "reach_ratio": 0.527,
+                "across_body": false,
+                "viewer_side": "left",
+                "elbow_angle": 130.2
+              }
+            },
+            "legs": {
+              "visible": true,
+              "stance_ratio": 0.08,
+              "stance": "narrow",
+              "left_knee_angle": 150.0,
+              "right_knee_angle": 151.2,
+              "knees": "bent",
+              "one_foot_lifted": false
+            },
+            "centroid": [
+              325.9,
+              237.3
+            ]
+          },
+          "clauses": {
+            "torso": "upright with shoulders stacked over the hips",
+            "head": "centered relative to the shoulders",
+            "arm_higher": "held at waist height with a bent elbow and close to the body",
+            "arm_lower": "positioned between the shoulder and the hip, extended outward from the body with the elbow bent",
+            "legs": "set in a narrow stance with both knees bent"
+          }
+        }
+      },
+      "expected_images": [
+        {
+          "role": "<image1> source",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000001.png",
+          "sha256": "b2aff8f755e927fa6ccf6f81e2b7433aada6a9ed0692fd2f37b6ca1d99fee6c7"
+        },
+        {
+          "role": "<image2> combined",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/combined/000092.png",
+          "sha256": "9d3d442c8c6695827453c23193d3a0b726db13c46d5c4b59f5af824ab3ff905e"
+        },
+        {
+          "role": "<image3> P1=B",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/B/000092.png",
+          "sha256": "ff532a58ff61788255c7d18b18527b463925d93e4ceb6f073e474029263aed95"
+        },
+        {
+          "role": "<image4> P2=A",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/A/000092.png",
+          "sha256": "52b3efe8f4cf5e81bbe9e216cf86dcd58fc98f917e1a4e75864afa98f636e200"
+        },
+        {
+          "role": "Target RGB: QC only",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000092.png",
+          "sha256": "2079584ece16c57eb84ca5f8daeebc7f733af1234287491cbb484d366e11defd"
+        }
+      ],
+      "panel": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/binding_reaudit_20261030_v1/three_d_counterexamples/test_pair00_yoga00_cam4_000001_000092_live.png",
+      "panel_sha256": "05c82fa42b2ec0a280410755781bc63418639ec5561a00f2c2409e7745b168c2"
+    },
+    {
+      "pair_id": "test_pair00_yoga00_cam4_000094_000038",
+      "left_actor": "B",
+      "semantics": "Person 1, the person on the left in <image1>, stays on the left of the frame in the target pose, while Person 2 stays on the right of the frame. In the target skeletons, the two are within arm's reach without clear body contact. Person 1's torso is upright with shoulders stacked over the hips; the head is centered relative to the shoulders; the arm whose wrist is higher is extended outward from the body with the elbow slightly bent and the wrist positioned between the shoulder and the hip; the arm whose wrist is lower is held close to the body with the elbow nearly straight and the wrist positioned between the shoulder and the hip; the legs are set in a narrow stance with both knees bent. Person 2's torso is upright with shoulders stacked over the hips; the head is centered relative to the shoulders; the arm whose wrist is higher is bent at the elbow with the wrist held close to the body between shoulder and hip; the arm whose wrist is lower is elbow nearly straight with the wrist extended outward from the body between shoulder and hip; the legs are set in a narrow stance with knees straight.",
+      "caches": {
+        "person_1": {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/person_cache/test/test__pair00_yoga00_cam4_000038__B.json",
+          "sha256": "0ce8a71edd2330625321b45ece83a1512777b3be37c32de210330bb172bdc6ee",
+          "declared_sha_matches": true,
+          "facts": {
+            "scale": 107.4,
+            "torso": {
+              "visible": true,
+              "lean_deg": -6.4,
+              "lean": "upright"
+            },
+            "head": {
+              "visible": true,
+              "dx_from_shoulders": 2.9,
+              "turn": "centered",
+              "head_above_neck_px": 17.8
+            },
+            "arms": {
+              "arm_higher": {
+                "joint_side": "right",
+                "visible": true,
+                "wrist_xy": [
+                  263.6,
+                  222.1
+                ],
+                "dx_from_shoulder": 66.6,
+                "dy_from_shoulder": 87.1,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": true,
+                "reach_ratio": 0.62,
+                "across_body": false,
+                "viewer_side": "right",
+                "elbow_angle": 151.9
+              },
+              "arm_lower": {
+                "joint_side": "left",
+                "visible": true,
+                "wrist_xy": [
+                  102.0,
+                  243.2
+                ],
+                "dx_from_shoulder": -23.8,
+                "dy_from_shoulder": 101.8,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": false,
+                "reach_ratio": 0.222,
+                "across_body": false,
+                "viewer_side": "left",
+                "elbow_angle": 174.0
+              }
+            },
+            "legs": {
+              "visible": true,
+              "stance_ratio": 0.17,
+              "stance": "narrow",
+              "left_knee_angle": 176.5,
+              "right_knee_angle": 138.5,
+              "knees": "bent",
+              "one_foot_lifted": false
+            },
+            "centroid": [
+              176.7,
+              236.9
+            ]
+          },
+          "clauses": {
+            "torso": "upright with shoulders stacked over the hips",
+            "head": "centered relative to the shoulders",
+            "arm_higher": "extended outward from the body with the elbow slightly bent and the wrist positioned between the shoulder and the hip",
+            "arm_lower": "held close to the body with the elbow nearly straight and the wrist positioned between the shoulder and the hip",
+            "legs": "set in a narrow stance with both knees bent"
+          }
+        },
+        "person_2": {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/person_cache/test/test__pair00_yoga00_cam4_000038__A.json",
+          "sha256": "27f5ba37d0d888fb11f405c17218346b9225ffb0dd61befd7125e11124e8ea6c",
+          "declared_sha_matches": true,
+          "facts": {
+            "scale": 113.2,
+            "torso": {
+              "visible": true,
+              "lean_deg": -0.4,
+              "lean": "upright"
+            },
+            "head": {
+              "visible": true,
+              "dx_from_shoulders": -6.3,
+              "turn": "centered",
+              "head_above_neck_px": 8.3
+            },
+            "arms": {
+              "arm_higher": {
+                "joint_side": "left",
+                "visible": true,
+                "wrist_xy": [
+                  265.7,
+                  184.5
+                ],
+                "dx_from_shoulder": -38.6,
+                "dy_from_shoulder": 39.6,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": false,
+                "reach_ratio": 0.341,
+                "across_body": false,
+                "viewer_side": "left",
+                "elbow_angle": 100.7
+              },
+              "arm_lower": {
+                "joint_side": "right",
+                "visible": true,
+                "wrist_xy": [
+                  443.4,
+                  246.3
+                ],
+                "dx_from_shoulder": 64.5,
+                "dy_from_shoulder": 95.6,
+                "above_head": false,
+                "above_shoulder": false,
+                "below_hip": false,
+                "outward": true,
+                "reach_ratio": 0.57,
+                "across_body": false,
+                "viewer_side": "right",
+                "elbow_angle": 168.6
+              }
+            },
+            "legs": {
+              "visible": true,
+              "stance_ratio": 0.2,
+              "stance": "narrow",
+              "left_knee_angle": 170.6,
+              "right_knee_angle": 175.4,
+              "knees": "straight",
+              "one_foot_lifted": false
+            },
+            "centroid": [
+              341.0,
+              243.0
+            ]
+          },
+          "clauses": {
+            "torso": "upright with shoulders stacked over the hips",
+            "head": "centered relative to the shoulders",
+            "arm_higher": "bent at the elbow with the wrist held close to the body between shoulder and hip",
+            "arm_lower": "elbow nearly straight with the wrist extended outward from the body between shoulder and hip",
+            "legs": "set in a narrow stance with knees straight"
+          }
+        }
+      },
+      "expected_images": [
+        {
+          "role": "<image1> source",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000094.png",
+          "sha256": "a5f9d04f6bc618bd3d25a1a1f63fa6abfd0fa23ee71d052fab585dac4c9fa0b7"
+        },
+        {
+          "role": "<image2> combined",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/combined/000038.png",
+          "sha256": "828bd00142fee092e117c34b6becb6f5185bff865ba61ee198a3c17664d06c46"
+        },
+        {
+          "role": "<image3> P1=B",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/B/000038.png",
+          "sha256": "7e728c2eeb197141f10f009058a538de70250d8c2ce1948220edb3444ded9288"
+        },
+        {
+          "role": "<image4> P2=A",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/A/000038.png",
+          "sha256": "ce7cb50340ec7aed95bd10d7a1f11d9f76bb0c7f1dc17e12ca6c7b8d4ad87d73"
+        },
+        {
+          "role": "Target RGB: QC only",
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000038.png",
+          "sha256": "54d72f4232b93047aefc670b6eb0ab0ca0c6b10af13d8794dd0f9d40329b4c24"
+        }
+      ],
+      "panel": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/binding_reaudit_20261030_v1/three_d_counterexamples/test_pair00_yoga00_cam4_000094_000038_live.png",
+      "panel_sha256": "a029f65a5c81b750341426f88d7503d00fb177636606d0cf715a4aecf39be0eb"
+    }
+  ],
+  "scope": "current bank text + expected v4 image order; actual training conditions audited separately"
+}

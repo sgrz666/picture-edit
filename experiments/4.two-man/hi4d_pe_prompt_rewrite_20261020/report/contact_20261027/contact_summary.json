@@ -1,0 +1,153 @@
+{
+  "n": 6600,
+  "index_misses": 0,
+  "touch_threshold_px": 16.0,
+  "verdicts": {
+    "contact_invented": 447,
+    "flag_False_vs_geom_False": 2046,
+    "ok_contact": 3547,
+    "contact_missing": 2211,
+    "flag_False_vs_geom_True": 810,
+    "flag_True_vs_geom_True": 3650,
+    "ok_contact+source_copy": 85,
+    "source_copy_total": 154,
+    "ok_apart": 219,
+    "contact_missing+source_copy": 45,
+    "contact_invented+source_copy": 21,
+    "flag_True_vs_geom_False": 94,
+    "apart_claimed_but_touching": 22,
+    "ok_apart+source_copy": 3
+  },
+  "by_family": {
+    "hug": {
+      "contact_invented": 192,
+      "ok_contact": 1009,
+      "contact_missing": 120,
+      "ok_contact+source_copy": 18,
+      "ok_apart": 35,
+      "apart_claimed_but_touching": 13,
+      "contact_invented+source_copy": 10,
+      "contact_missing+source_copy": 3
+    },
+    "taichi": {
+      "ok_contact": 47,
+      "contact_invented": 5,
+      "contact_missing": 45,
+      "ok_apart": 2,
+      "contact_missing+source_copy": 1
+    },
+    "yoga": {
+      "ok_contact": 57,
+      "contact_missing": 27,
+      "ok_contact+source_copy": 1,
+      "contact_missing+source_copy": 1,
+      "contact_invented": 12,
+      "ok_apart": 1,
+      "contact_invented+source_copy": 1
+    },
+    "backhug": {
+      "contact_missing": 26,
+      "ok_contact": 73,
+      "ok_contact+source_copy": 1
+    },
+    "dance": {
+      "contact_missing": 310,
+      "ok_contact": 424,
+      "contact_invented": 50,
+      "contact_missing+source_copy": 4,
+      "ok_contact+source_copy": 4,
+      "ok_apart": 8
+    },
+    "pose": {
+      "ok_contact": 26,
+      "contact_missing": 65,
+      "ok_contact+source_copy": 2,
+      "contact_missing+source_copy": 3,
+      "contact_invented": 3,
+      "ok_apart": 1
+    },
+    "game": {
+      "ok_contact": 41,
+      "contact_missing": 40,
+      "ok_contact+source_copy": 3,
+      "ok_apart": 11,
+      "contact_invented": 4,
+      "contact_missing+source_copy": 1
+    },
+    "kiss": {
+      "ok_contact": 55,
+      "contact_missing": 11,
+      "contact_invented": 27,
+      "ok_apart": 1,
+      "contact_invented+source_copy": 5,
+      "ok_contact+source_copy": 1
+    },
+    "basketball": {
+      "ok_contact": 44,
+      "contact_missing": 54,
+      "contact_missing+source_copy": 1,
+      "contact_invented": 1
+    },
+    "fight": {
+      "ok_apart": 46,
+      "ok_contact": 324,
+      "contact_missing": 283,
+      "ok_contact+source_copy": 10,
+      "contact_invented": 31,
+      "apart_claimed_but_touching": 1,
+      "contact_missing+source_copy": 4,
+      "contact_invented+source_copy": 1
+    },
+    "talk": {
+      "ok_contact": 944,
+      "ok_contact+source_copy": 37,
+      "contact_missing": 672,
+      "ok_apart": 42,
+      "contact_invented": 83,
+      "contact_missing+source_copy": 14,
+      "contact_invented+source_copy": 2,
+      "apart_claimed_but_touching": 6
+    },
+    "bend": {
+      "contact_missing": 192,
+      "ok_contact": 102,
+      "contact_missing+source_copy": 1,
+      "ok_contact+source_copy": 1,
+      "contact_invented": 3,
+      "contact_invented+source_copy": 1
+    },
+    "argue": {
+      "contact_missing": 128,
+      "ok_contact": 138,
+      "contact_invented": 10,
+      "ok_apart": 21,
+      "ok_apart+source_copy": 1,
+      "ok_contact+source_copy": 1,
+      "contact_missing+source_copy": 1
+    },
+    "highfive": {
+      "ok_apart": 32,
+      "contact_missing": 99,
+      "ok_contact": 150,
+      "contact_invented": 9,
+      "ok_contact+source_copy": 3,
+      "ok_apart+source_copy": 1,
+      "contact_missing+source_copy": 6
+    },
+    "jump": {
+      "ok_contact+source_copy": 3,
+      "ok_contact": 113,
+      "contact_invented": 17,
+      "contact_missing": 139,
+      "ok_apart": 19,
+      "contact_missing+source_copy": 5,
+      "apart_claimed_but_touching": 2,
+      "ok_apart+source_copy": 1,
+      "contact_invented+source_copy": 1
+    }
+  },
+  "distance_min": 0.5,
+  "distance_median": 8.2,
+  "distance_p90": 95.3,
+  "distance_max": 250.5
+}

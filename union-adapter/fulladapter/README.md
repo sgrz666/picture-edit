@@ -23,6 +23,6 @@
   - `qwen21_full` → `src.data.{iper_dataset, letterbox, tiktok_dataset}`、`third_party.v65_face.{mcld, stableanimator, visual_persona, xdyna}`
   - `qwen21` → `src.data.hi4d_qwen21_dataset`、`src.pose_control.v6.{condition_bridge, condition_injector, reasoning, token_encoders}`（双人线直接复用 `v6/`  internals，只拷 `qwen21/` 是跑不起来的）
 - **同名陷阱**：`qwen21_full/` 的顶层文件名与 `v6/` 高度对应（`conditions.py` / `control_core.py` / `condition_injector.py` / `checkpoint.py` / `deepgen_adapter.py` / `controlled_pipeline.py` / `experts.py` / `geometry_encoder.py` / `token_encoders.py`），它是复制后迁移的版本；`detail/face/hand/interface/reasoning` 五个分支与 `v6/` **逐文件字节一致**。在 fulladapter 里改这些分支，`src/` 下的 `v6/` 和 `qwen21_full/` 两份都不会变。
-- **dual v8 不在这里**：main 分支上没有 v8 实现代码，它在 `origin/codex/qwen21-dual-v8` 分支；v8 只有 568MB 权重与评测产物留在 `experiments/4.two man /qwen21_dual_v8/pilot_pair14_v8_300_v1/`。本次未拷 v8。
+- **dual v8 不在这里**：main 分支上没有 v8 实现代码，它在 `origin/codex/qwen21-dual-v8` 分支；v8 只有 568MB 权重与评测产物留在 `experiments/4.two-man/qwen21_dual_v8/pilot_pair14_v8_300_v1/`。本次未拷 v8。
 - **`smplx_global` 字段名不副实**：实际 26 维 = betas[10] + root rot6d[6] + transl[3] + cam[7]，不含任何关节姿态，只做全局形状/朝向/位移/相机条件。
 - **Git**：根 `.gitignore` 里 `/union-adapter/*` 挡住了权重目录，但 `!/union-adapter/fulladapter/` 单独放行，所以这份代码快照是**可入库**的；包内若之后落了 `.pt` / `.safetensors`，仍被全局规则忽略。

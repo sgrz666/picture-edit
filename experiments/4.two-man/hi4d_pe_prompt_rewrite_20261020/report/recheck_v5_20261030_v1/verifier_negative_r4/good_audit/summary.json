@@ -1,0 +1,82 @@
+{
+  "schema": "hi4d_grounded_v5_independent_audit_v1",
+  "status": "PASS",
+  "created_utc": "2026-10-29T18:00:00.472765+00:00",
+  "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_r4/good",
+  "validator": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_r4/good_audit/verify_hi4d_grounded_v5.py",
+    "sha256": "beaa1a4e504046b11a4237e9c7d4ac941bea277b05378d46b11e946b4adf6cdd",
+    "source_path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py"
+  },
+  "producer": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_r4/good/provenance/hi4d_grounded_v5.py",
+    "sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985"
+  },
+  "counts": {
+    "rows": 1,
+    "rows_checked": 1,
+    "targets": 1,
+    "persons": 2,
+    "split_rows": {
+      "test": 1
+    },
+    "unresolvable_manifest_rows_excluded": 0,
+    "source_left": {
+      "B": 1
+    }
+  },
+  "checks": [
+    "official raw 3D SMPL24 joints and official head-mesh crown provenance",
+    "official camera ID/R/t/K, original-pixel crop/resize affine and crop K_512",
+    "raw RGB/canonical actor masks reconstructed onto the actual processed 512 canvases",
+    "projection xy/camera_Z/one and A/B identity",
+    "all numeric facts and categories",
+    "all six clauses and exact full training/inference/semantic text",
+    "source-left masks and anatomical limb IDs",
+    "all source/cache/prompt SHA256",
+    "exact manifest row/split coverage, cache and record sets, bank aliases/build marker",
+    "recomputed legacy crossing/minimum projected distance and complete status",
+    "build summary schema/status/counts/source references/code SHA and optional READY audit linkage"
+  ],
+  "non_authoritative_legacy_telemetry": [
+    "shard",
+    "attempt",
+    "seconds",
+    "tokens",
+    "tokens_per_sec",
+    "source_order.reason",
+    "code.source_path"
+  ],
+  "grammar_variant_counts": {
+    "arm.above_head:False": 4,
+    "arm.elbow_band:bent": 3,
+    "arm.elbow_band:slightly bent": 1,
+    "arm.lateral_band:own_side": 4,
+    "arm.shoulder_height:below": 4,
+    "arm.waist_height:above": 2,
+    "arm.waist_height:near": 2,
+    "leg.knee_band:bent": 2,
+    "leg.knee_band:slightly bent": 2,
+    "stance:moderate": 1,
+    "stance:wide": 1,
+    "torso:upright": 2
+  },
+  "nonverbalized_fact_counts": {
+    "torso_segment_reach_band:well_away": 4
+  },
+  "error_count": 0,
+  "errors_by_unit": {},
+  "unique_failed_rows": 0,
+  "error_examples": [],
+  "excluded_manifest_pair_ids": [],
+  "bank_sha256": {
+    "test": "ea661f6da2bd03467e815b84d6794e07d6552097fa4b7b001c1fce760c8da37e"
+  },
+  "limitations": [
+    "Joint nearness is not a surface-contact test.",
+    "Above-head text uses wrist world Y above official head-mesh crown plus 0.08 torso scales.",
+    "Legacy generation telemetry is preserved as historical metadata and is not certified.",
+    "No floor-contact or head-yaw facts are asserted or certified.",
+    "Visual semantic review and consumer/frozen-cache execution are separate checks."
+  ]
+}

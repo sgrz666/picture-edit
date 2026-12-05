@@ -30,7 +30,7 @@
 
 > **⚠️ 两侧结构不一致（2026-11-21 实测）**：本地 `experiments/` 是「平铺每个实验目录 + README 索引」；
 > 服务器 `sg:/home/shangguanrz/project/pic-edit/experiments/` 按技术线分 9 族 ——
-> `1.deepgen experiment` / `2.qwen-test` / `3.singel man` / `4.two man ` / `5.workflow` / `6.qwen-controlnet union` / `7.tiktok` / `8.HIA` / `9.hi4d`（部分名字带空格与拼写错误，未清理），族外另有根级 `README.md` 与 `实验中文索引.md` 两个索引文件。
+> `1.deepgen experiment` / `2.qwen-test` / `3.singel man` / `4.two-man` / `5.workflow` / `6.qwen-controlnet union` / `7.tiktok` / `8.HIA` / `9.hi4d`（部分名字带空格与拼写错误，未清理），族外另有根级 `README.md` 与 `实验中文索引.md` 两个索引文件。
 > **动手前先 `ls` 确认自己在哪一侧**，不要假设结构。族内归类的原则两边一致：按任务目标，不按时间或人名。
 > **2026-11-21 远端清理**：跨族重复残根已删（`7.tiktok`/`9.hi4d` 下的残根；权威落点见各族 README「去重说明」）；`hia_person_pair_v3_20261103` 归入 `8.HIA/`；`code/` 目录撤销（`edit.py` 移入 `scripts/run/qwen21_edit.py`）；`scripts/` 根仅保留 4 个 `data/` 软链目标文件；根目录 README.md 各节标注了远端不落盘的目录。
 

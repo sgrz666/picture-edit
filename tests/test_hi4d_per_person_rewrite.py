@@ -14,7 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATES = (
-    ROOT / 'experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/pe_rewrite_hi4d_per_person_v4.py',
+    ROOT / 'experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020/scripts/pe_rewrite_hi4d_per_person_v4.py',
     ROOT / 'experiments/hi4d_pe_prompt_rewrite_20261020/scripts/pe_rewrite_hi4d_per_person_v4.py',
 )
 PATH = next((p for p in CANDIDATES if p.is_file()), None)

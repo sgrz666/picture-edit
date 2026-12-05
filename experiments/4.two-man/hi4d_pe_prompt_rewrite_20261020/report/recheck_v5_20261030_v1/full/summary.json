@@ -1,0 +1,133 @@
+{
+  "schema": "hi4d_grounded_v5_independent_audit_v1",
+  "status": "PASS",
+  "created_utc": "2026-10-29T17:43:52.639015+00:00",
+  "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3",
+  "validator": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/full/verify_hi4d_grounded_v5.py",
+    "sha256": "f3c2f01e1645c3062a57ed3933ff9c757edfe9946b0ef5d90ff65c63cacb04f9",
+    "source_path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py"
+  },
+  "producer": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/provenance/hi4d_grounded_v5.py",
+    "sha256": "7b275a34b36969e21a50d5d81d12e60946dc223ddef6d0a215854e0d13d8bdbd"
+  },
+  "counts": {
+    "rows": 6558,
+    "rows_checked": 6558,
+    "targets": 1500,
+    "persons": 3000,
+    "split_rows": {
+      "test": 600,
+      "val": 600,
+      "train": 5358
+    },
+    "unresolvable_manifest_rows_excluded": 42,
+    "source_left": {
+      "B": 2972,
+      "A": 3586
+    }
+  },
+  "checks": [
+    "official raw 3D SMPL24 joints",
+    "official camera ID/R/t/K and crop K_512",
+    "projection xy/camera_Z/one and A/B identity",
+    "all numeric facts and categories",
+    "all six clauses and exact full training/inference/semantic text",
+    "source-left masks and anatomical limb IDs",
+    "all source/cache/prompt SHA256",
+    "exact manifest row/split coverage, cache and record sets, bank aliases/build marker"
+  ],
+  "grammar_variant_counts": {
+    "arm.above_head:False": 5535,
+    "arm.above_head:True": 465,
+    "arm.elbow_band:bent": 2325,
+    "arm.elbow_band:nearly straight": 241,
+    "arm.elbow_band:sharply bent": 1624,
+    "arm.elbow_band:slightly bent": 1810,
+    "arm.lateral_band:across_body": 2,
+    "arm.lateral_band:near_midline": 388,
+    "arm.lateral_band:opposite_side": 34,
+    "arm.lateral_band:own_side": 5576,
+    "arm.shoulder_height:above": 830,
+    "arm.shoulder_height:below": 4403,
+    "arm.shoulder_height:near": 767,
+    "arm.waist_height:above": 3703,
+    "arm.waist_height:below": 820,
+    "arm.waist_height:near": 1477,
+    "leg.knee_band:bent": 944,
+    "leg.knee_band:nearly straight": 2179,
+    "leg.knee_band:sharply bent": 156,
+    "leg.knee_band:slightly bent": 2721,
+    "stance:moderate": 1447,
+    "stance:narrow": 1274,
+    "stance:wide": 279,
+    "torso:inclined": 190,
+    "torso:slightly inclined": 707,
+    "torso:strongly inclined": 83,
+    "torso:upright": 2020
+  },
+  "nonverbalized_fact_counts": {
+    "torso_segment_reach_band:away": 3164,
+    "torso_segment_reach_band:near": 9,
+    "torso_segment_reach_band:well_away": 2827
+  },
+  "error_count": 0,
+  "errors_by_unit": {},
+  "unique_failed_rows": 0,
+  "error_examples": [],
+  "excluded_manifest_pair_ids": [
+    "train_pair01_fight01_cam52_000080_000001",
+    "train_pair01_fight01_cam52_000080_000002",
+    "train_pair01_fight01_cam52_000080_000003",
+    "train_pair01_fight01_cam52_000080_000004",
+    "train_pair01_fight01_cam52_000080_000005",
+    "train_pair01_fight01_cam52_000080_000006",
+    "train_pair01_fight01_cam52_000080_000007",
+    "train_pair01_fight01_cam52_000080_000008",
+    "train_pair01_fight01_cam52_000080_000009",
+    "train_pair01_fight01_cam52_000080_000010",
+    "train_pair01_fight01_cam52_000080_000011",
+    "train_pair01_fight01_cam52_000080_000012",
+    "train_pair01_fight01_cam52_000080_000013",
+    "train_pair01_fight01_cam52_000080_000014",
+    "train_pair01_fight01_cam52_000080_000015",
+    "train_pair01_fight01_cam52_000080_000016",
+    "train_pair01_fight01_cam52_000080_000017",
+    "train_pair01_fight01_cam52_000080_000018",
+    "train_pair01_fight01_cam52_000080_000019",
+    "train_pair01_fight01_cam52_000080_000020",
+    "train_pair01_fight01_cam52_000080_000021",
+    "train_pair01_fight01_cam52_000080_000022",
+    "train_pair01_fight01_cam52_000080_000023",
+    "train_pair01_fight01_cam52_000080_000024",
+    "train_pair01_fight01_cam52_000080_000026",
+    "train_pair01_fight01_cam52_000080_000028",
+    "train_pair01_fight01_cam52_000080_000031",
+    "train_pair01_fight01_cam52_000080_000033",
+    "train_pair01_fight01_cam52_000080_000035",
+    "train_pair01_fight01_cam52_000080_000038",
+    "train_pair01_fight01_cam52_000080_000039",
+    "train_pair01_fight01_cam52_000080_000040",
+    "train_pair01_fight01_cam52_000080_000042",
+    "train_pair01_fight01_cam52_000080_000044",
+    "train_pair01_fight01_cam52_000080_000046",
+    "train_pair01_fight01_cam52_000080_000048",
+    "train_pair01_fight01_cam52_000080_000051",
+    "train_pair01_fight01_cam52_000080_000053",
+    "train_pair01_fight01_cam52_000080_000055",
+    "train_pair01_fight01_cam52_000080_000058",
+    "train_pair01_fight01_cam52_000080_000060",
+    "train_pair01_fight01_cam52_000080_000062"
+  ],
+  "bank_sha256": {
+    "test": "3cba8a354a16c694bdd84720a66251c99478341276912fd3188aceed31f7185d",
+    "val": "b3b307caf6536cc818dd1e9b88d7767d55f3ddf64fc24340f69b07e1081e9145",
+    "train": "e75a864ade2d706c90f0c70aa0fed837cef105de8fa050a7f957f3100781606d"
+  },
+  "limitations": [
+    "Joint nearness is not a surface-contact test.",
+    "No floor-contact or head-yaw facts are asserted or certified.",
+    "Visual semantic review and consumer/frozen-cache execution are separate checks."
+  ]
+}

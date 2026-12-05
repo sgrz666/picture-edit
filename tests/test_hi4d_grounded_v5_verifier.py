@@ -11,7 +11,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 _CANDIDATES = [
     ROOT / 'experiments/hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py',
-    ROOT / 'experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py',
+    ROOT / 'experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py',
 ]
 SCRIPT = next((p for p in _CANDIDATES if p.is_file()), _CANDIDATES[0])
 

@@ -1,0 +1,102 @@
+{
+  "n": 6600,
+  "bands": {
+    "src_gap": {
+      "gt_120px": 2686,
+      "50_120px": 3244,
+      "20_50px": 628,
+      "lt_20px": 42
+    },
+    "src_iou": {
+      "lt_0.05": 6600
+    },
+    "combined": {
+      "both": 6600
+    }
+  },
+  "src_gap_median": 109.0,
+  "src_gap_p10": 49.4,
+  "src_iou_median": 0.0,
+  "src_iou_p90": 0.0,
+  "by_family": {
+    "hug": {
+      "combined_both": 1400,
+      "gap_gt_120px": 534,
+      "gap_50_120px": 494,
+      "gap_20_50px": 372
+    },
+    "taichi": {
+      "combined_both": 100,
+      "gap_gt_120px": 100
+    },
+    "yoga": {
+      "combined_both": 100,
+      "gap_gt_120px": 62,
+      "gap_50_120px": 38
+    },
+    "backhug": {
+      "combined_both": 100,
+      "gap_50_120px": 42,
+      "gap_20_50px": 58
+    },
+    "dance": {
+      "combined_both": 800,
+      "gap_50_120px": 577,
+      "gap_20_50px": 42,
+      "gap_gt_120px": 181
+    },
+    "pose": {
+      "combined_both": 100,
+      "gap_gt_120px": 42,
+      "gap_50_120px": 58
+    },
+    "game": {
+      "combined_both": 100,
+      "gap_50_120px": 53,
+      "gap_gt_120px": 47
+    },
+    "kiss": {
+      "combined_both": 100,
+      "gap_gt_120px": 63,
+      "gap_50_120px": 37
+    },
+    "basketball": {
+      "combined_both": 100,
+      "gap_gt_120px": 40,
+      "gap_20_50px": 18,
+      "gap_50_120px": 42
+    },
+    "fight": {
+      "combined_both": 700,
+      "gap_gt_120px": 401,
+      "gap_50_120px": 220,
+      "gap_20_50px": 37,
+      "gap_lt_20px": 42
+    },
+    "talk": {
+      "combined_both": 1800,
+      "gap_gt_120px": 680,
+      "gap_50_120px": 1087,
+      "gap_20_50px": 33
+    },
+    "bend": {
+      "combined_both": 300,
+      "gap_50_120px": 232,
+      "gap_20_50px": 68
+    },
+    "argue": {
+      "combined_both": 300,
+      "gap_50_120px": 109,
+      "gap_gt_120px": 191
+    },
+    "highfive": {
+      "combined_both": 300,
+      "gap_gt_120px": 300
+    },
+    "jump": {
+      "combined_both": 300,
+      "gap_gt_120px": 45,
+      "gap_50_120px": 255
+    }
+  }
+}

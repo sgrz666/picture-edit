@@ -1,0 +1,250 @@
+{
+  "timestamp": "",
+  "bank_dir": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3",
+  "manifest_dir": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests",
+  "consumer_dir": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3",
+  "summary": {
+    "total_rows_audited": 6558,
+    "split_counts": {
+      "train": 5358,
+      "val": 600,
+      "test": 600
+    },
+    "check1_person_order_binding": {
+      "total_rows_checked": 6558,
+      "source_left_counts": {
+        "B": 2972,
+        "A": 3586
+      },
+      "slot_swap_violations": 0,
+      "prompt_inversion_violations": 0,
+      "semantic_swap_violations": 0,
+      "centroid_mismatches": 0
+    },
+    "check2_42_excluded_leakage": {
+      "total_manifest_pairs": 6600,
+      "total_bank_pairs": 6558,
+      "total_excluded": 42,
+      "leakage_count": 0,
+      "min_gap_in_bank_px": 26.4,
+      "rows_below_20px_in_bank": 0
+    },
+    "check3_condition_assembly_b_left": {
+      "b_left_count": 2972,
+      "a_left_count": 3586,
+      "b_left_guide_mismatches": 0,
+      "consumer_conditions_audited": 9,
+      "consumer_condition_violations": 0
+    },
+    "check4_anatomical_consistency": {
+      "total_persons_audited": 13116,
+      "unique_cache_files_loaded": 3000,
+      "joint_id_violations": 0,
+      "impossible_angle_violations": 0,
+      "angle_band_mismatches": 0,
+      "lateral_band_mismatches": 0,
+      "contradictory_description_violations": 0
+    },
+    "verdict": "APPROVE",
+    "all_checks_passed": true
+  },
+  "checks": {
+    "check1": {
+      "passed": true,
+      "summary": {
+        "total_rows_checked": 6558,
+        "source_left_counts": {
+          "B": 2972,
+          "A": 3586
+        },
+        "slot_swap_violations": 0,
+        "prompt_inversion_violations": 0,
+        "semantic_swap_violations": 0,
+        "centroid_mismatches": 0
+      },
+      "details": {
+        "slot_swap_violations": [],
+        "prompt_inversion_violations": [],
+        "semantic_swap_violations": [],
+        "centroid_mismatches": []
+      }
+    },
+    "check2": {
+      "passed": true,
+      "summary": {
+        "total_manifest_pairs": 6600,
+        "total_bank_pairs": 6558,
+        "total_excluded": 42,
+        "leakage_count": 0,
+        "min_gap_in_bank_px": 26.4,
+        "rows_below_20px_in_bank": 0
+      },
+      "excluded_pair_ids": [
+        "train_pair01_fight01_cam52_000080_000001",
+        "train_pair01_fight01_cam52_000080_000002",
+        "train_pair01_fight01_cam52_000080_000003",
+        "train_pair01_fight01_cam52_000080_000004",
+        "train_pair01_fight01_cam52_000080_000005",
+        "train_pair01_fight01_cam52_000080_000006",
+        "train_pair01_fight01_cam52_000080_000007",
+        "train_pair01_fight01_cam52_000080_000008",
+        "train_pair01_fight01_cam52_000080_000009",
+        "train_pair01_fight01_cam52_000080_000010",
+        "train_pair01_fight01_cam52_000080_000011",
+        "train_pair01_fight01_cam52_000080_000012",
+        "train_pair01_fight01_cam52_000080_000013",
+        "train_pair01_fight01_cam52_000080_000014",
+        "train_pair01_fight01_cam52_000080_000015",
+        "train_pair01_fight01_cam52_000080_000016",
+        "train_pair01_fight01_cam52_000080_000017",
+        "train_pair01_fight01_cam52_000080_000018",
+        "train_pair01_fight01_cam52_000080_000019",
+        "train_pair01_fight01_cam52_000080_000020",
+        "train_pair01_fight01_cam52_000080_000021",
+        "train_pair01_fight01_cam52_000080_000022",
+        "train_pair01_fight01_cam52_000080_000023",
+        "train_pair01_fight01_cam52_000080_000024",
+        "train_pair01_fight01_cam52_000080_000026",
+        "train_pair01_fight01_cam52_000080_000028",
+        "train_pair01_fight01_cam52_000080_000031",
+        "train_pair01_fight01_cam52_000080_000033",
+        "train_pair01_fight01_cam52_000080_000035",
+        "train_pair01_fight01_cam52_000080_000038",
+        "train_pair01_fight01_cam52_000080_000039",
+        "train_pair01_fight01_cam52_000080_000040",
+        "train_pair01_fight01_cam52_000080_000042",
+        "train_pair01_fight01_cam52_000080_000044",
+        "train_pair01_fight01_cam52_000080_000046",
+        "train_pair01_fight01_cam52_000080_000048",
+        "train_pair01_fight01_cam52_000080_000051",
+        "train_pair01_fight01_cam52_000080_000053",
+        "train_pair01_fight01_cam52_000080_000055",
+        "train_pair01_fight01_cam52_000080_000058",
+        "train_pair01_fight01_cam52_000080_000060",
+        "train_pair01_fight01_cam52_000080_000062"
+      ]
+    },
+    "check3": {
+      "passed": true,
+      "summary": {
+        "b_left_count": 2972,
+        "a_left_count": 3586,
+        "b_left_guide_mismatches": 0,
+        "consumer_conditions_audited": 9,
+        "consumer_condition_violations": 0
+      },
+      "consumer_conditions": [
+        {
+          "file": "train_pair12_highfive12_cam4_000011_000112_qwen.json",
+          "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+          "left_actor": "A",
+          "slot0": "A",
+          "slot1": "B",
+          "img3": "train_pair12_highfive12_cam4_000011_000112_A.png",
+          "img4": "train_pair12_highfive12_cam4_000011_000112_B.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair12_highfive12_cam4_000011_000082_qwen.json",
+          "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+          "left_actor": "A",
+          "slot0": "A",
+          "slot1": "B",
+          "img3": "train_pair12_highfive12_cam4_000011_000082_A.png",
+          "img4": "train_pair12_highfive12_cam4_000011_000082_B.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair01_fight01_cam52_000001_000011_qwen.json",
+          "pair_id": "train_pair01_fight01_cam52_000001_000011",
+          "left_actor": "B",
+          "slot0": "B",
+          "slot1": "A",
+          "img3": "000011.png",
+          "img4": "000011.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair12_highfive12_cam4_000011_000112_qwen.json",
+          "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+          "left_actor": "A",
+          "slot0": "A",
+          "slot1": "B",
+          "img3": "000112.png",
+          "img4": "000112.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair12_highfive12_cam4_000011_000082_qwen.json",
+          "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+          "left_actor": "A",
+          "slot0": "A",
+          "slot1": "B",
+          "img3": "000082.png",
+          "img4": "000082.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair10_dance10_cam4_000015_000002_qwen.json",
+          "pair_id": "train_pair10_dance10_cam4_000015_000002",
+          "left_actor": "A",
+          "slot0": "A",
+          "slot1": "B",
+          "img3": "000002.png",
+          "img4": "000002.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair01_hug01_cam4_000006_000027_qwen.json",
+          "pair_id": "train_pair01_hug01_cam4_000006_000027",
+          "left_actor": "A",
+          "slot0": "A",
+          "slot1": "B",
+          "img3": "000027.png",
+          "img4": "000027.png",
+          "violation": null
+        },
+        {
+          "file": "train_pair01_fight01_cam52_000001_000080_qwen.json",
+          "pair_id": "train_pair01_fight01_cam52_000001_000080",
+          "left_actor": "B",
+          "slot0": "B",
+          "slot1": "A",
+          "img3": "000080.png",
+          "img4": "000080.png",
+          "violation": null
+        },
+        {
+          "file": "test_pair00_yoga00_cam4_000001_000092_qwen.json",
+          "pair_id": "test_pair00_yoga00_cam4_000001_000092",
+          "left_actor": "B",
+          "slot0": "B",
+          "slot1": "A",
+          "img3": "000092.png",
+          "img4": "000092.png",
+          "violation": null
+        }
+      ]
+    },
+    "check4": {
+      "passed": true,
+      "summary": {
+        "total_persons_audited": 13116,
+        "unique_cache_files_loaded": 3000,
+        "joint_id_violations": 0,
+        "impossible_angle_violations": 0,
+        "angle_band_mismatches": 0,
+        "lateral_band_mismatches": 0,
+        "contradictory_description_violations": 0
+      },
+      "details": {
+        "joint_id_violations": [],
+        "impossible_angle_violations": [],
+        "angle_band_mismatches": [],
+        "lateral_band_mismatches": [],
+        "contradictory_description_violations": []
+      }
+    }
+  },
+  "violations": []
+}
