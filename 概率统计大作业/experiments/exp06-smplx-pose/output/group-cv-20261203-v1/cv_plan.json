@@ -1,0 +1,65 @@
+{
+  "archive_sha256": "776458139a07e648b5173da2218a5a66c9bd62afb691d7dacbb83d6817d9b009",
+  "original_data_manifest_sha256": "b4a5413e29135fca892b8a3022c8771a94d11e72231cdc591fb909d97b5560a9",
+  "archive_rows": 6909,
+  "source_video_groups": 26,
+  "algorithm": "Sort groups by decreasing frame count then group ID. Greedily choose the eligible fold with the fewest frames, then fewest groups, then lowest index. Respect the group ceiling and reserve enough groups to reach the floor in every fold.",
+  "evaluation": "Test uses the named fold, validation uses the next fold cyclically, train uses the other three. Every test group appears once per seed.",
+  "source_sha256": {
+    "run_group_cv.py": "62417146e529e606ccb79b7e6a2a4ed53be2e89bec478729eb053641ed4cc7aa",
+    "run_exp06.py": "28e08397fbdcaf634e529cef6630c79ae069ce7dc3108c8007a6754e6a6af62a"
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "groups": {
+        "seq_00029_00049": 591,
+        "seq_00157_00166": 245,
+        "seq_00241_00244": 56,
+        "seq_00245_00248": 77,
+        "seq_00282_00288": 160,
+        "seq_00308_00328": 282
+      }
+    },
+    {
+      "fold": 2,
+      "groups": {
+        "seq_00010_00028": 123,
+        "seq_00167_00188": 548,
+        "seq_00189_00197": 293,
+        "seq_00231_00240": 255,
+        "seq_00274_00281": 163
+      }
+    },
+    {
+      "fold": 3,
+      "groups": {
+        "seq_00001_00009": 101,
+        "seq_00058_00077": 299,
+        "seq_00117_00124": 265,
+        "seq_00198_00203": 188,
+        "seq_00289_00307": 524
+      }
+    },
+    {
+      "fold": 4,
+      "groups": {
+        "seq_00050_00057": 488,
+        "seq_00125_00139": 267,
+        "seq_00140_00147": 64,
+        "seq_00249_00262": 222,
+        "seq_00329_00340": 332
+      }
+    },
+    {
+      "fold": 5,
+      "groups": {
+        "seq_00078_00088": 280,
+        "seq_00089_00116": 380,
+        "seq_00148_00156": 131,
+        "seq_00204_00230": 349,
+        "seq_00263_00273": 226
+      }
+    }
+  ]
+}

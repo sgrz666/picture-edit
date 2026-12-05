@@ -27,7 +27,8 @@ def review_cases(report):
     keys = [(row['source'], row['pair_id'], row['seed']) for row in report['rows']]
     if not keys or len(set(keys)) != len(keys):
         raise ValueError('Visual review requires a nonempty, unique ODE cohort')
-    cases = [{'source': source, 'pair_id': pair_id, 'seed': seed, 'condition': checked_ref(row['condition'])}
+    cases = [{'source': source, 'pair_id': pair_id, 'seed': seed, 'condition': checked_ref(row['condition']),
+              **({'steps': row['steps']} if 'steps' in row else {})}
              for (source, pair_id, seed), row in zip(keys, report['rows'], strict=True)]
     return cases, [checked_ref(row['image']) for row in report['rows']]
 

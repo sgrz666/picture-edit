@@ -1,0 +1,2306 @@
+{
+  "schema_version": 1,
+  "run_name": "main-20261201-v1",
+  "quick": false,
+  "software": {
+    "python": "3.13.13",
+    "torch": "2.12.0+cpu",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.0",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "budget": {
+    "path_samples": 150000,
+    "oracle_samples": 4096,
+    "train_pairs": 16384,
+    "updates": 1600,
+    "test_pairs": 32768,
+    "sample_pairs": 4096,
+    "density_points": 256,
+    "cpu_threads": 2,
+    "batch_size": 256,
+    "initial_lr": 0.001,
+    "final_lr": 0.0001,
+    "learned_solver": "rk4",
+    "learned_solver_steps": 32,
+    "seed_split": "SeedSequence(seed).spawn(4): train, test, sample, density",
+    "seeds": [
+      101,
+      202,
+      303,
+      404,
+      505
+    ],
+    "phase1_rng_seed": 901,
+    "phase2_rng_seed": 902
+  },
+  "cases": {
+    "1d": {
+      "target_mean": [
+        3.0
+      ],
+      "target_covariance": [
+        [
+          4.0
+        ]
+      ],
+      "phase1": [
+        {
+          "t": 0.0,
+          "analytic_mean": [
+            0.0
+          ],
+          "analytic_covariance": [
+            [
+              1.0
+            ]
+          ],
+          "interpolation_mean": [
+            -0.0027061821243936995
+          ],
+          "interpolation_covariance": [
+            [
+              0.997037187068885
+            ]
+          ],
+          "oracle_flow_mean": [
+            -0.0027061821243936995
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.997037187068885
+            ]
+          ],
+          "oracle_residual_mse": 4.000438902174098,
+          "analytic_residual_mse": 4.0,
+          "oracle_residual_mean_max_abs": 0.0032124221582036845,
+          "oracle_residual_xt_covariance_max_abs": 0.004043172190987566
+        },
+        {
+          "t": 0.1,
+          "analytic_mean": [
+            0.30000000000000004
+          ],
+          "analytic_covariance": [
+            [
+              0.8500000000000001
+            ]
+          ],
+          "interpolation_mean": [
+            0.29788567830386603
+          ],
+          "interpolation_covariance": [
+            [
+              0.8483321783453546
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.2975050233594621
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.8474816090085523
+            ]
+          ],
+          "oracle_residual_mse": 4.701699387833332,
+          "analytic_residual_mse": 4.705882352941176,
+          "oracle_residual_mean_max_abs": 0.004674885637812683,
+          "oracle_residual_xt_covariance_max_abs": 0.004962856081034776
+        },
+        {
+          "t": 0.2,
+          "analytic_mean": [
+            0.6000000000000001
+          ],
+          "analytic_covariance": [
+            [
+              0.8000000000000002
+            ]
+          ],
+          "interpolation_mean": [
+            0.5984775387321257
+          ],
+          "interpolation_covariance": [
+            [
+              0.7994147581259217
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.5975795171241445
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.7976297496551082
+            ]
+          ],
+          "oracle_residual_mse": 4.98941445508154,
+          "analytic_residual_mse": 4.999999999999999,
+          "oracle_residual_mean_max_abs": 0.00591860428259738,
+          "oracle_residual_xt_covariance_max_abs": 0.004881870163079596
+        },
+        {
+          "t": 0.30000000000000004,
+          "analytic_mean": [
+            0.9000000000000001
+          ],
+          "analytic_covariance": [
+            [
+              0.8500000000000001
+            ]
+          ],
+          "interpolation_mean": [
+            0.8990693991603855
+          ],
+          "interpolation_covariance": [
+            [
+              0.8502849264105863
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.8975050233594624
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.8474816090085523
+            ]
+          ],
+          "oracle_residual_mse": 4.690908280694678,
+          "analytic_residual_mse": 4.705882352941176,
+          "oracle_residual_mean_max_abs": 0.006466016541194137,
+          "oracle_residual_xt_covariance_max_abs": 0.0036522089126350297
+        },
+        {
+          "t": 0.4,
+          "analytic_mean": [
+            1.2000000000000002
+          ],
+          "analytic_covariance": [
+            [
+              1.0
+            ]
+          ],
+          "interpolation_mean": [
+            1.1996612595886453
+          ],
+          "interpolation_covariance": [
+            [
+              1.0009426831993489
+            ]
+          ],
+          "oracle_flow_mean": [
+            1.1972938178756065
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.997037187068885
+            ]
+          ],
+          "oracle_residual_mse": 3.9848457523587393,
+          "analytic_residual_mse": 4.0,
+          "oracle_residual_mean_max_abs": 0.006257344693952241,
+          "oracle_residual_xt_covariance_max_abs": 0.0018150720047080016
+        },
+        {
+          "t": 0.5,
+          "analytic_mean": [
+            1.5
+          ],
+          "analytic_covariance": [
+            [
+              1.25
+            ]
+          ],
+          "interpolation_mean": [
+            1.500253120016905
+          ],
+          "interpolation_covariance": [
+            [
+              1.251388028492209
+            ]
+          ],
+          "oracle_flow_mean": [
+            1.4969743964051805
+          ],
+          "oracle_flow_covariance": [
+            [
+              1.2462964838361066
+            ]
+          ],
+          "oracle_residual_mse": 3.1873400383505226,
+          "analytic_residual_mse": 3.2,
+          "oracle_residual_mean_max_abs": 0.005614860262311391,
+          "oracle_residual_xt_covariance_max_abs": 3.00635338945591e-05
+        },
+        {
+          "t": 0.6000000000000001,
+          "analytic_mean": [
+            1.8000000000000003
+          ],
+          "analytic_covariance": [
+            [
+              1.6000000000000003
+            ]
+          ],
+          "interpolation_mean": [
+            1.800844980445165
+          ],
+          "interpolation_covariance": [
+            [
+              1.6016209622891668
+            ]
+          ],
+          "oracle_flow_mean": [
+            1.7965769202894732
+          ],
+          "oracle_flow_covariance": [
+            [
+              1.5952594993102163
+            ]
+          ],
+          "oracle_residual_mse": 2.4903517208959998,
+          "analytic_residual_mse": 2.4999999999999996,
+          "oracle_residual_mean_max_abs": 0.004862378726141469,
+          "oracle_residual_xt_covariance_max_abs": 0.0013925626164247812
+        },
+        {
+          "t": 0.7000000000000001,
+          "analytic_mean": [
+            2.1
+          ],
+          "analytic_covariance": [
+            [
+              2.0500000000000003
+            ]
+          ],
+          "interpolation_mean": [
+            2.1014368408734247
+          ],
+          "interpolation_covariance": [
+            [
+              2.051641484590222
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.0961253368578294
+          ],
+          "oracle_flow_covariance": [
+            [
+              2.043926233491214
+            ]
+          ],
+          "oracle_residual_mse": 1.9441024483217004,
+          "analytic_residual_mse": 1.9512195121951217,
+          "oracle_residual_mean_max_abs": 0.004166359315006434,
+          "oracle_residual_xt_covariance_max_abs": 0.002430227710358733
+        },
+        {
+          "t": 0.8,
+          "analytic_mean": [
+            2.4000000000000004
+          ],
+          "analytic_covariance": [
+            [
+              2.6000000000000005
+            ]
+          ],
+          "interpolation_mean": [
+            2.4020287013016843
+          ],
+          "interpolation_covariance": [
+            [
+              2.601449595395376
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.39563641243986
+          ],
+          "oracle_flow_covariance": [
+            [
+              2.5922966863791013
+            ]
+          ],
+          "oracle_residual_mse": 1.5332232560143861,
+          "analytic_residual_mse": 1.538461538461538,
+          "oracle_residual_mean_max_abs": 0.003577795088346637,
+          "oracle_residual_xt_covariance_max_abs": 0.0031630847855757954
+        },
+        {
+          "t": 0.9,
+          "analytic_mean": [
+            2.7
+          ],
+          "analytic_covariance": [
+            [
+              3.25
+            ]
+          ],
+          "interpolation_mean": [
+            2.702620561729944
+          ],
+          "interpolation_covariance": [
+            [
+              3.2510452947046264
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.6951213607948774
+          ],
+          "oracle_flow_covariance": [
+            [
+              3.240370857973877
+            ]
+          ],
+          "oracle_residual_mse": 1.2268683001419805,
+          "analytic_residual_mse": 1.2307692307692308,
+          "oracle_residual_mean_max_abs": 0.003096460881119397,
+          "oracle_residual_xt_covariance_max_abs": 0.0036782341830985813
+        },
+        {
+          "t": 1.0,
+          "analytic_mean": [
+            3.0
+          ],
+          "analytic_covariance": [
+            [
+              4.0
+            ]
+          ],
+          "interpolation_mean": [
+            3.0032124221582035
+          ],
+          "interpolation_covariance": [
+            [
+              4.0004285825179755
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.9945876357512127
+          ],
+          "oracle_flow_covariance": [
+            [
+              3.98814874827554
+            ]
+          ],
+          "oracle_residual_mse": 0.9970445104905753,
+          "analytic_residual_mse": 1.0,
+          "oracle_residual_mean_max_abs": 0.0027061821243936986,
+          "oracle_residual_xt_covariance_max_abs": 0.004043172190987566
+        }
+      ],
+      "phase2": {
+        "euler": {
+          "rows": [
+            {
+              "steps": 8,
+              "nfe": 8,
+              "forward_rmse": 0.34500367491547596,
+              "reverse_rmse": 0.172501837457738,
+              "logpdf_rmse": 0.23490551754726957
+            },
+            {
+              "steps": 16,
+              "nfe": 16,
+              "forward_rmse": 0.1794216476571616,
+              "reverse_rmse": 0.08971082382858078,
+              "logpdf_rmse": 0.12835851006114324
+            },
+            {
+              "steps": 32,
+              "nfe": 32,
+              "forward_rmse": 0.09164596234480105,
+              "reverse_rmse": 0.04582298117240053,
+              "logpdf_rmse": 0.06727093136433132
+            },
+            {
+              "steps": 64,
+              "nfe": 64,
+              "forward_rmse": 0.04633509063023589,
+              "reverse_rmse": 0.023167545315117933,
+              "logpdf_rmse": 0.03446086114250657
+            },
+            {
+              "steps": 128,
+              "nfe": 128,
+              "forward_rmse": 0.023299306674887655,
+              "reverse_rmse": 0.011649653337443847,
+              "logpdf_rmse": 0.017443831365960002
+            }
+          ],
+          "orders_last_three": {
+            "forward_rmse": 0.9878921482194724,
+            "reverse_rmse": 0.9878921482194705,
+            "logpdf_rmse": 0.9736331418455154
+          }
+        },
+        "rk4": {
+          "rows": [
+            {
+              "steps": 8,
+              "nfe": 32,
+              "forward_rmse": 2.577639540724508e-05,
+              "reverse_rmse": 1.4232155439995818e-07,
+              "logpdf_rmse": 3.805622440650156e-06
+            },
+            {
+              "steps": 16,
+              "nfe": 64,
+              "forward_rmse": 1.1739552300336282e-06,
+              "reverse_rmse": 1.8109866873380003e-07,
+              "logpdf_rmse": 2.679298457458046e-07
+            },
+            {
+              "steps": 32,
+              "nfe": 128,
+              "forward_rmse": 6.009199687965316e-08,
+              "reverse_rmse": 1.7299971323454993e-08,
+              "logpdf_rmse": 2.575185431736844e-08
+            },
+            {
+              "steps": 64,
+              "nfe": 256,
+              "forward_rmse": 3.3478819310654284e-09,
+              "reverse_rmse": 1.2751342526801984e-09,
+              "logpdf_rmse": 1.9300307937578387e-09
+            },
+            {
+              "steps": 128,
+              "nfe": 512,
+              "forward_rmse": 1.966277543566046e-10,
+              "reverse_rmse": 8.584729508859903e-11,
+              "logpdf_rmse": 1.3098799118457552e-10
+            }
+          ],
+          "orders_last_three": {
+            "forward_rmse": 4.127781039361838,
+            "reverse_rmse": 3.8273906265912445,
+            "logpdf_rmse": 3.809548978404132
+          }
+        }
+      },
+      "phase3": [
+        {
+          "seed": 101,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 4.076840705871582
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 3.315519726276398
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 3.3267457270622254
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 3.1955413174629212
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 3.1757101011276245
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 3.1518128752708434
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 3.1614913368225097
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 3.122905421257019
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 3.1728511881828307
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 3.144817473888397
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 3.1350205516815186
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 3.120634446144104
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 3.0803857398033143
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 3.153440389633179
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 3.076891977787018
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 3.1438416481018066
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 3.146737310825121,
+            "realized_oracle_target_mse": 3.1317863825794285,
+            "analytic_noise_floor_uniform_t": 3.141592653589793,
+            "analytic_noise_floor_realized_times": 3.1474840878652586,
+            "excess_field_mse": 0.01134523362505327,
+            "raw_mse_cross_term": 0.0036056946206393333
+          },
+          "samples": {
+            "w1": 0.10175131639308256,
+            "ks_statistic": 0.018682355974517284,
+            "mean": [
+              2.9948910610456667
+            ],
+            "covariance": [
+              [
+                4.523408262141848
+              ]
+            ],
+            "mean_error_l2": 0.005108938954333286,
+            "covariance_error_frobenius": 0.5234082621418477,
+            "paired_endpoint_rmse": 0.10754481283911371,
+            "exact_flow_reference": {
+              "w1": 0.09243072786265266,
+              "ks_statistic": 0.017413837483715,
+              "mean": [
+                2.9441640798704998
+              ],
+              "covariance": [
+                [
+                  4.1560927632467966
+                ]
+              ],
+              "mean_error_l2": 0.05583592012950023,
+              "covariance_error_frobenius": 0.15609276324679655
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.08772924970749357,
+            "logpdf_mae": 0.05329477253937042,
+            "logpdf_mean_signed_error": 0.005311919751228884
+          },
+          "elapsed_seconds": 78.98244000000705
+        },
+        {
+          "seed": 202,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 4.124563734531403
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 3.3523733496665953
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 3.250788788795471
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 3.1756071400642396
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 3.169223201274872
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 3.1230515456199646
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 3.145831091403961
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 3.236346859931946
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 3.117367744445801
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 3.071457462310791
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 3.150621626377106
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 3.0957400035858154
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 3.0944994020462038
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 3.102490932941437
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 3.1113569831848142
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 3.1100765466690063
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 3.1122097606175636,
+            "realized_oracle_target_mse": 3.104559312185909,
+            "analytic_noise_floor_uniform_t": 3.141592653589793,
+            "analytic_noise_floor_realized_times": 3.136778325997178,
+            "excess_field_mse": 0.008023553584346331,
+            "raw_mse_cross_term": -0.0003731051526921791
+          },
+          "samples": {
+            "w1": 0.09538597366242424,
+            "ks_statistic": 0.009026321674721283,
+            "mean": [
+              2.979910267067362
+            ],
+            "covariance": [
+              [
+                3.9600729287285157
+              ]
+            ],
+            "mean_error_l2": 0.02008973293263816,
+            "covariance_error_frobenius": 0.039927071271484316,
+            "paired_endpoint_rmse": 0.031757740561835515,
+            "exact_flow_reference": {
+              "w1": 0.09398787639802134,
+              "ks_statistic": 0.014557254735594216,
+              "mean": [
+                2.984573879036431
+              ],
+              "covariance": [
+                [
+                  3.9649705535524267
+                ]
+              ],
+              "mean_error_l2": 0.015426120963569101,
+              "covariance_error_frobenius": 0.03502944644757333
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.0286920949998355,
+            "logpdf_mae": 0.02514856980479868,
+            "logpdf_mean_signed_error": -0.0037445130797434294
+          },
+          "elapsed_seconds": 20.188972600008128
+        },
+        {
+          "seed": 303,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 4.241736087799072
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 3.409939603805542
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 3.275334324836731
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 3.277138736248016
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 3.2328725910186766
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 3.2412447428703306
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 3.2200408458709715
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 3.168096334934235
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 3.166966588497162
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 3.192509367465973
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 3.2348993682861327
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 3.1868046951293945
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 3.195906538963318
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 3.1904982280731202
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 3.1881429314613343
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 3.131832423210144
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 3.18963618575687,
+            "realized_oracle_target_mse": 3.1827889619404375,
+            "analytic_noise_floor_uniform_t": 3.141592653589793,
+            "analytic_noise_floor_realized_times": 3.144660181620462,
+            "excess_field_mse": 0.009280723819848107,
+            "raw_mse_cross_term": -0.0024335000034161128
+          },
+          "samples": {
+            "w1": 0.1550106203464205,
+            "ks_statistic": 0.030849007677587248,
+            "mean": [
+              2.9215318673341013
+            ],
+            "covariance": [
+              [
+                4.195745332291177
+              ]
+            ],
+            "mean_error_l2": 0.0784681326658987,
+            "covariance_error_frobenius": 0.1957453322911773,
+            "paired_endpoint_rmse": 0.08421865151448246,
+            "exact_flow_reference": {
+              "w1": 0.09511466012960812,
+              "ks_statistic": 0.013130214005116991,
+              "mean": [
+                2.9784798240014285
+              ],
+              "covariance": [
+                [
+                  4.121321597288001
+                ]
+              ],
+              "mean_error_l2": 0.021520175998571478,
+              "covariance_error_frobenius": 0.12132159728800129
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.056851152179523246,
+            "logpdf_mae": 0.04312520703534095,
+            "logpdf_mean_signed_error": 0.003806445651936583
+          },
+          "elapsed_seconds": 28.64145080000162
+        },
+        {
+          "seed": 404,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 4.310393607616424
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 3.3831398630142213
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 3.351282274723053
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 3.183568892478943
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 3.205283694267273
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 3.2182044529914857
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 3.2398829650878906
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 3.121608192920685
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 3.1554590368270876
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 3.2022557830810547
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 3.1276094365119933
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 3.1521502804756163
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 3.1485750818252565
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 3.1535863280296326
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 3.1032893466949463
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 3.1482446718215944
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 3.103826891081058,
+            "realized_oracle_target_mse": 3.0942681752174215,
+            "analytic_noise_floor_uniform_t": 3.141592653589793,
+            "analytic_noise_floor_realized_times": 3.139400140718525,
+            "excess_field_mse": 0.006507637638025502,
+            "raw_mse_cross_term": 0.0030510782256113578
+          },
+          "samples": {
+            "w1": 0.051818902090878145,
+            "ks_statistic": 0.010160922825124208,
+            "mean": [
+              3.026346024493825
+            ],
+            "covariance": [
+              [
+                3.9218952257246107
+              ]
+            ],
+            "mean_error_l2": 0.02634602449382495,
+            "covariance_error_frobenius": 0.07810477427538931,
+            "paired_endpoint_rmse": 0.021944872176027322,
+            "exact_flow_reference": {
+              "w1": 0.05405683782235306,
+              "ks_statistic": 0.01191650053377552,
+              "mean": [
+                3.028165437424949
+              ],
+              "covariance": [
+                [
+                  3.9390309972090214
+                ]
+              ],
+              "mean_error_l2": 0.028165437424949147,
+              "covariance_error_frobenius": 0.06096900279097861
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.012613608003459804,
+            "logpdf_mae": 0.01103359728839897,
+            "logpdf_mean_signed_error": 0.0008189750795571764
+          },
+          "elapsed_seconds": 18.293656999987434
+        },
+        {
+          "seed": 505,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 4.269041602611542
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 3.3631322240829467
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 3.3453981637954713
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 3.256026704311371
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 3.1825271677970886
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 3.1854690718650818
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 3.2246045064926148
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 3.1378089356422425
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 3.1790277266502383
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 3.226320216655731
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 3.218964455127716
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 3.2273214650154114
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 3.1914477562904358
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 3.1920837593078613
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 3.1296125292778014
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 3.1362664008140566
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 3.1088796867724335,
+            "realized_oracle_target_mse": 3.096696861897372,
+            "analytic_noise_floor_uniform_t": 3.141592653589793,
+            "analytic_noise_floor_realized_times": 3.1405892214437316,
+            "excess_field_mse": 0.008968273894760077,
+            "raw_mse_cross_term": 0.0032145509803014425
+          },
+          "samples": {
+            "w1": 0.10691230199345905,
+            "ks_statistic": 0.021757533605644475,
+            "mean": [
+              2.939057850237944
+            ],
+            "covariance": [
+              [
+                3.948226565656749
+              ]
+            ],
+            "mean_error_l2": 0.06094214976205592,
+            "covariance_error_frobenius": 0.05177343434325099,
+            "paired_endpoint_rmse": 0.054451541226454105,
+            "exact_flow_reference": {
+              "w1": 0.07343477544646493,
+              "ks_statistic": 0.009989538983888213,
+              "mean": [
+                2.9791388539038612
+              ],
+              "covariance": [
+                [
+                  4.023072539258938
+                ]
+              ],
+              "mean_error_l2": 0.02086114609613876,
+              "covariance_error_frobenius": 0.02307253925893793
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.043778251358274387,
+            "logpdf_mae": 0.03297623726338361,
+            "logpdf_mean_signed_error": -0.0037588911413851313
+          },
+          "elapsed_seconds": 16.98047910000605
+        }
+      ]
+    },
+    "2d": {
+      "target_mean": [
+        3.0,
+        -2.0
+      ],
+      "target_covariance": [
+        [
+          4.0,
+          1.2
+        ],
+        [
+          1.2,
+          1.5
+        ]
+      ],
+      "phase1": [
+        {
+          "t": 0.0,
+          "analytic_mean": [
+            0.0,
+            -0.0
+          ],
+          "analytic_covariance": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "interpolation_mean": [
+            0.0013009432675670876,
+            -0.002400914312858879
+          ],
+          "interpolation_covariance": [
+            [
+              0.9992601469165475,
+              -0.0005043329385969733
+            ],
+            [
+              -0.0005043329385969733,
+              0.9978866322746293
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.001300943267567087,
+            -0.0024009143128588795
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.9992601469165475,
+              -0.0005043329385969715
+            ],
+            [
+              -0.0005043329385969715,
+              0.9978866322746293
+            ]
+          ],
+          "oracle_residual_mse": 2.749474748547961,
+          "analytic_residual_mse": 2.75,
+          "oracle_residual_mean_max_abs": 0.003081824022931114,
+          "oracle_residual_xt_covariance_max_abs": 0.0019242098511308523
+        },
+        {
+          "t": 0.1,
+          "analytic_mean": [
+            0.30000000000000004,
+            -0.2
+          ],
+          "analytic_covariance": [
+            [
+              0.8500000000000001,
+              0.012000000000000002
+            ],
+            [
+              0.012000000000000002,
+              0.8250000000000001
+            ]
+          ],
+          "interpolation_mean": [
+            0.3014790313431057,
+            -0.202130579053471
+          ],
+          "interpolation_covariance": [
+            [
+              0.8494240893015844,
+              0.011386598000761725
+            ],
+            [
+              0.011386598000761725,
+              0.8236043313329667
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.3011836381401947,
+            -0.20217215207106323
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.8493649686678751,
+              0.011560610397329585
+            ],
+            [
+              0.011560610397329585,
+              0.8232505238472325
+            ]
+          ],
+          "oracle_residual_mse": 3.2412599247586065,
+          "analytic_residual_mse": 3.2421630965930968,
+          "oracle_residual_mean_max_abs": 0.0029823150205664332,
+          "oracle_residual_xt_covariance_max_abs": 0.001961986024077846
+        },
+        {
+          "t": 0.2,
+          "analytic_mean": [
+            0.6000000000000001,
+            -0.4
+          ],
+          "analytic_covariance": [
+            [
+              0.8000000000000002,
+              0.04800000000000001
+            ],
+            [
+              0.04800000000000001,
+              0.7000000000000002
+            ]
+          ],
+          "interpolation_mean": [
+            0.6016571194186389,
+            -0.40186024379408836
+          ],
+          "interpolation_covariance": [
+            [
+              0.7996115915863873,
+              0.04726752871502318
+            ],
+            [
+              0.04726752871502318,
+              0.6991423974773769
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.6010964317856846,
+            -0.4019715529934958
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.7993820437680405,
+              0.04755521652179188
+            ],
+            [
+              0.04755521652179188,
+              0.698498300395333
+            ]
+          ],
+          "oracle_residual_mse": 3.480987962550947,
+          "analytic_residual_mse": 3.482901078723892,
+          "oracle_residual_mean_max_abs": 0.0024555436974797755,
+          "oracle_residual_xt_covariance_max_abs": 0.0018606000133741445
+        },
+        {
+          "t": 0.30000000000000004,
+          "analytic_mean": [
+            0.9000000000000001,
+            -0.6000000000000001
+          ],
+          "analytic_covariance": [
+            [
+              0.8500000000000001,
+              0.10800000000000003
+            ],
+            [
+              0.10800000000000003,
+              0.625
+            ]
+          ],
+          "interpolation_mean": [
+            0.9018352074941833,
+            -0.6015899085346855
+          ],
+          "interpolation_covariance": [
+            [
+              0.8498226537709557,
+              0.10713845920418723
+            ],
+            [
+              0.10713845920418723,
+              0.6245008307078613
+            ]
+          ],
+          "oracle_flow_mean": [
+            0.9010447552562691,
+            -0.6018097373781709
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.8493069622373013,
+              0.10748407916368778
+            ],
+            [
+              0.10748407916368778,
+              0.623634371898671
+            ]
+          ],
+          "oracle_residual_mse": 3.379903318455646,
+          "analytic_residual_mse": 3.383270526919509,
+          "oracle_residual_mean_max_abs": 0.0015855473094775654,
+          "oracle_residual_xt_covariance_max_abs": 0.0018220485232833812
+        },
+        {
+          "t": 0.4,
+          "analytic_mean": [
+            1.2000000000000002,
+            -0.8
+          ],
+          "analytic_covariance": [
+            [
+              1.0,
+              0.19200000000000003
+            ],
+            [
+              0.19200000000000003,
+              0.6000000000000001
+            ]
+          ],
+          "interpolation_mean": [
+            1.2020132955697038,
+            -0.8013195732752989
+          ],
+          "interpolation_covariance": [
+            [
+              1.0000572758552901,
+              0.1909993894682543
+            ],
+            [
+              0.1909993894682543,
+              0.5996796310244186
+            ]
+          ],
+          "oracle_flow_mean": [
+            1.2010314063790104,
+            -0.8016993769205017
+          ],
+          "oracle_flow_covariance": [
+            [
+              0.9991344951274648,
+              0.19135264514405037
+            ],
+            [
+              0.19135264514405037,
+              0.5986639673054388
+            ]
+          ],
+          "oracle_residual_mse": 3.0490189274329453,
+          "analytic_residual_mse": 3.0536140470508006,
+          "oracle_residual_mean_max_abs": 0.001457754732756374,
+          "oracle_residual_xt_covariance_max_abs": 0.0017342892794326428
+        },
+        {
+          "t": 0.5,
+          "analytic_mean": [
+            1.5,
+            -1.0
+          ],
+          "analytic_covariance": [
+            [
+              1.25,
+              0.3
+            ],
+            [
+              0.3,
+              0.625
+            ]
+          ],
+          "interpolation_mean": [
+            1.5021913836452345,
+            -1.0010492380159006
+          ],
+          "interpolation_covariance": [
+            [
+              1.2503154578393931,
+              0.29885031950722407
+            ],
+            [
+              0.29885031950722407,
+              0.6246787984270477
+            ]
+          ],
+          "oracle_flow_mean": [
+            1.5010566832062162,
+            -1.0016515625352063
+          ],
+          "oracle_flow_covariance": [
+            [
+              1.248862213528204,
+              0.29916344457780625
+            ],
+            [
+              0.29916344457780625,
+              0.6235895155259662
+            ]
+          ],
+          "oracle_residual_mse": 2.638678310130707,
+          "analytic_residual_mse": 2.6437613019891506,
+          "oracle_residual_mean_max_abs": 0.0019534197816451124,
+          "oracle_residual_xt_covariance_max_abs": 0.0015077782180078758
+        },
+        {
+          "t": 0.6000000000000001,
+          "analytic_mean": [
+            1.8000000000000003,
+            -1.2000000000000002
+          ],
+          "analytic_covariance": [
+            [
+              1.6000000000000003,
+              0.4320000000000001
+            ],
+            [
+              0.4320000000000001,
+              0.7000000000000001
+            ]
+          ],
+          "interpolation_mean": [
+            1.80236947172079,
+            -1.2007789027565465
+          ],
+          "interpolation_covariance": [
+            [
+              1.600597199723262,
+              0.4306912493210968
+            ],
+            [
+              0.4306912493210968,
+              0.6994983329157527
+            ]
+          ],
+          "oracle_flow_mean": [
+            1.8011185743691163,
+            -1.2016712647345313
+          ],
+          "oracle_flow_covariance": [
+            [
+              1.5984914655292393,
+              0.4309150732048294
+            ],
+            [
+              0.4309150732048294,
+              0.6984096684705313
+            ]
+          ],
+          "oracle_residual_mse": 2.2254464738237063,
+          "analytic_residual_mse": 2.2301837630279757,
+          "oracle_residual_mean_max_abs": 0.002380272116404005,
+          "oracle_residual_xt_covariance_max_abs": 0.0016822403056026166
+        },
+        {
+          "t": 0.7000000000000001,
+          "analytic_mean": [
+            2.1,
+            -1.4000000000000001
+          ],
+          "analytic_covariance": [
+            [
+              2.0500000000000003,
+              0.5880000000000001
+            ],
+            [
+              0.5880000000000001,
+              0.8250000000000001
+            ]
+          ],
+          "interpolation_mean": [
+            2.1025475597963057,
+            -1.4005085674971494
+          ],
+          "interpolation_covariance": [
+            [
+              2.050902501506895,
+              0.5865221789098717
+            ],
+            [
+              0.5865221789098717,
+              0.8241382344905311
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.1012127910276304,
+            -1.4017553084167442
+          ],
+          "oracle_flow_covariance": [
+            [
+              2.0480254120180614,
+              0.5866042384339824
+            ],
+            [
+              0.5866042384339824,
+              0.8231212652516422
+            ]
+          ],
+          "oracle_residual_mse": 1.8407270602435464,
+          "analytic_residual_mse": 1.8445848624978258,
+          "oracle_residual_mean_max_abs": 0.0026206668236220605,
+          "oracle_residual_xt_covariance_max_abs": 0.0018347724615833268
+        },
+        {
+          "t": 0.8,
+          "analytic_mean": [
+            2.4000000000000004,
+            -1.6
+          ],
+          "analytic_covariance": [
+            [
+              2.6000000000000005,
+              0.7680000000000001
+            ],
+            [
+              0.7680000000000001,
+              1.0000000000000002
+            ]
+          ],
+          "interpolation_mean": [
+            2.4027256478718777,
+            -1.6002382322377544
+          ],
+          "interpolation_covariance": [
+            [
+              2.6012313631902977,
+              0.7663431082735495
+            ],
+            [
+              0.7663431082735495,
+              0.9985985031513821
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.4013335573600942,
+            -1.6018944046085775
+          ],
+          "oracle_flow_covariance": [
+            [
+              2.597466875590699,
+              0.7662280000610575
+            ],
+            [
+              0.7662280000610575,
+              0.997721483273263
+            ]
+          ],
+          "oracle_residual_mse": 1.503665560871894,
+          "analytic_residual_mse": 1.5065347511859657,
+          "oracle_residual_mean_max_abs": 0.0026637717624108164,
+          "oracle_residual_xt_covariance_max_abs": 0.0018994535424667186
+        },
+        {
+          "t": 0.9,
+          "analytic_mean": [
+            2.7,
+            -1.8
+          ],
+          "analytic_covariance": [
+            [
+              3.25,
+              0.972
+            ],
+            [
+              0.972,
+              1.225
+            ]
+          ],
+          "interpolation_mean": [
+            2.7029037359473786,
+            -1.7999678969783774
+          ],
+          "interpolation_covariance": [
+            [
+              3.2515837847734606,
+              0.9701540374121299
+            ],
+            [
+              0.9701540374121299,
+              1.2228791388983073
+            ]
+          ],
+          "oracle_flow_mean": [
+            2.7014749358843484,
+            -1.8020771185777953
+          ],
+          "oracle_flow_covariance": [
+            [
+              3.2468175363647,
+              0.9697846079636371
+            ],
+            [
+              0.9697846079636371,
+              1.2222086424178669
+            ]
+          ],
+          "oracle_residual_mse": 1.223435542163615,
+          "analytic_residual_mse": 1.2254706622764753,
+          "oracle_residual_mean_max_abs": 0.002568221313072275,
+          "oracle_residual_xt_covariance_max_abs": 0.001894295588314105
+        },
+        {
+          "t": 1.0,
+          "analytic_mean": [
+            3.0,
+            -2.0
+          ],
+          "analytic_covariance": [
+            [
+              4.0,
+              1.2
+            ],
+            [
+              1.2,
+              1.5
+            ]
+          ],
+          "interpolation_mean": [
+            3.003081824022941,
+            -1.9996975617189872
+          ],
+          "interpolation_covariance": [
+            [
+              4.001959766256393,
+              1.1979549663256115
+            ],
+            [
+              1.1979549663256115,
+              1.496980141731307
+            ]
+          ],
+          "oracle_flow_mean": [
+            3.0016317988442633,
+            -2.002292889537927
+          ],
+          "oracle_flow_covariance": [
+            [
+              3.996078114557648,
+              1.1972733119150485
+            ],
+            [
+              1.1972733119150485,
+              1.496582022467851
+            ]
+          ],
+          "oracle_residual_mse": 0.9985771180170498,
+          "analytic_residual_mse": 1.0,
+          "oracle_residual_mean_max_abs": 0.0024009143128588756,
+          "oracle_residual_xt_covariance_max_abs": 0.0019242098511308508
+        }
+      ],
+      "phase2": {
+        "euler": {
+          "rows": [
+            {
+              "steps": 8,
+              "nfe": 8,
+              "forward_rmse": 0.28383054576756767,
+              "reverse_rmse": 0.16333537030984113,
+              "logpdf_rmse": 0.3116137887725769
+            },
+            {
+              "steps": 16,
+              "nfe": 16,
+              "forward_rmse": 0.14760985163577195,
+              "reverse_rmse": 0.08484254393192145,
+              "logpdf_rmse": 0.1705542948879186
+            },
+            {
+              "steps": 32,
+              "nfe": 32,
+              "forward_rmse": 0.07539873395522806,
+              "reverse_rmse": 0.04330289262948937,
+              "logpdf_rmse": 0.08948565963405378
+            },
+            {
+              "steps": 64,
+              "nfe": 64,
+              "forward_rmse": 0.03812132343983748,
+              "reverse_rmse": 0.0218839656133256,
+              "logpdf_rmse": 0.045869328697425854
+            },
+            {
+              "steps": 128,
+              "nfe": 128,
+              "forward_rmse": 0.019169251126415123,
+              "reverse_rmse": 0.011001707754897921,
+              "logpdf_rmse": 0.023226242474208833
+            }
+          ],
+          "orders_last_three": {
+            "forward_rmse": 0.987873160862325,
+            "reverse_rmse": 0.9883679573311775,
+            "logpdf_rmse": 0.9729503647819001
+          }
+        },
+        "rk4": {
+          "rows": [
+            {
+              "steps": 8,
+              "nfe": 32,
+              "forward_rmse": 2.088355946722147e-05,
+              "reverse_rmse": 1.8911624567578128e-06,
+              "logpdf_rmse": 7.98720508023399e-06
+            },
+            {
+              "steps": 16,
+              "nfe": 64,
+              "forward_rmse": 9.248203565161809e-07,
+              "reverse_rmse": 1.1976272620118644e-07,
+              "logpdf_rmse": 2.6641402322796976e-07
+            },
+            {
+              "steps": 32,
+              "nfe": 128,
+              "forward_rmse": 4.6268423385387484e-08,
+              "reverse_rmse": 1.1582554568296436e-08,
+              "logpdf_rmse": 2.3094683179873307e-08
+            },
+            {
+              "steps": 64,
+              "nfe": 256,
+              "forward_rmse": 2.5384606306858564e-09,
+              "reverse_rmse": 8.752306017038767e-10,
+              "logpdf_rmse": 1.8001319393682752e-09
+            },
+            {
+              "steps": 128,
+              "nfe": 512,
+              "forward_rmse": 1.4774875214783828e-10,
+              "reverse_rmse": 5.964023455800554e-11,
+              "logpdf_rmse": 1.2481277873980963e-10
+            }
+          ],
+          "orders_last_three": {
+            "forward_rmse": 4.145369091668038,
+            "reverse_rmse": 3.800725916181347,
+            "logpdf_rmse": 3.765825647581144
+          }
+        }
+      },
+      "phase3": [
+        {
+          "seed": 101,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 3.3224001955986022
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 2.6799236130714417
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 2.6188424706459044
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 2.588050560951233
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 2.5293913888931274
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 2.5017027044296265
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 2.4861577486991884
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 2.457568507194519
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 2.4656975150108336
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 2.4759829771518707
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 2.441332405805588
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 2.40734743475914
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 2.4405793249607086
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 2.4994688987731934
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 2.449210138320923
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 2.464907751083374
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 2.4243254822004383,
+            "realized_oracle_target_mse": 2.4073308274726664,
+            "analytic_noise_floor_uniform_t": 2.455023416497297,
+            "analytic_noise_floor_realized_times": 2.4538863653629184,
+            "excess_field_mse": 0.01532393777183635,
+            "raw_mse_cross_term": 0.0016707169559353797
+          },
+          "samples": {
+            "sliced_w1_32": 0.09438026945490313,
+            "mean": [
+              3.0806286212410736,
+              -1.8823335858088415
+            ],
+            "covariance": [
+              [
+                4.451302237131095,
+                1.3918562665325331
+              ],
+              [
+                1.3918562665325331,
+                1.5143183535460734
+              ]
+            ],
+            "mean_error_l2": 0.1426406659821868,
+            "covariance_error_frobenius": 0.5267792502589738,
+            "paired_endpoint_rmse": 0.14511349750478994,
+            "exact_flow_reference": {
+              "sliced_w1_32": 0.03730473440610772,
+              "mean": [
+                2.965895542840402,
+                -1.9982610789660264
+              ],
+              "covariance": [
+                [
+                  4.071180093516564,
+                  1.2733099115026822
+                ],
+                [
+                  1.2733099115026822,
+                  1.5421154758709503
+                ]
+              ],
+              "mean_error_l2": 0.03414876051210705,
+              "covariance_error_frobenius": 0.1326235471925165
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.12331546672726348,
+            "logpdf_mae": 0.08003897421876316,
+            "logpdf_mean_signed_error": -0.008531571438423355
+          },
+          "elapsed_seconds": 14.807820500005619
+        },
+        {
+          "seed": 202,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 3.331221239566803
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 2.6502812004089353
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 2.5908738231658934
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 2.5992575597763063
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 2.5129879975318907
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 2.480671851634979
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 2.4682607078552246
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 2.479505820274353
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 2.45483437538147
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 2.493760051727295
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 2.4442938280105593
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 2.47780086517334
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 2.447495994567871
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 2.4484605813026428
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 2.4388210368156433
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 2.4580125045776366
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 2.4594953620563165,
+            "realized_oracle_target_mse": 2.4479893528025074,
+            "analytic_noise_floor_uniform_t": 2.455023416497297,
+            "analytic_noise_floor_realized_times": 2.4483780348422393,
+            "excess_field_mse": 0.012577848286119638,
+            "raw_mse_cross_term": -0.0010718390323108088
+          },
+          "samples": {
+            "sliced_w1_32": 0.11804970161638288,
+            "mean": [
+              3.1080985255393108,
+              -1.881450962095033
+            ],
+            "covariance": [
+              [
+                4.511482035115569,
+                1.3535778997556518
+              ],
+              [
+                1.3535778997556518,
+                1.5653880612495956
+              ]
+            ],
+            "mean_error_l2": 0.16043430310244225,
+            "covariance_error_frobenius": 0.5595192698975249,
+            "paired_endpoint_rmse": 0.12399986715230774,
+            "exact_flow_reference": {
+              "sliced_w1_32": 0.04352887157551708,
+              "mean": [
+                3.0296101979361776,
+                -1.9750621561797412
+              ],
+              "covariance": [
+                [
+                  4.145448674372064,
+                  1.2110293147950406
+                ],
+                [
+                  1.2110293147950406,
+                  1.4884386323435648
+                ]
+              ],
+              "mean_error_l2": 0.03871252867255294,
+              "covariance_error_frobenius": 0.1467387940129473
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.111928263135152,
+            "logpdf_mae": 0.07572636538182043,
+            "logpdf_mean_signed_error": -0.006744340495275869
+          },
+          "elapsed_seconds": 14.314982500000042
+        },
+        {
+          "seed": 303,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 3.2896906471252443
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 2.694527566432953
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 2.6494398665428163
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 2.609491939544678
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 2.530239622592926
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 2.4861515760421753
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 2.4785601079463957
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 2.4804597997665407
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 2.4779186701774596
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 2.4592495560646057
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 2.4797546339035033
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 2.4783441829681396
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 2.4271513772010804
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 2.469111239910126
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 2.4865554678440094
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 2.459707136154175
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 2.4569323673362775,
+            "realized_oracle_target_mse": 2.449237779664963,
+            "analytic_noise_floor_uniform_t": 2.455023416497297,
+            "analytic_noise_floor_realized_times": 2.4541743012140675,
+            "excess_field_mse": 0.008093674934741679,
+            "raw_mse_cross_term": -0.00039908726342729377
+          },
+          "samples": {
+            "sliced_w1_32": 0.05294728067723617,
+            "mean": [
+              2.9428727913321744,
+              -1.974337636514942
+            ],
+            "covariance": [
+              [
+                3.972866992526174,
+                1.3431477815700736
+              ],
+              [
+                1.3431477815700736,
+                1.626818305263001
+              ]
+            ],
+            "mean_error_l2": 0.06262647099922303,
+            "covariance_error_frobenius": 0.24041975247724853,
+            "paired_endpoint_rmse": 0.07386390631569964,
+            "exact_flow_reference": {
+              "sliced_w1_32": 0.048384238515467054,
+              "mean": [
+                3.0065642642436785,
+                -1.9688367035631236
+              ],
+              "covariance": [
+                [
+                  4.001584047148122,
+                  1.2389407219550659
+                ],
+                [
+                  1.2389407219550659,
+                  1.5404458026892862
+                ]
+              ],
+              "mean_error_l2": 0.031847144453992594,
+              "covariance_error_frobenius": 0.06834567881959805
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.09506388863982979,
+            "logpdf_mae": 0.06806005285766117,
+            "logpdf_mean_signed_error": -0.011495991542495976
+          },
+          "elapsed_seconds": 13.608052299998235
+        },
+        {
+          "seed": 404,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 3.384909067153931
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 2.6389022874832153
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 2.6173524045944214
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 2.5488353466987608
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 2.5593145847320558
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 2.5378317785263063
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 2.4971163702011108
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 2.4861101961135863
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 2.4834510385990143
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 2.486092405319214
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 2.4876843738555907
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 2.485267467498779
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 2.4539106345176696
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 2.4648906493186953
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 2.4880973327159883
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 2.4621490335464475
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 2.479518979266264,
+            "realized_oracle_target_mse": 2.4681528926414185,
+            "analytic_noise_floor_uniform_t": 2.455023416497297,
+            "analytic_noise_floor_realized_times": 2.4572971005204307,
+            "excess_field_mse": 0.012985577397980185,
+            "raw_mse_cross_term": -0.001619490773134597
+          },
+          "samples": {
+            "sliced_w1_32": 0.07256265039485174,
+            "mean": [
+              3.1116838332305647,
+              -1.982087615396277
+            ],
+            "covariance": [
+              [
+                3.781966221213653,
+                1.1298768799538048
+              ],
+              [
+                1.1298768799538048,
+                1.436765896467961
+              ]
+            ],
+            "mean_error_l2": 0.11311114943834799,
+            "covariance_error_frobenius": 0.24773329302171027,
+            "paired_endpoint_rmse": 0.10905808937855348,
+            "exact_flow_reference": {
+              "sliced_w1_32": 0.05130912864312122,
+              "mean": [
+                3.0562656226117983,
+                -1.9755426622797805
+              ],
+              "covariance": [
+                [
+                  3.9392476626038953,
+                  1.193532451544102
+                ],
+                [
+                  1.193532451544102,
+                  1.5160443813125664
+                ]
+              ],
+              "mean_error_l2": 0.06135129710327391,
+              "covariance_error_frobenius": 0.06349745693216347
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.08344123201496581,
+            "logpdf_mae": 0.060804693911855605,
+            "logpdf_mean_signed_error": -0.0005682098518523214
+          },
+          "elapsed_seconds": 15.20496390000335
+        },
+        {
+          "seed": 505,
+          "train_history": [
+            {
+              "step": 100,
+              "minibatch_raw_mse": 3.3725327610969544
+            },
+            {
+              "step": 200,
+              "minibatch_raw_mse": 2.659361276626587
+            },
+            {
+              "step": 300,
+              "minibatch_raw_mse": 2.637329890727997
+            },
+            {
+              "step": 400,
+              "minibatch_raw_mse": 2.5834007835388184
+            },
+            {
+              "step": 500,
+              "minibatch_raw_mse": 2.5571899008750916
+            },
+            {
+              "step": 600,
+              "minibatch_raw_mse": 2.5039185547828673
+            },
+            {
+              "step": 700,
+              "minibatch_raw_mse": 2.4651832246780394
+            },
+            {
+              "step": 800,
+              "minibatch_raw_mse": 2.463578853607178
+            },
+            {
+              "step": 900,
+              "minibatch_raw_mse": 2.4513907766342165
+            },
+            {
+              "step": 1000,
+              "minibatch_raw_mse": 2.4722818875312806
+            },
+            {
+              "step": 1100,
+              "minibatch_raw_mse": 2.4554486060142517
+            },
+            {
+              "step": 1200,
+              "minibatch_raw_mse": 2.476097128391266
+            },
+            {
+              "step": 1300,
+              "minibatch_raw_mse": 2.468013570308685
+            },
+            {
+              "step": 1400,
+              "minibatch_raw_mse": 2.4656898593902588
+            },
+            {
+              "step": 1500,
+              "minibatch_raw_mse": 2.460278420448303
+            },
+            {
+              "step": 1600,
+              "minibatch_raw_mse": 2.4496441435813905
+            }
+          ],
+          "heldout_field": {
+            "raw_target_mse": 2.4675918760411006,
+            "realized_oracle_target_mse": 2.4574088002930425,
+            "analytic_noise_floor_uniform_t": 2.455023416497297,
+            "analytic_noise_floor_realized_times": 2.4572511827427808,
+            "excess_field_mse": 0.009214302840610693,
+            "raw_mse_cross_term": 0.0009687729074474985
+          },
+          "samples": {
+            "sliced_w1_32": 0.05265030669933117,
+            "mean": [
+              2.9580169657576523,
+              -2.054494990343186
+            ],
+            "covariance": [
+              [
+                4.311726227516057,
+                1.3704805291727882
+              ],
+              [
+                1.3704805291727882,
+                1.4654111125193874
+              ]
+            ],
+            "mean_error_l2": 0.06879156297612445,
+            "covariance_error_frobenius": 0.39559683228333203,
+            "paired_endpoint_rmse": 0.09676829046373227,
+            "exact_flow_reference": {
+              "sliced_w1_32": 0.05332485236300422,
+              "mean": [
+                3.036504739618108,
+                -2.003212221180516
+              ],
+              "covariance": [
+                [
+                  4.101830114619271,
+                  1.2772537806517732
+                ],
+                [
+                  1.2772537806517732,
+                  1.519508722767451
+                ]
+              ],
+              "mean_error_l2": 0.036645796205000344,
+              "covariance_error_frobenius": 0.15061957295576073
+            }
+          },
+          "density": {
+            "logpdf_rmse": 0.10372872207694701,
+            "logpdf_mae": 0.0694637490513331,
+            "logpdf_mean_signed_error": -0.0011147894763345219
+          },
+          "elapsed_seconds": 22.993114500000956
+        }
+      ]
+    }
+  },
+  "checks_passed": true,
+  "elapsed_seconds": 271.2003728999989
+}

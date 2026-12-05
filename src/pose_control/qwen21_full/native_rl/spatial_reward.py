@@ -13,7 +13,7 @@ from ..native_v5.conditioning import ROLES, SOURCE_ROLES, verified
 
 
 UPSTREAM = '0222484b6a30f865525e8dc3a90acf24654e096a'
-SCORE_VERSION = 'spatialreward_native_face_hand_v1'
+SCORE_VERSION = 'spatialreward_native_face_hand_v2'
 DEFAULT_MODE = 'face-hand'
 FUSION_MODES = (DEFAULT_MODE, 'visual-linear', 'official', 'complementary')
 DEFAULT_WEIGHT = .25
@@ -32,8 +32,15 @@ PQ_PROMPT = (
     'Then rate freedom from visual artifacts, such as extra limbs, distortions, seams, watermarks or blur. '
     'Higher means more natural or fewer artifacts, respectively.'
 )
-ROI_POLICY = 'sdpose_hands42_scrfd_slots_v1'
-UNASSESSABLE = .80
+ROI_POLICY = 'sdpose_hands42_scrfd_slots_v2'
+MIN_VLM_HAND_DIAGONAL = 24.
+HAND_ARM_INDICES = {'left_hand': (7, 6), 'right_hand': (4, 3)}  # (wrist, elbow) in geometry-134 order
+VISUAL_REWARDS = {'spatial_face': ('face_consistency', .4), 'spatial_hand': ('hand_anatomy', .6)}
+VISUAL_REWARDS_INTERACTION = {
+    'spatial_face': ('face_consistency', .35),
+    'spatial_hand': ('hand_anatomy', .45),
+    'spatial_interaction': ('interaction_quality', .20),
+}
 SEVERITIES = ('normal', 'mild', 'obvious', 'severe')
 REGION_FORMAT = (
     'Return one JSON object with assessable (boolean), score (exactly two numbers in [0,25]), '
@@ -55,6 +62,23 @@ HAND_PQ_PROMPT = (
     'then palm shape and wrist attachment. Treat clear extra fingers, fusion or severe deformation as severe. '
     'Allow natural occlusion and normal finger contact. Judge visible evidence and ignore the background. ' + REGION_FORMAT
 )
+HAND_CONTEXT_PROMPT = (
+    'Inspect this expanded hand-and-forearm crop. Score wrist attachment and forearm-to-hand anatomical continuity '
+    'first, then natural separation or contact when another person or hand is nearby. Treat disconnected wrists, '
+    'hands attached to the wrong arm, or fused cross-person hands as severe. Allow natural occlusion. ' + REGION_FORMAT
+)
+INTERACTION_PQ_PROMPT = (
+    'Inspect this dual-person interaction crop where two people overlap or are close together. Score natural '
+    'front-to-back occlusion and limb boundary separation first, then absence of fused fingers, merged arms, or '
+    'anatomical interpenetration. Allow natural holding hands and hugging. Treat merged limbs or fused hands as severe. '
+    + REGION_FORMAT
+)
+STRUCTURE_PROMPT = (
+    'Inspect the whole generated image for major human topology defects. Count visible people and examine extra arms '
+    'or hands, duplicated limbs, hands attached to the wrong wrist, and unnaturally fused limbs across people. '
+    'Allow natural occlusion and contact. Score overall limb connectivity first, then freedom from duplication. '
+    + REGION_FORMAT
+)
 
 
 def add_spatial_arguments(parser):
@@ -68,12 +92,32 @@ def add_spatial_arguments(parser):
     parser.add_argument('--spatial-batch-size', type=int, default=2)
     parser.add_argument('--spatial-max-pixels', type=int, default=262144)
     parser.add_argument('--spatial-timeout', type=int, default=900)
+    parser.add_argument('--spatial-structure-audit', action='store_true',
+                        help='Add one low-resolution whole-image topology check for diagnostics')
+    parser.add_argument('--spatial-dual-scale-hand', action='store_true',
+                        help='Pair each tight hand crop with an expanded forearm-context crop for wrist/contact evaluation')
+    parser.add_argument('--spatial-interaction-crop', action='store_true',
+                        help='Add an explicit dual-person interaction crop when two target people overlap or hands are close')
+    parser.add_argument('--spatial-min-hand-px', type=float, default=MIN_VLM_HAND_DIAGONAL,
+                        help='Minimum target hand diagonal in pixels for VLM hand ROI eligibility')
+    parser.add_argument('--spatial-min-face-px', type=float, default=0.,
+                        help='Minimum target face short side in pixels for VLM face ROI eligibility (0 disables)')
+    parser.add_argument('--spatial-parse-retries', type=int, default=2,
+                        help='Bounded single-item deterministic retries on malformed VLM JSON before failing')
 
 
 def configure_spatial(parser, args):
     weight, floor = args.spatial_weight, args.spatial_std_floor
-    if (args.spatial_model is None and (weight is not None or floor is not None) or
+    dual_scale = getattr(args, 'spatial_dual_scale_hand', False)
+    interaction_crop = getattr(args, 'spatial_interaction_crop', False)
+    min_hand_px = getattr(args, 'spatial_min_hand_px', MIN_VLM_HAND_DIAGONAL)
+    min_face_px = getattr(args, 'spatial_min_face_px', 0.)
+    parse_retries = getattr(args, 'spatial_parse_retries', 2)
+    if (args.spatial_model is None and (weight is not None or floor is not None or args.spatial_structure_audit
+                                        or dual_scale or interaction_crop) or
             weight is not None and not 0 <= weight < 1 or floor is not None and not 0 <= floor <= .5 or
+            not math.isfinite(min_hand_px) or min_hand_px < 8. or
+            not math.isfinite(min_face_px) or min_face_px < 0. or parse_retries < 0 or
             min(args.spatial_batch_size, args.spatial_max_pixels, args.spatial_timeout) < 1):
         parser.error('Invalid SpatialReward model, weight, variance floor or worker settings')
     if weight is None:
@@ -88,8 +132,14 @@ def configure_spatial(parser, args):
 def spatial_arguments(args):
     if args.spatial_model is None:
         return []
-    return [part for name, value in vars(args).items() if name.startswith('spatial_') and value is not None
-            for part in ('--' + name.replace('_', '-'), str(value.absolute() if isinstance(value, Path) else value))]
+    arguments = []
+    for name, value in vars(args).items():
+        if not name.startswith('spatial_') or value is None or value is False:
+            continue
+        arguments.append('--' + name.replace('_', '-'))
+        if value is not True:
+            arguments.append(str(value.absolute() if isinstance(value, Path) else value))
+    return arguments
 
 
 @dataclass(frozen=True)
@@ -113,47 +163,170 @@ class SpatialTarget:
         return record
 
 
-def with_spatial_weight(weights, weight):
+def visual_reward_spec(*, interaction_crop=False):
+    return VISUAL_REWARDS_INTERACTION if interaction_crop else VISUAL_REWARDS
+
+
+def with_spatial_weight(weights, weight, *, interaction_crop=False):
     if not weight:
         return dict(weights)
     total = sum(weights.values())
-    return {**{name: value * (1 - weight) / total for name, value in weights.items()}, 'spatial': weight}
+    spec = visual_reward_spec(interaction_crop=interaction_crop)
+    return {**{name: value * (1 - weight) / total for name, value in weights.items()},
+            **{name: weight * fraction for name, (_, fraction) in spec.items()}}
 
 
-def roi_box(box, bounds, *, margin=.25):
+def visual_components(report, *, interaction_crop=False):
+    spec = visual_reward_spec(interaction_crop=interaction_crop or report.get('interaction_quality') is not None)
+    return {name: report[field] for name, (field, _) in spec.items() if report.get(field) is not None}
+
+
+def spatial_floors(floor, *, interaction_crop=False):
+    if floor is None:
+        return None
+    spec = visual_reward_spec(interaction_crop=interaction_crop)
+    return {name: floor for name in spec}
+
+
+def roi_box(box, bounds, *, margin=.25, min_aspect_ratio=0.):
     if box is None:
         return None
     values = np.asarray(box, dtype=float)
     if values.shape != (4,) or not np.isfinite(values).all() or np.any(values[2:] <= values[:2]):
         return None
     padding = np.maximum(2., margin * (values[2:] - values[:2])) if margin else np.zeros(2)
-    left = np.maximum(np.floor(values[:2] - padding), bounds[:2]).astype(int)
-    right = np.minimum(np.ceil(values[2:] + padding), bounds[2:]).astype(int)
+    lo = values[:2] - padding
+    hi = values[2:] + padding
+    if min_aspect_ratio > 0:
+        span = hi - lo
+        target_min = min_aspect_ratio * float(span.max())
+        for axis in (0, 1):
+            if span[axis] < target_min:
+                center = .5 * (lo[axis] + hi[axis])
+                half = .5 * target_min
+                lo[axis], hi[axis] = center - half, center + half
+                if lo[axis] < bounds[axis]:
+                    shift = bounds[axis] - lo[axis]
+                    lo[axis] += shift
+                    hi[axis] += shift
+                elif hi[axis] > bounds[axis + 2]:
+                    shift = hi[axis] - bounds[axis + 2]
+                    lo[axis] -= shift
+                    hi[axis] -= shift
+    left = np.maximum(np.floor(lo), bounds[:2]).astype(int)
+    right = np.minimum(np.ceil(hi), bounds[2:]).astype(int)
     return [*map(int, left), *map(int, right)] if (right > left).all() else None
 
 
-def hand_rois(points, valid, bounds, *, slot=0, minimum=8):
+def _validated_wholebody(points, valid, bounds):
+    points, valid = np.asarray(points, dtype=float), np.asarray(valid, dtype=bool)
+    if points.shape != (134, 2) or valid.shape != (134,):
+        raise ValueError('SpatialReward requires geometry-order Hands42 keypoints')
+    in_bounds = (valid & np.isfinite(points).all(axis=1) & (points >= bounds[:2]).all(axis=1)
+                 & (points < bounds[2:]).all(axis=1))
+    return points, in_bounds
+
+
+def hand_rois(points, valid, bounds, *, slot=0, minimum=8, min_diagonal=MIN_VLM_HAND_DIAGONAL,
+              include_wrist=True, skipped=None):
     from ..region_rewards import LEFT21, MIN_HAND_DIAGONAL, RIGHT21
 
     if points is None:
         return {}
-    points, valid = np.asarray(points, dtype=float), np.asarray(valid, dtype=bool)
-    if points.shape != (134, 2) or valid.shape != (134,):
-        raise ValueError('SpatialReward requires geometry-order Hands42 keypoints')
-    valid = (valid & np.isfinite(points).all(axis=1) & (points >= bounds[:2]).all(axis=1)
-             & (points < bounds[2:]).all(axis=1))
+    points, valid = _validated_wholebody(points, valid, bounds)
+    threshold = max(float(min_diagonal), MIN_HAND_DIAGONAL)
     rois = {}
     for side, ids in (('left_hand', LEFT21), ('right_hand', RIGHT21)):
         visible = points[ids][valid[ids]]
         if len(visible) < minimum:
             continue
         lo, hi = visible.min(axis=0), visible.max(axis=0)
-        if np.linalg.norm(hi - lo) < MIN_HAND_DIAGONAL:
+        diagonal = float(np.linalg.norm(hi - lo))
+        if diagonal < threshold:
+            if skipped is not None:
+                skipped[f'{slot}:{side}'] = {'reason': 'hand_too_small', 'diagonal_px': diagonal,
+                                             'min_diagonal_px': threshold}
             continue
-        box = roi_box([*(lo - 1), *(hi + 1)], bounds, margin=.35)
+        if include_wrist:
+            wrist_idx = HAND_ARM_INDICES[side][0]
+            if valid[wrist_idx]:
+                lo = np.minimum(lo, points[wrist_idx])
+                hi = np.maximum(hi, points[wrist_idx])
+        box = roi_box([*(lo - 1), *(hi + 1)], bounds, margin=.35, min_aspect_ratio=.75)
         if box is not None:
             rois[f'{slot}:{side}'] = box
     return rois
+
+
+def hand_context_rois(points, valid, bounds, *, slot=0, minimum=8, min_diagonal=MIN_VLM_HAND_DIAGONAL):
+    """Expanded hand-and-forearm ROIs to inspect wrist attachment and nearby hand interaction."""
+    from ..region_rewards import LEFT21, MIN_HAND_DIAGONAL, RIGHT21
+
+    if points is None:
+        return {}
+    points, valid = _validated_wholebody(points, valid, bounds)
+    threshold = max(float(min_diagonal), MIN_HAND_DIAGONAL)
+    rois = {}
+    for side, ids in (('left_hand', LEFT21), ('right_hand', RIGHT21)):
+        visible = points[ids][valid[ids]]
+        if len(visible) < minimum:
+            continue
+        lo, hi = visible.min(axis=0), visible.max(axis=0)
+        if float(np.linalg.norm(hi - lo)) < threshold:
+            continue
+        wrist_idx, elbow_idx = HAND_ARM_INDICES[side]
+        anchors = [lo, hi]
+        margin = .85
+        if valid[wrist_idx]:
+            wrist = points[wrist_idx]
+            anchors.append(wrist)
+            if valid[elbow_idx]:
+                elbow = points[elbow_idx]
+                anchors.append(wrist + .65 * (elbow - wrist))
+                margin = .35
+        stacked = np.vstack(anchors)
+        box = roi_box([*(stacked.min(axis=0) - 1), *(stacked.max(axis=0) + 1)], bounds, margin=margin)
+        if box is not None:
+            rois[f'{slot}:{side}'] = box
+    return rois
+
+
+def interaction_roi(poses, bounds, *, min_box_iou=.05, hand_proximity_ratio=.12):
+    """Build a dual-person interaction ROI when people overlap or hands are close."""
+    if len(poses) != 2 or any(p is None for p in poses):
+        return None
+    a, b = poses[0].box, poses[1].box
+    inter_lo = np.maximum(a[:2], b[:2])
+    inter_hi = np.minimum(a[2:], b[2:])
+    inter_area = float(np.maximum(0., inter_hi - inter_lo).prod())
+    union_area = max(1., float(np.maximum(0., a[2:] - a[:2]).prod() + np.maximum(0., b[2:] - b[:2]).prod() - inter_area))
+    box_iou = inter_area / union_area
+    diagonal = max(1., float(np.hypot(bounds[2] - bounds[0], bounds[3] - bounds[1])))
+    close_boxes = []
+    for p0_side in (4, 7):
+        if poses[0].wholebody is None or not poses[0].wholebody_valid[p0_side]:
+            continue
+        pt0 = poses[0].wholebody[p0_side]
+        for p1_side in (4, 7):
+            if poses[1].wholebody is None or not poses[1].wholebody_valid[p1_side]:
+                continue
+            pt1 = poses[1].wholebody[p1_side]
+            if float(np.linalg.norm(pt0 - pt1)) <= hand_proximity_ratio * diagonal:
+                close_boxes.append(np.concatenate((np.minimum(pt0, pt1) - .04 * diagonal,
+                                                   np.maximum(pt0, pt1) + .04 * diagonal)))
+    regions = []
+    if box_iou >= min_box_iou and inter_area > 0:
+        regions.append(np.concatenate((inter_lo, inter_hi)))
+    regions.extend(close_boxes)
+    if not regions:
+        return None
+    stacked = np.vstack(regions)
+    merged = [float(stacked[:, 0].min()), float(stacked[:, 1].min()),
+              float(stacked[:, 2].max()), float(stacked[:, 3].max())]
+    crop = roi_box(merged, bounds, margin=.35)
+    if crop is None or min(crop[2] - crop[0], crop[3] - crop[1]) < 32:
+        return None
+    return crop
 
 
 def checked_crop(box, bounds):
@@ -222,6 +395,8 @@ def spatial_target(condition, reference_mode, *, slot_sources=None, region_plan=
     target_rois, source_faces = region_plan['target_rois'], region_plan['source_faces']
     slots = range(1 if profile == 'single_2ref' else 2)
     allowed = {f'{slot}:{part}' for slot in slots for part in ('face', 'left_hand', 'right_hand')}
+    if profile != 'single_2ref':
+        allowed.add('0_1:interaction')
     if set(target_rois) - allowed or set(source_faces) != {key for key in target_rois if key.endswith(':face')}:
         raise ValueError('SpatialReward region plan must bind each eligible face to its Native source slot')
     for box in target_rois.values():
@@ -250,6 +425,10 @@ def spatial_target(condition, reference_mode, *, slot_sources=None, region_plan=
     instruction = FACE_SC_PROMPT + '\n' + FACE_PQ_PROMPT + '\n' + HAND_PQ_PROMPT
     plan = {'target_rois': target_rois, 'source_faces': source_faces,
             'slot_sources': list(slot_sources) if slot_sources is not None else None}
+    if region_plan.get('skipped_hands'):
+        plan['skipped_hands'] = region_plan['skipped_hands']
+    if region_plan.get('skipped_faces'):
+        plan['skipped_faces'] = region_plan['skipped_faces']
     return SpatialTarget(roles, tuple(references), instruction, candidate_canvas, plan, face_references)
 
 
@@ -261,11 +440,27 @@ def _two_scores(values):
 
 
 def _json_object(text):
-    start, end = text.find('{'), text.rfind('}')
-    if start < 0 or end <= start:
-        raise ValueError('SpatialReward returned no JSON object')
+    decoder = json.JSONDecoder()
+    candidates = []
+    index = 0
+    while True:
+        start = text.find('{', index)
+        if start < 0:
+            break
+        try:
+            payload, end = decoder.raw_decode(text, start)
+        except ValueError:
+            index = start + 1
+            continue
+        if isinstance(payload, dict):
+            candidates.append(payload)
+        index = end
+    if not candidates:
+        if '{' not in text or text.rfind('}') <= text.find('{'):
+            raise ValueError('SpatialReward returned no JSON object')
+        raise ValueError('SpatialReward returned malformed JSON')
+    payload = candidates[-1]
     try:
-        payload = json.loads(text[start:end + 1])
         # Verify nested metadata as well before forwarding it through JSONL.
         json.dumps(payload, allow_nan=False)
     except ValueError as exc:
@@ -310,7 +505,7 @@ def _region_value(record):
     assessable = record.get('assessable')
     severity = record.get('severity')
     if assessable is False and record.get('score') is None and severity is None:
-        return UNASSESSABLE
+        return 0.
     if assessable is not True or severity not in SEVERITIES:
         raise ValueError('SpatialReward regional assessability or severity is invalid')
     value = sum(_two_scores(record.get('score'))) / 50.
@@ -323,27 +518,67 @@ def parse_region_response(text):
     return {key: payload[key] for key in ('assessable', 'score', 'severity', 'reasoning', 'edit_region') if key in payload}
 
 
+def _stream_status(streams):
+    unassessable = [name for name, rec in streams.items() if not rec['assessable']]
+    if not unassessable:
+        return 'scored', []
+    if len(unassessable) == len(streams):
+        return 'unassessable', unassessable
+    return 'partial_unassessable', unassessable
+
+
 def region_score(rows, region_ids):
+    from ..region_rewards import person_balance
+
     if not isinstance(rows, dict) or set(rows) != set(region_ids):
         raise ValueError('SpatialReward returned a different region set')
-    regions, faces, hands = {}, [], []
+    regions, faces, hands = {}, {}, {}
+    interaction = None
     for key, row in sorted(rows.items()):
         face = key.endswith(':face')
+        is_interaction = key.endswith(':interaction')
         if row is None:
             score = 0.
             regions[key] = {'status': 'missing_detection', 'score': score}
         else:
             pq = row['pq']
             score = _region_value(pq)
+            streams = {'pq': pq}
             if face:
                 sc = row['sc']
+                streams['sc'] = sc
+                # Each unassessable stream contributes 0 while preserving valid signal from the other stream.
                 score = .5 * (_region_value(sc) + score)
                 if 'severe' in (sc.get('severity'), pq.get('severity')):
                     score = min(score, .12)
-            regions[key] = {**row, 'status': 'scored', 'score': score}
-        (faces if face else hands).append(score)
-    face_score = sum(faces) / len(faces) if faces else None
-    hand_score = .5 * (sum(hands) / len(hands) + min(hands)) if hands else None
-    active = [(weight, value) for weight, value in ((.4, face_score), (.6, hand_score)) if value is not None]
+            elif not is_interaction and 'context_pq' in row:
+                ctx = row['context_pq']
+                streams['context_pq'] = ctx
+                score = .7 * score + .3 * _region_value(ctx)
+                if 'severe' in (pq.get('severity'), ctx.get('severity')):
+                    score = min(score, .12)
+            status, unassessable_streams = _stream_status(streams)
+            entry = {**row, 'status': status, 'score': score}
+            if unassessable_streams:
+                entry['unassessable_streams'] = unassessable_streams
+            regions[key] = entry
+        if is_interaction:
+            interaction = score
+            continue
+        slot = key.split(':')[0]
+        if face:
+            faces[slot] = score
+        else:
+            hands.setdefault(slot, []).append(score)
+    hands = {slot: .5 * (sum(scores) / len(scores) + min(scores)) for slot, scores in hands.items()}
+    face_score = person_balance(list(faces.values())) if faces else None
+    hand_score = person_balance(list(hands.values())) if hands else None
+    spec = visual_reward_spec(interaction_crop=interaction is not None)
+    by_field = {'face_consistency': face_score, 'hand_anatomy': hand_score, 'interaction_quality': interaction}
+    active = [(fraction, by_field[field]) for field, fraction in spec.values() if by_field[field] is not None]
     reward = sum(weight * value for weight, value in active) / sum(weight for weight, _ in active) if active else None
-    return {'reward': reward, 'face_consistency': face_score, 'hand_anatomy': hand_score, 'regions': regions}
+    result = {'reward': reward, 'face_consistency': face_score, 'hand_anatomy': hand_score, 'regions': regions,
+              'person_face_scores': faces, 'person_hand_anatomy': hands}
+    if interaction is not None:
+        result['interaction_quality'] = interaction
+    return result

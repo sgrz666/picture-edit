@@ -41,6 +41,29 @@ CUDA_VISIBLE_DEVICES=2 "$PY" "$SRC/scripts/run/run_qwen21_native_full_v7.py" \
   --pair-index 0 --seed 42 --steps 20 --output "$RUN/output/validation-review-v1"
 ```
 
+## 双人脸手控制强度与原图 DINO 对照
+
+本轮在 101 对 validation 中按 note 分组。每组取 `SHA256("42:" + pair_id)` 最小的一对，共 25 对；训练和 test 的 note 与此验证面板互斥。输入清单 SHA256 为 `1810894e0d15bbedb2e032963c4c19e61b04fe1e1283439938051636f60e133d`。100 个目标手槽位中 20 个覆盖少于 4 个目标 token，其中 3 个为 0。
+
+历史对照锁定 U2000，权重 `update_00002000_0ec6f6f8d456436e9f7e42dbd0eeabe4.pt`，SHA256 `b9dd980cf4b6271d0594155e5a6fc3d8eff06243b35a3385d9a2034219d654c0`。它是 S3 Joint 第 500 步，父权重为 S2-U1500 `c05f0222…`，上游初始化为 `17b23fae…`。使用 U2000 是为了复现历史留出面板使用的权重及后续 RL 门禁保留的 SFT 基线。
+
+每对生成 6 张，同一 seed 42、20 步、4Ref 和已固定的生产 Qwen 条件缓存。分别为基线、脸几何 0.5、手纹理 0.5、Source detail 0、PoseLink 0.5、从原图直接裁取 DINO。最后一组将 Canvas 裁框逆映射回 Source 原图，在 224² 上用原 DINO 编码；逐项核对 glintr 身份、左右手槽位、几何、有效位和其余输入。
+
+直裁支线已对 25 对完成读回。相较生产 Canvas 裁剪，50 个有效脸 ROI 的平均 patch cosine 为 0.9221，98 个有效手 ROI 为 0.8498，148 个 ROI 都产生了不同的实际 patch。这衡量输入特征的变化；生成质量按六臂配对评分和盲评判断。
+
+在 `sg` 上查看实况：
+
+```bash
+RUN=/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/control-original-roi-20261201T162809Z
+cat "$RUN/logs/events.log"
+find "$RUN/renders" -name request.json | wc -l
+tail -f "$RUN/logs/pipeline-002.log"
+```
+
+运行目录中 `panel.json` 记录输入和资产绑定，`raw-dino-002/receipt.json` 记录逐 ROI 特征差异。每张图有 `request.json` 和压缩诊断；`report/paired-summary.json` 汇总 Body17、Hands42 整图和相对腕点 PCK、生成脸自身 SCRFD 五点对齐的 glintr100，以及背景和漏检覆盖。匿名对照图供人工核查。比较结论以完整 25 对六臂产物和实际人工判断为准。
+
+复现时，在同一 SFT 根下分配新的运行目录，复制本节对应的 `scripts/v7_control_*.py`、`scripts/v7_roi_original_dino.py` 和 `scripts/run_v7_control_validation.sh` 至其中的 `scripts/`，建 `logs/` 后执行 `bash scripts/run_v7_control_validation.sh "$NEW_RUN" 2`。调度脚本使用固定的 Qwen SFT 源码快照，并通过 `PYTHONNOUSERSITE=1` 选用对应解释器内的包。
+
 ## 起步证据和已有实验关系
 
 双人 192 步贡献 V7 新模块，见上一轮 `native-v7-source-preservation-20261121`。原图缩到训练 Canvas 时，曾触发双人 Relation Raster 的深度有效掩码不一致。修复后两对真实照片通过 Native 资产和 4Ref 缓存装配、真实数据和 GPU 梯度门禁，相关本地回归 21 项通过。小规模 S0 完成并提交第 1 个 optimizer update，梯度范数 0.17551，权重 SHA256 `2e3956a4280fb59268de230af0a89093232b239f5ba08d4c7b99f4efee700c96`，凭据在 `smoke-v2/sft/complete.json`。正式训练从相同迁移初始化独立起跑，效果以生产 checkpoint 的验证出图为准。
