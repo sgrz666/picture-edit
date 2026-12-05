@@ -27,6 +27,7 @@
 ## 二、最新重点实验物理落点与产物说明
 
 - [Qwen 2.1 手部生成先验 LoRA](qwen21-hand-prior-lora/README.md) 使用官方 I2I 训练入口和 InterHand2.6M 真实帧对，独立验证 Attention LoRA 的训练、保存与加载。
+- [FoundHand-10M 手部先验 LoRA](hand-prior-lora-foundhand10m/README.md) 将同序列配对导出为 A RGB、B SDPose 手部条件和 B RGB 监督，用独立 LoRA 训练真实手势与手物交互。
 
 ### 1. Qwen 2.1 Pro 适配器实验区 (`/data/shangguanrz/pic-edit-experiments/one/qwen21_pro_adapter_v1/`)
 - 源码核心：[`src/pose_control/qwen21_pro/`](../src/pose_control/qwen21_pro/)。
