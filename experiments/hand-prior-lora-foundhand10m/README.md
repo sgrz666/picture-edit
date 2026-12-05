@@ -44,3 +44,21 @@ CUDA_VISIBLE_DEVICES=2 "$PY" "$RUN/source/l1/verify_smoke.py" \
 ## 与 InterHand LoRA 的关系
 
 复用 [InterHand 手部先验](../qwen21-hand-prior-lora/README.md) 的 L1 训练和导出权重格式。本轮从同一份官方基座训练独立 LoRA，用已筛的 FoundHand 真实帧对补充第一视角手物交互和手语样本。
+
+## 全量无人值守扩训
+
+扩训使用 `pairs_sdpose.jsonl` 的 5,441 对快照，SHA256 `ef5c6f8295077f3c0c9d28df90d1f902bb6d132687daf16fdc8f7b917490c91e`。5,384 个训练候选含 DexYCB 的 10 个 `all` 条目。57 个原始 val/test 候选来自 WLASL、HOI4D 和 FoundHand 版 InterHand。留出按原始序列和 RGB SHA 校验，同时比对本轮和上一轮训练清单。
+
+`scripts/prepare_expanded.py` 只检查 B 的 SDPose 手部骨段，允许腕点被遮住、A/B 可见侧别变化。多实例按参加骨段且落在手掩码内的关节数选目标人。256×256 等原始画布的 RGB、掩码和关节使用统一的 512×512 letterbox。缺少可用 B 骨段的少量帧会截取手部掩码附近的区域，通过项目标准 SDPose 入口再估计并反投影。
+
+`scripts/run_overnight.sh` 在已锁定输入的运行目录依次准备数据、计算缓存、训练、核验权重、出图和评分。从上一轮 `checkpoint-1000/pytorch_lora_weights.safetensors` 初始化 LoRA，SHA256 `65dd3222cbc1ed10270fd4cdcbcba510d33a9832a0a736d41ff33d55cb98eef3`。新优化器使用有效 batch 8，更新数取 `ceil(4 × 实际训练对数 / 8)`。每 100 步落盘一次。
+
+sg 上这轮的目录如下。
+
+```bash
+RUN=/data/shangguanrz/LoRA/experiments/hand-prior-lora-foundhand10M/output/foundhand-expanded-20261205T171857Z
+cat "$RUN/stage.txt"
+tail -f "$RUN/overnight.log"
+```
+
+出图覆盖通过对齐的全部官方留出，使用相同的 A RGB、B Pose、提示词、seed 42 和 20 步去噪。`evaluation/report/index.html` 对照 Qwen 基座、上一轮 LoRA 和扩训后 LoRA。复制 `evaluation/` 目录后可在本地打开画廊。`evaluation/scores.json` 分来源记录 SDPose 指标以及可评分样本数。

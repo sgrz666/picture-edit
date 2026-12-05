@@ -44,7 +44,7 @@ def dashed_bone(draw, a, b, color, width):
         draw.line(endpoints, fill=color, width=max(1, width - 1))
 
 
-def render_pose(condition, view_valid, output_canvas, hand_type, *, pose_mode="visible"):
+def render_pose(condition, view_valid, output_canvas, hand_type, *, pose_mode="visible", require_wrist=True):
     import torch
 
     if (view_valid.shape != (2, 21) or view_valid.dtype != torch.bool
@@ -76,7 +76,7 @@ def render_pose(condition, view_valid, output_canvas, hand_type, *, pose_mode="v
         trusted = (valid[side] | hidden[side]).tolist()
         bones = [(parent, child) for child, parent in enumerate(JOINT_PARENTS)
                  if child and trusted[parent] and trusted[child]]
-        if not trusted[0] or not bones or not any(eligible):
+        if (require_wrist and not trusted[0]) or not bones or not any(eligible):
             raise UnrenderablePose(f"InterHand target {hand_type} lacks a trusted wrist and bone in slot {side}")
         trusted_points = points[side, valid[side] | hidden[side]]
         span = float((trusted_points.amax(0) - trusted_points.amin(0)).max())
