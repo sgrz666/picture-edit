@@ -1,0 +1,170 @@
+[
+  {
+    "sample_id": "pair1_010634_source",
+    "pair": "pair1_010634",
+    "role": "source",
+    "timing_ms": {
+      "hand_ms": 1308.4211349487305,
+      "face_ms": 32.097578048706055,
+      "opt_ms": 1101.8462181091309,
+      "rast_ms": 83.2674503326416,
+      "total_ms": 2525.7556438446045
+    },
+    "peak_vram_gb": 3.53,
+    "detections": {
+      "left_hand_detected": true,
+      "right_hand_detected": true
+    },
+    "metrics": {
+      "left_hand_pose_l2": 1.5755,
+      "right_hand_pose_l2": 1.8238,
+      "jaw_pose_l2": 3.225,
+      "expression_l2": 10.9305,
+      "mean_mesh_shift_mm": 308.1,
+      "max_mesh_shift_mm": 789.46,
+      "left_hand_shift_mm": 723.32,
+      "right_hand_shift_mm": 538.31,
+      "face_shift_mm": 310.27
+    }
+  },
+  {
+    "sample_id": "pair1_010634_target",
+    "pair": "pair1_010634",
+    "role": "target",
+    "timing_ms": {
+      "hand_ms": 63.75694274902344,
+      "face_ms": 8.040666580200195,
+      "opt_ms": 802.356481552124,
+      "rast_ms": 39.95108604431152,
+      "total_ms": 914.2405986785889
+    },
+    "peak_vram_gb": 3.57,
+    "detections": {
+      "left_hand_detected": true,
+      "right_hand_detected": true
+    },
+    "metrics": {
+      "left_hand_pose_l2": 3.1771,
+      "right_hand_pose_l2": 2.9937,
+      "jaw_pose_l2": 3.0036,
+      "expression_l2": 9.3454,
+      "mean_mesh_shift_mm": 274.38,
+      "max_mesh_shift_mm": 607.92,
+      "left_hand_shift_mm": 565.78,
+      "right_hand_shift_mm": 504.64,
+      "face_shift_mm": 266.71
+    }
+  },
+  {
+    "sample_id": "pair2_004536_source",
+    "pair": "pair2_004536",
+    "role": "source",
+    "timing_ms": {
+      "hand_ms": 51.85961723327637,
+      "face_ms": 7.784128189086914,
+      "opt_ms": 790.395975112915,
+      "rast_ms": 21.33774757385254,
+      "total_ms": 871.4771270751953
+    },
+    "peak_vram_gb": 3.57,
+    "detections": {
+      "left_hand_detected": false,
+      "right_hand_detected": true
+    },
+    "metrics": {
+      "left_hand_pose_l2": 0.0,
+      "right_hand_pose_l2": 2.9011,
+      "jaw_pose_l2": 3.3815,
+      "expression_l2": 4.6907,
+      "mean_mesh_shift_mm": 253.77,
+      "max_mesh_shift_mm": 502.63,
+      "left_hand_shift_mm": 462.7,
+      "right_hand_shift_mm": 382.9,
+      "face_shift_mm": 268.9
+    }
+  },
+  {
+    "sample_id": "pair2_004536_target",
+    "pair": "pair2_004536",
+    "role": "target",
+    "timing_ms": {
+      "hand_ms": 55.41372299194336,
+      "face_ms": 8.033514022827148,
+      "opt_ms": 795.3701019287109,
+      "rast_ms": 17.92621612548828,
+      "total_ms": 876.8696784973145
+    },
+    "peak_vram_gb": 3.57,
+    "detections": {
+      "left_hand_detected": true,
+      "right_hand_detected": true
+    },
+    "metrics": {
+      "left_hand_pose_l2": 2.8266,
+      "right_hand_pose_l2": 3.3247,
+      "jaw_pose_l2": 2.229,
+      "expression_l2": 7.834,
+      "mean_mesh_shift_mm": 306.66,
+      "max_mesh_shift_mm": 661.45,
+      "left_hand_shift_mm": 602.63,
+      "right_hand_shift_mm": 583.04,
+      "face_shift_mm": 318.59
+    }
+  },
+  {
+    "sample_id": "pair3_009786_source",
+    "pair": "pair3_009786",
+    "role": "source",
+    "timing_ms": {
+      "hand_ms": 60.81581115722656,
+      "face_ms": 7.781267166137695,
+      "opt_ms": 787.747859954834,
+      "rast_ms": 31.402111053466797,
+      "total_ms": 887.8440856933594
+    },
+    "peak_vram_gb": 3.57,
+    "detections": {
+      "left_hand_detected": true,
+      "right_hand_detected": true
+    },
+    "metrics": {
+      "left_hand_pose_l2": 2.3758,
+      "right_hand_pose_l2": 2.1798,
+      "jaw_pose_l2": 6.5132,
+      "expression_l2": 3.7906,
+      "mean_mesh_shift_mm": 241.29,
+      "max_mesh_shift_mm": 455.33,
+      "left_hand_shift_mm": 416.53,
+      "right_hand_shift_mm": 388.35,
+      "face_shift_mm": 255.0
+    }
+  },
+  {
+    "sample_id": "pair3_009786_target",
+    "pair": "pair3_009786",
+    "role": "target",
+    "timing_ms": {
+      "hand_ms": 61.86842918395996,
+      "face_ms": 8.075714111328125,
+      "opt_ms": 803.3642768859863,
+      "rast_ms": 41.40663146972656,
+      "total_ms": 914.8385524749756
+    },
+    "peak_vram_gb": 3.57,
+    "detections": {
+      "left_hand_detected": true,
+      "right_hand_detected": true
+    },
+    "metrics": {
+      "left_hand_pose_l2": 2.4991,
+      "right_hand_pose_l2": 2.0113,
+      "jaw_pose_l2": 8.3043,
+      "expression_l2": 3.3786,
+      "mean_mesh_shift_mm": 306.83,
+      "max_mesh_shift_mm": 749.28,
+      "left_hand_shift_mm": 696.64,
+      "right_hand_shift_mm": 563.31,
+      "face_shift_mm": 294.12
+    }
+  }
+]

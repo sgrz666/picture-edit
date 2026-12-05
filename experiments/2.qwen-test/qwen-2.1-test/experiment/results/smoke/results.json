@@ -1,0 +1,20 @@
+[
+  {
+    "id": "medium_01",
+    "base_pair": "medium_01",
+    "prompt": "Image 1 shows the person whose appearance must be kept. Image 2 shows the pose to adopt. Produce a full-length photograph of the man from image 1, keeping his face, hair, skin tone, clothing and his own heavy build. Apply the standing pose of the man in image 2: standing upright and facing the camera, both hands slipped into the front trouser pockets, shoulders relaxed and slightly forward, legs straight with the feet planted comfortably apart. Keep the stone-wall outdoor setting and the full-length framing of image 2. Do not change his body proportions to the other man's.",
+    "seconds": 104.29,
+    "peak_cuda_gib": 19.598,
+    "output_size": [
+      768,
+      1024
+    ],
+    "strategy": "model_cpu_offload",
+    "steps": 4,
+    "seed": 42,
+    "width": 768,
+    "height": 1024,
+    "output_resolution": 1024,
+    "cfg": 1.0
+  }
+]

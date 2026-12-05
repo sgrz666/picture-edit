@@ -1,0 +1,93 @@
+{
+  "train": {
+    "annotated_frames": 1056883,
+    "groups": 199568,
+    "captures": 27,
+    "largest_group_frames": [
+      304,
+      304,
+      304,
+      304,
+      304,
+      304,
+      304,
+      304,
+      304,
+      304
+    ],
+    "raw_in_window_pairs": 4880790,
+    "hand_type": {
+      "right": 343043,
+      "left": 344505,
+      "interacting": 673514
+    },
+    "block_convention": {
+      "right:(0,)": 343043,
+      "left:(1,)": 344505,
+      "interacting:(0, 1)": 392896,
+      "interacting:(0,)": 139269,
+      "interacting:(1,)": 141140,
+      "interacting:()": 209
+    }
+  },
+  "val": {
+    "annotated_frames": 349462,
+    "groups": 1529,
+    "captures": 1,
+    "largest_group_frames": [
+      644,
+      643,
+      643,
+      642,
+      642,
+      639,
+      636,
+      636,
+      635,
+      635
+    ],
+    "raw_in_window_pairs": 8990358,
+    "hand_type": {
+      "right": 116452,
+      "left": 117731,
+      "interacting": 145942
+    },
+    "block_convention": {
+      "right:(0,)": 116452,
+      "left:(1,)": 117731,
+      "interacting:(0, 1)": 133030,
+      "interacting:(0,)": 6300,
+      "interacting:(1,)": 6612
+    }
+  },
+  "test": {
+    "annotated_frames": 755421,
+    "groups": 47481,
+    "captures": 8,
+    "largest_group_frames": [
+      609,
+      609,
+      607,
+      606,
+      606,
+      605,
+      605,
+      604,
+      604,
+      604
+    ],
+    "raw_in_window_pairs": 18358687,
+    "hand_type": {
+      "right": 243155,
+      "left": 245813,
+      "interacting": 360192
+    },
+    "block_convention": {
+      "right:(0,)": 243155,
+      "left:(1,)": 245813,
+      "interacting:(0, 1)": 288631,
+      "interacting:(1,)": 35026,
+      "interacting:(0,)": 36535
+    }
+  }
+}
