@@ -1,0 +1,2579 @@
+{
+  "configuration": {
+    "key": "probe_cfg_1",
+    "method": "dual_v8",
+    "prompt_kind": "short",
+    "prompt": "Make the two existing people hug. Preserve their appearance and background.",
+    "seed": 42,
+    "generation_sha256": "5390d1ee56b12af351e5a90749f1e9887964f68208210ae03056e9ab820af29e",
+    "source_rgb_sha256": "d16fc287147433db12130a5a3dbe0b60af49edb66346bbf81331aae769813c98",
+    "source_masks_sha256": [
+      "2e678f78f9c7e5c55dcc9e4d87f13d5b17421a806d7facd1ad661262c6f5c694",
+      "6884cf9006441c06c171fbbe2ce2ba9368143de5e304fbc1f03931618db76cf0"
+    ],
+    "source_features_sha256": "142888cb7e22b15ffdba1b28844b9739c16cd7219d4d46ecd7da5f3da4fad440",
+    "geometry_sha256": "07a6149c4fa8a2cdb93cd1912f7a9969f896807e410f80a5922e26514328a1da",
+    "code_sha256": "0fa5f89c34cdc4d86f0cbffe2bdbe3bbf66aec7d78a9da7e3a93abbf875528ef",
+    "model_id": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+    "resolution": 512,
+    "precision_policy": {
+      "name": "qwen21_bf16_full_precision_reduction_v1",
+      "allow_bf16_reduced_precision_reduction": false
+    },
+    "backbone_sha256": "4b40da9b51ddcb44bc4cae009242f7f29936883bbd9fd05b16da789519848d5e",
+    "runtime_versions": {
+      "torch": "2.8.0",
+      "torchvision": "0.23.0",
+      "diffusers": "0.41.0.dev0",
+      "transformers": "5.17.0",
+      "numpy": "2.1.2",
+      "scipy": "1.16.2",
+      "pillow": "11.3.0"
+    },
+    "native_code_sha256": {
+      "pipeline": "6985b2f1f25e8dd09ef85c867ebcad184b981f10c0b4f80757ca9cc135b8fa5e",
+      "transformer": "0eb0555e21ca93195e1fe9389113cafbf0e8822f6454c3001cebb3d21521ebd7",
+      "vae": "afb341db5e9d081e568ae4703119d1141d124aaf2fa9c061b3d4eb80ce73c15b",
+      "text_encoder": "e96511fa034bd734fa06639611bc6cbdf1da12d02104785a9bc265baa764af8a"
+    },
+    "steps": 4,
+    "cfg": 1.0,
+    "use_kv_cache": true,
+    "checkpoint_sha256": "6a74ca71f755d466cf979fa57311014e7c5e7febfc2bbda88839d6b46a1c8eb9",
+    "checkpoint_step": 300,
+    "strengths": {
+      "geometry": 1.0,
+      "appearance": 1.0,
+      "contact": 1.0,
+      "max_ratio": null
+    },
+    "target_geometry_known": true
+  },
+  "configuration_sha256": "2401e672788406693d54f5d4cc2a11b722fab144a5cdd5b8e9ec950e2b1939d8",
+  "precision_policy": {
+    "name": "qwen21_bf16_full_precision_reduction_v1",
+    "allow_bf16_reduced_precision_reduction": false
+  },
+  "output": "/home/shangguanrz/project/pic-edit/experiments/qwen21_dual_v8/eval_pair14_v8_300_v1/probe_cfg_1.png",
+  "output_sha256": "0602c6c8ecac710cf73d5d0ee742d206816a8960f8f9d285cbe4ccb93f7c9206",
+  "checkpoint_step": 300,
+  "target_geometry_known": true,
+  "elapsed_seconds": 2.580505609512329,
+  "diagnostics": {
+    "3": {
+      "geometry": {
+        "rms": 0.29068541526794434,
+        "hidden_rms": 9.99019718170166,
+        "ratio": 0.029097064850769145,
+        "max": 2.610691547393799,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.29068541526794434,
+        "cumulative_ratio": 0.029097064850769145
+      },
+      "appearance": {
+        "rms": 0.24420179426670074,
+        "hidden_rms": 10.05330753326416,
+        "ratio": 0.02429069174087148,
+        "max": 1.6953125,
+        "count": 98,
+        "nonzero_tokens": 98,
+        "cumulative": 0.24420179426670074,
+        "cumulative_ratio": 0.02429069174087148
+      },
+      "contact": {
+        "rms": 0.05689442157745361,
+        "hidden_rms": 10.051243782043457,
+        "ratio": 0.00566043594317108,
+        "max": 0.7295639514923096,
+        "count": 88,
+        "nonzero_tokens": 88,
+        "cumulative": 0.05689442157745361,
+        "cumulative_ratio": 0.00566043594317108
+      },
+      "total": {
+        "rms": 0.4531095623970032,
+        "hidden_rms": 9.99019718170166,
+        "ratio": 0.04535541733119462,
+        "max": 3.6094090938568115,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.4531095623970032,
+        "cumulative_ratio": 0.04535541733119462
+      }
+    },
+    "8": {
+      "geometry": {
+        "rms": 0.29283466935157776,
+        "hidden_rms": 6.0512542724609375,
+        "ratio": 0.048392392083779864,
+        "max": 2.14357328414917,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.3968244791030884,
+        "cumulative_ratio": 0.03972138606332253
+      },
+      "appearance": {
+        "rms": 0.17754486203193665,
+        "hidden_rms": 6.104283809661865,
+        "ratio": 0.029085289538949434,
+        "max": 1.453125,
+        "count": 98,
+        "nonzero_tokens": 98,
+        "cumulative": 0.296115517616272,
+        "cumulative_ratio": 0.029454536891116833
+      },
+      "contact": {
+        "rms": 0.16997414827346802,
+        "hidden_rms": 6.091122150421143,
+        "ratio": 0.027905227325266485,
+        "max": 1.9905709028244019,
+        "count": 88,
+        "nonzero_tokens": 88,
+        "cumulative": 0.18067766726016998,
+        "cumulative_ratio": 0.01797565268319833
+      },
+      "total": {
+        "rms": 0.4315805435180664,
+        "hidden_rms": 6.0512542724609375,
+        "ratio": 0.07132084095063985,
+        "max": 2.793989658355713,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.5976487994194031,
+        "cumulative_ratio": 0.05982352385537237
+      }
+    },
+    "13": {
+      "geometry": {
+        "rms": 0.4203508496284485,
+        "hidden_rms": 5.4785284996032715,
+        "ratio": 0.07672696229633345,
+        "max": 3.1991374492645264,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.5125911235809326,
+        "cumulative_ratio": 0.051309410040455423
+      },
+      "appearance": {
+        "rms": 0.2680721879005432,
+        "hidden_rms": 5.600492000579834,
+        "ratio": 0.04786582819380672,
+        "max": 1.8515625,
+        "count": 98,
+        "nonzero_tokens": 98,
+        "cumulative": 0.35562950372695923,
+        "cumulative_ratio": 0.03537437828796744
+      },
+      "contact": {
+        "rms": 0.17557479441165924,
+        "hidden_rms": 5.609053611755371,
+        "ratio": 0.03130203534580098,
+        "max": 2.1541848182678223,
+        "count": 88,
+        "nonzero_tokens": 88,
+        "cumulative": 0.23793496191501617,
+        "cumulative_ratio": 0.02367219093223934
+      },
+      "total": {
+        "rms": 0.5805973410606384,
+        "hidden_rms": 5.4785284996032715,
+        "ratio": 0.10597687702139041,
+        "max": 3.984375,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.7224029302597046,
+        "cumulative_ratio": 0.07231117836021086
+      }
+    },
+    "18": {
+      "geometry": {
+        "rms": 0.5310654044151306,
+        "hidden_rms": 4.666282653808594,
+        "ratio": 0.11380909469375543,
+        "max": 4.125,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.587483823299408,
+        "cumulative_ratio": 0.058806028811469374
+      },
+      "appearance": {
+        "rms": 0.36629894375801086,
+        "hidden_rms": 4.706267356872559,
+        "ratio": 0.07783215784014157,
+        "max": 2.375,
+        "count": 98,
+        "nonzero_tokens": 98,
+        "cumulative": 0.4200435280799866,
+        "cumulative_ratio": 0.04178162527010697
+      },
+      "contact": {
+        "rms": 0.2563602030277252,
+        "hidden_rms": 4.700236797332764,
+        "ratio": 0.0545419760921836,
+        "max": 3.235746383666992,
+        "count": 88,
+        "nonzero_tokens": 88,
+        "cumulative": 0.2939436137676239,
+        "cumulative_ratio": 0.029244501490726358
+      },
+      "total": {
+        "rms": 0.7268862128257751,
+        "hidden_rms": 4.666282653808594,
+        "ratio": 0.15577414973619197,
+        "max": 4.55322265625,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.7912139296531677,
+        "cumulative_ratio": 0.07919903033569532
+      }
+    },
+    "23": {
+      "geometry": {
+        "rms": 0.5430196523666382,
+        "hidden_rms": 6.71734094619751,
+        "ratio": 0.08083848307179134,
+        "max": 4.691737174987793,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.6529991626739502,
+        "cumulative_ratio": 0.06536399140049035
+      },
+      "appearance": {
+        "rms": 0.38204434514045715,
+        "hidden_rms": 6.752366542816162,
+        "ratio": 0.05657932559169405,
+        "max": 2.75,
+        "count": 98,
+        "nonzero_tokens": 98,
+        "cumulative": 0.48688778281211853,
+        "cumulative_ratio": 0.04843060666363931
+      },
+      "contact": {
+        "rms": 0.30643850564956665,
+        "hidden_rms": 6.761585235595703,
+        "ratio": 0.045320512124339005,
+        "max": 3.6327617168426514,
+        "count": 88,
+        "nonzero_tokens": 88,
+        "cumulative": 0.35149073600769043,
+        "cumulative_ratio": 0.03496987473685879
+      },
+      "total": {
+        "rms": 0.7481715083122253,
+        "hidden_rms": 6.71734094619751,
+        "ratio": 0.11137911776470767,
+        "max": 4.671454906463623,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.8565974831581116,
+        "cumulative_ratio": 0.0857438014063507
+      }
+    },
+    "28": {
+      "geometry": {
+        "rms": 0.5522333979606628,
+        "hidden_rms": 6.61206579208374,
+        "ratio": 0.08351904160146459,
+        "max": 5.8134765625,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 0.7981551885604858,
+        "cumulative_ratio": 0.07989383733310193
+      },
+      "appearance": {
+        "rms": 0.4337630867958069,
+        "hidden_rms": 6.61161994934082,
+        "ratio": 0.06560617369409642,
+        "max": 3.734375,
+        "count": 98,
+        "nonzero_tokens": 98,
+        "cumulative": 0.632736086845398,
+        "cumulative_ratio": 0.06293810119225089
+      },
+      "contact": {
+        "rms": 0.2638492286205292,
+        "hidden_rms": 6.594118118286133,
+        "ratio": 0.04001281504024769,
+        "max": 3.2158873081207275,
+        "count": 88,
+        "nonzero_tokens": 88,
+        "cumulative": 0.42045411467552185,
+        "cumulative_ratio": 0.041831053329605135
+      },
+      "total": {
+        "rms": 0.7817380428314209,
+        "hidden_rms": 6.61206579208374,
+        "ratio": 0.11822901758892848,
+        "max": 5.965827941894531,
+        "count": 124,
+        "nonzero_tokens": 124,
+        "cumulative": 1.063881516456604,
+        "cumulative_ratio": 0.10649254435190136
+      }
+    }
+  },
+  "native_inference_diagnostics": {
+    "observer_version": "native_cfg_velocity_v1",
+    "cfg": 1.0,
+    "steps": [
+      {
+        "step": 0,
+        "timestep": 1000.0,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.6959145069122314,
+          "max_abs": 7.875,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.3262407183647156,
+                "hidden_rms": 7.937384605407715,
+                "ratio": 0.041101790398621836,
+                "max": 2.734110116958618,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.3262407183647156,
+                "cumulative_ratio": 0.041101790398621836
+              },
+              "appearance": {
+                "rms": 0.24695420265197754,
+                "hidden_rms": 7.932937145233154,
+                "ratio": 0.031130235640448832,
+                "max": 1.6953125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24695420265197754,
+                "cumulative_ratio": 0.031130235640448832
+              },
+              "contact": {
+                "rms": 0.05656256154179573,
+                "hidden_rms": 7.950366020202637,
+                "ratio": 0.007114460063607748,
+                "max": 0.7250041961669922,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.05656256154179573,
+                "cumulative_ratio": 0.007114460063607748
+              },
+              "total": {
+                "rms": 0.49051958322525024,
+                "hidden_rms": 7.937384605407715,
+                "ratio": 0.061798641191087154,
+                "max": 3.7952466011047363,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.49051958322525024,
+                "cumulative_ratio": 0.061798641191087154
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.3537028133869171,
+                "hidden_rms": 5.148103713989258,
+                "ratio": 0.06870545603535119,
+                "max": 2.493544340133667,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4629274606704712,
+                "cumulative_ratio": 0.0583224177338062
+              },
+              "appearance": {
+                "rms": 0.25816887617111206,
+                "hidden_rms": 5.202744960784912,
+                "ratio": 0.04962166666193136,
+                "max": 1.7421875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.35050898790359497,
+                "cumulative_ratio": 0.044184011733184266
+              },
+              "contact": {
+                "rms": 0.19369545578956604,
+                "hidden_rms": 5.207241535186768,
+                "ratio": 0.037197325009933266,
+                "max": 2.3254852294921875,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.20322562754154205,
+                "cumulative_ratio": 0.025561795145673343
+              },
+              "total": {
+                "rms": 0.5646167397499084,
+                "hidden_rms": 5.148103713989258,
+                "ratio": 0.1096747018160572,
+                "max": 3.349587917327881,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7154343128204346,
+                "cumulative_ratio": 0.09013476710363909
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4119054973125458,
+                "hidden_rms": 4.539599895477295,
+                "ratio": 0.09073607956571642,
+                "max": 2.8974475860595703,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5469475984573364,
+                "cumulative_ratio": 0.06890778583221263
+              },
+              "appearance": {
+                "rms": 0.27745649218559265,
+                "hidden_rms": 4.565212249755859,
+                "ratio": 0.0607762524514453,
+                "max": 1.859375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.40082305669784546,
+                "cumulative_ratio": 0.05052643798377971
+              },
+              "contact": {
+                "rms": 0.19577066600322723,
+                "hidden_rms": 4.567505836486816,
+                "ratio": 0.04286161266381828,
+                "max": 2.576033115386963,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.266751229763031,
+                "cumulative_ratio": 0.03355206906011506
+              },
+              "total": {
+                "rms": 0.5955864191055298,
+                "hidden_rms": 4.539599895477295,
+                "ratio": 0.13119799824184938,
+                "max": 3.8828125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8082273006439209,
+                "cumulative_ratio": 0.10182539221965863
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5222691297531128,
+                "hidden_rms": 3.913667917251587,
+                "ratio": 0.1334474822074024,
+                "max": 3.65625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5925589203834534,
+                "cumulative_ratio": 0.07465417764684665
+              },
+              "appearance": {
+                "rms": 0.3361824154853821,
+                "hidden_rms": 3.9102892875671387,
+                "ratio": 0.08597379650510319,
+                "max": 2.1875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4278516173362732,
+                "cumulative_ratio": 0.05393356955984029
+              },
+              "contact": {
+                "rms": 0.26022636890411377,
+                "hidden_rms": 3.8948974609375,
+                "ratio": 0.06681212317242298,
+                "max": 3.319516181945801,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.313456267118454,
+                "cumulative_ratio": 0.039426646059053355
+              },
+              "total": {
+                "rms": 0.7191063165664673,
+                "hidden_rms": 3.913667917251587,
+                "ratio": 0.1837422928492786,
+                "max": 4.628509521484375,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8260780572891235,
+                "cumulative_ratio": 0.10407433913764481
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.6193896532058716,
+                "hidden_rms": 6.3997321128845215,
+                "ratio": 0.09678368442311204,
+                "max": 4.5,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.680662989616394,
+                "cumulative_ratio": 0.08575406427359719
+              },
+              "appearance": {
+                "rms": 0.3428870737552643,
+                "hidden_rms": 6.3861188888549805,
+                "ratio": 0.053692560336399145,
+                "max": 2.59375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4645269513130188,
+                "cumulative_ratio": 0.05855674169713418
+              },
+              "contact": {
+                "rms": 0.3388955593109131,
+                "hidden_rms": 6.379209995269775,
+                "ratio": 0.053125004438199445,
+                "max": 3.7025372982025146,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.37987083196640015,
+                "cumulative_ratio": 0.04778029476895934
+              },
+              "total": {
+                "rms": 0.8227619528770447,
+                "hidden_rms": 6.3997321128845215,
+                "ratio": 0.12856193640052302,
+                "max": 5.139181137084961,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8932183980941772,
+                "cumulative_ratio": 0.11253308772333274
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.6585978269577026,
+                "hidden_rms": 4.642277240753174,
+                "ratio": 0.1418695594429535,
+                "max": 6.15625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8738911747932434,
+                "cumulative_ratio": 0.11009812655391099
+              },
+              "appearance": {
+                "rms": 0.3438970148563385,
+                "hidden_rms": 4.612557888031006,
+                "ratio": 0.07455668269198464,
+                "max": 2.921875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.5554637312889099,
+                "cumulative_ratio": 0.07001993348991604
+              },
+              "contact": {
+                "rms": 0.2561977207660675,
+                "hidden_rms": 4.610197067260742,
+                "ratio": 0.05557196732119164,
+                "max": 2.8585665225982666,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.43906962871551514,
+                "cumulative_ratio": 0.05522634147909636
+              },
+              "total": {
+                "rms": 0.8403228521347046,
+                "hidden_rms": 4.642277240753174,
+                "ratio": 0.18101522346786178,
+                "max": 6.4676513671875,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.1063932180404663,
+                "cumulative_ratio": 0.1393901483980862
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.6959145069122314,
+          "max_abs": 7.875,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      },
+      {
+        "step": 1,
+        "timestep": 749.2682495117188,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.5134425163269043,
+          "max_abs": 6.6875,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.3179452121257782,
+                "hidden_rms": 8.36416244506836,
+                "ratio": 0.038012797361825945,
+                "max": 2.70729398727417,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.3179452121257782,
+                "cumulative_ratio": 0.038012797361825945
+              },
+              "appearance": {
+                "rms": 0.24534301459789276,
+                "hidden_rms": 8.389089584350586,
+                "ratio": 0.029245487502668647,
+                "max": 1.6875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24534301459789276,
+                "cumulative_ratio": 0.029245487502668647
+              },
+              "contact": {
+                "rms": 0.056634362787008286,
+                "hidden_rms": 8.395273208618164,
+                "ratio": 0.006745982099649873,
+                "max": 0.7295639514923096,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.056634362787008286,
+                "cumulative_ratio": 0.006745982099649873
+              },
+              "total": {
+                "rms": 0.4791562855243683,
+                "hidden_rms": 8.36416244506836,
+                "ratio": 0.057286822042401424,
+                "max": 3.7514967918395996,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4791562855243683,
+                "cumulative_ratio": 0.057286822042401424
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.33372342586517334,
+                "hidden_rms": 5.499266147613525,
+                "ratio": 0.06068508359247111,
+                "max": 2.4206337928771973,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.44322195649147034,
+                "cumulative_ratio": 0.0529905964168356
+              },
+              "appearance": {
+                "rms": 0.2130640298128128,
+                "hidden_rms": 5.519211292266846,
+                "ratio": 0.038604071946175364,
+                "max": 1.53125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.31868797540664673,
+                "cumulative_ratio": 0.03798838624886575
+              },
+              "contact": {
+                "rms": 0.18367606401443481,
+                "hidden_rms": 5.518617153167725,
+                "ratio": 0.03328298718982589,
+                "max": 2.1978116035461426,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.1936463564634323,
+                "cumulative_ratio": 0.02306611728426476
+              },
+              "total": {
+                "rms": 0.5011414289474487,
+                "hidden_rms": 5.499266147613525,
+                "ratio": 0.09112878254945439,
+                "max": 3.174626350402832,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6623966693878174,
+                "cumulative_ratio": 0.07919462035058594
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4141504168510437,
+                "hidden_rms": 4.860827445983887,
+                "ratio": 0.085201629034008,
+                "max": 3.063864231109619,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5357787609100342,
+                "cumulative_ratio": 0.06405647480291797
+              },
+              "appearance": {
+                "rms": 0.26217931509017944,
+                "hidden_rms": 4.944870948791504,
+                "ratio": 0.05302045651044836,
+                "max": 1.875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.3688347339630127,
+                "cumulative_ratio": 0.043966002538708714
+              },
+              "contact": {
+                "rms": 0.18181097507476807,
+                "hidden_rms": 4.949673652648926,
+                "ratio": 0.03673191160339793,
+                "max": 2.2798874378204346,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.2510266602039337,
+                "cumulative_ratio": 0.02990095187685404
+              },
+              "total": {
+                "rms": 0.5757205486297607,
+                "hidden_rms": 4.860827445983887,
+                "ratio": 0.11844085292627135,
+                "max": 3.837890625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7612175941467285,
+                "cumulative_ratio": 0.0910094225388406
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5329182147979736,
+                "hidden_rms": 4.2766852378845215,
+                "ratio": 0.1246101092680797,
+                "max": 3.859375,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5932180881500244,
+                "cumulative_ratio": 0.07092378848999939
+              },
+              "appearance": {
+                "rms": 0.3296928107738495,
+                "hidden_rms": 4.290746688842773,
+                "ratio": 0.07683809711515936,
+                "max": 2.15625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.40615934133529663,
+                "cumulative_ratio": 0.04841518704162678
+              },
+              "contact": {
+                "rms": 0.2572740912437439,
+                "hidden_rms": 4.278412342071533,
+                "ratio": 0.06013307523303755,
+                "max": 3.301276922225952,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.3021507263183594,
+                "cumulative_ratio": 0.03599057693657744
+              },
+              "total": {
+                "rms": 0.7128359079360962,
+                "hidden_rms": 4.2766852378845215,
+                "ratio": 0.16667953526752957,
+                "max": 4.647000789642334,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7983459830284119,
+                "cumulative_ratio": 0.09544840721011212
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.5871530175209045,
+                "hidden_rms": 6.696619987487793,
+                "ratio": 0.08767901099628805,
+                "max": 4.52717924118042,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6664960980415344,
+                "cumulative_ratio": 0.07968473859979978
+              },
+              "appearance": {
+                "rms": 0.33140823245048523,
+                "hidden_rms": 6.692972183227539,
+                "ratio": 0.04951585385054908,
+                "max": 2.65625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4458872377872467,
+                "cumulative_ratio": 0.053150849481811036
+              },
+              "contact": {
+                "rms": 0.32068106532096863,
+                "hidden_rms": 6.701393127441406,
+                "ratio": 0.04785289554313981,
+                "max": 3.6476500034332275,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.36350417137145996,
+                "cumulative_ratio": 0.04329867085186756
+              },
+              "total": {
+                "rms": 0.7713924050331116,
+                "hidden_rms": 6.696619987487793,
+                "ratio": 0.11519130643136523,
+                "max": 5.021481513977051,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.857725203037262,
+                "cumulative_ratio": 0.10254765000923555
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.5585291385650635,
+                "hidden_rms": 5.363980293273926,
+                "ratio": 0.10412587444913282,
+                "max": 5.0487060546875,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8017581701278687,
+                "cumulative_ratio": 0.09585636044175562
+              },
+              "appearance": {
+                "rms": 0.3353685140609741,
+                "hidden_rms": 5.317534446716309,
+                "ratio": 0.06306842342470792,
+                "max": 3.0,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.5371305346488953,
+                "cumulative_ratio": 0.0640272736687524
+              },
+              "contact": {
+                "rms": 0.24295619130134583,
+                "hidden_rms": 5.31552791595459,
+                "ratio": 0.04570687900483249,
+                "max": 3.037226915359497,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.4188995063304901,
+                "cumulative_ratio": 0.049897066589860234
+              },
+              "total": {
+                "rms": 0.7316999435424805,
+                "hidden_rms": 5.363980293273926,
+                "ratio": 0.1364098866023023,
+                "max": 5.240715026855469,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.0208431482315063,
+                "cumulative_ratio": 0.12204965589034099
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.5134425163269043,
+          "max_abs": 6.6875,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      },
+      {
+        "step": 2,
+        "timestep": 432.5879211425781,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.5035828351974487,
+          "max_abs": 6.65625,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.31796589493751526,
+                "hidden_rms": 8.56230354309082,
+                "ratio": 0.037135555091841084,
+                "max": 2.7484335899353027,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.31796589493751526,
+                "cumulative_ratio": 0.037135555091841084
+              },
+              "appearance": {
+                "rms": 0.24545828998088837,
+                "hidden_rms": 8.591287612915039,
+                "ratio": 0.028570605599549232,
+                "max": 1.6953125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24545828998088837,
+                "cumulative_ratio": 0.028570605599549232
+              },
+              "contact": {
+                "rms": 0.05670151486992836,
+                "hidden_rms": 8.59821891784668,
+                "ratio": 0.0065945651549110095,
+                "max": 0.7295639514923096,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.05670151486992836,
+                "cumulative_ratio": 0.0065945651549110095
+              },
+              "total": {
+                "rms": 0.47891414165496826,
+                "hidden_rms": 8.56230354309082,
+                "ratio": 0.055932861903899504,
+                "max": 3.7298903465270996,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.47891414165496826,
+                "cumulative_ratio": 0.055932861903899504
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.3316229283809662,
+                "hidden_rms": 5.6218061447143555,
+                "ratio": 0.05898868083396283,
+                "max": 2.376887321472168,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4416384994983673,
+                "cumulative_ratio": 0.05157940235075392
+              },
+              "appearance": {
+                "rms": 0.19174452126026154,
+                "hidden_rms": 5.647850513458252,
+                "ratio": 0.03394999934990381,
+                "max": 1.40625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.3053407073020935,
+                "cumulative_ratio": 0.03554073860163679
+              },
+              "contact": {
+                "rms": 0.1788577139377594,
+                "hidden_rms": 5.642289638519287,
+                "ratio": 0.03169949176602307,
+                "max": 2.1248550415039062,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.18906669318675995,
+                "cumulative_ratio": 0.021989053197323038
+              },
+              "total": {
+                "rms": 0.4813084006309509,
+                "hidden_rms": 5.6218061447143555,
+                "ratio": 0.08561454953111092,
+                "max": 3.0927276611328125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6481813192367554,
+                "cumulative_ratio": 0.07570174497723715
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4309847354888916,
+                "hidden_rms": 5.046105861663818,
+                "ratio": 0.08540937255461896,
+                "max": 3.1991374492645264,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5449806451797485,
+                "cumulative_ratio": 0.06364883497029368
+              },
+              "appearance": {
+                "rms": 0.2625736892223358,
+                "hidden_rms": 5.137870788574219,
+                "ratio": 0.05110554547347835,
+                "max": 1.859375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.35887566208839417,
+                "cumulative_ratio": 0.04177204608409414
+              },
+              "contact": {
+                "rms": 0.1813650131225586,
+                "hidden_rms": 5.141820907592773,
+                "ratio": 0.035272526286308864,
+                "max": 2.261648416519165,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.24753305315971375,
+                "cumulative_ratio": 0.02878887540836253
+              },
+              "total": {
+                "rms": 0.5896610021591187,
+                "hidden_rms": 5.046105861663818,
+                "ratio": 0.11685466344233486,
+                "max": 3.869140625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.75895094871521,
+                "cumulative_ratio": 0.08863864086290543
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5571761131286621,
+                "hidden_rms": 4.428367614746094,
+                "ratio": 0.12581975156563613,
+                "max": 4.007909774780273,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.612112820148468,
+                "cumulative_ratio": 0.07148926887115561
+              },
+              "appearance": {
+                "rms": 0.34192633628845215,
+                "hidden_rms": 4.4445037841796875,
+                "ratio": 0.07693239850656595,
+                "max": 2.25,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4074397683143616,
+                "cumulative_ratio": 0.047424761767010215
+              },
+              "contact": {
+                "rms": 0.25674208998680115,
+                "hidden_rms": 4.435195446014404,
+                "ratio": 0.057887435426891294,
+                "max": 3.301276922225952,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.29975786805152893,
+                "cumulative_ratio": 0.034862786225336034
+              },
+              "total": {
+                "rms": 0.7395308613777161,
+                "hidden_rms": 4.428367614746094,
+                "ratio": 0.1669985253516759,
+                "max": 4.7198872566223145,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8107150197029114,
+                "cumulative_ratio": 0.09468421851933778
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.5941672921180725,
+                "hidden_rms": 6.753463268280029,
+                "ratio": 0.08797964370499863,
+                "max": 4.71855354309082,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6837228536605835,
+                "cumulative_ratio": 0.07985267635276724
+              },
+              "appearance": {
+                "rms": 0.3482101261615753,
+                "hidden_rms": 6.75970458984375,
+                "ratio": 0.05151262478019386,
+                "max": 2.75,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4571797251701355,
+                "cumulative_ratio": 0.05321434292141147
+              },
+              "contact": {
+                "rms": 0.31709760427474976,
+                "hidden_rms": 6.767970085144043,
+                "ratio": 0.04685268999205409,
+                "max": 3.6476500034332275,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.3603399395942688,
+                "cumulative_ratio": 0.04190867237008099
+              },
+              "total": {
+                "rms": 0.7834583520889282,
+                "hidden_rms": 6.753463268280029,
+                "ratio": 0.11600838280541344,
+                "max": 4.989652633666992,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8741769194602966,
+                "cumulative_ratio": 0.10209599730503553
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.5690487623214722,
+                "hidden_rms": 5.698050498962402,
+                "ratio": 0.0998672725742066,
+                "max": 5.35186767578125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8208419680595398,
+                "cumulative_ratio": 0.09586695495301634
+              },
+              "appearance": {
+                "rms": 0.35513734817504883,
+                "hidden_rms": 5.6533050537109375,
+                "ratio": 0.06281942063995466,
+                "max": 3.03125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.5589006543159485,
+                "cumulative_ratio": 0.06505435267651487
+              },
+              "contact": {
+                "rms": 0.2486426681280136,
+                "hidden_rms": 5.650183200836182,
+                "ratio": 0.0440061249856848,
+                "max": 3.111668825149536,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.4192725121974945,
+                "cumulative_ratio": 0.0487627165815983
+              },
+              "total": {
+                "rms": 0.7502148747444153,
+                "hidden_rms": 5.698050498962402,
+                "ratio": 0.13166167531878264,
+                "max": 5.5361480712890625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.0447652339935303,
+                "cumulative_ratio": 0.12201917728513406
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.5035828351974487,
+          "max_abs": 6.65625,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      },
+      {
+        "step": 3,
+        "timestep": 19.999921798706055,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.297438621520996,
+          "max_abs": 5.75,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.29068541526794434,
+                "hidden_rms": 9.99019718170166,
+                "ratio": 0.029097064850769145,
+                "max": 2.610691547393799,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.29068541526794434,
+                "cumulative_ratio": 0.029097064850769145
+              },
+              "appearance": {
+                "rms": 0.24420179426670074,
+                "hidden_rms": 10.05330753326416,
+                "ratio": 0.02429069174087148,
+                "max": 1.6953125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24420179426670074,
+                "cumulative_ratio": 0.02429069174087148
+              },
+              "contact": {
+                "rms": 0.05689442157745361,
+                "hidden_rms": 10.051243782043457,
+                "ratio": 0.00566043594317108,
+                "max": 0.7295639514923096,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.05689442157745361,
+                "cumulative_ratio": 0.00566043594317108
+              },
+              "total": {
+                "rms": 0.4531095623970032,
+                "hidden_rms": 9.99019718170166,
+                "ratio": 0.04535541733119462,
+                "max": 3.6094090938568115,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4531095623970032,
+                "cumulative_ratio": 0.04535541733119462
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.29283466935157776,
+                "hidden_rms": 6.0512542724609375,
+                "ratio": 0.048392392083779864,
+                "max": 2.14357328414917,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.3968244791030884,
+                "cumulative_ratio": 0.03972138606332253
+              },
+              "appearance": {
+                "rms": 0.17754486203193665,
+                "hidden_rms": 6.104283809661865,
+                "ratio": 0.029085289538949434,
+                "max": 1.453125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.296115517616272,
+                "cumulative_ratio": 0.029454536891116833
+              },
+              "contact": {
+                "rms": 0.16997414827346802,
+                "hidden_rms": 6.091122150421143,
+                "ratio": 0.027905227325266485,
+                "max": 1.9905709028244019,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.18067766726016998,
+                "cumulative_ratio": 0.01797565268319833
+              },
+              "total": {
+                "rms": 0.4315805435180664,
+                "hidden_rms": 6.0512542724609375,
+                "ratio": 0.07132084095063985,
+                "max": 2.793989658355713,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5976487994194031,
+                "cumulative_ratio": 0.05982352385537237
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4203508496284485,
+                "hidden_rms": 5.4785284996032715,
+                "ratio": 0.07672696229633345,
+                "max": 3.1991374492645264,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5125911235809326,
+                "cumulative_ratio": 0.051309410040455423
+              },
+              "appearance": {
+                "rms": 0.2680721879005432,
+                "hidden_rms": 5.600492000579834,
+                "ratio": 0.04786582819380672,
+                "max": 1.8515625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.35562950372695923,
+                "cumulative_ratio": 0.03537437828796744
+              },
+              "contact": {
+                "rms": 0.17557479441165924,
+                "hidden_rms": 5.609053611755371,
+                "ratio": 0.03130203534580098,
+                "max": 2.1541848182678223,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.23793496191501617,
+                "cumulative_ratio": 0.02367219093223934
+              },
+              "total": {
+                "rms": 0.5805973410606384,
+                "hidden_rms": 5.4785284996032715,
+                "ratio": 0.10597687702139041,
+                "max": 3.984375,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7224029302597046,
+                "cumulative_ratio": 0.07231117836021086
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5310654044151306,
+                "hidden_rms": 4.666282653808594,
+                "ratio": 0.11380909469375543,
+                "max": 4.125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.587483823299408,
+                "cumulative_ratio": 0.058806028811469374
+              },
+              "appearance": {
+                "rms": 0.36629894375801086,
+                "hidden_rms": 4.706267356872559,
+                "ratio": 0.07783215784014157,
+                "max": 2.375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4200435280799866,
+                "cumulative_ratio": 0.04178162527010697
+              },
+              "contact": {
+                "rms": 0.2563602030277252,
+                "hidden_rms": 4.700236797332764,
+                "ratio": 0.0545419760921836,
+                "max": 3.235746383666992,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.2939436137676239,
+                "cumulative_ratio": 0.029244501490726358
+              },
+              "total": {
+                "rms": 0.7268862128257751,
+                "hidden_rms": 4.666282653808594,
+                "ratio": 0.15577414973619197,
+                "max": 4.55322265625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7912139296531677,
+                "cumulative_ratio": 0.07919903033569532
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.5430196523666382,
+                "hidden_rms": 6.71734094619751,
+                "ratio": 0.08083848307179134,
+                "max": 4.691737174987793,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6529991626739502,
+                "cumulative_ratio": 0.06536399140049035
+              },
+              "appearance": {
+                "rms": 0.38204434514045715,
+                "hidden_rms": 6.752366542816162,
+                "ratio": 0.05657932559169405,
+                "max": 2.75,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.48688778281211853,
+                "cumulative_ratio": 0.04843060666363931
+              },
+              "contact": {
+                "rms": 0.30643850564956665,
+                "hidden_rms": 6.761585235595703,
+                "ratio": 0.045320512124339005,
+                "max": 3.6327617168426514,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.35149073600769043,
+                "cumulative_ratio": 0.03496987473685879
+              },
+              "total": {
+                "rms": 0.7481715083122253,
+                "hidden_rms": 6.71734094619751,
+                "ratio": 0.11137911776470767,
+                "max": 4.671454906463623,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8565974831581116,
+                "cumulative_ratio": 0.0857438014063507
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.5522333979606628,
+                "hidden_rms": 6.61206579208374,
+                "ratio": 0.08351904160146459,
+                "max": 5.8134765625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7981551885604858,
+                "cumulative_ratio": 0.07989383733310193
+              },
+              "appearance": {
+                "rms": 0.4337630867958069,
+                "hidden_rms": 6.61161994934082,
+                "ratio": 0.06560617369409642,
+                "max": 3.734375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.632736086845398,
+                "cumulative_ratio": 0.06293810119225089
+              },
+              "contact": {
+                "rms": 0.2638492286205292,
+                "hidden_rms": 6.594118118286133,
+                "ratio": 0.04001281504024769,
+                "max": 3.2158873081207275,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.42045411467552185,
+                "cumulative_ratio": 0.041831053329605135
+              },
+              "total": {
+                "rms": 0.7817380428314209,
+                "hidden_rms": 6.61206579208374,
+                "ratio": 0.11822901758892848,
+                "max": 5.965827941894531,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.063881516456604,
+                "cumulative_ratio": 0.10649254435190136
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.297438621520996,
+          "max_abs": 5.75,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      }
+    ]
+  },
+  "adapter_inference_diagnostics": {
+    "observer_version": "native_cfg_velocity_v1",
+    "cfg": 1.0,
+    "steps": [
+      {
+        "step": 0,
+        "timestep": 1000.0,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.6959145069122314,
+          "max_abs": 7.875,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.3262407183647156,
+                "hidden_rms": 7.937384605407715,
+                "ratio": 0.041101790398621836,
+                "max": 2.734110116958618,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.3262407183647156,
+                "cumulative_ratio": 0.041101790398621836
+              },
+              "appearance": {
+                "rms": 0.24695420265197754,
+                "hidden_rms": 7.932937145233154,
+                "ratio": 0.031130235640448832,
+                "max": 1.6953125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24695420265197754,
+                "cumulative_ratio": 0.031130235640448832
+              },
+              "contact": {
+                "rms": 0.05656256154179573,
+                "hidden_rms": 7.950366020202637,
+                "ratio": 0.007114460063607748,
+                "max": 0.7250041961669922,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.05656256154179573,
+                "cumulative_ratio": 0.007114460063607748
+              },
+              "total": {
+                "rms": 0.49051958322525024,
+                "hidden_rms": 7.937384605407715,
+                "ratio": 0.061798641191087154,
+                "max": 3.7952466011047363,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.49051958322525024,
+                "cumulative_ratio": 0.061798641191087154
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.3537028133869171,
+                "hidden_rms": 5.148103713989258,
+                "ratio": 0.06870545603535119,
+                "max": 2.493544340133667,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4629274606704712,
+                "cumulative_ratio": 0.0583224177338062
+              },
+              "appearance": {
+                "rms": 0.25816887617111206,
+                "hidden_rms": 5.202744960784912,
+                "ratio": 0.04962166666193136,
+                "max": 1.7421875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.35050898790359497,
+                "cumulative_ratio": 0.044184011733184266
+              },
+              "contact": {
+                "rms": 0.19369545578956604,
+                "hidden_rms": 5.207241535186768,
+                "ratio": 0.037197325009933266,
+                "max": 2.3254852294921875,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.20322562754154205,
+                "cumulative_ratio": 0.025561795145673343
+              },
+              "total": {
+                "rms": 0.5646167397499084,
+                "hidden_rms": 5.148103713989258,
+                "ratio": 0.1096747018160572,
+                "max": 3.349587917327881,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7154343128204346,
+                "cumulative_ratio": 0.09013476710363909
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4119054973125458,
+                "hidden_rms": 4.539599895477295,
+                "ratio": 0.09073607956571642,
+                "max": 2.8974475860595703,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5469475984573364,
+                "cumulative_ratio": 0.06890778583221263
+              },
+              "appearance": {
+                "rms": 0.27745649218559265,
+                "hidden_rms": 4.565212249755859,
+                "ratio": 0.0607762524514453,
+                "max": 1.859375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.40082305669784546,
+                "cumulative_ratio": 0.05052643798377971
+              },
+              "contact": {
+                "rms": 0.19577066600322723,
+                "hidden_rms": 4.567505836486816,
+                "ratio": 0.04286161266381828,
+                "max": 2.576033115386963,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.266751229763031,
+                "cumulative_ratio": 0.03355206906011506
+              },
+              "total": {
+                "rms": 0.5955864191055298,
+                "hidden_rms": 4.539599895477295,
+                "ratio": 0.13119799824184938,
+                "max": 3.8828125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8082273006439209,
+                "cumulative_ratio": 0.10182539221965863
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5222691297531128,
+                "hidden_rms": 3.913667917251587,
+                "ratio": 0.1334474822074024,
+                "max": 3.65625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5925589203834534,
+                "cumulative_ratio": 0.07465417764684665
+              },
+              "appearance": {
+                "rms": 0.3361824154853821,
+                "hidden_rms": 3.9102892875671387,
+                "ratio": 0.08597379650510319,
+                "max": 2.1875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4278516173362732,
+                "cumulative_ratio": 0.05393356955984029
+              },
+              "contact": {
+                "rms": 0.26022636890411377,
+                "hidden_rms": 3.8948974609375,
+                "ratio": 0.06681212317242298,
+                "max": 3.319516181945801,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.313456267118454,
+                "cumulative_ratio": 0.039426646059053355
+              },
+              "total": {
+                "rms": 0.7191063165664673,
+                "hidden_rms": 3.913667917251587,
+                "ratio": 0.1837422928492786,
+                "max": 4.628509521484375,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8260780572891235,
+                "cumulative_ratio": 0.10407433913764481
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.6193896532058716,
+                "hidden_rms": 6.3997321128845215,
+                "ratio": 0.09678368442311204,
+                "max": 4.5,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.680662989616394,
+                "cumulative_ratio": 0.08575406427359719
+              },
+              "appearance": {
+                "rms": 0.3428870737552643,
+                "hidden_rms": 6.3861188888549805,
+                "ratio": 0.053692560336399145,
+                "max": 2.59375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4645269513130188,
+                "cumulative_ratio": 0.05855674169713418
+              },
+              "contact": {
+                "rms": 0.3388955593109131,
+                "hidden_rms": 6.379209995269775,
+                "ratio": 0.053125004438199445,
+                "max": 3.7025372982025146,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.37987083196640015,
+                "cumulative_ratio": 0.04778029476895934
+              },
+              "total": {
+                "rms": 0.8227619528770447,
+                "hidden_rms": 6.3997321128845215,
+                "ratio": 0.12856193640052302,
+                "max": 5.139181137084961,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8932183980941772,
+                "cumulative_ratio": 0.11253308772333274
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.6585978269577026,
+                "hidden_rms": 4.642277240753174,
+                "ratio": 0.1418695594429535,
+                "max": 6.15625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8738911747932434,
+                "cumulative_ratio": 0.11009812655391099
+              },
+              "appearance": {
+                "rms": 0.3438970148563385,
+                "hidden_rms": 4.612557888031006,
+                "ratio": 0.07455668269198464,
+                "max": 2.921875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.5554637312889099,
+                "cumulative_ratio": 0.07001993348991604
+              },
+              "contact": {
+                "rms": 0.2561977207660675,
+                "hidden_rms": 4.610197067260742,
+                "ratio": 0.05557196732119164,
+                "max": 2.8585665225982666,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.43906962871551514,
+                "cumulative_ratio": 0.05522634147909636
+              },
+              "total": {
+                "rms": 0.8403228521347046,
+                "hidden_rms": 4.642277240753174,
+                "ratio": 0.18101522346786178,
+                "max": 6.4676513671875,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.1063932180404663,
+                "cumulative_ratio": 0.1393901483980862
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.6959145069122314,
+          "max_abs": 7.875,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      },
+      {
+        "step": 1,
+        "timestep": 749.2682495117188,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.5134425163269043,
+          "max_abs": 6.6875,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.3179452121257782,
+                "hidden_rms": 8.36416244506836,
+                "ratio": 0.038012797361825945,
+                "max": 2.70729398727417,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.3179452121257782,
+                "cumulative_ratio": 0.038012797361825945
+              },
+              "appearance": {
+                "rms": 0.24534301459789276,
+                "hidden_rms": 8.389089584350586,
+                "ratio": 0.029245487502668647,
+                "max": 1.6875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24534301459789276,
+                "cumulative_ratio": 0.029245487502668647
+              },
+              "contact": {
+                "rms": 0.056634362787008286,
+                "hidden_rms": 8.395273208618164,
+                "ratio": 0.006745982099649873,
+                "max": 0.7295639514923096,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.056634362787008286,
+                "cumulative_ratio": 0.006745982099649873
+              },
+              "total": {
+                "rms": 0.4791562855243683,
+                "hidden_rms": 8.36416244506836,
+                "ratio": 0.057286822042401424,
+                "max": 3.7514967918395996,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4791562855243683,
+                "cumulative_ratio": 0.057286822042401424
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.33372342586517334,
+                "hidden_rms": 5.499266147613525,
+                "ratio": 0.06068508359247111,
+                "max": 2.4206337928771973,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.44322195649147034,
+                "cumulative_ratio": 0.0529905964168356
+              },
+              "appearance": {
+                "rms": 0.2130640298128128,
+                "hidden_rms": 5.519211292266846,
+                "ratio": 0.038604071946175364,
+                "max": 1.53125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.31868797540664673,
+                "cumulative_ratio": 0.03798838624886575
+              },
+              "contact": {
+                "rms": 0.18367606401443481,
+                "hidden_rms": 5.518617153167725,
+                "ratio": 0.03328298718982589,
+                "max": 2.1978116035461426,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.1936463564634323,
+                "cumulative_ratio": 0.02306611728426476
+              },
+              "total": {
+                "rms": 0.5011414289474487,
+                "hidden_rms": 5.499266147613525,
+                "ratio": 0.09112878254945439,
+                "max": 3.174626350402832,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6623966693878174,
+                "cumulative_ratio": 0.07919462035058594
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4141504168510437,
+                "hidden_rms": 4.860827445983887,
+                "ratio": 0.085201629034008,
+                "max": 3.063864231109619,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5357787609100342,
+                "cumulative_ratio": 0.06405647480291797
+              },
+              "appearance": {
+                "rms": 0.26217931509017944,
+                "hidden_rms": 4.944870948791504,
+                "ratio": 0.05302045651044836,
+                "max": 1.875,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.3688347339630127,
+                "cumulative_ratio": 0.043966002538708714
+              },
+              "contact": {
+                "rms": 0.18181097507476807,
+                "hidden_rms": 4.949673652648926,
+                "ratio": 0.03673191160339793,
+                "max": 2.2798874378204346,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.2510266602039337,
+                "cumulative_ratio": 0.02990095187685404
+              },
+              "total": {
+                "rms": 0.5757205486297607,
+                "hidden_rms": 4.860827445983887,
+                "ratio": 0.11844085292627135,
+                "max": 3.837890625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7612175941467285,
+                "cumulative_ratio": 0.0910094225388406
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5329182147979736,
+                "hidden_rms": 4.2766852378845215,
+                "ratio": 0.1246101092680797,
+                "max": 3.859375,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5932180881500244,
+                "cumulative_ratio": 0.07092378848999939
+              },
+              "appearance": {
+                "rms": 0.3296928107738495,
+                "hidden_rms": 4.290746688842773,
+                "ratio": 0.07683809711515936,
+                "max": 2.15625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.40615934133529663,
+                "cumulative_ratio": 0.04841518704162678
+              },
+              "contact": {
+                "rms": 0.2572740912437439,
+                "hidden_rms": 4.278412342071533,
+                "ratio": 0.06013307523303755,
+                "max": 3.301276922225952,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.3021507263183594,
+                "cumulative_ratio": 0.03599057693657744
+              },
+              "total": {
+                "rms": 0.7128359079360962,
+                "hidden_rms": 4.2766852378845215,
+                "ratio": 0.16667953526752957,
+                "max": 4.647000789642334,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7983459830284119,
+                "cumulative_ratio": 0.09544840721011212
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.5871530175209045,
+                "hidden_rms": 6.696619987487793,
+                "ratio": 0.08767901099628805,
+                "max": 4.52717924118042,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6664960980415344,
+                "cumulative_ratio": 0.07968473859979978
+              },
+              "appearance": {
+                "rms": 0.33140823245048523,
+                "hidden_rms": 6.692972183227539,
+                "ratio": 0.04951585385054908,
+                "max": 2.65625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4458872377872467,
+                "cumulative_ratio": 0.053150849481811036
+              },
+              "contact": {
+                "rms": 0.32068106532096863,
+                "hidden_rms": 6.701393127441406,
+                "ratio": 0.04785289554313981,
+                "max": 3.6476500034332275,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.36350417137145996,
+                "cumulative_ratio": 0.04329867085186756
+              },
+              "total": {
+                "rms": 0.7713924050331116,
+                "hidden_rms": 6.696619987487793,
+                "ratio": 0.11519130643136523,
+                "max": 5.021481513977051,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.857725203037262,
+                "cumulative_ratio": 0.10254765000923555
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.5585291385650635,
+                "hidden_rms": 5.363980293273926,
+                "ratio": 0.10412587444913282,
+                "max": 5.0487060546875,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8017581701278687,
+                "cumulative_ratio": 0.09585636044175562
+              },
+              "appearance": {
+                "rms": 0.3353685140609741,
+                "hidden_rms": 5.317534446716309,
+                "ratio": 0.06306842342470792,
+                "max": 3.0,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.5371305346488953,
+                "cumulative_ratio": 0.0640272736687524
+              },
+              "contact": {
+                "rms": 0.24295619130134583,
+                "hidden_rms": 5.31552791595459,
+                "ratio": 0.04570687900483249,
+                "max": 3.037226915359497,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.4188995063304901,
+                "cumulative_ratio": 0.049897066589860234
+              },
+              "total": {
+                "rms": 0.7316999435424805,
+                "hidden_rms": 5.363980293273926,
+                "ratio": 0.1364098866023023,
+                "max": 5.240715026855469,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.0208431482315063,
+                "cumulative_ratio": 0.12204965589034099
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.5134425163269043,
+          "max_abs": 6.6875,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      },
+      {
+        "step": 2,
+        "timestep": 432.5879211425781,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.5035828351974487,
+          "max_abs": 6.65625,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.31796589493751526,
+                "hidden_rms": 8.56230354309082,
+                "ratio": 0.037135555091841084,
+                "max": 2.7484335899353027,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.31796589493751526,
+                "cumulative_ratio": 0.037135555091841084
+              },
+              "appearance": {
+                "rms": 0.24545828998088837,
+                "hidden_rms": 8.591287612915039,
+                "ratio": 0.028570605599549232,
+                "max": 1.6953125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24545828998088837,
+                "cumulative_ratio": 0.028570605599549232
+              },
+              "contact": {
+                "rms": 0.05670151486992836,
+                "hidden_rms": 8.59821891784668,
+                "ratio": 0.0065945651549110095,
+                "max": 0.7295639514923096,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.05670151486992836,
+                "cumulative_ratio": 0.0065945651549110095
+              },
+              "total": {
+                "rms": 0.47891414165496826,
+                "hidden_rms": 8.56230354309082,
+                "ratio": 0.055932861903899504,
+                "max": 3.7298903465270996,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.47891414165496826,
+                "cumulative_ratio": 0.055932861903899504
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.3316229283809662,
+                "hidden_rms": 5.6218061447143555,
+                "ratio": 0.05898868083396283,
+                "max": 2.376887321472168,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4416384994983673,
+                "cumulative_ratio": 0.05157940235075392
+              },
+              "appearance": {
+                "rms": 0.19174452126026154,
+                "hidden_rms": 5.647850513458252,
+                "ratio": 0.03394999934990381,
+                "max": 1.40625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.3053407073020935,
+                "cumulative_ratio": 0.03554073860163679
+              },
+              "contact": {
+                "rms": 0.1788577139377594,
+                "hidden_rms": 5.642289638519287,
+                "ratio": 0.03169949176602307,
+                "max": 2.1248550415039062,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.18906669318675995,
+                "cumulative_ratio": 0.021989053197323038
+              },
+              "total": {
+                "rms": 0.4813084006309509,
+                "hidden_rms": 5.6218061447143555,
+                "ratio": 0.08561454953111092,
+                "max": 3.0927276611328125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6481813192367554,
+                "cumulative_ratio": 0.07570174497723715
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4309847354888916,
+                "hidden_rms": 5.046105861663818,
+                "ratio": 0.08540937255461896,
+                "max": 3.1991374492645264,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5449806451797485,
+                "cumulative_ratio": 0.06364883497029368
+              },
+              "appearance": {
+                "rms": 0.2625736892223358,
+                "hidden_rms": 5.137870788574219,
+                "ratio": 0.05110554547347835,
+                "max": 1.859375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.35887566208839417,
+                "cumulative_ratio": 0.04177204608409414
+              },
+              "contact": {
+                "rms": 0.1813650131225586,
+                "hidden_rms": 5.141820907592773,
+                "ratio": 0.035272526286308864,
+                "max": 2.261648416519165,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.24753305315971375,
+                "cumulative_ratio": 0.02878887540836253
+              },
+              "total": {
+                "rms": 0.5896610021591187,
+                "hidden_rms": 5.046105861663818,
+                "ratio": 0.11685466344233486,
+                "max": 3.869140625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.75895094871521,
+                "cumulative_ratio": 0.08863864086290543
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5571761131286621,
+                "hidden_rms": 4.428367614746094,
+                "ratio": 0.12581975156563613,
+                "max": 4.007909774780273,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.612112820148468,
+                "cumulative_ratio": 0.07148926887115561
+              },
+              "appearance": {
+                "rms": 0.34192633628845215,
+                "hidden_rms": 4.4445037841796875,
+                "ratio": 0.07693239850656595,
+                "max": 2.25,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4074397683143616,
+                "cumulative_ratio": 0.047424761767010215
+              },
+              "contact": {
+                "rms": 0.25674208998680115,
+                "hidden_rms": 4.435195446014404,
+                "ratio": 0.057887435426891294,
+                "max": 3.301276922225952,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.29975786805152893,
+                "cumulative_ratio": 0.034862786225336034
+              },
+              "total": {
+                "rms": 0.7395308613777161,
+                "hidden_rms": 4.428367614746094,
+                "ratio": 0.1669985253516759,
+                "max": 4.7198872566223145,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8107150197029114,
+                "cumulative_ratio": 0.09468421851933778
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.5941672921180725,
+                "hidden_rms": 6.753463268280029,
+                "ratio": 0.08797964370499863,
+                "max": 4.71855354309082,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6837228536605835,
+                "cumulative_ratio": 0.07985267635276724
+              },
+              "appearance": {
+                "rms": 0.3482101261615753,
+                "hidden_rms": 6.75970458984375,
+                "ratio": 0.05151262478019386,
+                "max": 2.75,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4571797251701355,
+                "cumulative_ratio": 0.05321434292141147
+              },
+              "contact": {
+                "rms": 0.31709760427474976,
+                "hidden_rms": 6.767970085144043,
+                "ratio": 0.04685268999205409,
+                "max": 3.6476500034332275,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.3603399395942688,
+                "cumulative_ratio": 0.04190867237008099
+              },
+              "total": {
+                "rms": 0.7834583520889282,
+                "hidden_rms": 6.753463268280029,
+                "ratio": 0.11600838280541344,
+                "max": 4.989652633666992,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8741769194602966,
+                "cumulative_ratio": 0.10209599730503553
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.5690487623214722,
+                "hidden_rms": 5.698050498962402,
+                "ratio": 0.0998672725742066,
+                "max": 5.35186767578125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8208419680595398,
+                "cumulative_ratio": 0.09586695495301634
+              },
+              "appearance": {
+                "rms": 0.35513734817504883,
+                "hidden_rms": 5.6533050537109375,
+                "ratio": 0.06281942063995466,
+                "max": 3.03125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.5589006543159485,
+                "cumulative_ratio": 0.06505435267651487
+              },
+              "contact": {
+                "rms": 0.2486426681280136,
+                "hidden_rms": 5.650183200836182,
+                "ratio": 0.0440061249856848,
+                "max": 3.111668825149536,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.4192725121974945,
+                "cumulative_ratio": 0.0487627165815983
+              },
+              "total": {
+                "rms": 0.7502148747444153,
+                "hidden_rms": 5.698050498962402,
+                "ratio": 0.13166167531878264,
+                "max": 5.5361480712890625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.0447652339935303,
+                "cumulative_ratio": 0.12201917728513406
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.5035828351974487,
+          "max_abs": 6.65625,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      },
+      {
+        "step": 3,
+        "timestep": 19.999921798706055,
+        "cfg": 1.0,
+        "cond": {
+          "rms": 1.297438621520996,
+          "max_abs": 5.75,
+          "finite": true,
+          "residuals": {
+            "3": {
+              "geometry": {
+                "rms": 0.29068541526794434,
+                "hidden_rms": 9.99019718170166,
+                "ratio": 0.029097064850769145,
+                "max": 2.610691547393799,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.29068541526794434,
+                "cumulative_ratio": 0.029097064850769145
+              },
+              "appearance": {
+                "rms": 0.24420179426670074,
+                "hidden_rms": 10.05330753326416,
+                "ratio": 0.02429069174087148,
+                "max": 1.6953125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.24420179426670074,
+                "cumulative_ratio": 0.02429069174087148
+              },
+              "contact": {
+                "rms": 0.05689442157745361,
+                "hidden_rms": 10.051243782043457,
+                "ratio": 0.00566043594317108,
+                "max": 0.7295639514923096,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.05689442157745361,
+                "cumulative_ratio": 0.00566043594317108
+              },
+              "total": {
+                "rms": 0.4531095623970032,
+                "hidden_rms": 9.99019718170166,
+                "ratio": 0.04535541733119462,
+                "max": 3.6094090938568115,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.4531095623970032,
+                "cumulative_ratio": 0.04535541733119462
+              }
+            },
+            "8": {
+              "geometry": {
+                "rms": 0.29283466935157776,
+                "hidden_rms": 6.0512542724609375,
+                "ratio": 0.048392392083779864,
+                "max": 2.14357328414917,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.3968244791030884,
+                "cumulative_ratio": 0.03972138606332253
+              },
+              "appearance": {
+                "rms": 0.17754486203193665,
+                "hidden_rms": 6.104283809661865,
+                "ratio": 0.029085289538949434,
+                "max": 1.453125,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.296115517616272,
+                "cumulative_ratio": 0.029454536891116833
+              },
+              "contact": {
+                "rms": 0.16997414827346802,
+                "hidden_rms": 6.091122150421143,
+                "ratio": 0.027905227325266485,
+                "max": 1.9905709028244019,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.18067766726016998,
+                "cumulative_ratio": 0.01797565268319833
+              },
+              "total": {
+                "rms": 0.4315805435180664,
+                "hidden_rms": 6.0512542724609375,
+                "ratio": 0.07132084095063985,
+                "max": 2.793989658355713,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5976487994194031,
+                "cumulative_ratio": 0.05982352385537237
+              }
+            },
+            "13": {
+              "geometry": {
+                "rms": 0.4203508496284485,
+                "hidden_rms": 5.4785284996032715,
+                "ratio": 0.07672696229633345,
+                "max": 3.1991374492645264,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.5125911235809326,
+                "cumulative_ratio": 0.051309410040455423
+              },
+              "appearance": {
+                "rms": 0.2680721879005432,
+                "hidden_rms": 5.600492000579834,
+                "ratio": 0.04786582819380672,
+                "max": 1.8515625,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.35562950372695923,
+                "cumulative_ratio": 0.03537437828796744
+              },
+              "contact": {
+                "rms": 0.17557479441165924,
+                "hidden_rms": 5.609053611755371,
+                "ratio": 0.03130203534580098,
+                "max": 2.1541848182678223,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.23793496191501617,
+                "cumulative_ratio": 0.02367219093223934
+              },
+              "total": {
+                "rms": 0.5805973410606384,
+                "hidden_rms": 5.4785284996032715,
+                "ratio": 0.10597687702139041,
+                "max": 3.984375,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7224029302597046,
+                "cumulative_ratio": 0.07231117836021086
+              }
+            },
+            "18": {
+              "geometry": {
+                "rms": 0.5310654044151306,
+                "hidden_rms": 4.666282653808594,
+                "ratio": 0.11380909469375543,
+                "max": 4.125,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.587483823299408,
+                "cumulative_ratio": 0.058806028811469374
+              },
+              "appearance": {
+                "rms": 0.36629894375801086,
+                "hidden_rms": 4.706267356872559,
+                "ratio": 0.07783215784014157,
+                "max": 2.375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.4200435280799866,
+                "cumulative_ratio": 0.04178162527010697
+              },
+              "contact": {
+                "rms": 0.2563602030277252,
+                "hidden_rms": 4.700236797332764,
+                "ratio": 0.0545419760921836,
+                "max": 3.235746383666992,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.2939436137676239,
+                "cumulative_ratio": 0.029244501490726358
+              },
+              "total": {
+                "rms": 0.7268862128257751,
+                "hidden_rms": 4.666282653808594,
+                "ratio": 0.15577414973619197,
+                "max": 4.55322265625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7912139296531677,
+                "cumulative_ratio": 0.07919903033569532
+              }
+            },
+            "23": {
+              "geometry": {
+                "rms": 0.5430196523666382,
+                "hidden_rms": 6.71734094619751,
+                "ratio": 0.08083848307179134,
+                "max": 4.691737174987793,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.6529991626739502,
+                "cumulative_ratio": 0.06536399140049035
+              },
+              "appearance": {
+                "rms": 0.38204434514045715,
+                "hidden_rms": 6.752366542816162,
+                "ratio": 0.05657932559169405,
+                "max": 2.75,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.48688778281211853,
+                "cumulative_ratio": 0.04843060666363931
+              },
+              "contact": {
+                "rms": 0.30643850564956665,
+                "hidden_rms": 6.761585235595703,
+                "ratio": 0.045320512124339005,
+                "max": 3.6327617168426514,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.35149073600769043,
+                "cumulative_ratio": 0.03496987473685879
+              },
+              "total": {
+                "rms": 0.7481715083122253,
+                "hidden_rms": 6.71734094619751,
+                "ratio": 0.11137911776470767,
+                "max": 4.671454906463623,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.8565974831581116,
+                "cumulative_ratio": 0.0857438014063507
+              }
+            },
+            "28": {
+              "geometry": {
+                "rms": 0.5522333979606628,
+                "hidden_rms": 6.61206579208374,
+                "ratio": 0.08351904160146459,
+                "max": 5.8134765625,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 0.7981551885604858,
+                "cumulative_ratio": 0.07989383733310193
+              },
+              "appearance": {
+                "rms": 0.4337630867958069,
+                "hidden_rms": 6.61161994934082,
+                "ratio": 0.06560617369409642,
+                "max": 3.734375,
+                "count": 98,
+                "nonzero_tokens": 98,
+                "cumulative": 0.632736086845398,
+                "cumulative_ratio": 0.06293810119225089
+              },
+              "contact": {
+                "rms": 0.2638492286205292,
+                "hidden_rms": 6.594118118286133,
+                "ratio": 0.04001281504024769,
+                "max": 3.2158873081207275,
+                "count": 88,
+                "nonzero_tokens": 88,
+                "cumulative": 0.42045411467552185,
+                "cumulative_ratio": 0.041831053329605135
+              },
+              "total": {
+                "rms": 0.7817380428314209,
+                "hidden_rms": 6.61206579208374,
+                "ratio": 0.11822901758892848,
+                "max": 5.965827941894531,
+                "count": 124,
+                "nonzero_tokens": 124,
+                "cumulative": 1.063881516456604,
+                "cumulative_ratio": 0.10649254435190136
+              }
+            }
+          }
+        },
+        "uncond": null,
+        "combined": {
+          "rms": 1.297438621520996,
+          "max_abs": 5.75,
+          "finite": true
+        },
+        "combined_matches_native_formula": true,
+        "combined_formula_max_abs": 0.0
+      }
+    ],
+    "control_disabled": false
+  },
+  "residual_heatmaps": {
+    "available": true,
+    "path": "/home/shangguanrz/project/pic-edit/experiments/qwen21_dual_v8/eval_pair14_v8_300_v1/probe_cfg_1_residuals.png",
+    "maps": [
+      {
+        "layer": 3,
+        "maximum": 0.7464145421981812,
+        "sigma": 0.019999921321868896,
+        "timestep": 0.02001953125,
+        "target_hw": [
+          32,
+          32
+        ],
+        "normalization": "per_layer_map_max_for_display"
+      },
+      {
+        "layer": 8,
+        "maximum": 0.6979418396949768,
+        "sigma": 0.019999921321868896,
+        "timestep": 0.02001953125,
+        "target_hw": [
+          32,
+          32
+        ],
+        "normalization": "per_layer_map_max_for_display"
+      },
+      {
+        "layer": 13,
+        "maximum": 0.8781359195709229,
+        "sigma": 0.019999921321868896,
+        "timestep": 0.02001953125,
+        "target_hw": [
+          32,
+          32
+        ],
+        "normalization": "per_layer_map_max_for_display"
+      },
+      {
+        "layer": 18,
+        "maximum": 1.1207188367843628,
+        "sigma": 0.019999921321868896,
+        "timestep": 0.02001953125,
+        "target_hw": [
+          32,
+          32
+        ],
+        "normalization": "per_layer_map_max_for_display"
+      },
+      {
+        "layer": 23,
+        "maximum": 1.207019567489624,
+        "sigma": 0.019999921321868896,
+        "timestep": 0.02001953125,
+        "target_hw": [
+          32,
+          32
+        ],
+        "normalization": "per_layer_map_max_for_display"
+      },
+      {
+        "layer": 28,
+        "maximum": 1.2900068759918213,
+        "sigma": 0.019999921321868896,
+        "timestep": 0.02001953125,
+        "target_hw": [
+          32,
+          32
+        ],
+        "normalization": "per_layer_map_max_for_display"
+      }
+    ],
+    "interpretation": "last_actual_forward_total_residual_not_branch_maps"
+  },
+  "code_revision": "3236657b08f0fe51d881a78c114bf57b956e953e"
+}

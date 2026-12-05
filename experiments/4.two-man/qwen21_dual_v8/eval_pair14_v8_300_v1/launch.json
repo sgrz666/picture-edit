@@ -1,0 +1,45 @@
+{
+  "command": [
+    "/home/shangguanrz/nihaochen/envs/qwen21/bin/python",
+    "-u",
+    "scripts/eval/eval_qwen21_dual_v8.py",
+    "--generation",
+    "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/pilot_controls_v3/generation.json",
+    "--evaluation-target",
+    "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/pilot_controls_v3/supervision.json",
+    "--switch-generation",
+    "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/pilot_controls_v3/generation_talk_control.json",
+    "--checkpoint",
+    "/home/shangguanrz/project/pic-edit/experiments/qwen21_dual_v8/pilot_pair14_v8_300_v1/checkpoint_best.pt",
+    "--output",
+    "/home/shangguanrz/project/pic-edit/experiments/qwen21_dual_v8/eval_pair14_v8_300_v1",
+    "--steps",
+    "40",
+    "--seeds",
+    "42",
+    "43",
+    "44",
+    "--cfg",
+    "1",
+    "--zero-strength-check",
+    "--cache-check",
+    "--cfg-probes",
+    "1",
+    "4",
+    "--native-checksum",
+    "--mesh-metrics"
+  ],
+  "cwd": "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/implementation",
+  "started_utc": "2026-10-11T10:30:11.028268+00:00",
+  "training_complete": {
+    "steps": 300,
+    "backbone_sha256": "4b40da9b51ddcb44bc4cae009242f7f29936883bbd9fd05b16da789519848d5e",
+    "best_noise_validation": 0.07039962336421013,
+    "elapsed_seconds": 2775.5615226289956
+  },
+  "environment": {
+    "PYTHONPATH": "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/implementation:/home/shangguanrz/project/pic-edit",
+    "OMP_NUM_THREADS": "8",
+    "MKL_NUM_THREADS": "8"
+  }
+}

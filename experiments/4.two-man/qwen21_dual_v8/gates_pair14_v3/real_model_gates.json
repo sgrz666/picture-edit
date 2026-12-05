@@ -1,0 +1,33 @@
+{
+  "zero_init_exact": true,
+  "backbone_before": "4b40da9b51ddcb44bc4cae009242f7f29936883bbd9fd05b16da789519848d5e",
+  "warm_tensors": 178,
+  "update_1": {
+    "loss": 0.06999867409467697,
+    "gradient_norms": {
+      "final_heads": 0.007969370786418477,
+      "query": 0.0,
+      "global": 0.0,
+      "relative": 0.0,
+      "mutual": 0.0,
+      "contact": 0.0,
+      "appearance": 0.0,
+      "depth": 0.0
+    }
+  },
+  "update_2": {
+    "loss": 0.06985019147396088,
+    "gradient_norms": {
+      "final_heads": 0.007838089966555368,
+      "query": 0.00024650527778637073,
+      "global": 1.3778866975198346e-05,
+      "relative": 5.13585631501882e-06,
+      "mutual": 9.408037122478823e-05,
+      "contact": 0.00027890098049201777,
+      "appearance": 0.0009794854272160668,
+      "depth": 0.00026962052444196857
+    }
+  },
+  "backbone_after": "4b40da9b51ddcb44bc4cae009242f7f29936883bbd9fd05b16da789519848d5e",
+  "passed": true
+}

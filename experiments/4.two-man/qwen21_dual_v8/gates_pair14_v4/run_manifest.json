@@ -1,0 +1,3833 @@
+{
+  "model_id": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+  "prompt": "Make the two existing people hug. Preserve their appearance and background.",
+  "seed": 14062,
+  "source_version": "source_v1",
+  "geometry_version": "smplx_dual_v1",
+  "geometry_encoder_version": "dual_v8_geometry_v1",
+  "appearance_encoder_version": "dual_v8_vae_dino_v1",
+  "partition_sha256": "30c061adaf06d90ddae36ebee258db9317e0c340e6561d3c592ace7c9bfff86e",
+  "coordinate_convention": "Hi4D world metres Y-up; X_cam=R_cw@X_world+t_cw; normal=camera; depth=camera_z; part_centres/joints/orientations=world",
+  "rotation6d_convention": "columns_concatenated_R[:,0]_then_R[:,1]",
+  "model_config_sha256": "56ae3281c4e6c2d1aa3658252d187488071815fd79bef15808bb0205fc1a2241",
+  "generation_sha256": "c23859c9968f3d1327a511717839d408e42bce1860cbcf9ab44426cc8dbf8608",
+  "source_features_sha256": "142888cb7e22b15ffdba1b28844b9739c16cd7219d4d46ecd7da5f3da4fad440",
+  "geometry_sha256": "07a6149c4fa8a2cdb93cd1912f7a9969f896807e410f80a5922e26514328a1da",
+  "supervision_sha256": "f285492c3e52d8451dbc293623eb9b34ece9596850c8233011bafc0a1fc4b1e2",
+  "warm_start_sha256": "9c2a274a2a10c94f4632f7f24f291868346975da71367dd7745d9390141b6a54",
+  "loading_report": {
+    "matched": [
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.0.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.0.weight",
+        "source_shape": [
+          32,
+          3,
+          3,
+          3
+        ],
+        "target_shape": [
+          32,
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.0.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.0.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.1.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.1.weight",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.1.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.1.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.0.weight",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.0.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.2.weight",
+        "source_shape": [
+          32,
+          32,
+          3,
+          3
+        ],
+        "target_shape": [
+          32,
+          32,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.2.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.3.weight",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.3.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.5.weight",
+        "source_shape": [
+          32,
+          32,
+          3,
+          3
+        ],
+        "target_shape": [
+          32,
+          32,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.3.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.3.block.5.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.4.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.4.weight",
+        "source_shape": [
+          64,
+          32,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          32,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.4.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.4.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.5.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.5.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.5.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.5.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.0.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.0.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.2.weight",
+        "source_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.2.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.3.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.3.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.5.weight",
+        "source_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.7.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.7.block.5.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.8.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.8.weight",
+        "source_shape": [
+          128,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.8.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.8.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.9.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.9.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.9.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.9.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.0.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.0.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.2.weight",
+        "source_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          128,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.2.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.3.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.3.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.5.weight",
+        "source_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          128,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.normal_stem.stages.11.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.normal_stem.stages.11.block.5.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.input_projection.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.input_projection.weight",
+        "source_shape": [
+          32,
+          25,
+          1,
+          1
+        ],
+        "target_shape": [
+          32,
+          25,
+          1,
+          1
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.input_projection.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.input_projection.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.0.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.0.weight",
+        "source_shape": [
+          64,
+          32,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          32,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.0.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.0.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.1.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.1.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.1.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.1.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.0.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.0.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.2.weight",
+        "source_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.2.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.3.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.3.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.5.weight",
+        "source_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.3.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.3.block.5.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.4.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.4.weight",
+        "source_shape": [
+          96,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          96,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.4.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.4.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.5.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.5.weight",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.5.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.5.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.0.weight",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.0.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.2.weight",
+        "source_shape": [
+          96,
+          96,
+          3,
+          3
+        ],
+        "target_shape": [
+          96,
+          96,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.2.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.3.weight",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.3.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.5.weight",
+        "source_shape": [
+          96,
+          96,
+          3,
+          3
+        ],
+        "target_shape": [
+          96,
+          96,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.7.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.7.block.5.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.8.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.8.weight",
+        "source_shape": [
+          128,
+          96,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          96,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.8.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.8.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.9.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.9.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.9.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.9.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.0.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.0.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.2.weight",
+        "source_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          128,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.2.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.3.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.3.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.5.weight",
+        "source_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          128,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.pose_stem.stages.11.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.pose_stem.stages.11.block.5.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.input_projection.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.input_projection.weight",
+        "source_shape": [
+          32,
+          14,
+          1,
+          1
+        ],
+        "target_shape": [
+          32,
+          14,
+          1,
+          1
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.input_projection.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.input_projection.bias",
+        "source_shape": [
+          32
+        ],
+        "target_shape": [
+          32
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.0.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.0.weight",
+        "source_shape": [
+          64,
+          32,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          32,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.0.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.0.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.1.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.1.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.1.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.1.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.0.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.0.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.2.weight",
+        "source_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.2.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.3.weight",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.3.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.5.weight",
+        "source_shape": [
+          64,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          64,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.3.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.3.block.5.bias",
+        "source_shape": [
+          64
+        ],
+        "target_shape": [
+          64
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.4.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.4.weight",
+        "source_shape": [
+          96,
+          64,
+          3,
+          3
+        ],
+        "target_shape": [
+          96,
+          64,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.4.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.4.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.5.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.5.weight",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.5.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.5.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.0.weight",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.0.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.2.weight",
+        "source_shape": [
+          96,
+          96,
+          3,
+          3
+        ],
+        "target_shape": [
+          96,
+          96,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.2.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.3.weight",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.3.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.5.weight",
+        "source_shape": [
+          96,
+          96,
+          3,
+          3
+        ],
+        "target_shape": [
+          96,
+          96,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.7.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.7.block.5.bias",
+        "source_shape": [
+          96
+        ],
+        "target_shape": [
+          96
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.8.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.8.weight",
+        "source_shape": [
+          128,
+          96,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          96,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.8.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.8.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.9.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.9.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.9.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.9.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.0.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.0.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.2.weight",
+        "source_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          128,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.2.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.3.weight",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.3.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.5.weight",
+        "source_shape": [
+          128,
+          128,
+          3,
+          3
+        ],
+        "target_shape": [
+          128,
+          128,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.part_stem.stages.11.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.part_stem.stages.11.block.5.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.0.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.0.weight",
+        "source_shape": [
+          256,
+          384,
+          1,
+          1
+        ],
+        "target_shape": [
+          256,
+          384,
+          1,
+          1
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.0.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.0.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.1.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.1.weight",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.1.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.1.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.3.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.3.weight",
+        "source_shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "target_shape": [
+          256,
+          256,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.3.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.3.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.4.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.4.weight",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.4.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.4.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.0.weight",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.0.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.2.weight",
+        "source_shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "target_shape": [
+          256,
+          256,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.2.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.3.weight",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.3.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.5.weight",
+        "source_shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "target_shape": [
+          256,
+          256,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.6.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.6.block.5.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.0.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.0.weight",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.0.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.0.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.2.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.2.weight",
+        "source_shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "target_shape": [
+          256,
+          256,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.2.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.2.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.3.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.3.weight",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.3.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.3.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.5.weight",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.5.weight",
+        "source_shape": [
+          256,
+          256,
+          3,
+          3
+        ],
+        "target_shape": [
+          256,
+          256,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.fusion.7.block.5.bias",
+        "target": "geometry_encoder.spatial_encoder.fusion.7.block.5.bias",
+        "source_shape": [
+          256
+        ],
+        "target_shape": [
+          256
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.role_film.role_embedding.weight",
+        "target": "geometry_encoder.spatial_encoder.role_film.role_embedding.weight",
+        "source_shape": [
+          2,
+          128
+        ],
+        "target_shape": [
+          2,
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.role_film.to_scale_shift.0.weight",
+        "target": "geometry_encoder.spatial_encoder.role_film.to_scale_shift.0.weight",
+        "source_shape": [
+          128,
+          128
+        ],
+        "target_shape": [
+          128,
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.role_film.to_scale_shift.0.bias",
+        "target": "geometry_encoder.spatial_encoder.role_film.to_scale_shift.0.bias",
+        "source_shape": [
+          128
+        ],
+        "target_shape": [
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.role_film.to_scale_shift.2.weight",
+        "target": "geometry_encoder.spatial_encoder.role_film.to_scale_shift.2.weight",
+        "source_shape": [
+          512,
+          128
+        ],
+        "target_shape": [
+          512,
+          128
+        ]
+      },
+      {
+        "source": "condition_injector.spatial_encoder.role_film.to_scale_shift.2.bias",
+        "target": "geometry_encoder.spatial_encoder.role_film.to_scale_shift.2.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.input_projection.weight",
+        "target": "reasoner.person_reasoner.input_projection.weight",
+        "source_shape": [
+          512,
+          256,
+          1,
+          1
+        ],
+        "target_shape": [
+          512,
+          256,
+          1,
+          1
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.input_projection.bias",
+        "target": "reasoner.person_reasoner.input_projection.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.0.weight",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.0.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.0.bias",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.0.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.2.weight",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.2.weight",
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": [
+          512,
+          512,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.2.bias",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.2.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.3.weight",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.3.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.3.bias",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.3.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.5.weight",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.5.weight",
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": [
+          512,
+          512,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.0.block.5.bias",
+        "target": "reasoner.person_reasoner.local_blocks.0.block.5.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.0.weight",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.0.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.0.bias",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.0.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.2.weight",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.2.weight",
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": [
+          512,
+          512,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.2.bias",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.2.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.3.weight",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.3.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.3.bias",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.3.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.5.weight",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.5.weight",
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": [
+          512,
+          512,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.local_blocks.1.block.5.bias",
+        "target": "reasoner.person_reasoner.local_blocks.1.block.5.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.downsample.weight",
+        "target": "reasoner.person_reasoner.downsample.weight",
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": [
+          512,
+          512,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.downsample.bias",
+        "target": "reasoner.person_reasoner.downsample.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.context_projection.weight",
+        "target": "reasoner.person_reasoner.context_projection.weight",
+        "source_shape": [
+          512,
+          256
+        ],
+        "target_shape": [
+          512,
+          256
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.context_projection.bias",
+        "target": "reasoner.person_reasoner.context_projection.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.query_norm.weight",
+        "target": "reasoner.person_reasoner.global_attention.0.query_norm.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.query_norm.bias",
+        "target": "reasoner.person_reasoner.global_attention.0.query_norm.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.context_norm.weight",
+        "target": "reasoner.person_reasoner.global_attention.0.context_norm.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.context_norm.bias",
+        "target": "reasoner.person_reasoner.global_attention.0.context_norm.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.attention.in_proj_weight",
+        "target": "reasoner.person_reasoner.global_attention.0.attention.in_proj_weight",
+        "source_shape": [
+          1536,
+          512
+        ],
+        "target_shape": [
+          1536,
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.attention.in_proj_bias",
+        "target": "reasoner.person_reasoner.global_attention.0.attention.in_proj_bias",
+        "source_shape": [
+          1536
+        ],
+        "target_shape": [
+          1536
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.attention.out_proj.weight",
+        "target": "reasoner.person_reasoner.global_attention.0.attention.out_proj.weight",
+        "source_shape": [
+          512,
+          512
+        ],
+        "target_shape": [
+          512,
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.attention.out_proj.bias",
+        "target": "reasoner.person_reasoner.global_attention.0.attention.out_proj.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.ffn.0.weight",
+        "target": "reasoner.person_reasoner.global_attention.0.ffn.0.weight",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.ffn.0.bias",
+        "target": "reasoner.person_reasoner.global_attention.0.ffn.0.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.ffn.1.weight",
+        "target": "reasoner.person_reasoner.global_attention.0.ffn.1.weight",
+        "source_shape": [
+          2048,
+          512
+        ],
+        "target_shape": [
+          2048,
+          512
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.ffn.1.bias",
+        "target": "reasoner.person_reasoner.global_attention.0.ffn.1.bias",
+        "source_shape": [
+          2048
+        ],
+        "target_shape": [
+          2048
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.ffn.4.weight",
+        "target": "reasoner.person_reasoner.global_attention.0.ffn.4.weight",
+        "source_shape": [
+          512,
+          2048
+        ],
+        "target_shape": [
+          512,
+          2048
+        ]
+      },
+      {
+        "source": "reasoner.person_reasoner.global_attention.0.ffn.4.bias",
+        "target": "reasoner.person_reasoner.global_attention.0.ffn.4.bias",
+        "source_shape": [
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      },
+      {
+        "source": "reasoner.role_embedding.weight",
+        "target": "reasoner.shared_role_offset",
+        "source_shape": [
+          2,
+          512
+        ],
+        "target_shape": [
+          512
+        ]
+      }
+    ],
+    "skipped": [
+      {
+        "source": "condition_injector.global_encoder.network.0.weight",
+        "target": null,
+        "source_shape": [
+          26
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.0.bias",
+        "target": null,
+        "source_shape": [
+          26
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.1.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          26
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.1.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.3.weight",
+        "target": null,
+        "source_shape": [
+          1024,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.3.bias",
+        "target": null,
+        "source_shape": [
+          1024
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.5.weight",
+        "target": null,
+        "source_shape": [
+          1024,
+          1024
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.global_encoder.network.5.bias",
+        "target": null,
+        "source_shape": [
+          1024
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.relative_encoder.network.0.weight",
+        "target": null,
+        "source_shape": [
+          11
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.relative_encoder.network.0.bias",
+        "target": null,
+        "source_shape": [
+          11
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.relative_encoder.network.1.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          11
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.relative_encoder.network.1.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.relative_encoder.network.3.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.relative_encoder.network.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.0.weight",
+        "target": null,
+        "source_shape": [
+          32,
+          2,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.0.bias",
+        "target": null,
+        "source_shape": [
+          32
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.1.weight",
+        "target": null,
+        "source_shape": [
+          32
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.1.bias",
+        "target": null,
+        "source_shape": [
+          32
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.3.weight",
+        "target": null,
+        "source_shape": [
+          64,
+          32,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.3.bias",
+        "target": null,
+        "source_shape": [
+          64
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.4.weight",
+        "target": null,
+        "source_shape": [
+          64
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.4.bias",
+        "target": null,
+        "source_shape": [
+          64
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.6.weight",
+        "target": null,
+        "source_shape": [
+          128,
+          64,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.6.bias",
+        "target": null,
+        "source_shape": [
+          128
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.7.weight",
+        "target": null,
+        "source_shape": [
+          128
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_raster_encoder.network.7.bias",
+        "target": null,
+        "source_shape": [
+          128
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.person_embedding.weight",
+        "target": null,
+        "source_shape": [
+          2,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.part_embedding.weight",
+        "target": null,
+        "source_shape": [
+          14,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.type_embedding.weight",
+        "target": null,
+        "source_shape": [
+          16,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.distance_mlp.0.weight",
+        "target": null,
+        "source_shape": [
+          256,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.distance_mlp.0.bias",
+        "target": null,
+        "source_shape": [
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.distance_mlp.2.weight",
+        "target": null,
+        "source_shape": [
+          256,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.distance_mlp.2.bias",
+        "target": null,
+        "source_shape": [
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.output.0.weight",
+        "target": null,
+        "source_shape": [
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.output.0.bias",
+        "target": null,
+        "source_shape": [
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.output.1.weight",
+        "target": null,
+        "source_shape": [
+          256,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.contact_relation_encoder.output.1.bias",
+        "target": null,
+        "source_shape": [
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_injector.task_encoder.embedding.weight",
+        "target": null,
+        "source_shape": [
+          7,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.relative_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.relative_projection.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.direction_embedding.weight",
+        "target": null,
+        "source_shape": [
+          2,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.query_norm.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.query_norm.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.context_norm.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.context_norm.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.attention.in_proj_weight",
+        "target": null,
+        "source_shape": [
+          1536,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.attention.in_proj_bias",
+        "target": null,
+        "source_shape": [
+          1536
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.attention.out_proj.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.attention.out_proj.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.ffn.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.ffn.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.ffn.1.weight",
+        "target": null,
+        "source_shape": [
+          2048,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.ffn.1.bias",
+        "target": null,
+        "source_shape": [
+          2048
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.ffn.4.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          2048
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.0.ffn.4.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.query_norm.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.query_norm.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.context_norm.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.context_norm.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.attention.in_proj_weight",
+        "target": null,
+        "source_shape": [
+          1536,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.attention.in_proj_bias",
+        "target": null,
+        "source_shape": [
+          1536
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.attention.out_proj.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.attention.out_proj.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.ffn.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.ffn.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.ffn.1.weight",
+        "target": null,
+        "source_shape": [
+          2048,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.ffn.1.bias",
+        "target": null,
+        "source_shape": [
+          2048
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.ffn.4.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          2048
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.cross_person_reasoner.layers.1.ffn.4.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.contact_gate",
+        "target": null,
+        "source_shape": [
+          2
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.spatial_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          128,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.spatial_downsample.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.token_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          256
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.query_norm.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.query_norm.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.context_norm.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.context_norm.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.attention.in_proj_weight",
+        "target": null,
+        "source_shape": [
+          1536,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.attention.in_proj_bias",
+        "target": null,
+        "source_shape": [
+          1536
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.attention.out_proj.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.attention.out_proj.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.ffn.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.ffn.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.ffn.1.weight",
+        "target": null,
+        "source_shape": [
+          2048,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.ffn.1.bias",
+        "target": null,
+        "source_shape": [
+          2048
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.ffn.4.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          2048
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.contact_reasoner.relation_attention.0.ffn.4.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          1024,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_projection.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.3.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.5.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_block.block.5.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_projection.weight",
+        "target": null,
+        "source_shape": [
+          768,
+          2560,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_projection.bias",
+        "target": null,
+        "source_shape": [
+          768
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_norm.weight",
+        "target": null,
+        "source_shape": [
+          768
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_norm.bias",
+        "target": null,
+        "source_shape": [
+          768
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_output.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          768,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_output.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.3.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.5.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_block.block.5.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          1536,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_projection.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.3.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.5.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.geometry_high_block.block.5.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          2048,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_projection.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.3.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.5.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.dual_fusion.interaction_high_block.block.5.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.3.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.5.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_geometry_block.block.5.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_projection.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          1024,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_projection.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.3.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.5.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "reasoner.single_high_block.block.5.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_bridge.geometry_projection.weight",
+        "target": null,
+        "source_shape": [
+          128,
+          512,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_bridge.geometry_projection.bias",
+        "target": null,
+        "source_shape": [
+          128
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_bridge.interaction_projection.weight",
+        "target": null,
+        "source_shape": [
+          128,
+          512,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_bridge.geometry_high_downsample.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "condition_bridge.interaction_high_downsample.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512,
+          3,
+          3
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "geometry_in.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          128,
+          1,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "geometry_in.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "hidden_in.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "time_in.0.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          1
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "time_in.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "time_in.2.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "time_in.2.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "stage_embedding.weight",
+        "target": null,
+        "source_shape": [
+          6,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "fusion.0.weight",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "fusion.0.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "fusion.1.weight",
+        "target": null,
+        "source_shape": [
+          1024,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "fusion.1.bias",
+        "target": null,
+        "source_shape": [
+          1024
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "fusion.3.weight",
+        "target": null,
+        "source_shape": [
+          512,
+          1024
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "fusion.3.bias",
+        "target": null,
+        "source_shape": [
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.3.weight",
+        "target": null,
+        "source_shape": [
+          4096,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.3.bias",
+        "target": null,
+        "source_shape": [
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.8.weight",
+        "target": null,
+        "source_shape": [
+          4096,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.8.bias",
+        "target": null,
+        "source_shape": [
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.13.weight",
+        "target": null,
+        "source_shape": [
+          4096,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.13.bias",
+        "target": null,
+        "source_shape": [
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.18.weight",
+        "target": null,
+        "source_shape": [
+          4096,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.18.bias",
+        "target": null,
+        "source_shape": [
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.23.weight",
+        "target": null,
+        "source_shape": [
+          4096,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.23.bias",
+        "target": null,
+        "source_shape": [
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.28.weight",
+        "target": null,
+        "source_shape": [
+          4096,
+          512
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      },
+      {
+        "source": "zero_heads.28.bias",
+        "target": null,
+        "source_shape": [
+          4096
+        ],
+        "target_shape": null,
+        "reason": "outside allowed warm start scopes"
+      }
+    ],
+    "source_step": 19500,
+    "source_path": "/home/shangguanrz/project/pic-edit/experiments/qwen21_iper_body/full_20k/checkpoint_best.pt"
+  },
+  "backbone_sha256": "4b40da9b51ddcb44bc4cae009242f7f29936883bbd9fd05b16da789519848d5e",
+  "task": "one_sample_overfit_target_geometry_known",
+  "effective_batch": 4,
+  "code_sha256": {
+    "scripts/train/train_qwen21_dual_v8_pilot.py": "64bc687d234e45d02781872280b381030586df61a19812805fc3a0d7e822514c",
+    "src/data/hi4d_smplx_dataset.py": "d85fb7c94a35225dea331a9838eb04ce6425c85d5938cd675300f556840ed8e6",
+    "scripts/precompute/precompute_hi4d_smplx_controls.py": "86f51d429eb9267e5a1fa47570b8f00ab3e5faac0e104f6cb600705ad2110713",
+    "src/pose_control/qwen21_full/dual/__init__.py": "15a2b287737bfd25d18beac71a1da9e199a7bd06a61de5114550b92c4b36a16e",
+    "src/pose_control/qwen21_full/dual/api.py": "66bd4223be08aba9bca2b76b257128d4c540da2228af6716722b41c86729f606",
+    "src/pose_control/qwen21_full/dual/appearance.py": "c32c2557e36b18977a368a85ea14a23d91b36354bf5b03e853a23a3808bf1fa5",
+    "src/pose_control/qwen21_full/dual/checkpoint.py": "bbc885ecfe940a1863122befcbd133d280ba510e56fdf784a7651dcd31429764",
+    "src/pose_control/qwen21_full/dual/conditions.py": "9fbb1df7e793265e0e27cc1ad87e82a5ed843734488a95df4d10ee785347c71c",
+    "src/pose_control/qwen21_full/dual/context.py": "7a87397cf404f5d4e0bba6c79ea036a14187e20711e641e0c95b6e404aceb779",
+    "src/pose_control/qwen21_full/dual/controller.py": "d329b0181c4fc03f10652dbd4cf4bec4eb4d52a757893b843e25a8faa65eb1a7",
+    "src/pose_control/qwen21_full/dual/diagnostics.py": "c039239b3d5053bca7cfa8da433e5cbe0643502001be6d7b3ecbfed4a05876e5",
+    "src/pose_control/qwen21_full/dual/geometry.py": "7440afdd075d673e1ea0e0b530d8d1b8efd360edb10e87cef504692145bdb6d9",
+    "src/pose_control/qwen21_full/dual/reasoner.py": "8110e4f5752bf9d2a60ef5bc2c1fbfee553c9907fb779af11fe9a882b80bbee0",
+    "src/pose_control/qwen21_full/dual/routing.py": "73658d4d748e22c5f8e480fd10c53f159835eb6cc1e0115d990084d22bc296d4",
+    "src/pose_control/qwen21_full/dual/runtime.py": "1a602ac99989283bb52c76b19c72548a500b6fe3a9315753cae1ae3a85044fe7",
+    "src/pose_control/qwen21_full/dual/schema.py": "d112def3de2e99860d862ec1b66d904c7581be4b6f5cd3015b35f5e61cead6ad"
+  }
+}

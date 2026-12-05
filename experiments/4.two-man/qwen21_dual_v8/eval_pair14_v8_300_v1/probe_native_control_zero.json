@@ -1,0 +1,65 @@
+{
+  "configuration": {
+    "key": "probe_native_control_zero",
+    "method": "native",
+    "prompt_kind": "short",
+    "prompt": "Make the two existing people hug. Preserve their appearance and background.",
+    "seed": 42,
+    "generation_sha256": "5390d1ee56b12af351e5a90749f1e9887964f68208210ae03056e9ab820af29e",
+    "source_rgb_sha256": "d16fc287147433db12130a5a3dbe0b60af49edb66346bbf81331aae769813c98",
+    "source_masks_sha256": [
+      "2e678f78f9c7e5c55dcc9e4d87f13d5b17421a806d7facd1ad661262c6f5c694",
+      "6884cf9006441c06c171fbbe2ce2ba9368143de5e304fbc1f03931618db76cf0"
+    ],
+    "source_features_sha256": "142888cb7e22b15ffdba1b28844b9739c16cd7219d4d46ecd7da5f3da4fad440",
+    "geometry_sha256": "07a6149c4fa8a2cdb93cd1912f7a9969f896807e410f80a5922e26514328a1da",
+    "code_sha256": "0fa5f89c34cdc4d86f0cbffe2bdbe3bbf66aec7d78a9da7e3a93abbf875528ef",
+    "model_id": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+    "resolution": 512,
+    "precision_policy": {
+      "name": "qwen21_bf16_full_precision_reduction_v1",
+      "allow_bf16_reduced_precision_reduction": false
+    },
+    "backbone_sha256": "4b40da9b51ddcb44bc4cae009242f7f29936883bbd9fd05b16da789519848d5e",
+    "runtime_versions": {
+      "torch": "2.8.0",
+      "torchvision": "0.23.0",
+      "diffusers": "0.41.0.dev0",
+      "transformers": "5.17.0",
+      "numpy": "2.1.2",
+      "scipy": "1.16.2",
+      "pillow": "11.3.0"
+    },
+    "native_code_sha256": {
+      "pipeline": "6985b2f1f25e8dd09ef85c867ebcad184b981f10c0b4f80757ca9cc135b8fa5e",
+      "transformer": "0eb0555e21ca93195e1fe9389113cafbf0e8822f6454c3001cebb3d21521ebd7",
+      "vae": "afb341db5e9d081e568ae4703119d1141d124aaf2fa9c061b3d4eb80ce73c15b",
+      "text_encoder": "e96511fa034bd734fa06639611bc6cbdf1da12d02104785a9bc265baa764af8a"
+    },
+    "steps": 4,
+    "cfg": 1.0,
+    "use_kv_cache": true,
+    "checkpoint_sha256": null,
+    "checkpoint_step": null,
+    "strengths": null,
+    "target_geometry_known": false
+  },
+  "configuration_sha256": "d7d7e2ef5722e3670aa4e2335e393ab9539acb52be88bc0b821e68b06b1d144f",
+  "precision_policy": {
+    "name": "qwen21_bf16_full_precision_reduction_v1",
+    "allow_bf16_reduced_precision_reduction": false
+  },
+  "output": "/home/shangguanrz/project/pic-edit/experiments/qwen21_dual_v8/eval_pair14_v8_300_v1/probe_native_control_zero.png",
+  "output_sha256": "44300d6bd191e133614771aa614ef1e56a7b110651f730350a76cbf4390e4103",
+  "checkpoint_step": null,
+  "target_geometry_known": false,
+  "elapsed_seconds": 1.337498664855957,
+  "diagnostics": null,
+  "native_inference_diagnostics": null,
+  "adapter_inference_diagnostics": null,
+  "residual_heatmaps": {
+    "available": false,
+    "reason": "control_disabled"
+  },
+  "code_revision": "3236657b08f0fe51d881a78c114bf57b956e953e"
+}

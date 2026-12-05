@@ -1,0 +1,23 @@
+{
+  "args": [
+    "/home/shangguanrz/nihaochen/envs/qwen21/bin/python",
+    "-u",
+    "scripts/train/train_qwen21_dual_v8_pilot.py",
+    "--generation",
+    "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/pilot_controls_v3/generation.json",
+    "--supervision",
+    "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/pilot_controls_v3/supervision.json",
+    "--output",
+    "/home/shangguanrz/project/pic-edit/experiments/qwen21_dual_v8/pilot_pair14_v8_300_v1",
+    "--steps",
+    "300",
+    "--accumulation",
+    "4",
+    "--lr",
+    "0.0001",
+    "--save-every",
+    "50"
+  ],
+  "cwd": "/home/shangguanrz/project/pic-edit/research/qwen21_dual_upgrade_20261011/implementation",
+  "scope": "one_sample_300_steps_only"
+}
