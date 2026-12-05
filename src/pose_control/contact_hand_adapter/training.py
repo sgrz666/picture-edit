@@ -243,7 +243,7 @@ def open_rgb(path):
         return image.convert("RGB")
 
 
-def load_training_pair(record, *, local_size=512, swap_people=False, rng=None):
+def load_training_pair(record, *, local_size=512, swap_people=False, rng=None, raster_device=None):
     condition = load_condition(record["condition"])
     verify_appearance_sources(condition, record["source_hashes"])
     references = tuple(open_rgb(path) for path in record["source_refs"])
@@ -282,7 +282,10 @@ def load_training_pair(record, *, local_size=512, swap_people=False, rng=None):
                     if record.get("synthetic_seed") is not None
                     else (rng if rng is not None else torch.Generator().manual_seed(0)))
             references += (context,)
-    heatmaps, hands = pixel_geometry(condition)
+    raster_condition = condition if raster_device is None else condition.to(raster_device)
+    heatmaps, hands = pixel_geometry(raster_condition)
+    if raster_device is not None:
+        heatmaps, hands = heatmaps.cpu(), hands.cpu()
     if not hands.any():
         raise ValueError("A hand training row requires usable target hand geometry")
     if record["regions"] is None:

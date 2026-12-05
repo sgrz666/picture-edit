@@ -224,6 +224,20 @@ def test_epoch_order_visits_all_pairs_and_resumes_the_exact_suffix():
     assert list(epoch_pair_indices(7, 5, 12, 42)) == order[5:]
 
 
+def test_training_pair_raster_device_keeps_cpu_supervision_and_labels(tmp_path):
+    from src.pose_control.contact_hand_adapter.training import load_manifest, load_training_pair
+
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text(json.dumps(_manifest_row(tmp_path, "pair")) + "\n", encoding="utf-8")
+    row, = load_manifest(manifest)
+    original = load_training_pair(row)
+    placed = load_training_pair(row, raster_device="cpu")
+    torch.testing.assert_close(placed.regions.hands, original.regions.hands)
+    torch.testing.assert_close(placed.regions.wrists, original.regions.wrists)
+    torch.testing.assert_close(placed.condition.joints, original.condition.joints)
+    assert placed.regions.hands.device.type == "cpu"
+
+
 def test_wrist_transition_survives_hand_priority_without_overlap():
     from src.pose_control.contact_hand_adapter.training import RegionSupervision, wrist_transition, token_regions
 

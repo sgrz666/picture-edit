@@ -19,7 +19,7 @@ parent_sha=09412998c70ba2673d6ab7985271ce6ca9d871f5b89818b54e42170530e955cb
 
 export OMP_NUM_THREADS=1 CUDA_DEVICE_ORDER=PCI_BUS_ID PYTHONUNBUFFERED=1
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1
-export PYTHONPATH="$hub:$run/source:$repo"
+export PYTHONPATH="$hub:$run/source/repo:$run/source:$repo"
 export CUDA_HOME=/home/shangguanrz/nihaochen/envs/qwen21
 
 test ! -e "$run/launch.log"
@@ -33,7 +33,8 @@ record_stage() {
 }
 
 record_stage preflight
-sha256sum "$run"/source/*.py "$run/source/pins.json" "$0" > "$run/code.sha256"
+sha256sum "$run"/source/*.py "$run/source/pins.json" "$0" \
+    "$run/source/repo/src/pose_control/contact_hand_adapter/training.py" > "$run/code.sha256"
 if ! nvidia-smi --query-gpu=index --format=csv,noheader > "$run/logs/system-nvml.log" 2>&1; then
     grep -q '580\.178\.04' /proc/driver/nvidia/version
     (cd "$nvml" && sha256sum --strict --check nvml.sha256)
@@ -42,15 +43,32 @@ fi
 nvidia-smi --query-gpu=index,memory.free,utilization.gpu --format=csv | tee "$run/logs/gpu-preflight.log"
 
 record_stage data-and-parent-audit
-CUDA_VISIBLE_DEVICES= PYTHONPATH="$run/source:$repo" "$data_py" "$run/source/foundhand_v8.py" data "$run" \
-    > "$run/logs/data.log" 2>&1 &
-data_job=$!
-CUDA_VISIBLE_DEVICES= "$py" "$run/source/foundhand_v8.py" audit "$run" > "$run/logs/parents.log" 2>&1 &
-audit_job=$!
-wait "$data_job" || { cat "$run/logs/data.log"; exit 1; }
-wait "$audit_job" || { cat "$run/logs/parents.log"; exit 1; }
-tail -n 6 "$run/logs/data.log"
-cat "$run/logs/parents.log"
+if [[ -s "$run/parents-verified.json" && -s "$run/data/summary.json" ]]; then
+    python3 - "$run" <<'PY'
+from pathlib import Path
+import hashlib
+import json
+import sys
+run = Path(sys.argv[1])
+pins = json.loads((run / "source/pins.json").read_text())
+receipt = json.loads((run / "parents-verified.json").read_text())
+assert receipt["strict_readback"] and all(receipt[key] == value for key, value in pins.items())
+data = json.loads((run / "data/summary.json").read_text())
+assert data["source_selection_sha256"] == pins["foundhand"]["selection_sha256"]
+assert hashlib.sha256((run / "data/manifest.jsonl").read_bytes()).hexdigest() == data["manifest_sha256"]
+print("Reusing the verified data manifest and strict Native V8 parent audit.")
+PY
+else
+    CUDA_VISIBLE_DEVICES= PYTHONPATH="$run/source/repo:$run/source:$repo" "$data_py" \
+        "$run/source/foundhand_v8.py" data "$run" > "$run/logs/data.log" 2>&1 &
+    data_job=$!
+    CUDA_VISIBLE_DEVICES= "$py" "$run/source/foundhand_v8.py" audit "$run" > "$run/logs/parents.log" 2>&1 &
+    audit_job=$!
+    wait "$data_job" || { cat "$run/logs/data.log"; exit 1; }
+    wait "$audit_job" || { cat "$run/logs/parents.log"; exit 1; }
+    tail -n 6 "$run/logs/data.log"
+    cat "$run/logs/parents.log"
+fi
 
 count=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["rows"]["train"])' "$run/data/summary.json")
 accumulate=4
@@ -63,7 +81,7 @@ record_stage train
 CUDA_VISIBLE_DEVICES=0 "$py" "$run/source/train_contact_hand_adapter.py" \
     --manifest "$run/data/manifest.jsonl" --model "$model" --base-sha "$base_sha" \
     --init-adapter "$parent" --out "$run/output/contact-hand-foundhand.pt" --device cuda:0 \
-    --updates "$updates" --accumulate "$accumulate" --save-every 100 --sample-order epoch \
+    --updates "$updates" --accumulate "$accumulate" --save-every 100 --sample-order epoch --raster-device cuda:0 \
     --lr 1e-4 --person-swap-probability 0 --no-appearance-dino --support-mode sqrt \
     --injection-mask-mode independent --contact-receiver-embedding --gate-type-bypass \
     --region-weight contact=4 --region-weight hand=3 --region-weight wrist=1.5 --region-weight other=.5 \

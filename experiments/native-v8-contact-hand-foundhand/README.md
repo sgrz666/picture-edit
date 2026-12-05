@@ -10,11 +10,11 @@
 
 ## 运行
 
-`scripts/foundhand_v8.py` 校验 FoundHand 分片和手部点，再导出 SHA 绑定的 Contact Hand manifest。原始数据来自 `/data/shangguanrz/LoRA/experiments/hand-prior-lora-foundhand10M/output/foundhand-expanded-20261205T171857Z`。采样用每个 epoch 无放回打乱的顺序，单卡累积 4，从新优化器做 1,337 步，每 100 步保存。训练阶段复用 Contact Hand V3 的全图 Region FM 入口，使用锁定 V8 的模块配置。
+`scripts/foundhand_v8.py` 校验 FoundHand 分片和手部点，再导出 SHA 绑定的 Contact Hand manifest。原始数据来自 `/data/shangguanrz/LoRA/experiments/hand-prior-lora-foundhand10M/output/foundhand-expanded-20261205T171857Z`。采样用每个 epoch 无放回打乱的顺序，单卡累积 4，从新优化器做 1,337 步，每 100 步保存。训练阶段复用 Contact Hand V3 的全图 Region FM 入口，使用锁定 V8 的模块配置。逐条预检和训练以同一个 CUDA 栅格设备计算手部监督，其他数据校验仍按源清单执行。
 
 ```bash
 ssh sg
-RUN=/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v8-contact-hand-foundhand-20261205T173845Z
+RUN=/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v8-contact-hand-foundhand-20261205T175225Z
 cat "$RUN/stage.txt"
 tail -f "$RUN/launch.log"
 ```

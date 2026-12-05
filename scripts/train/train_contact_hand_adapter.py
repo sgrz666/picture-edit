@@ -159,6 +159,7 @@ def main(argv=None):
     parser.add_argument("--rgb-sigma-max", type=float, default=.35)
     parser.add_argument("--fixed-sigma", type=float, help="Optional fixed flow sigma for deterministic preflight")
     parser.add_argument("--feature-cache-dir", type=Path, help="Optional SHA-bound frozen VLM/VAE feature cache")
+    parser.add_argument("--raster-device", help="Device for hand supervision rasterization, e.g. cuda:0")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", default="cuda")
     args = parser.parse_args(argv)
@@ -241,9 +242,10 @@ def main(argv=None):
     appearance_model_shas = set()
     wrist_counts = Counter()
     selected_kinds = {kind for kind, weight in zip(LOCAL_CONTEXT_KINDS, args.local_context_weights or ()) if weight > 0}
-    for record in records:
+    for index, record in enumerate(records, 1):
         swap_people = record["split"] == "train" and args.person_swap_probability > 0
-        pair = load_training_pair(record, local_size=args.local_size, swap_people=swap_people, rng=check_rng)
+        pair = load_training_pair(record, local_size=args.local_size, swap_people=swap_people, rng=check_rng,
+                                  raster_device=args.raster_device)
         if record["split"] == "train":
             wrist_counts["total"] += 1
             wrist_masks = token_regions(pair.condition.canvas, pair.regions, "cpu")
@@ -258,6 +260,8 @@ def main(argv=None):
             eligible_counts.update(active)
         if swap_people:
             swap_counts[pair.person_swap_status] += 1
+        if args.raster_device is not None and (index % 500 == 0 or index == len(records)):
+            print(f"preflight={index}/{len(records)} raster_device={args.raster_device}", flush=True)
     if len(appearance_model_shas) > 1:
         parser.error("One stage must use a single frozen appearance DINO model SHA256")
     args.appearance_dino_model_sha = next(iter(appearance_model_shas), None)
@@ -355,6 +359,8 @@ def _train(args, records, mixture):
     signature["adapter_config"] = asdict(config)
     if args.sample_order == "epoch":
         signature["sample_order"] = args.sample_order
+    if args.raster_device is not None:
+        signature["raster_device"] = args.raster_device
     step, saved = 0, None
     parent_path = args.resume or args.init_adapter
     parent_sha = sha256_file(parent_path) if parent_path else None
@@ -424,7 +430,8 @@ def _train(args, records, mixture):
                 row = mixture.sample(rng)
             swap_people = (args.person_swap_probability > 0
                            and torch.rand((), generator=rng).item() < args.person_swap_probability)
-            pair = load_training_pair(row, local_size=args.local_size, swap_people=swap_people, rng=rng)
+            pair = load_training_pair(row, local_size=args.local_size, swap_people=swap_people, rng=rng,
+                                      raster_device=args.raster_device)
             sigma = _sample_sigma(rng, args.fixed_sigma)
             auxiliary = (training_output_data(pair, objective_names)
                          if objective_names and sigma.item() <= args.rgb_sigma_max else ((), {}, None))
