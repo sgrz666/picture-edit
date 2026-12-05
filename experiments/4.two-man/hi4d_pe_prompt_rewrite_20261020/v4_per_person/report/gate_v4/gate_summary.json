@@ -1,0 +1,27 @@
+{
+  "records_checked": 6558,
+  "bank_rows_by_split": {
+    "test": 600,
+    "val": 600,
+    "train": 5358
+  },
+  "bank_rows_total": 6558,
+  "expected_records": 6558,
+  "absent_banks": [],
+  "coverage_shortfall": 0,
+  "unresolvable_or_missing": 0,
+  "side_claims": {
+    "left": 6558
+  },
+  "NEW_order_failures": 0,
+  "OLD_order_failures": 2972,
+  "colour_contract_records": 0,
+  "target_side_unverifiable": 52,
+  "claimed_crossed_side_unverifiable": 22,
+  "NEW_failure_kinds": {},
+  "OLD_failure_kinds": {
+    "<image3> carries identity A but the source-left person is B;": 2972
+  },
+  "advisories": {},
+  "unresolvable_examples": []
+}

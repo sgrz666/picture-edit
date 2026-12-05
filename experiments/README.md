@@ -16,7 +16,7 @@
 | **3. DeepGen 定量与消融** | `iper_v6_20k_eval_final` | `experiments/1.deepgen experiment/iper/` | DeepGen-1.0 + V6 系列 | 50 样本评估：受控相比无控制 PSNR 提升 +7.07 dB，误差降低 57.2% |
 | **4. 面部适配器与过拟合** | `tiktok_overfit_sanity_full` | `experiments/1.deepgen experiment/tiktok_*` | DeepGen-1.0 + V6.5 Face | 严格证明 MMDiT 单层特征注入中晚期破坏背景全局流（门禁FAIL），推动解耦路线 |
 | **5. Qwen 2.1 身体控制族** | `qwen21_iper_body` | `experiments/3.singel man/` | Qwen-Image-2.1 (7B DiT) + BodyAdapter | 里程碑：PSNR 25.86dB (+1.33dB)，PCK@0.02 达 98.00%，突破单人身体控制 |
-| **6. Qwen 2.1 双人交互族** | `qwen21_hi4d_dual` | `experiments/4.two man /` | Qwen-Image-2.1 + DualAdapter | 双人检测率 100%，零身份互换；拥抱过拟合 PSNR 达 29.85dB (+17.5dB) |
+| **6. Qwen 2.1 双人交互族** | `qwen21_hi4d_dual` | `experiments/4.two-man/` | Qwen-Image-2.1 + DualAdapter | 双人检测率 100%，零身份互换；拥抱过拟合 PSNR 达 29.85dB (+17.5dB) |
 | **7. 综合评测与开源对比** | `16-test` | `experiments/2.qwen-test/` | DeepGen vs Qwen vs BFS LoRA | 16 组全场景对照，确立“Stage 1 Adapter 控姿 + Stage 2 局部精修”两阶段架构 |
 | **8. ControlNet Union 控制** | `6.qwen-controlnet union` | `/data/shangguanrz/pic-edit-experiments/one/qwen21_union_migration_v1` | 官方 Qwen-Image-2.1-Fun-Controlnet-Union (7.1GB) | 180 权重键全部通过审计；TikTok 8 对实测：对齐布局下 PCK@0.2=0.976 打平基线；纯控制模式 ID 降至 0.01~0.08 |
 | **9. Qwen 2.1 Pro 适配器** | `qwen21_pro_adapter_v1` | `/data/shangguanrz/pic-edit-experiments/one/qwen21_pro_adapter_v1` | 官方 16 个原生控制块 (4096维) + 14.6M FP32 ProTaskAdapter | 零初始化安全相加；独立外观 Bank (`visible_owner`)；200步过拟合门禁：Face loss -31.86%, Contact -64.37%, Hand -29.44% |

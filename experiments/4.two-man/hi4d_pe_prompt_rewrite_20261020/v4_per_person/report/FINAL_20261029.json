@@ -1,0 +1,56 @@
+{
+  "VERDICT": "READY",
+  "failures": [],
+  "checks": {
+    "cross_claims": {
+      "unique_cross_claims": 1831,
+      "unique_unsupported_cross_arms": 1192,
+      "unique_kept_cross_arms": 639
+    },
+    "bank_rows": 6558,
+    "per_split": {
+      "test": 600,
+      "val": 600,
+      "train": 5358
+    },
+    "per_split_matches_expected": true,
+    "schema_set": [
+      "hi4d_pei2i_q4_plan_a_v4"
+    ],
+    "schema_ok": true,
+    "sha_mismatch": 0,
+    "provenance_missing": 0,
+    "fallback_rows": 3828,
+    "template_identical_field_rows": 3828,
+    "partial_rows": 24,
+    "partial_rate_pct": 0.37,
+    "repaired_arm_clauses": 5198,
+    "rows_with_repaired_arm": 4063,
+    "note_reuse": "row-level repair counts repeat a cached target across its source frames; use cross_claims for unique arm clauses",
+    "contact_kinds": {
+      "near": 455,
+      "hand_to_part": 3747,
+      "separated": 1457,
+      "body_to_body": 899
+    },
+    "person_cache_files": 3000,
+    "gate_records_checked": 6558,
+    "gate_new_order_failures": 0,
+    "gate_colour_contract_records": 0,
+    "gate_coverage_shortfall": 0,
+    "gate_absent_banks": [],
+    "contamination_pixel_numbers": 0,
+    "contamination_colour_claims": 0,
+    "contamination_meta_assert": 0,
+    "contamination_negation": 0,
+    "contamination_exact_distance": 0,
+    "contamination_crossed_sentence": 0,
+    "contamination_records": 6558,
+    "contamination_coverage_shortfall": 0
+  },
+  "inputs": {
+    "exp_dir": ".",
+    "gate": "report/gate_v4/gate_summary.json",
+    "contamination": "report/contamination_v4/contamination_summary.json"
+  }
+}

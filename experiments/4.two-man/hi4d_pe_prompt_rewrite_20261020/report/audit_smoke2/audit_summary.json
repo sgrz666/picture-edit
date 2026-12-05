@@ -1,0 +1,111 @@
+{
+  "total_items": 600,
+  "join_misses": 0,
+  "join_miss_examples": [],
+  "slot3_matches_contract": {
+    "no": 500,
+    "yes": 100
+  },
+  "source_binding": {
+    "swapped": 500,
+    "yes": 100
+  },
+  "img3_claim": {
+    "contradictory": 286,
+    "left": 179,
+    "right": 135
+  },
+  "target_sides_disagree": {
+    "true": 600
+  },
+  "has_image5": 0,
+  "has_image5_train": 0,
+  "has_target_photograph": 3,
+  "has_target_photograph_train": 3,
+  "has_pe_scaffolding": 0,
+  "has_pe_scaffolding_train": 0,
+  "has_reasoning_leak": 0,
+  "has_reasoning_leak_train": 0,
+  "has_guide_color": 600,
+  "has_guide_color_train": 600,
+  "has_third_person": 0,
+  "has_third_person_train": 0,
+  "has_watermark": 0,
+  "has_watermark_train": 0,
+  "refs_illegal_any": 0,
+  "action_missing_family_words": 104,
+  "action_unknown_family": 300,
+  "families": {
+    "hug": 100,
+    "taichi": 100,
+    "yoga": 100,
+    "backhug": 100,
+    "dance": 100,
+    "pose": 100
+  },
+  "has_source_side_claim": 57,
+  "dup_sentences_any": 0,
+  "persons_both_missing": 0,
+  "words_min": 127,
+  "words_median": 233,
+  "words_max": 328,
+  "words_lt_150": 4,
+  "words_gt_350": 0,
+  "left_target_npy": {
+    "B": 500,
+    "A": 100
+  },
+  "left_target_mask": {
+    "B": 500,
+    "A": 100
+  },
+  "left_target_png": {
+    "B": 500,
+    "A": 100
+  },
+  "left_source": {
+    "B": 500,
+    "A": 100
+  },
+  "img4_claim": {
+    "contradictory": 273,
+    "right": 267,
+    "left": 60
+  },
+  "side_measures_disagree": 0,
+  "ambiguous_gap_lt_40px": 4,
+  "persons_crossed_source_to_target": 0,
+  "cross_claim_vs_geometry": {
+    "contradictory|no|swapped": 239,
+    "left|no|swapped": 161,
+    "right|no|swapped": 100,
+    "contradictory|yes|yes": 47,
+    "right|yes|yes": 35,
+    "left|yes|yes": 18
+  },
+  "by_family": {
+    "hug": {
+      "no": 100,
+      "swapped": 100
+    },
+    "taichi": {
+      "no": 100,
+      "swapped": 100
+    },
+    "yoga": {
+      "no": 100,
+      "swapped": 100
+    },
+    "backhug": {
+      "no": 100,
+      "swapped": 100
+    },
+    "dance": {
+      "yes": 200
+    },
+    "pose": {
+      "no": 100,
+      "swapped": 100
+    }
+  }
+}

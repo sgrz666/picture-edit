@@ -1,0 +1,51 @@
+{
+  "schema": "hi4d_pei2i_q4_plan_a_v4",
+  "source_bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v3_plan_a/prompts",
+  "splits": {
+    "test": {
+      "rows": 600,
+      "skipped": 0,
+      "skipped_examples": [],
+      "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_test_prompts_v2.jsonl",
+      "bank_sha256": "1b6ca38323d0bed660a2dc4ea1dbe88aa0c02ac4e045a24143f6109f6ac545e0",
+      "person_fallbacks": 408
+    },
+    "val": {
+      "rows": 600,
+      "skipped": 0,
+      "skipped_examples": [],
+      "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_val_prompts_v2.jsonl",
+      "bank_sha256": "18c8d261cc63a1d0ac486ec9f2537f3d81141145de48a0d1905b1dd7a0c7e29b",
+      "person_fallbacks": 328
+    },
+    "train": {
+      "rows": 5358,
+      "skipped": 42,
+      "skipped_examples": [
+        [
+          "train_pair01_fight01_cam52_000080_000001",
+          "side_ambiguous"
+        ],
+        [
+          "train_pair01_fight01_cam52_000080_000002",
+          "side_ambiguous"
+        ],
+        [
+          "train_pair01_fight01_cam52_000080_000003",
+          "side_ambiguous"
+        ],
+        [
+          "train_pair01_fight01_cam52_000080_000004",
+          "side_ambiguous"
+        ],
+        [
+          "train_pair01_fight01_cam52_000080_000005",
+          "side_ambiguous"
+        ]
+      ],
+      "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_train_prompts_v2.jsonl",
+      "bank_sha256": "a0253a135bb590ea1fb76c6665ed1f8f808a32f463f7c4812327d32b35a4135c",
+      "person_fallbacks": 3092
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "hi4d_grounded_v5_independent_audit_v1",
+  "status": "PASS",
+  "created_utc": "2026-10-29T17:02:42.912794+00:00",
+  "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_pilot_20261030_r2",
+  "validator": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/verify_hi4d_grounded_v5.py",
+    "sha256": "2753fc8f1d3e60062a8636e02b768565bada85cb4fc3403d224846526c258b32"
+  },
+  "producer": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_pilot_20261030_r2/provenance/hi4d_grounded_v5.py",
+    "sha256": "48cf818bb5ff07a2283b878cab10978f9723f9e1551019a0637f2d9467fa4915"
+  },
+  "counts": {
+    "rows": 8,
+    "rows_checked": 8,
+    "targets": 8,
+    "persons": 16,
+    "split_rows": {
+      "test": 4,
+      "train": 4
+    },
+    "unresolvable_manifest_rows_excluded": 0,
+    "source_left": {
+      "B": 6,
+      "A": 2
+    }
+  },
+  "checks": [
+    "official raw 3D SMPL24 joints",
+    "official camera ID/R/t/K and crop K_512",
+    "projection xy/camera_Z/one and A/B identity",
+    "all numeric facts and categories",
+    "all six clauses and exact full training/inference/semantic text",
+    "source-left masks and anatomical limb IDs",
+    "all source/cache/prompt SHA256",
+    "exact manifest row/split coverage, cache and record sets, bank aliases/build marker"
+  ],
+  "grammar_variant_counts": {
+    "arm.above_head:False": 32,
+    "arm.elbow_band:bent": 11,
+    "arm.elbow_band:sharply bent": 8,
+    "arm.elbow_band:slightly bent": 13,
+    "arm.lateral_band:opposite_side": 1,
+    "arm.lateral_band:own_side": 31,
+    "arm.reach_band:away": 10,
+    "arm.reach_band:well_away": 22,
+    "arm.shoulder_height:below": 28,
+    "arm.shoulder_height:near": 4,
+    "arm.waist_height:above": 17,
+    "arm.waist_height:below": 4,
+    "arm.waist_height:near": 11,
+    "leg.knee_band:bent": 15,
+    "leg.knee_band:nearly straight": 3,
+    "leg.knee_band:sharply bent": 2,
+    "leg.knee_band:slightly bent": 12,
+    "stance:moderate": 7,
+    "stance:narrow": 9,
+    "torso:inclined": 3,
+    "torso:slightly inclined": 3,
+    "torso:strongly inclined": 1,
+    "torso:upright": 9
+  },
+  "error_count": 0,
+  "errors_by_unit": {},
+  "unique_failed_rows": 0,
+  "error_examples": [],
+  "excluded_manifest_pair_ids": [],
+  "bank_sha256": {
+    "test": "9dcb248b089baf2a3357486baf29649753277e6024fa3a4d55c79b16ad0f5102",
+    "train": "957ae10d10aba230f1e530806592268e0db6dfd1b8d685ee0ca093fd9d7d2092"
+  },
+  "limitations": [
+    "Joint nearness is not a surface-contact test.",
+    "No floor-contact or head-yaw facts are asserted or certified.",
+    "Visual semantic review and consumer/frozen-cache execution are separate checks."
+  ]
+}

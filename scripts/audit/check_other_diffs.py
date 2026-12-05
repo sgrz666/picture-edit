@@ -11,8 +11,8 @@ def load_prompts(path):
                 data[key] = item
     return data
 
-r3_dir = '/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts'
-r4_dir = '/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts'
+r3_dir = '/home/shangguanrz/project/pic-edit/experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts'
+r4_dir = '/home/shangguanrz/project/pic-edit/experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts'
 
 # Print first item keys
 with open(f'{r3_dir}/hi4d_test_prompts_v2.jsonl', 'r') as f:

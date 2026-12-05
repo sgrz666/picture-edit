@@ -1,0 +1,282 @@
+{
+  "schema": "hi4d_v5_consumer_source_and_entrypoint_recheck_v1",
+  "parent_consumer_report": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer.json",
+    "sha256": "45fefd966f91bb329220e55c8453edf594bff4d8b6cba645de85c740ce037355"
+  },
+  "typed_raw_vs_processed_alignment": [
+    {
+      "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+      "source_frame": 11,
+      "target_frame": 82,
+      "raw_source": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+        "sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8"
+      },
+      "raw_target": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000082.jpg",
+        "sha256": "18ceb641a39afe7dd8fcc663541f0f3b1bbfca5b8907d8dd49be7f220ebdb6b1"
+      },
+      "raw_source_sha_matches": true,
+      "raw_target_sha_matches": true,
+      "typed_image1_equals_raw_source": true,
+      "raw_source_frame_stem_matches_bank": true,
+      "raw_target_frame_stem_matches_bank": true,
+      "raw_source_order": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 339.0,
+        "cx_B": 739.0,
+        "gap": 400.0,
+        "gap_frac": 0.4255,
+        "mask_width": 940,
+        "left_actor": "A"
+      },
+      "processed_source_order": {
+        "resolvable": true,
+        "cx_A": 129.130617,
+        "cx_B": 334.195801,
+        "gap_fraction": 0.400518,
+        "left_actor": "A"
+      },
+      "source_rgb_affine_pixel_checks": {
+        "linear": {
+          "mean_absolute_pixel_error": 0.030160268147786457,
+          "max_absolute_pixel_error": 2,
+          "exact_equal": false
+        },
+        "cubic": {
+          "mean_absolute_pixel_error": 0.39900970458984375,
+          "max_absolute_pixel_error": 22,
+          "exact_equal": false
+        },
+        "nearest": {
+          "mean_absolute_pixel_error": 0.9218114217122396,
+          "max_absolute_pixel_error": 66,
+          "exact_equal": false
+        }
+      },
+      "source_mask_affine_checks": {
+        "A": {
+          "raw_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/seg/img_seg_mask/4/0/000011.png",
+            "sha256": "077207037e9a5a6f02724064ea055c7061a32c96647e9797bf3f82a5121d588d"
+          },
+          "processed_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/A/000011.png",
+            "sha256": "978a08bffc488a33f5c523f001b345e25b818a7703726d9340bc658c6f7a56c1"
+          },
+          "raw_sha_matches": true,
+          "processed_sha_matches": true,
+          "affine_nearest_exact_equal": true,
+          "affine_nearest_binary_iou": 1.0
+        },
+        "B": {
+          "raw_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/seg/img_seg_mask/4/1/000011.png",
+            "sha256": "6efe60fc2b04f715fa90a6ae2dcae9482921ad9d2696c00aaa5fe6e3f21ec841"
+          },
+          "processed_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/B/000011.png",
+            "sha256": "56e81f0e2cf5999094ec979ccf0e527e1be26dd81ecf9f28bdc205d8c8cd1a10"
+          },
+          "raw_sha_matches": true,
+          "processed_sha_matches": true,
+          "affine_nearest_exact_equal": true,
+          "affine_nearest_binary_iou": 1.0
+        }
+      },
+      "combined_typed_guide_equal_lighter_A_B": true,
+      "source_person_ids": [
+        "pair12:0",
+        "pair12:1"
+      ],
+      "target_person_ids": [
+        "pair12:0",
+        "pair12:1"
+      ],
+      "source_indices": [
+        0,
+        1
+      ],
+      "pairing": "same_subject_pair_target_frame"
+    },
+    {
+      "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+      "source_frame": 11,
+      "target_frame": 112,
+      "raw_source": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+        "sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8"
+      },
+      "raw_target": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000112.jpg",
+        "sha256": "22811d4c3ad98d82c6235a8c201c73b6a6c22fc8ef3d70d143efaba813840557"
+      },
+      "raw_source_sha_matches": true,
+      "raw_target_sha_matches": true,
+      "typed_image1_equals_raw_source": true,
+      "raw_source_frame_stem_matches_bank": true,
+      "raw_target_frame_stem_matches_bank": true,
+      "raw_source_order": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 339.0,
+        "cx_B": 739.0,
+        "gap": 400.0,
+        "gap_frac": 0.4255,
+        "mask_width": 940,
+        "left_actor": "A"
+      },
+      "processed_source_order": {
+        "resolvable": true,
+        "cx_A": 129.130617,
+        "cx_B": 334.195801,
+        "gap_fraction": 0.400518,
+        "left_actor": "A"
+      },
+      "source_rgb_affine_pixel_checks": {
+        "linear": {
+          "mean_absolute_pixel_error": 0.030160268147786457,
+          "max_absolute_pixel_error": 2,
+          "exact_equal": false
+        },
+        "cubic": {
+          "mean_absolute_pixel_error": 0.39900970458984375,
+          "max_absolute_pixel_error": 22,
+          "exact_equal": false
+        },
+        "nearest": {
+          "mean_absolute_pixel_error": 0.9218114217122396,
+          "max_absolute_pixel_error": 66,
+          "exact_equal": false
+        }
+      },
+      "source_mask_affine_checks": {
+        "A": {
+          "raw_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/seg/img_seg_mask/4/0/000011.png",
+            "sha256": "077207037e9a5a6f02724064ea055c7061a32c96647e9797bf3f82a5121d588d"
+          },
+          "processed_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/A/000011.png",
+            "sha256": "978a08bffc488a33f5c523f001b345e25b818a7703726d9340bc658c6f7a56c1"
+          },
+          "raw_sha_matches": true,
+          "processed_sha_matches": true,
+          "affine_nearest_exact_equal": true,
+          "affine_nearest_binary_iou": 1.0
+        },
+        "B": {
+          "raw_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/seg/img_seg_mask/4/1/000011.png",
+            "sha256": "6efe60fc2b04f715fa90a6ae2dcae9482921ad9d2696c00aaa5fe6e3f21ec841"
+          },
+          "processed_ref": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/B/000011.png",
+            "sha256": "56e81f0e2cf5999094ec979ccf0e527e1be26dd81ecf9f28bdc205d8c8cd1a10"
+          },
+          "raw_sha_matches": true,
+          "processed_sha_matches": true,
+          "affine_nearest_exact_equal": true,
+          "affine_nearest_binary_iou": 1.0
+        }
+      },
+      "combined_typed_guide_equal_lighter_A_B": true,
+      "source_person_ids": [
+        "pair12:0",
+        "pair12:1"
+      ],
+      "target_person_ids": [
+        "pair12:0",
+        "pair12:1"
+      ],
+      "source_indices": [
+        0,
+        1
+      ],
+      "pairing": "same_subject_pair_target_frame"
+    }
+  ],
+  "entrypoint_scope": {
+    "prepare_lock_default": {
+      "prepare_bank_default": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "e75a864ade2d706c90f0c70aa0fed837cef105de8fa050a7f957f3100781606d"
+      },
+      "prepare_schema_default": "hi4d_pei2i_q4_plan_a_v5",
+      "builder_bank_default": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts",
+      "builder_manifest_default": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests",
+      "prepare_default_pair_ids_exist": true,
+      "prepare_default_pair_prompts_equal_fresh_consumer": true,
+      "selection_banks": [
+        {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl",
+          "sha256": "e75a864ade2d706c90f0c70aa0fed837cef105de8fa050a7f957f3100781606d"
+        },
+        {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_val_prompts_v2.jsonl",
+          "sha256": "b3b307caf6536cc818dd1e9b88d7767d55f3ddf64fc24340f69b07e1081e9145"
+        },
+        {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_test_prompts_v2.jsonl",
+          "sha256": "3cba8a354a16c694bdd84720a66251c99478341276912fd3188aceed31f7185d"
+        }
+      ]
+    },
+    "fixedpair_orchestrator": {
+      "path": "/home/shangguanrz/project/pic-edit/scripts/train/run_qwen21_v5_fixedpair.py",
+      "sha256": "d264b45c2396b7d2f06e1a8414cbac64f2f34bcbe000f5eba7835515ee15339d"
+    },
+    "fixedpair_orchestrator_hroot": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1",
+    "old_live_s0_config": {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/configs/S0_prepare.json",
+      "sha256": "2bf951931b779209bce1dea3876d170f6157463f8310f23d95a9eae24d2c1706"
+    },
+    "old_live_frozen_cache_index": {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+      "sha256": "41cdda4b5d75569c455cae6efdacd2f865e2be99a166b789d693e91116f7fae7"
+    },
+    "old_live_conditions": [
+      {
+        "role": "train",
+        "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+        "qwen_condition": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+          "sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9"
+        },
+        "bank": {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl",
+          "sha256": "ae9a95ccad74fd29097eb22c2db12e17b6c96b97968988905907181fa79ba588"
+        },
+        "prompt_schema": "hi4d_pei2i_q4_plan_a_v1",
+        "prompt_sha256": "4c08a37879312d490602052b0e4d0d37dbc38e3840ea981b28722e2c82dda63c"
+      },
+      {
+        "role": "observation",
+        "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+        "qwen_condition": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+          "sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1"
+        },
+        "bank": {
+          "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl",
+          "sha256": "ae9a95ccad74fd29097eb22c2db12e17b6c96b97968988905907181fa79ba588"
+        },
+        "prompt_schema": "hi4d_pei2i_q4_plan_a_v1",
+        "prompt_sha256": "e500d0c25d68fcd3a72cbfcd9a3d9504cd6790f3ca7e8429483872b718a7f50c"
+      }
+    ],
+    "fixedpair_orchestrator_uses_new_consumer": false,
+    "generic_training_cli": {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/training/cli.py",
+      "sha256": "15ac9756a69d656be9a4c08e776e1379351e27e40cf51710ea46fbf4fa5c9e56"
+    },
+    "generic_training_cli_has_automatic_bank_default": false,
+    "generic_training_cli_condition_profile_without_explicit_config": "legacy_single",
+    "interpretation": "Only new lock/builder defaults point to r3. Existing fixedpair trainer remains on old HROOT; generic trainer consumes explicit config/manifests. Fresh consumer is not train-ready."
+  },
+  "image_files_created_or_modified": false,
+  "models_loaded": false,
+  "training_started": false
+}

@@ -1,0 +1,1770 @@
+{
+  "schema": "hi4d_v5_consumer_independent_recheck_v1",
+  "timestamp_utc": "2026-10-29T17:47:44.697159+00:00",
+  "git_log": [
+    "22806a6 feat(r11): native_v5 person-order/observation modules, workflow-v2 quality/feature-cache tooling, hi4d person-order test, README/vendor gitignore",
+    "b40937c feat(qwen21): native_v5 fixedpair v5 tooling, dual-source modules, workflow-multiple, vendor gitignored",
+    "bb10908 feat(workflow-v2): A+B+C 双源双人交互迁移流水线",
+    "fa28cff feat(qwen21-native-v5-training): modular training package with explicit loss weights and optional evaluators",
+    "68daace feat(qwen21-native-full-v5): native_v5 package with capability ledger and full entry chain"
+  ],
+  "consumer_config": {
+    "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/configs/consumer_prepare.json",
+    "sha256": "5a53985bd1dcc525e2595c796d1647d74c997925b51648e0a211451ee4d0eb96"
+  },
+  "producer_code_refs": [
+    {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/build_v5_binding_pilot.py",
+      "sha256": "066237777f7bd3f0ddea4ab0233823cdbd911c045dd3618ed38fec4d47ee4771"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/scripts/data/prepare_qwen21_fixedpair_v5.py",
+      "sha256": "c9fa307de35941adfd56be6bd7b9b2dc0541f08af58da5f915b7ebed3059d02f"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/conditioning.py",
+      "sha256": "a77e925eadf0695f6ff406cfbb23c4f65abce41fef9f9c86eba7ffc9f7027129"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/person_order.py",
+      "sha256": "8bf397da1105951b9f68bb903fec8f690d3cd1a899cb0a3c99f512bf0732e576"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/data.py",
+      "sha256": "9744ee630a705fe1fd699ce3b9d90620904f7ed14e886ceae2bd4a83431de4ef"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/training/data.py",
+      "sha256": "d7101ac37b36aace74b3eee47d5be3eef2985e9d2aead9453a1496166bb59fc8"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/training/config.py",
+      "sha256": "efc814254d9ed6f8a32062bf2d1ec480b71f3400e1820b3b42673fc26b67150c"
+    }
+  ],
+  "code_unchanged_during_audit": true,
+  "defaults": {
+    "prepare_bank_default": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl",
+      "sha256": "e75a864ade2d706c90f0c70aa0fed837cef105de8fa050a7f957f3100781606d"
+    },
+    "prepare_schema_default": "hi4d_pei2i_q4_plan_a_v5",
+    "builder_bank_default": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts",
+    "builder_manifest_default": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests",
+    "prepare_default_pair_ids_exist": true,
+    "prepare_default_pair_prompts_equal_fresh_consumer": true,
+    "selection_banks": [
+      {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "e75a864ade2d706c90f0c70aa0fed837cef105de8fa050a7f957f3100781606d"
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_val_prompts_v2.jsonl",
+        "sha256": "b3b307caf6536cc818dd1e9b88d7767d55f3ddf64fc24340f69b07e1081e9145"
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_test_prompts_v2.jsonl",
+        "sha256": "3cba8a354a16c694bdd84720a66251c99478341276912fd3188aceed31f7185d"
+      }
+    ]
+  },
+  "positive_diagnostic_conditions": [
+    {
+      "pair_id": "train_pair01_hug01_cam4_000006_000027",
+      "source_frame_id": 6,
+      "target_frame_id": 27,
+      "left_actor": "A",
+      "is_crossed_declared": false,
+      "projected_layout": {
+        "person_1_center_x_px": 160.649994,
+        "person_2_center_x_px": 349.625763,
+        "gap_px": 188.975769,
+        "band": "person_1_left",
+        "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 142.0,
+        "cx_B": 369.9,
+        "gap": 227.9,
+        "gap_frac": 0.4451,
+        "mask_width": 512,
+        "left_actor": "A"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/rgb/000006.png",
+          "sha256": "12a087e972841fca349920b413e82ee7eb44d351b537f40ace97738a28ac05f2"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/person_mask/A/000006.png",
+          "sha256": "2621748fe538a73b518e300376758f294e641f7c2747ce75700355a200e9b7ff"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/person_mask/B/000006.png",
+          "sha256": "5e134ca26dc1c2e8ca8c2496618287f7620d3cad170b9aa89529cf729170ee3d"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/rgb/000027.png",
+          "sha256": "c142f83a9bb6b53399d2326323c1b017a33b38d1e3efee3031ad9b57861d0fb8"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/A/000027.png",
+          "sha256": "38399667be1154d904790b5f91c66bc813826d7941a8f56d0402f105ecfdf3b5"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/B/000027.png",
+          "sha256": "a1f402de6405d31129a2b760951c902238f34221bce12f45580b6a4365c76118"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/combined/000027.png",
+          "sha256": "6dbc290cb48b7aed7906121d002c60b55e3fdf2752a839dda37d5e490d4db072"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/rgb/000006.png",
+            "sha256": "12a087e972841fca349920b413e82ee7eb44d351b537f40ace97738a28ac05f2"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/combined/000027.png",
+            "sha256": "6dbc290cb48b7aed7906121d002c60b55e3fdf2752a839dda37d5e490d4db072"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/A/000027.png",
+            "sha256": "38399667be1154d904790b5f91c66bc813826d7941a8f56d0402f105ecfdf3b5"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/B/000027.png",
+            "sha256": "a1f402de6405d31129a2b760951c902238f34221bce12f45580b6a4365c76118"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/train_pair01_hug01_cam4_000006_000027_qwen.json",
+        "sha256": "4712df773f54304f2240a55bd8e0690d11a91d725d1a12ffd3785f963f5e2c5f"
+      }
+    },
+    {
+      "pair_id": "train_pair01_fight01_cam52_000001_000011",
+      "source_frame_id": 1,
+      "target_frame_id": 11,
+      "left_actor": "B",
+      "is_crossed_declared": false,
+      "projected_layout": {
+        "person_1_center_x_px": 140.178238,
+        "person_2_center_x_px": 352.371948,
+        "gap_px": 212.19371,
+        "band": "person_1_left",
+        "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 372.5,
+        "cx_B": 131.6,
+        "gap": 240.9,
+        "gap_frac": 0.4706,
+        "mask_width": 512,
+        "left_actor": "B"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/rgb/000001.png",
+          "sha256": "9bc4ca717e1ff9affce6dd1099d9354ac7327631e6eb4eb333910c18b4d42f05"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/person_mask/A/000001.png",
+          "sha256": "3a5e6d8f610c553588aaf414d6ca15b6b3acf57700df8b4a25b450d4d4f76f34"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/person_mask/B/000001.png",
+          "sha256": "ea4b7896f366d40402e95443cd3b791a91a5f1cd30e47de470a71d983c533de1"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/rgb/000011.png",
+          "sha256": "a5c32ad89153e29d4dbe9a677d5617dca572f34ffb3a72ec5ac8bf54a71656e5"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/A/000011.png",
+          "sha256": "74e032606998b13a56c54408cd667ada4f1bec36516b6a185c064f4459716315"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/B/000011.png",
+          "sha256": "249b0df6013d7c68a7d13e7583b2ec69a9b3a21518962814b80701ccee042362"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/combined/000011.png",
+          "sha256": "4e5a6dba60fbcb54b4e779cbac39f2faa9242e31af9aef1589c259b986fdf408"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/rgb/000001.png",
+            "sha256": "9bc4ca717e1ff9affce6dd1099d9354ac7327631e6eb4eb333910c18b4d42f05"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/combined/000011.png",
+            "sha256": "4e5a6dba60fbcb54b4e779cbac39f2faa9242e31af9aef1589c259b986fdf408"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/B/000011.png",
+            "sha256": "249b0df6013d7c68a7d13e7583b2ec69a9b3a21518962814b80701ccee042362"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/A/000011.png",
+            "sha256": "74e032606998b13a56c54408cd667ada4f1bec36516b6a185c064f4459716315"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/train_pair01_fight01_cam52_000001_000011_qwen.json",
+        "sha256": "dabbcc3490bfcbc3ced0b69ba30504bbc000434396cc6a9a47cc1618abf13d02"
+      }
+    },
+    {
+      "pair_id": "train_pair01_fight01_cam52_000001_000080",
+      "source_frame_id": 1,
+      "target_frame_id": 80,
+      "left_actor": "B",
+      "is_crossed_declared": true,
+      "projected_layout": {
+        "person_1_center_x_px": 246.91626,
+        "person_2_center_x_px": 246.575577,
+        "gap_px": 0.340683,
+        "band": "nearly_aligned",
+        "text": "In the target guide images, the two people have nearly aligned horizontal centers."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 372.5,
+        "cx_B": 131.6,
+        "gap": 240.9,
+        "gap_frac": 0.4706,
+        "mask_width": 512,
+        "left_actor": "B"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/rgb/000001.png",
+          "sha256": "9bc4ca717e1ff9affce6dd1099d9354ac7327631e6eb4eb333910c18b4d42f05"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/person_mask/A/000001.png",
+          "sha256": "3a5e6d8f610c553588aaf414d6ca15b6b3acf57700df8b4a25b450d4d4f76f34"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/person_mask/B/000001.png",
+          "sha256": "ea4b7896f366d40402e95443cd3b791a91a5f1cd30e47de470a71d983c533de1"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/rgb/000080.png",
+          "sha256": "77f9047e731dc7700d0c105ccf07243605d6552d53257ec6e5818f138b0b2d2e"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/A/000080.png",
+          "sha256": "66854d15288e0891c62d5c30c1e45d6fe2b5bd5f86f01f5ccecb134bfa9f016a"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/B/000080.png",
+          "sha256": "74f12bb93b0c53bf66558ed10cf44c71870de90d2cf3c80899d55f2d3efc6c13"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/combined/000080.png",
+          "sha256": "e3a9bcb85256956c5b4590f7c78cee766136fcd944d1cbf88bc0119c4ff66616"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/rgb/000001.png",
+            "sha256": "9bc4ca717e1ff9affce6dd1099d9354ac7327631e6eb4eb333910c18b4d42f05"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/combined/000080.png",
+            "sha256": "e3a9bcb85256956c5b4590f7c78cee766136fcd944d1cbf88bc0119c4ff66616"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/B/000080.png",
+            "sha256": "74f12bb93b0c53bf66558ed10cf44c71870de90d2cf3c80899d55f2d3efc6c13"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/pose/A/000080.png",
+            "sha256": "66854d15288e0891c62d5c30c1e45d6fe2b5bd5f86f01f5ccecb134bfa9f016a"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/train_pair01_fight01_cam52_000001_000080_qwen.json",
+        "sha256": "cde26e0008466df4ded2f1b4851acb34a47eef1143f177de32acc404e295106d"
+      }
+    },
+    {
+      "pair_id": "test_pair00_yoga00_cam4_000001_000092",
+      "source_frame_id": 1,
+      "target_frame_id": 92,
+      "left_actor": "B",
+      "is_crossed_declared": false,
+      "projected_layout": {
+        "person_1_center_x_px": 273.017426,
+        "person_2_center_x_px": 339.544586,
+        "gap_px": 66.527161,
+        "band": "person_1_left",
+        "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 357.7,
+        "cx_B": 100.1,
+        "gap": 257.7,
+        "gap_frac": 0.5032,
+        "mask_width": 512,
+        "left_actor": "B"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000001.png",
+          "sha256": "b2aff8f755e927fa6ccf6f81e2b7433aada6a9ed0692fd2f37b6ca1d99fee6c7"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/person_mask/A/000001.png",
+          "sha256": "d74249072aac357ff293528b6c3d8daf9369c4e0bcb7ee4310c2de7d7fb86bd1"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/person_mask/B/000001.png",
+          "sha256": "c21aa0afb15b723a7ce5720f60be6c264f12b9cd4092849f75c2510414f055e9"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000092.png",
+          "sha256": "2079584ece16c57eb84ca5f8daeebc7f733af1234287491cbb484d366e11defd"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/A/000092.png",
+          "sha256": "52b3efe8f4cf5e81bbe9e216cf86dcd58fc98f917e1a4e75864afa98f636e200"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/B/000092.png",
+          "sha256": "ff532a58ff61788255c7d18b18527b463925d93e4ceb6f073e474029263aed95"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/combined/000092.png",
+          "sha256": "9d3d442c8c6695827453c23193d3a0b726db13c46d5c4b59f5af824ab3ff905e"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/rgb/000001.png",
+            "sha256": "b2aff8f755e927fa6ccf6f81e2b7433aada6a9ed0692fd2f37b6ca1d99fee6c7"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/combined/000092.png",
+            "sha256": "9d3d442c8c6695827453c23193d3a0b726db13c46d5c4b59f5af824ab3ff905e"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/B/000092.png",
+            "sha256": "ff532a58ff61788255c7d18b18527b463925d93e4ceb6f073e474029263aed95"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/pose/A/000092.png",
+            "sha256": "52b3efe8f4cf5e81bbe9e216cf86dcd58fc98f917e1a4e75864afa98f636e200"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/test_pair00_yoga00_cam4_000001_000092_qwen.json",
+        "sha256": "2992125e5f168315ed7bc806792981e3770fb0e95e1651da3f2d8193f49427e2"
+      }
+    },
+    {
+      "pair_id": "train_pair10_dance10_cam4_000015_000002",
+      "source_frame_id": 15,
+      "target_frame_id": 2,
+      "left_actor": "A",
+      "is_crossed_declared": false,
+      "projected_layout": {
+        "person_1_center_x_px": 150.600418,
+        "person_2_center_x_px": 319.749084,
+        "gap_px": 169.148666,
+        "band": "person_1_left",
+        "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 164.8,
+        "cx_B": 300.7,
+        "gap": 136.0,
+        "gap_frac": 0.2656,
+        "mask_width": 512,
+        "left_actor": "A"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/rgb/000015.png",
+          "sha256": "c2f95fc6b9bc0387092ce2a912d82830218297ecf3a5cea165f0951406742984"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/person_mask/A/000015.png",
+          "sha256": "89ccc5e4e07393fd6d85fc0236a9b5b8d622ced1a55cecb0e7efde1314c75d8f"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/person_mask/B/000015.png",
+          "sha256": "b0f0e0a8461cf43b71dc18aece9da7144e192f6d1ee73e88598fc0737ee88c31"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/rgb/000002.png",
+          "sha256": "fbfd5428276a55016eb84cba4abb6ab10341c331cddfd72766a52de55b3676c7"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/pose/A/000002.png",
+          "sha256": "2bd63eb37cf33b1485a939c99848ec12343495d5b0bb65e68d0a70f3777ea35e"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/pose/B/000002.png",
+          "sha256": "498cd2bd55204fd70e0b0aa40691ce269ccc0509789da5225a7b29855e91135b"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/pose/combined/000002.png",
+          "sha256": "a40b142bf76b96be7ae5fa9686dbc3184bca7d8809b748fdb6d0251fa4f4e1b6"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/rgb/000015.png",
+            "sha256": "c2f95fc6b9bc0387092ce2a912d82830218297ecf3a5cea165f0951406742984"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/pose/combined/000002.png",
+            "sha256": "a40b142bf76b96be7ae5fa9686dbc3184bca7d8809b748fdb6d0251fa4f4e1b6"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/pose/A/000002.png",
+            "sha256": "2bd63eb37cf33b1485a939c99848ec12343495d5b0bb65e68d0a70f3777ea35e"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/pose/B/000002.png",
+            "sha256": "498cd2bd55204fd70e0b0aa40691ce269ccc0509789da5225a7b29855e91135b"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/train_pair10_dance10_cam4_000015_000002_qwen.json",
+        "sha256": "d8e6b661bdd7d9ad8b47918e0e065e7d2ec7d9270d96672665ae61c26b05b7bc"
+      }
+    },
+    {
+      "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+      "source_frame_id": 11,
+      "target_frame_id": 82,
+      "left_actor": "A",
+      "is_crossed_declared": false,
+      "projected_layout": {
+        "person_1_center_x_px": 146.544235,
+        "person_2_center_x_px": 331.593445,
+        "gap_px": 185.04921,
+        "band": "person_1_left",
+        "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 129.1,
+        "cx_B": 334.2,
+        "gap": 205.1,
+        "gap_frac": 0.4005,
+        "mask_width": 512,
+        "left_actor": "A"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000011.png",
+          "sha256": "c18f842481f8b051a0e4ab6536df40939a83693f8341b7ed02bf7559791be051"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/A/000011.png",
+          "sha256": "978a08bffc488a33f5c523f001b345e25b818a7703726d9340bc658c6f7a56c1"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/B/000011.png",
+          "sha256": "56e81f0e2cf5999094ec979ccf0e527e1be26dd81ecf9f28bdc205d8c8cd1a10"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000082.png",
+          "sha256": "b9429052b9d68480487cef71f8cf334a248c60f158b79f765883460bd2e52aab"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A/000082.png",
+          "sha256": "c19547791a1568067fb04378fd18228f11b47108c31b81d8b492e8ab85047bdf"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B/000082.png",
+          "sha256": "8d0edee4cdc4f39dc1d6f6d12abb9131db2fa914c70f1113cbbdb769838a6798"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/combined/000082.png",
+          "sha256": "c1184dabe8cfbdfb79d122ef1c898b2a867339948ed4f4dfb08cc6a9404d5c9b"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000011.png",
+            "sha256": "c18f842481f8b051a0e4ab6536df40939a83693f8341b7ed02bf7559791be051"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/combined/000082.png",
+            "sha256": "c1184dabe8cfbdfb79d122ef1c898b2a867339948ed4f4dfb08cc6a9404d5c9b"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A/000082.png",
+            "sha256": "c19547791a1568067fb04378fd18228f11b47108c31b81d8b492e8ab85047bdf"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B/000082.png",
+            "sha256": "8d0edee4cdc4f39dc1d6f6d12abb9131db2fa914c70f1113cbbdb769838a6798"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+        "sha256": "f8c1fd81c51f26a527a1b7d7c1ac9ad38fb25ab59e5df3ed0d5096fc52fdc5b7"
+      }
+    },
+    {
+      "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+      "source_frame_id": 11,
+      "target_frame_id": 112,
+      "left_actor": "A",
+      "is_crossed_declared": false,
+      "projected_layout": {
+        "person_1_center_x_px": 149.678284,
+        "person_2_center_x_px": 335.13858,
+        "gap_px": 185.460297,
+        "band": "person_1_left",
+        "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+      },
+      "source_order_measured": {
+        "resolvable": true,
+        "reason": null,
+        "cx_A": 129.1,
+        "cx_B": 334.2,
+        "gap": 205.1,
+        "gap_frac": 0.4005,
+        "mask_width": 512,
+        "left_actor": "A"
+      },
+      "source_refs": {
+        "source_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000011.png",
+          "sha256": "c18f842481f8b051a0e4ab6536df40939a83693f8341b7ed02bf7559791be051"
+        },
+        "source_mask_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/A/000011.png",
+          "sha256": "978a08bffc488a33f5c523f001b345e25b818a7703726d9340bc658c6f7a56c1"
+        },
+        "source_mask_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/person_mask/B/000011.png",
+          "sha256": "56e81f0e2cf5999094ec979ccf0e527e1be26dd81ecf9f28bdc205d8c8cd1a10"
+        },
+        "target_rgb": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000112.png",
+          "sha256": "ff31c06fa92950f22b7a04eb888f66a8441bea30b8172dd5b32290180d1cbcd0"
+        },
+        "guide_A": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A/000112.png",
+          "sha256": "62ef8b8261e3d4924b3b3301a353126e2d12725651f8f064f7b0c26f53f131fd"
+        },
+        "guide_B": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B/000112.png",
+          "sha256": "adfaa91a8d334e0694ae90355cb247ad6333ad1217abd125be8a0db2cae2f8f4"
+        },
+        "guide_combined": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/combined/000112.png",
+          "sha256": "fc6852760165152035563f62f80cc091c975752d35c52bf8c37ba02569a3acb2"
+        }
+      },
+      "checks": {
+        "source_rgb": true,
+        "source_mask_A": true,
+        "source_mask_B": true,
+        "target_rgb": true,
+        "guide_A": true,
+        "guide_B": true,
+        "guide_combined": true,
+        "source_rgb_equals_manifest": true,
+        "source_mask_A_equals_manifest": true,
+        "source_mask_B_equals_manifest": true,
+        "image1_equals_bank_source_rgb": true,
+        "image2_equals_bank_combined": true,
+        "image3_equals_source_left_identity": true,
+        "image4_equals_source_right_identity": true,
+        "source_left_equals_bank": true,
+        "person1_identity_equals_left": true,
+        "target_rgb_equals_manifest": true
+      },
+      "images": [
+        {
+          "index": 1,
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000011.png",
+            "sha256": "c18f842481f8b051a0e4ab6536df40939a83693f8341b7ed02bf7559791be051"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 2,
+          "role": "combined_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/combined/000112.png",
+            "sha256": "fc6852760165152035563f62f80cc091c975752d35c52bf8c37ba02569a3acb2"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 3,
+          "role": "person_0_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A/000112.png",
+            "sha256": "62ef8b8261e3d4924b3b3301a353126e2d12725651f8f064f7b0c26f53f131fd"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        },
+        {
+          "index": 4,
+          "role": "person_1_pose",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B/000112.png",
+            "sha256": "adfaa91a8d334e0694ae90355cb247ad6333ad1217abd125be8a0db2cae2f8f4"
+          },
+          "space": "original",
+          "raw_hw": [
+            512,
+            512
+          ],
+          "canvas_hw": [
+            512,
+            512
+          ],
+          "canvas_id": "c73b5f268fb5cc7941fec187ad2ad812fcd1797f2bce177450c2a89eefa9822a"
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/qwen_conditions/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+        "sha256": "8d362bbea6a8a3f1f37c5bbbe909bc1e44cd8b830924975f2b99f55ec66cecb6"
+      }
+    }
+  ],
+  "positive_typed_conditions": [
+    {
+      "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/typed_conditions/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+        "sha256": "d1e8ae1e1b08970e65ca19f08f3689e76594b90b567860c9a8d9da4785b51107"
+      },
+      "sample_source_rgb_sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8",
+      "sample_target_rgb_sha256": "18ceb641a39afe7dd8fcc663541f0f3b1bbfca5b8907d8dd49be7f220ebdb6b1",
+      "source_canvas_hw": [
+        1280,
+        960
+      ],
+      "target_canvas_hw": [
+        1280,
+        960
+      ],
+      "reference_image_hws": [
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ]
+      ],
+      "guide_pixel_equal_to_fresh_in_memory_gt_projection": {
+        "A": true,
+        "B": true
+      },
+      "bank_source_path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000011.png",
+      "typed_source_path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+      "typed_source_is_raw_original_not_processed_bank_rgb": true,
+      "geometry_provenance": {
+        "target_pose_A_npy": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A_npy/000082.npy",
+          "sha256": "e9bde3d5dfdcafc8b61b671f1cfaaff8fa74360daa2be61e569affd318a81ece"
+        },
+        "target_pose_B_npy": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B_npy/000082.npy",
+          "sha256": "0e30b13d9eeca6df357c74d428e0e715798f0d175baeeb2701d9f909ba00d191"
+        },
+        "sequence_meta": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/sequence_meta.json",
+          "sha256": "1777e9ebb63ccc6c08c5c10e5dcb61ed3f1e4ec7a8bd421171fe8d356262ab82"
+        }
+      },
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 339.0,
+          "cx_B": 739.0,
+          "gap": 400.0,
+          "gap_frac": 0.4255,
+          "mask_width": 940,
+          "left_actor": "A"
+        }
+      }
+    },
+    {
+      "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/typed_conditions/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+        "sha256": "2500c387d6a0c92fe9174d3c8bcded65c2acff910e77aa8a146af1261745c1ba"
+      },
+      "sample_source_rgb_sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8",
+      "sample_target_rgb_sha256": "22811d4c3ad98d82c6235a8c201c73b6a6c22fc8ef3d70d143efaba813840557",
+      "source_canvas_hw": [
+        1280,
+        960
+      ],
+      "target_canvas_hw": [
+        1280,
+        960
+      ],
+      "reference_image_hws": [
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ]
+      ],
+      "guide_pixel_equal_to_fresh_in_memory_gt_projection": {
+        "A": true,
+        "B": true
+      },
+      "bank_source_path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/rgb/000011.png",
+      "typed_source_path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+      "typed_source_is_raw_original_not_processed_bank_rgb": true,
+      "geometry_provenance": {
+        "target_pose_A_npy": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A_npy/000112.npy",
+          "sha256": "7b44ca7f4897c2702072d6a0285f982c46884b1903d2c7e0f45a68d840dfe3f2"
+        },
+        "target_pose_B_npy": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B_npy/000112.npy",
+          "sha256": "5283ee65ace555de4656fecf6256d6165e0f265860a87684725d64c423abcba2"
+        },
+        "sequence_meta": {
+          "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/sequence_meta.json",
+          "sha256": "1777e9ebb63ccc6c08c5c10e5dcb61ed3f1e4ec7a8bd421171fe8d356262ab82"
+        }
+      },
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 339.0,
+          "cx_B": 739.0,
+          "gap": 400.0,
+          "gap_frac": 0.4255,
+          "mask_width": 940,
+          "left_actor": "A"
+        }
+      }
+    }
+  ],
+  "fresh_negative_cases": [
+    {
+      "kind": "diagnostic",
+      "mutation": "bank_sha",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_bank_sha.json",
+        "sha256": "ec0588fbe6ebb149560f639512ed28ea93ad4d16798109f1651b94b9baad2060"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Condition prompt differs from the locked selection"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "image_sha",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_image_sha.json",
+        "sha256": "0d46aa98214077709582a2e30cdfceae76ee0a9d88bb0c4fc326e8bb76b82938"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/A/000027.png"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen image slot has the wrong guide identity"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "prompt_sha",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_prompt_sha.json",
+        "sha256": "fa3114f7fb16845eac04b27ff8f93b191ae7ca1f37ba8dae8b56fd4b9ebc0e22"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Exact final Prompt SHA differs"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Condition prompt differs from the locked selection"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "wrong_person_order",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_wrong_person_order.json",
+        "sha256": "c23d1b37a226f403e08d9a71b056f7ca95407b1bc4db3666eda5517602a2a663"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Dual condition text contradicts its image order: <image3> carries identity B but the source-left person is A; the prompt addresses the two people by side"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Condition identity differs from locked source-left identity"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "swapped_guides",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_swapped_guides.json",
+        "sha256": "6fe90db3d07e6cc97b0bb3b0f800b95ac910023f4e943aa01557a44013713d6f"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen image slot has the wrong guide identity"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "swapped_guides_and_identity_map",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_swapped_guides_and_identity_map.json",
+        "sha256": "530a52e6ae75e8604d00ac3b5e97092c7227d5f3c3189c0df238656dfa71154e"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": true
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "missing_guide_identity_files",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_missing_guide_identity_files.json",
+        "sha256": "c872d81b95c345fbe78f68d432ec0d833c5e53ebba35aaaf9e4cee344f3e7532"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "KeyError",
+        "reason": "'guide_identity_files'"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "mutation": "missing_person_order",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/diagnostic_missing_person_order.json",
+        "sha256": "887a254805aa5bcfb596b4b9131800803e2083df59314f4feeb1f497d8b12d70"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "KeyError",
+        "reason": "'person_order'"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "bank_sha",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_bank_sha.json",
+        "sha256": "49f43617565b44e4b954a59c027261622fa349c286f7d5561eb6076e8003d8fa"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Condition prompt differs from the locked selection"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "image_sha",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_image_sha.json",
+        "sha256": "c4dddd817948d53dc4d9f1de297990f261aacf1352aa4e3a43debe5cf076d389"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen condition file/source SHA differs: /data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/data/typed_gt_smpl24/train_pair12_highfive12_cam4_000011_000082_A.png"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen image slot has the wrong guide identity"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "prompt_sha",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_prompt_sha.json",
+        "sha256": "755453dca19865e771750f3e97074426fbd1e6aa5ddd88e242878d6b60e9eb4d"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Exact final Prompt SHA differs"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Condition prompt differs from the locked selection"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "wrong_person_order",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_wrong_person_order.json",
+        "sha256": "77c301ab555335c6ffb40cc400e48951c5c22baa2627f6557b94b661834b1fcf"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Dual condition text contradicts its image order: <image3> carries identity B but the source-left person is A; the prompt addresses the two people by side"
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Condition identity differs from locked source-left identity"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "swapped_guides",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_swapped_guides.json",
+        "sha256": "d9c01cd28ced261dba9a054841c2436fa48703c5cc07a985f9ebf0ee1e9bd369"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "ValueError",
+        "reason": "Qwen image slot has the wrong guide identity"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "swapped_guides_and_identity_map",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_swapped_guides_and_identity_map.json",
+        "sha256": "b77989bf2f199d8a0016e01fa0497ecf58e4443f0583e4b43a6f39b338482447"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": true
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "missing_guide_identity_files",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_missing_guide_identity_files.json",
+        "sha256": "7e2a168ef5129fdeba4d6f6d9249b850e89ce54814f0b960624ba78452efce6c"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "KeyError",
+        "reason": "'guide_identity_files'"
+      }
+    },
+    {
+      "kind": "typed",
+      "mutation": "missing_person_order",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_missing_person_order.json",
+        "sha256": "2d6cb184748ae88cfea3bc56b6b80b7eea23691f5a6af58c0fa0d06499788bc3"
+      },
+      "outer_sha_is_recomputed": true,
+      "read_condition": {
+        "accepted": true
+      },
+      "private_verify_binding": {
+        "accepted": false,
+        "error_class": "KeyError",
+        "reason": "'person_order'"
+      }
+    }
+  ],
+  "formal_DataPlan_checks": [
+    {
+      "mutation": "positive",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_train_original.jsonl",
+        "sha256": "200bb23cc4921c0fdfbbd98a9dae491f48ee2158ae7c0b62ed531017c6455257"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/dataplan_positive_config.json",
+        "sha256": "be335120f7f7a2fca7f69df2b7829456465d06ff85631641cb357c34a570aeb6"
+      },
+      "DataPlan": {
+        "accepted": true
+      },
+      "training_config_missing": [
+        "initialization",
+        "model_manifest",
+        "cache_root",
+        "cache_identity",
+        "output_root",
+        "stage.budget_updates"
+      ],
+      "model_constructed": false,
+      "training_started": false
+    },
+    {
+      "mutation": "swapped_guides",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_train_swapped_guides.jsonl",
+        "sha256": "c9da657e301dd8c3ccc2758af9e1b80483cdbf3cbb83ffcb4447ed42cef723fa"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/dataplan_swapped_guides_config.json",
+        "sha256": "e7d62a8a69fb76f1035ff81b99f6ef6be6c62aabd516a434ced68fe9a3778471"
+      },
+      "DataPlan": {
+        "accepted": true
+      },
+      "training_config_missing": [
+        "initialization",
+        "model_manifest",
+        "cache_root",
+        "cache_identity",
+        "output_root",
+        "stage.budget_updates"
+      ],
+      "model_constructed": false,
+      "training_started": false
+    },
+    {
+      "mutation": "swapped_guides_and_identity_map",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_train_swapped_guides_and_identity_map.jsonl",
+        "sha256": "9595a2f6aa4851b8cb896206cb51fa5fd6e8866bd93f1d6f84f00d4bc52ec39f"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/dataplan_swapped_guides_and_identity_map_config.json",
+        "sha256": "9349d8d5c4e2a9dec3f34fd4643fc9f9d2a71e0a3b0939a6224d83f6f15c742a"
+      },
+      "DataPlan": {
+        "accepted": true
+      },
+      "training_config_missing": [
+        "initialization",
+        "model_manifest",
+        "cache_root",
+        "cache_identity",
+        "output_root",
+        "stage.budget_updates"
+      ],
+      "model_constructed": false,
+      "training_started": false
+    },
+    {
+      "mutation": "missing_guide_identity_files",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_train_missing_guide_identity_files.jsonl",
+        "sha256": "56518248d5d8ea1ad9dadb929bd1f910051f7b91589c2d235f9e36bb89bbb2c3"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/dataplan_missing_guide_identity_files_config.json",
+        "sha256": "b47684198f8f0b21cbd154830fb5b44a68da670b8204639547f2d6201a7122e5"
+      },
+      "DataPlan": {
+        "accepted": true
+      },
+      "training_config_missing": [
+        "initialization",
+        "model_manifest",
+        "cache_root",
+        "cache_identity",
+        "output_root",
+        "stage.budget_updates"
+      ],
+      "model_constructed": false,
+      "training_started": false
+    },
+    {
+      "mutation": "missing_person_order",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_train_missing_person_order.jsonl",
+        "sha256": "5e30eadb3c0be77c4d2004a48dc7bdd26959c5794b867f67821d88d45ff8b3e5"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/dataplan_missing_person_order_config.json",
+        "sha256": "afc24194b48d7d3d4e2b6be8573c633ce19120027f36d3c56a6f61073de38342"
+      },
+      "DataPlan": {
+        "accepted": true
+      },
+      "training_config_missing": [
+        "initialization",
+        "model_manifest",
+        "cache_root",
+        "cache_identity",
+        "output_root",
+        "stage.budget_updates"
+      ],
+      "model_constructed": false,
+      "training_started": false
+    }
+  ],
+  "existing_consumer_negative_cases": [
+    {
+      "name": "bank_sha",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/prompts/hi4d_train_prompts_v2.jsonl",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/report/negative_cases/bank_sha.json",
+        "sha256": "ec0588fbe6ebb149560f639512ed28ea93ad4d16798109f1651b94b9baad2060"
+      }
+    },
+    {
+      "name": "image_sha",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/A/000027.png",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/report/negative_cases/image_sha.json",
+        "sha256": "0d46aa98214077709582a2e30cdfceae76ee0a9d88bb0c4fc326e8bb76b82938"
+      }
+    },
+    {
+      "name": "prompt_sha",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Exact final Prompt SHA differs",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/report/negative_cases/prompt_sha.json",
+        "sha256": "fa3114f7fb16845eac04b27ff8f93b191ae7ca1f37ba8dae8b56fd4b9ebc0e22"
+      }
+    },
+    {
+      "name": "wrong_person_order",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Dual condition text contradicts its image order: <image3> carries identity B but the source-left person is A; the prompt addresses the two people by side",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/report/negative_cases/wrong_person_order.json",
+        "sha256": "c23d1b37a226f403e08d9a71b056f7ca95407b1bc4db3666eda5517602a2a663"
+      }
+    },
+    {
+      "name": "swapped_guides",
+      "rejected": true,
+      "gate": "selection_and_guide_binding",
+      "reason": "Qwen image slot has the wrong guide identity",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r3/report/negative_cases/swapped_guides.json",
+        "sha256": "6fe90db3d07e6cc97b0bb3b0f800b95ac910023f4e943aa01557a44013713d6f"
+      }
+    }
+  ],
+  "state": {
+    "conditions": 7,
+    "typed_pairs": 2,
+    "training_ready": false,
+    "frozen_cache_status": "not_encoded",
+    "frozen_cache": null,
+    "cache_identity": null,
+    "updates": null,
+    "continuous_stage_authorization": null,
+    "not_ready_reasons": [
+      "frozen_VLM_VAE_not_encoded",
+      "training_budget_not_bound",
+      "non_pair12_typed_body_local_assets_not_exported"
+    ],
+    "models_loaded": false,
+    "training_started": false,
+    "image_files_created_or_modified": false
+  },
+  "findings": [
+    {
+      "severity": "P1",
+      "title": "Formal read_condition and DataPlan accept valid-SHA swapped guide files",
+      "impact": "Any regenerated dual condition or manifest can silently route Person 1 to Person 2 guide. Current immutable consumer originals all pass identity mapping; no current bank/consumer swap found.",
+      "minimal_fix": "Move authoritative guide-identity validation into conditioning.read_condition for grounded dual_4ref. Require person_order and guide_identity_files, validate against bank row/GT provenance, not only self-declared map; train DataPlan already calls read_condition."
+    },
+    {
+      "severity": "P1",
+      "title": "Private verify_binding also accepts a swapped self-declared guide map",
+      "impact": "Checking images against guide_identity_files alone is self-referential. New fixtures swap both images and map while preserving outer/file SHA.",
+      "minimal_fix": "Bind guide_identity_files to locked bank grounding.target_guides; typed native guides additionally verify source official NPY/sequence transform and rendering provenance."
+    }
+  ],
+  "summary": {
+    "current_original_diagnostic_wrong_mapping": 0,
+    "current_original_typed_wrong_mapping": 0,
+    "formal_reader_binding_gap_reproduced": true,
+    "training_ready": false
+  }
+}

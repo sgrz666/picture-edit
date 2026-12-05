@@ -1,0 +1,2545 @@
+{
+  "schema": "hi4d_v5_validator_recheck_v1",
+  "producer_sha256": "7b275a34b36969e21a50d5d81d12e60946dc223ddef6d0a215854e0d13d8bdbd",
+  "validator_sha256": "f3c2f01e1645c3062a57ed3933ff9c757edfe9946b0ef5d90ff65c63cacb04f9",
+  "baseline": {
+    "pair_id": "test_pair00_hug00_cam4_000026_000072",
+    "target_errors": [],
+    "row_errors": [],
+    "cache_errors": []
+  },
+  "row_leaf_mutations": [
+    {
+      "field": "schema",
+      "rejected": true,
+      "errors": [
+        "schema"
+      ]
+    },
+    {
+      "field": "pair_id",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "split",
+      "rejected": true,
+      "errors": [
+        "manifest.split"
+      ]
+    },
+    {
+      "field": "sequence_id",
+      "rejected": true,
+      "errors": [
+        "manifest.sequence_id"
+      ]
+    },
+    {
+      "field": "pair",
+      "rejected": true,
+      "errors": [
+        "manifest.pair"
+      ]
+    },
+    {
+      "field": "action",
+      "rejected": true,
+      "errors": [
+        "manifest.action"
+      ]
+    },
+    {
+      "field": "camera_id",
+      "rejected": true,
+      "errors": [
+        "manifest.camera_id"
+      ]
+    },
+    {
+      "field": "source_frame_id",
+      "rejected": true,
+      "errors": [
+        "manifest.source_frame_id"
+      ]
+    },
+    {
+      "field": "target_frame_id",
+      "rejected": true,
+      "errors": [
+        "manifest.target_frame_id"
+      ]
+    },
+    {
+      "field": "left_actor",
+      "rejected": true,
+      "errors": [
+        "source_left:expected=B:actual=B __NEGATIVE__"
+      ]
+    },
+    {
+      "field": "right_actor",
+      "rejected": true,
+      "errors": [
+        "source_right:identity_mismatch"
+      ]
+    },
+    {
+      "field": "side_ambiguous",
+      "rejected": true,
+      "errors": [
+        "source_left:side_ambiguous"
+      ]
+    },
+    {
+      "field": "source_order.resolvable",
+      "rejected": true,
+      "errors": [
+        "source_order:evidence_mismatch"
+      ]
+    },
+    {
+      "field": "source_order.reason",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "source_order.cx_A",
+      "rejected": true,
+      "errors": [
+        "source_order:cx_A:centroid_mismatch"
+      ]
+    },
+    {
+      "field": "source_order.cx_B",
+      "rejected": true,
+      "errors": [
+        "source_order:cx_B:centroid_mismatch"
+      ]
+    },
+    {
+      "field": "source_order.gap",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "source_order.left_actor",
+      "rejected": true,
+      "errors": [
+        "source_order:evidence_mismatch"
+      ]
+    },
+    {
+      "field": "min_keypoint_distance",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "is_crossed",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "shard",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "status",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "attempt",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "seconds",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "tokens",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "tokens_per_sec",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "extracted_pose_semantics",
+      "rejected": true,
+      "errors": [
+        "extracted_pose_semantics:text"
+      ]
+    },
+    {
+      "field": "pose_words",
+      "rejected": true,
+      "errors": [
+        "pose_words"
+      ]
+    },
+    {
+      "field": "rewritten_prompt",
+      "rejected": true,
+      "errors": [
+        "rewritten_prompt:text"
+      ]
+    },
+    {
+      "field": "compiled_prompt",
+      "rejected": true,
+      "errors": [
+        "compiled_prompt:text",
+        "compiled_prompt_sha256:sha256"
+      ]
+    },
+    {
+      "field": "compiled_prompt_training",
+      "rejected": true,
+      "errors": [
+        "compiled_prompt_training:text"
+      ]
+    },
+    {
+      "field": "compiled_prompt_inference",
+      "rejected": true,
+      "errors": [
+        "compiled_prompt_inference:text",
+        "compiled_prompt_inference_sha256:sha256"
+      ]
+    },
+    {
+      "field": "compiled_prompt_sha256",
+      "rejected": true,
+      "errors": [
+        "compiled_prompt_sha256:sha256"
+      ]
+    },
+    {
+      "field": "compiled_prompt_inference_sha256",
+      "rejected": true,
+      "errors": [
+        "compiled_prompt_inference_sha256:sha256"
+      ]
+    },
+    {
+      "field": "interaction.near_threshold_m",
+      "rejected": true,
+      "errors": [
+        "interaction.near_threshold_m:number"
+      ]
+    },
+    {
+      "field": "interaction.near_hits",
+      "rejected": true,
+      "errors": [
+        "interaction.near_hits:list_length_or_type"
+      ]
+    },
+    {
+      "field": "interaction.text",
+      "rejected": true,
+      "errors": [
+        "interaction.text:value"
+      ]
+    },
+    {
+      "field": "per_person.person_1.identity",
+      "rejected": true,
+      "errors": [
+        "person_1:identity_binding"
+      ]
+    },
+    {
+      "field": "per_person.person_1.official_actor_index",
+      "rejected": true,
+      "errors": [
+        "person_1:identity_binding"
+      ]
+    },
+    {
+      "field": "per_person.person_1.description.torso",
+      "rejected": true,
+      "errors": [
+        "person_1.description.torso:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_1.description.stance",
+      "rejected": true,
+      "errors": [
+        "person_1.description.stance:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_1.description.left_arm",
+      "rejected": true,
+      "errors": [
+        "person_1.description.left_arm:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_1.description.left_leg",
+      "rejected": true,
+      "errors": [
+        "person_1.description.left_leg:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_1.description.right_arm",
+      "rejected": true,
+      "errors": [
+        "person_1.description.right_arm:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_1.description.right_leg",
+      "rejected": true,
+      "errors": [
+        "person_1.description.right_leg:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_1.cache",
+      "rejected": true,
+      "errors": [
+        "person_1.cache:path"
+      ]
+    },
+    {
+      "field": "per_person.person_1.facts_cache",
+      "rejected": true,
+      "errors": [
+        "person_1.facts_cache:path"
+      ]
+    },
+    {
+      "field": "per_person.person_1.cache_sha256",
+      "rejected": true,
+      "errors": [
+        "person_1.cache_sha256"
+      ]
+    },
+    {
+      "field": "per_person.person_1.problems",
+      "rejected": true,
+      "errors": [
+        "person_1:unresolved_or_fallback"
+      ]
+    },
+    {
+      "field": "per_person.person_1.fallback_fields",
+      "rejected": true,
+      "errors": [
+        "person_1:unresolved_or_fallback"
+      ]
+    },
+    {
+      "field": "per_person.person_2.identity",
+      "rejected": true,
+      "errors": [
+        "person_2:identity_binding"
+      ]
+    },
+    {
+      "field": "per_person.person_2.official_actor_index",
+      "rejected": true,
+      "errors": [
+        "person_2:identity_binding"
+      ]
+    },
+    {
+      "field": "per_person.person_2.description.torso",
+      "rejected": true,
+      "errors": [
+        "person_2.description.torso:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_2.description.stance",
+      "rejected": true,
+      "errors": [
+        "person_2.description.stance:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_2.description.left_arm",
+      "rejected": true,
+      "errors": [
+        "person_2.description.left_arm:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_2.description.left_leg",
+      "rejected": true,
+      "errors": [
+        "person_2.description.left_leg:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_2.description.right_arm",
+      "rejected": true,
+      "errors": [
+        "person_2.description.right_arm:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_2.description.right_leg",
+      "rejected": true,
+      "errors": [
+        "person_2.description.right_leg:clause_mismatch"
+      ]
+    },
+    {
+      "field": "per_person.person_2.cache",
+      "rejected": true,
+      "errors": [
+        "person_2.cache:path"
+      ]
+    },
+    {
+      "field": "per_person.person_2.facts_cache",
+      "rejected": true,
+      "errors": [
+        "person_2.facts_cache:path"
+      ]
+    },
+    {
+      "field": "per_person.person_2.cache_sha256",
+      "rejected": true,
+      "errors": [
+        "person_2.cache_sha256"
+      ]
+    },
+    {
+      "field": "per_person.person_2.problems",
+      "rejected": true,
+      "errors": [
+        "person_2:unresolved_or_fallback"
+      ]
+    },
+    {
+      "field": "per_person.person_2.fallback_fields",
+      "rejected": true,
+      "errors": [
+        "person_2:unresolved_or_fallback"
+      ]
+    },
+    {
+      "field": "projected_layout.person_1_center_x_px",
+      "rejected": true,
+      "errors": [
+        "projected_layout.person_1_center_x_px:number"
+      ]
+    },
+    {
+      "field": "projected_layout.person_2_center_x_px",
+      "rejected": true,
+      "errors": [
+        "projected_layout.person_2_center_x_px:number"
+      ]
+    },
+    {
+      "field": "projected_layout.gap_px",
+      "rejected": true,
+      "errors": [
+        "projected_layout.gap_px:number"
+      ]
+    },
+    {
+      "field": "projected_layout.band",
+      "rejected": true,
+      "errors": [
+        "projected_layout.band:value"
+      ]
+    },
+    {
+      "field": "projected_layout.text",
+      "rejected": true,
+      "errors": [
+        "projected_layout.text:value"
+      ]
+    },
+    {
+      "field": "grounding.schema",
+      "rejected": true,
+      "errors": [
+        "grounding.schema"
+      ]
+    },
+    {
+      "field": "grounding.code.path",
+      "rejected": true,
+      "errors": [
+        "grounding.code:path"
+      ]
+    },
+    {
+      "field": "grounding.code.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.code:sha256"
+      ]
+    },
+    {
+      "field": "grounding.code.source_path",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "grounding.code_sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.code_sha256"
+      ]
+    },
+    {
+      "field": "grounding.source_v4_bank.path",
+      "rejected": true,
+      "errors": [
+        "grounding.source_v4_bank:path"
+      ]
+    },
+    {
+      "field": "grounding.source_v4_bank.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.source_v4_bank:sha256"
+      ]
+    },
+    {
+      "field": "grounding.manifest.path",
+      "rejected": true,
+      "errors": [
+        "grounding.manifest:path"
+      ]
+    },
+    {
+      "field": "grounding.manifest.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.manifest:sha256"
+      ]
+    },
+    {
+      "field": "grounding.source_order_measured.resolvable",
+      "rejected": true,
+      "errors": [
+        "grounding.source_order_measured.resolvable:bool"
+      ]
+    },
+    {
+      "field": "grounding.source_order_measured.cx_A",
+      "rejected": true,
+      "errors": [
+        "grounding.source_order_measured.cx_A:number"
+      ]
+    },
+    {
+      "field": "grounding.source_order_measured.cx_B",
+      "rejected": true,
+      "errors": [
+        "grounding.source_order_measured.cx_B:number"
+      ]
+    },
+    {
+      "field": "grounding.source_order_measured.gap_fraction",
+      "rejected": true,
+      "errors": [
+        "grounding.source_order_measured.gap_fraction:number"
+      ]
+    },
+    {
+      "field": "grounding.source_order_measured.left_actor",
+      "rejected": true,
+      "errors": [
+        "grounding.source_order_measured.left_actor:value"
+      ]
+    },
+    {
+      "field": "grounding.source_masks.A.path",
+      "rejected": true,
+      "errors": [
+        "grounding.source_masks.A:path"
+      ]
+    },
+    {
+      "field": "grounding.source_masks.A.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.source_masks.A:sha256"
+      ]
+    },
+    {
+      "field": "grounding.source_masks.B.path",
+      "rejected": true,
+      "errors": [
+        "grounding.source_masks.B:path"
+      ]
+    },
+    {
+      "field": "grounding.source_masks.B.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.source_masks.B:sha256"
+      ]
+    },
+    {
+      "field": "grounding.source_rgb.path",
+      "rejected": true,
+      "errors": [
+        "grounding.source_rgb:path"
+      ]
+    },
+    {
+      "field": "grounding.source_rgb.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.source_rgb:sha256"
+      ]
+    },
+    {
+      "field": "grounding.target_rgb.path",
+      "rejected": true,
+      "errors": [
+        "grounding.target_rgb:path"
+      ]
+    },
+    {
+      "field": "grounding.target_rgb.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.target_rgb:sha256"
+      ]
+    },
+    {
+      "field": "grounding.target_guides.A.path",
+      "rejected": true,
+      "errors": [
+        "grounding.target_guides.A:path"
+      ]
+    },
+    {
+      "field": "grounding.target_guides.A.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.target_guides.A:sha256"
+      ]
+    },
+    {
+      "field": "grounding.target_guides.B.path",
+      "rejected": true,
+      "errors": [
+        "grounding.target_guides.B:path"
+      ]
+    },
+    {
+      "field": "grounding.target_guides.B.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.target_guides.B:sha256"
+      ]
+    },
+    {
+      "field": "grounding.target_combined_guide.path",
+      "rejected": true,
+      "errors": [
+        "grounding.target_combined_guide:path"
+      ]
+    },
+    {
+      "field": "grounding.target_combined_guide.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.target_combined_guide:sha256"
+      ]
+    },
+    {
+      "field": "grounding.official_inputs.official_smpl.path",
+      "rejected": true,
+      "errors": [
+        "grounding.official_inputs.official_smpl:path"
+      ]
+    },
+    {
+      "field": "grounding.official_inputs.official_smpl.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.official_inputs.official_smpl:sha256"
+      ]
+    },
+    {
+      "field": "grounding.official_inputs.sequence_meta.path",
+      "rejected": true,
+      "errors": [
+        "grounding.official_inputs.sequence_meta:path"
+      ]
+    },
+    {
+      "field": "grounding.official_inputs.sequence_meta.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.official_inputs.sequence_meta:sha256"
+      ]
+    },
+    {
+      "field": "grounding.official_inputs.official_camera_file.path",
+      "rejected": true,
+      "errors": [
+        "grounding.official_inputs.official_camera_file:path"
+      ]
+    },
+    {
+      "field": "grounding.official_inputs.official_camera_file.sha256",
+      "rejected": true,
+      "errors": [
+        "grounding.official_inputs.official_camera_file:sha256"
+      ]
+    },
+    {
+      "field": "grounding.target_key",
+      "rejected": true,
+      "errors": [
+        "grounding.target_key"
+      ]
+    }
+  ],
+  "row_leaf_mutations_counts": {
+    "total": 103,
+    "rejected": 91,
+    "accepted": 12
+  },
+  "cache_leaf_mutations": [
+    {
+      "field": "schema",
+      "rejected": true,
+      "errors": [
+        "schema:value"
+      ]
+    },
+    {
+      "field": "status",
+      "rejected": true,
+      "errors": [
+        "status:value"
+      ]
+    },
+    {
+      "field": "target_key",
+      "rejected": true,
+      "errors": [
+        "target_key:value"
+      ]
+    },
+    {
+      "field": "split",
+      "rejected": true,
+      "errors": [
+        "split:value"
+      ]
+    },
+    {
+      "field": "pair",
+      "rejected": true,
+      "errors": [
+        "pair:value"
+      ]
+    },
+    {
+      "field": "action",
+      "rejected": true,
+      "errors": [
+        "action:value"
+      ]
+    },
+    {
+      "field": "camera_id",
+      "rejected": true,
+      "errors": [
+        "camera_id:number"
+      ]
+    },
+    {
+      "field": "target_frame_id",
+      "rejected": true,
+      "errors": [
+        "target_frame_id:number"
+      ]
+    },
+    {
+      "field": "identity",
+      "rejected": true,
+      "errors": [
+        "identity:value"
+      ]
+    },
+    {
+      "field": "official_actor_index",
+      "rejected": true,
+      "errors": [
+        "official_actor_index:number"
+      ]
+    },
+    {
+      "field": "code.path",
+      "rejected": true,
+      "errors": [
+        "code:path"
+      ]
+    },
+    {
+      "field": "code.sha256",
+      "rejected": true,
+      "errors": [
+        "code:sha256"
+      ]
+    },
+    {
+      "field": "code.source_path",
+      "rejected": false,
+      "errors": []
+    },
+    {
+      "field": "code_sha256",
+      "rejected": true,
+      "errors": [
+        "code_sha256:value"
+      ]
+    },
+    {
+      "field": "coordinate_convention",
+      "rejected": true,
+      "errors": [
+        "coordinate_convention:value"
+      ]
+    },
+    {
+      "field": "npy_columns.0",
+      "rejected": true,
+      "errors": [
+        "npy_columns[0]:value"
+      ]
+    },
+    {
+      "field": "npy_columns.1",
+      "rejected": true,
+      "errors": [
+        "npy_columns[1]:value"
+      ]
+    },
+    {
+      "field": "npy_columns.2",
+      "rejected": true,
+      "errors": [
+        "npy_columns[2]:value"
+      ]
+    },
+    {
+      "field": "npy_columns.3",
+      "rejected": true,
+      "errors": [
+        "npy_columns[3]:value"
+      ]
+    },
+    {
+      "field": "thresholds.elbow_knee_angle_deg.0",
+      "rejected": true,
+      "errors": [
+        "thresholds.elbow_knee_angle_deg[0]:number"
+      ]
+    },
+    {
+      "field": "thresholds.elbow_knee_angle_deg.1",
+      "rejected": true,
+      "errors": [
+        "thresholds.elbow_knee_angle_deg[1]:number"
+      ]
+    },
+    {
+      "field": "thresholds.elbow_knee_angle_deg.2",
+      "rejected": true,
+      "errors": [
+        "thresholds.elbow_knee_angle_deg[2]:number"
+      ]
+    },
+    {
+      "field": "thresholds.torso_inclination_deg.0",
+      "rejected": true,
+      "errors": [
+        "thresholds.torso_inclination_deg[0]:number"
+      ]
+    },
+    {
+      "field": "thresholds.torso_inclination_deg.1",
+      "rejected": true,
+      "errors": [
+        "thresholds.torso_inclination_deg[1]:number"
+      ]
+    },
+    {
+      "field": "thresholds.torso_inclination_deg.2",
+      "rejected": true,
+      "errors": [
+        "thresholds.torso_inclination_deg[2]:number"
+      ]
+    },
+    {
+      "field": "thresholds.hand_relative_height_torso",
+      "rejected": true,
+      "errors": [
+        "thresholds.hand_relative_height_torso:number"
+      ]
+    },
+    {
+      "field": "thresholds.hand_above_head_torso",
+      "rejected": true,
+      "errors": [
+        "thresholds.hand_above_head_torso:number"
+      ]
+    },
+    {
+      "field": "thresholds.torso_segment_distance_ratio.0",
+      "rejected": true,
+      "errors": [
+        "thresholds.torso_segment_distance_ratio[0]:number"
+      ]
+    },
+    {
+      "field": "thresholds.torso_segment_distance_ratio.1",
+      "rejected": true,
+      "errors": [
+        "thresholds.torso_segment_distance_ratio[1]:number"
+      ]
+    },
+    {
+      "field": "thresholds.ankle_separation_torso.0",
+      "rejected": true,
+      "errors": [
+        "thresholds.ankle_separation_torso[0]:number"
+      ]
+    },
+    {
+      "field": "thresholds.ankle_separation_torso.1",
+      "rejected": true,
+      "errors": [
+        "thresholds.ankle_separation_torso[1]:number"
+      ]
+    },
+    {
+      "field": "thresholds.lateral_own_shoulder_widths.0",
+      "rejected": true,
+      "errors": [
+        "thresholds.lateral_own_shoulder_widths[0]:number"
+      ]
+    },
+    {
+      "field": "thresholds.lateral_own_shoulder_widths.1",
+      "rejected": true,
+      "errors": [
+        "thresholds.lateral_own_shoulder_widths[1]:number"
+      ]
+    },
+    {
+      "field": "thresholds.lateral_own_shoulder_widths.2",
+      "rejected": true,
+      "errors": [
+        "thresholds.lateral_own_shoulder_widths[2]:number"
+      ]
+    },
+    {
+      "field": "thresholds.interperson_near_m",
+      "rejected": true,
+      "errors": [
+        "thresholds.interperson_near_m:number"
+      ]
+    },
+    {
+      "field": "thresholds.projected_layout_gap_px",
+      "rejected": true,
+      "errors": [
+        "thresholds.projected_layout_gap_px:number"
+      ]
+    },
+    {
+      "field": "thresholds.source_resolvable_gap_fraction",
+      "rejected": true,
+      "errors": [
+        "thresholds.source_resolvable_gap_fraction:number"
+      ]
+    },
+    {
+      "field": "thresholds.projection_xy_atol_px",
+      "rejected": true,
+      "errors": [
+        "thresholds.projection_xy_atol_px:number"
+      ]
+    },
+    {
+      "field": "thresholds.projection_depth_atol_m",
+      "rejected": true,
+      "errors": [
+        "thresholds.projection_depth_atol_m:number"
+      ]
+    },
+    {
+      "field": "sources.official_smpl.path",
+      "rejected": true,
+      "errors": [
+        "sources.official_smpl:path"
+      ]
+    },
+    {
+      "field": "sources.official_smpl.sha256",
+      "rejected": true,
+      "errors": [
+        "sources.official_smpl:sha256"
+      ]
+    },
+    {
+      "field": "sources.sequence_meta.path",
+      "rejected": true,
+      "errors": [
+        "sources.sequence_meta:path"
+      ]
+    },
+    {
+      "field": "sources.sequence_meta.sha256",
+      "rejected": true,
+      "errors": [
+        "sources.sequence_meta:sha256"
+      ]
+    },
+    {
+      "field": "sources.official_camera_file.path",
+      "rejected": true,
+      "errors": [
+        "sources.official_camera_file:path"
+      ]
+    },
+    {
+      "field": "sources.official_camera_file.sha256",
+      "rejected": true,
+      "errors": [
+        "sources.official_camera_file:sha256"
+      ]
+    },
+    {
+      "field": "sources.npy.path",
+      "rejected": true,
+      "errors": [
+        "sources.npy:path"
+      ]
+    },
+    {
+      "field": "sources.npy.sha256",
+      "rejected": true,
+      "errors": [
+        "sources.npy:sha256"
+      ]
+    },
+    {
+      "field": "sources.png.path",
+      "rejected": true,
+      "errors": [
+        "sources.png:path"
+      ]
+    },
+    {
+      "field": "sources.png.sha256",
+      "rejected": true,
+      "errors": [
+        "sources.png:sha256"
+      ]
+    },
+    {
+      "field": "projection.official_actor_index",
+      "rejected": true,
+      "errors": [
+        "projection.official_actor_index:number"
+      ]
+    },
+    {
+      "field": "projection.xy_max_abs_error_px",
+      "rejected": true,
+      "errors": [
+        "projection.xy_max_abs_error_px:number"
+      ]
+    },
+    {
+      "field": "projection.depth_max_abs_error_m",
+      "rejected": true,
+      "errors": [
+        "projection.depth_max_abs_error_m:number"
+      ]
+    },
+    {
+      "field": "facts.scale_m",
+      "rejected": true,
+      "errors": [
+        "facts.scale_m:number"
+      ]
+    },
+    {
+      "field": "facts.world_up.0",
+      "rejected": true,
+      "errors": [
+        "facts.world_up[0]:number"
+      ]
+    },
+    {
+      "field": "facts.world_up.1",
+      "rejected": true,
+      "errors": [
+        "facts.world_up[1]:number"
+      ]
+    },
+    {
+      "field": "facts.world_up.2",
+      "rejected": true,
+      "errors": [
+        "facts.world_up[2]:number"
+      ]
+    },
+    {
+      "field": "facts.torso.inclination_deg",
+      "rejected": true,
+      "errors": [
+        "facts.torso.inclination_deg:number"
+      ]
+    },
+    {
+      "field": "facts.torso.band",
+      "rejected": true,
+      "errors": [
+        "facts.torso.band:value"
+      ]
+    },
+    {
+      "field": "facts.arms.left.joint_ids.0",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.joint_ids[0]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.joint_ids.1",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.joint_ids[1]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.joint_ids.2",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.joint_ids[2]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.elbow_angle_deg",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.elbow_angle_deg:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.elbow_band",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.elbow_band:value"
+      ]
+    },
+    {
+      "field": "facts.arms.left.wrist_world_xyz_m.0",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.wrist_world_xyz_m[0]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.wrist_world_xyz_m.1",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.wrist_world_xyz_m[1]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.wrist_world_xyz_m.2",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.wrist_world_xyz_m[2]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.shoulder_height_delta_m",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.shoulder_height_delta_m:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.waist_height_delta_m",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.waist_height_delta_m:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.shoulder_height",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.shoulder_height:value"
+      ]
+    },
+    {
+      "field": "facts.arms.left.waist_height",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.waist_height:value"
+      ]
+    },
+    {
+      "field": "facts.arms.left.above_head",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.above_head:bool"
+      ]
+    },
+    {
+      "field": "facts.arms.left.distance_to_torso_segment_m",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.distance_to_torso_segment_m:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.nearest_torso_segment_fraction",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.nearest_torso_segment_fraction:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.reach_ratio",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.reach_ratio:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.reach_band",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.reach_band:value"
+      ]
+    },
+    {
+      "field": "facts.arms.left.shoulder_axis_ratio",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.shoulder_axis_ratio:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.own_side_ratio",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.own_side_ratio:number"
+      ]
+    },
+    {
+      "field": "facts.arms.left.lateral_band",
+      "rejected": true,
+      "errors": [
+        "facts.arms.left.lateral_band:value"
+      ]
+    },
+    {
+      "field": "facts.arms.right.joint_ids.0",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.joint_ids[0]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.joint_ids.1",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.joint_ids[1]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.joint_ids.2",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.joint_ids[2]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.elbow_angle_deg",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.elbow_angle_deg:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.elbow_band",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.elbow_band:value"
+      ]
+    },
+    {
+      "field": "facts.arms.right.wrist_world_xyz_m.0",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.wrist_world_xyz_m[0]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.wrist_world_xyz_m.1",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.wrist_world_xyz_m[1]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.wrist_world_xyz_m.2",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.wrist_world_xyz_m[2]:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.shoulder_height_delta_m",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.shoulder_height_delta_m:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.waist_height_delta_m",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.waist_height_delta_m:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.shoulder_height",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.shoulder_height:value"
+      ]
+    },
+    {
+      "field": "facts.arms.right.waist_height",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.waist_height:value"
+      ]
+    },
+    {
+      "field": "facts.arms.right.above_head",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.above_head:bool"
+      ]
+    },
+    {
+      "field": "facts.arms.right.distance_to_torso_segment_m",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.distance_to_torso_segment_m:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.nearest_torso_segment_fraction",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.nearest_torso_segment_fraction:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.reach_ratio",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.reach_ratio:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.reach_band",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.reach_band:value"
+      ]
+    },
+    {
+      "field": "facts.arms.right.shoulder_axis_ratio",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.shoulder_axis_ratio:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.own_side_ratio",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.own_side_ratio:number"
+      ]
+    },
+    {
+      "field": "facts.arms.right.lateral_band",
+      "rejected": true,
+      "errors": [
+        "facts.arms.right.lateral_band:value"
+      ]
+    },
+    {
+      "field": "facts.legs.left.joint_ids.0",
+      "rejected": true,
+      "errors": [
+        "facts.legs.left.joint_ids[0]:number"
+      ]
+    },
+    {
+      "field": "facts.legs.left.joint_ids.1",
+      "rejected": true,
+      "errors": [
+        "facts.legs.left.joint_ids[1]:number"
+      ]
+    },
+    {
+      "field": "facts.legs.left.joint_ids.2",
+      "rejected": true,
+      "errors": [
+        "facts.legs.left.joint_ids[2]:number"
+      ]
+    },
+    {
+      "field": "facts.legs.left.knee_angle_deg",
+      "rejected": true,
+      "errors": [
+        "facts.legs.left.knee_angle_deg:number"
+      ]
+    },
+    {
+      "field": "facts.legs.left.knee_band",
+      "rejected": true,
+      "errors": [
+        "facts.legs.left.knee_band:value"
+      ]
+    },
+    {
+      "field": "facts.legs.right.joint_ids.0",
+      "rejected": true,
+      "errors": [
+        "facts.legs.right.joint_ids[0]:number"
+      ]
+    },
+    {
+      "field": "facts.legs.right.joint_ids.1",
+      "rejected": true,
+      "errors": [
+        "facts.legs.right.joint_ids[1]:number"
+      ]
+    },
+    {
+      "field": "facts.legs.right.joint_ids.2",
+      "rejected": true,
+      "errors": [
+        "facts.legs.right.joint_ids[2]:number"
+      ]
+    },
+    {
+      "field": "facts.legs.right.knee_angle_deg",
+      "rejected": true,
+      "errors": [
+        "facts.legs.right.knee_angle_deg:number"
+      ]
+    },
+    {
+      "field": "facts.legs.right.knee_band",
+      "rejected": true,
+      "errors": [
+        "facts.legs.right.knee_band:value"
+      ]
+    },
+    {
+      "field": "facts.stance.ankle_separation_m",
+      "rejected": true,
+      "errors": [
+        "facts.stance.ankle_separation_m:number"
+      ]
+    },
+    {
+      "field": "facts.stance.ratio",
+      "rejected": true,
+      "errors": [
+        "facts.stance.ratio:number"
+      ]
+    },
+    {
+      "field": "facts.stance.band",
+      "rejected": true,
+      "errors": [
+        "facts.stance.band:value"
+      ]
+    },
+    {
+      "field": "clauses.torso",
+      "rejected": true,
+      "errors": [
+        "clauses.torso:clause_mismatch"
+      ]
+    },
+    {
+      "field": "clauses.stance",
+      "rejected": true,
+      "errors": [
+        "clauses.stance:clause_mismatch"
+      ]
+    },
+    {
+      "field": "clauses.left_arm",
+      "rejected": true,
+      "errors": [
+        "clauses.left_arm:clause_mismatch"
+      ]
+    },
+    {
+      "field": "clauses.left_leg",
+      "rejected": true,
+      "errors": [
+        "clauses.left_leg:clause_mismatch"
+      ]
+    },
+    {
+      "field": "clauses.right_arm",
+      "rejected": true,
+      "errors": [
+        "clauses.right_arm:clause_mismatch"
+      ]
+    },
+    {
+      "field": "clauses.right_leg",
+      "rejected": true,
+      "errors": [
+        "clauses.right_leg:clause_mismatch"
+      ]
+    }
+  ],
+  "cache_leaf_mutations_counts": {
+    "total": 117,
+    "rejected": 116,
+    "accepted": 1
+  },
+  "unrejected_row_fields": [
+    "pair_id",
+    "source_order.reason",
+    "source_order.gap",
+    "min_keypoint_distance",
+    "is_crossed",
+    "shard",
+    "status",
+    "attempt",
+    "seconds",
+    "tokens",
+    "tokens_per_sec",
+    "grounding.code.source_path"
+  ],
+  "unrejected_cache_fields": [
+    "code.source_path"
+  ],
+  "crop_consistency_probe": {
+    "change": "A_original_to_512 x translation +100 px; K_512 and npy recomputed consistently in memory",
+    "camera_errors": [],
+    "projection_errors": []
+  },
+  "sample_manifest": {
+    "split": "test",
+    "sequence_id": "pair00/hug00/cam4",
+    "pair": "pair00",
+    "action": "hug00",
+    "camera_id": 4,
+    "source_frame_id": 26,
+    "source_rgb": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/rgb/000026.png",
+    "source_person_mask_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/person_mask/A/000026.png",
+    "source_person_mask_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/person_mask/B/000026.png",
+    "source_person_id": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/person_id/000026.png",
+    "target_frame_id": 72,
+    "target_rgb": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/rgb/000072.png",
+    "target_pose_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/A/000072.png",
+    "target_pose_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/B/000072.png",
+    "target_pose_combined": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/combined/000072.png",
+    "target_pose_A_npy": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/A_npy/000072.npy",
+    "target_pose_B_npy": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/B_npy/000072.npy",
+    "target_depth_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/depth/A_npy/000072.npy",
+    "target_depth_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/depth/B_npy/000072.npy",
+    "target_scene_depth": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/depth/scene_npy/000072.npy",
+    "target_normal_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/normal/A_npy/000072.npy",
+    "target_normal_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/normal/B_npy/000072.npy",
+    "target_scene_normal": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/normal/scene_npy/000072.npy",
+    "target_person_mask_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/person_mask/A/000072.png",
+    "target_person_mask_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/person_mask/B/000072.png",
+    "target_person_id": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/person_id/000072.png",
+    "target_scene_person_id": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/scene_person_id/000072.png",
+    "target_occluded_A_by_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/occlusion/A_by_B/000072.png",
+    "target_occluded_B_by_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/occlusion/B_by_A/000072.png",
+    "target_occlusion": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/occlusion/union/000072.png",
+    "target_is_contact": false,
+    "frame_gap": 46,
+    "pose_distance_px": 82.45449467748404,
+    "resolution": 512,
+    "depth_unit": "meter",
+    "normal_space": "camera"
+  },
+  "sample_sequence_meta": {
+    "split": "test",
+    "pair": "pair00",
+    "action": "hug00",
+    "camera_id": 4,
+    "num_frames": 50,
+    "extrinsic_mode": "direct",
+    "raster_orientation": "flip_y",
+    "alignment_iou": 0.8716211032401606,
+    "original_K": [
+      [
+        1118.5097446725317,
+        -6.821210263296962e-13,
+        453.7004749951123
+      ],
+      [
+        0.0,
+        1118.6272756989244,
+        631.2276241642227
+      ],
+      [
+        0.0,
+        0.0,
+        0.9999999999999998
+      ]
+    ],
+    "K_512": [
+      [
+        613.3283953137302,
+        -3.7403714762541706e-13,
+        215.5324542662656
+      ],
+      [
+        0.0,
+        613.3928427771166,
+        244.6095869983314
+      ],
+      [
+        0.0,
+        0.0,
+        0.9999999999999998
+      ]
+    ],
+    "R_world_to_camera": [
+      [
+        0.9959686083527753,
+        -0.08687433482908706,
+        -0.022346836998546924
+      ],
+      [
+        -0.08055842522006729,
+        -0.9758229613797375,
+        0.2031745263809957
+      ],
+      [
+        -0.03945720849095616,
+        -0.20055522429516204,
+        -0.9788874964499332
+      ]
+    ],
+    "t_world_to_camera": [
+      0.2831750909203653,
+      1.1379324447777477,
+      3.076817192828949
+    ],
+    "dist_coeffs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "A_original_to_512": [
+      [
+        0.5483442573790858,
+        0.0,
+        -33.251595767467755
+      ],
+      [
+        0.0,
+        0.5483442573790858,
+        -101.52045581116393
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "crop": {
+      "x0": 60.639999999999986,
+      "y0": 185.14,
+      "side": 933.72,
+      "scale": 0.5483442573790858
+    },
+    "normal_space": "camera",
+    "depth_unit": "meter"
+  },
+  "sample_row_keys": [
+    "schema",
+    "pair_id",
+    "split",
+    "sequence_id",
+    "pair",
+    "action",
+    "camera_id",
+    "source_frame_id",
+    "target_frame_id",
+    "left_actor",
+    "right_actor",
+    "side_ambiguous",
+    "source_order",
+    "min_keypoint_distance",
+    "is_crossed",
+    "shard",
+    "status",
+    "attempt",
+    "seconds",
+    "tokens",
+    "tokens_per_sec",
+    "extracted_pose_semantics",
+    "pose_words",
+    "rewritten_prompt",
+    "compiled_prompt",
+    "compiled_prompt_training",
+    "compiled_prompt_inference",
+    "compiled_prompt_sha256",
+    "compiled_prompt_inference_sha256",
+    "interaction",
+    "per_person",
+    "projected_layout",
+    "grounding"
+  ],
+  "sample_cache_keys": [
+    "schema",
+    "status",
+    "target_key",
+    "split",
+    "pair",
+    "action",
+    "camera_id",
+    "target_frame_id",
+    "identity",
+    "official_actor_index",
+    "code",
+    "code_sha256",
+    "coordinate_convention",
+    "npy_columns",
+    "thresholds",
+    "sources",
+    "projection",
+    "facts",
+    "clauses"
+  ],
+  "deeper_checks": {
+    "rows_checked_for_legacy_metadata": 6558,
+    "legacy_metadata_errors": [],
+    "legacy_metadata_errors_by_field": {},
+    "current_row_status_counts": {
+      "complete": 6558
+    },
+    "current_source_order_example": {
+      "resolvable": true,
+      "reason": null,
+      "cx_A": 411.2,
+      "cx_B": 108.9,
+      "gap": 302.3,
+      "left_actor": "B"
+    },
+    "crop_A_internal_checks": [
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/taichi00/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/yoga00/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/fight01/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/talk01/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair02/backhug02/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair02/dance02/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair02/pose02/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair09/bend09/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair09/hug09/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair09/talk09/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/argue10/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/dance10/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair10/talk10/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/fight12/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/talk12/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair14/dance14/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair14/hug14/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair14/talk14/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair16/hug16/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair16/jump16/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair16/talk16/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair22/game22/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair22/hug22/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair22/kiss22/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/basketball28/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      },
+      {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/fight28/sequence_meta.json",
+        "A_crop_max_abs_error": 0.0,
+        "crop_scale_abs_error": 0.0
+      }
+    ],
+    "nearest_published_threshold_gaps": {
+      "torso_angle_deg:8": {
+        "absolute_gap": 0.0011939999999999173,
+        "value": 8.001194,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/test/test__pair02_backhug02_cam64_000135__B.json"
+      },
+      "torso_angle_deg:20": {
+        "absolute_gap": 0.029509000000000896,
+        "value": 19.970491,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/test/test__pair02_backhug02_cam64_000120__B.json"
+      },
+      "torso_angle_deg:40": {
+        "absolute_gap": 0.01215299999999786,
+        "value": 40.012153,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair09_bend09_cam88_000122__A.json"
+      },
+      "elbow_angle_deg:165": {
+        "absolute_gap": 0.021790000000009968,
+        "value": 165.02179,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/test/test__pair00_yoga00_cam4_000027__A.json"
+      },
+      "knee_angle_deg:165": {
+        "absolute_gap": 0.001050999999989699,
+        "value": 164.998949,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair12_fight12_cam16_000028__A.json"
+      },
+      "elbow_angle_deg:145": {
+        "absolute_gap": 0.0039030000000082055,
+        "value": 145.003903,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair01_fight01_cam52_000005__B.json"
+      },
+      "knee_angle_deg:145": {
+        "absolute_gap": 0.00045600000001400076,
+        "value": 145.000456,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair01_fight01_cam52_000046__B.json"
+      },
+      "elbow_angle_deg:100": {
+        "absolute_gap": 0.0072270000000003165,
+        "value": 100.007227,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/test/test__pair02_backhug02_cam64_000120__A.json"
+      },
+      "knee_angle_deg:100": {
+        "absolute_gap": 0.0652639999999991,
+        "value": 100.065264,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/val/val__pair28_basketball28_cam4_000030__A.json"
+      },
+      "shoulder_height_ratio:-0.12": {
+        "absolute_gap": 8.25549790971769e-05,
+        "value": -0.12008255497909717,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair16_hug16_cam4_000145__A.json"
+      },
+      "waist_height_ratio:-0.12": {
+        "absolute_gap": 0.0001564102048611793,
+        "value": -0.12015641020486117,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair16_hug16_cam4_000012__A.json"
+      },
+      "shoulder_height_ratio:0.12": {
+        "absolute_gap": 2.4684659685109134e-05,
+        "value": 0.11997531534031489,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair10_argue10_cam52_000103__B.json"
+      },
+      "waist_height_ratio:0.12": {
+        "absolute_gap": 0.00015838191353767517,
+        "value": 0.11984161808646232,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair09_bend09_cam88_000040__B.json"
+      },
+      "lateral_own_ratio:-0.7": {
+        "absolute_gap": 0.0030009999999999204,
+        "value": -0.696999,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/test/test__pair02_backhug02_cam64_000059__A.json"
+      },
+      "lateral_own_ratio:-0.25": {
+        "absolute_gap": 0.0013279999999999959,
+        "value": -0.251328,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/test/test__pair02_backhug02_cam64_000099__A.json"
+      },
+      "midline_absolute_axis:0.25": {
+        "absolute_gap": 0.0003029999999999977,
+        "value": 0.250303,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair09_hug09_cam28_000075__B.json"
+      },
+      "ankle_ratio:0.55": {
+        "absolute_gap": 0.00010999999999994348,
+        "value": 0.55011,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair10_argue10_cam52_000089__A.json"
+      },
+      "ankle_ratio:1": {
+        "absolute_gap": 0.00021000000000004349,
+        "value": 1.00021,
+        "cache": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r3/person_cache/train/train__pair16_talk16_cam16_000064__A.json"
+      }
+    },
+    "complete_negative_fixture": {
+      "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_fixture",
+      "audit": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/verifier_negative_audit/summary.json",
+      "status": "PASS",
+      "error_count": 0,
+      "original_metadata": {
+        "is_crossed": false,
+        "min_keypoint_distance": 43.8,
+        "status": "complete",
+        "tokens": 309
+      },
+      "changed_fields": {
+        "is_crossed": true,
+        "min_keypoint_distance": 9999,
+        "status": "failed",
+        "tokens": -1,
+        "BUILD_COMPLETE.code_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "build_summary.schema": "WRONG_SCHEMA",
+        "build_summary.status": "failed",
+        "build_summary.rows": 999999,
+        "READY.status": "NOT_READY"
+      }
+    },
+    "interpretation": "Metadata/release-marker coverage gap is reproduced. Full prompt, facts, raw source identities, and compiled text stay unchanged in this fixture. It does not establish an error in current r3 prompt text."
+  },
+  "local_test_result": "python -m pytest tests/test_hi4d_grounded_v5.py tests/test_hi4d_grounded_v5_verifier.py -q: 34 passed in 1.11s",
+  "raw_crop_checks_one_source_per_sequence": [
+    {
+      "sequence_id": "pair00/hug00/cam4",
+      "source_frame": "000109",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.036190032958984375
+    },
+    {
+      "sequence_id": "pair00/taichi00/cam4",
+      "source_frame": "000102",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 0.999793559042114
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 4,
+      "rgb_mean_abs_error": 0.04258092244466146
+    },
+    {
+      "sequence_id": "pair00/yoga00/cam4",
+      "source_frame": "000140",
+      "mask_iou": {
+        "A_to_A": 0.9998874127448772,
+        "A_to_B": 5.7562239171103755e-05,
+        "B_to_A": 0.0,
+        "B_to_B": 0.9997644842204427
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.038791656494140625
+    },
+    {
+      "sequence_id": "pair01/fight01/cam52",
+      "source_frame": "000080",
+      "mask_iou": {
+        "A_to_A": 0.9999489900020404,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 0.9990678163598229
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.030382792154947918
+    },
+    {
+      "sequence_id": "pair01/hug01/cam4",
+      "source_frame": "000059",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.02959442138671875
+    },
+    {
+      "sequence_id": "pair01/talk01/cam16",
+      "source_frame": "000149",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.029755910237630207
+    },
+    {
+      "sequence_id": "pair02/backhug02/cam64",
+      "source_frame": "000101",
+      "mask_iou": {
+        "A_to_A": 0.9994417566058802,
+        "A_to_B": 0.00014747522416234073,
+        "B_to_A": 0.0001179871394018052,
+        "B_to_B": 0.9994380443944928
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.0308990478515625
+    },
+    {
+      "sequence_id": "pair02/dance02/cam4",
+      "source_frame": "000150",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.028284708658854168
+    },
+    {
+      "sequence_id": "pair02/pose02/cam52",
+      "source_frame": "000150",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.027277628580729168
+    },
+    {
+      "sequence_id": "pair09/bend09/cam88",
+      "source_frame": "000130",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 4,
+      "rgb_mean_abs_error": 0.04078038533528646
+    },
+    {
+      "sequence_id": "pair09/hug09/cam28",
+      "source_frame": "000033",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.029497782389322918
+    },
+    {
+      "sequence_id": "pair09/talk09/cam76",
+      "source_frame": "000075",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.03574371337890625
+    },
+    {
+      "sequence_id": "pair10/argue10/cam52",
+      "source_frame": "000149",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.028959910074869793
+    },
+    {
+      "sequence_id": "pair10/dance10/cam4",
+      "source_frame": "000143",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.02976226806640625
+    },
+    {
+      "sequence_id": "pair10/talk10/cam16",
+      "source_frame": "000086",
+      "mask_iou": {
+        "A_to_A": 0.999803139918303,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 4,
+      "rgb_mean_abs_error": 0.03496678670247396
+    },
+    {
+      "sequence_id": "pair12/fight12/cam16",
+      "source_frame": "000103",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.032419840494791664
+    },
+    {
+      "sequence_id": "pair12/highfive12/cam4",
+      "source_frame": "000083",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 0.99995594131383
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.029337565104166668
+    },
+    {
+      "sequence_id": "pair12/talk12/cam16",
+      "source_frame": "000149",
+      "mask_iou": {
+        "A_to_A": 0.9997988736926791,
+        "A_to_B": 5.985276220497576e-05,
+        "B_to_A": 0.0,
+        "B_to_B": 0.999841684477163
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 4,
+      "rgb_mean_abs_error": 0.03169377644856771
+    },
+    {
+      "sequence_id": "pair14/dance14/cam16",
+      "source_frame": "000162",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.027308146158854168
+    },
+    {
+      "sequence_id": "pair14/hug14/cam4",
+      "source_frame": "000057",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.02911376953125
+    },
+    {
+      "sequence_id": "pair14/talk14/cam4",
+      "source_frame": "000059",
+      "mask_iou": {
+        "A_to_A": 0.9999058823529412,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.025666554768880207
+    },
+    {
+      "sequence_id": "pair16/hug16/cam4",
+      "source_frame": "000058",
+      "mask_iou": {
+        "A_to_A": 0.999883876212042,
+        "A_to_B": 0.0,
+        "B_to_A": 2.9630507570594685e-05,
+        "B_to_B": 0.9998789932236205
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.030431111653645832
+    },
+    {
+      "sequence_id": "pair16/jump16/cam4",
+      "source_frame": "000087",
+      "mask_iou": {
+        "A_to_A": 0.9999499524548321,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 0.9998778625954199
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.027581532796223957
+    },
+    {
+      "sequence_id": "pair16/talk16/cam16",
+      "source_frame": "000150",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 0.999884960503106
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.03478240966796875
+    },
+    {
+      "sequence_id": "pair22/game22/cam4",
+      "source_frame": "000150",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 0.9999574250681199
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.034618377685546875
+    },
+    {
+      "sequence_id": "pair22/hug22/cam4",
+      "source_frame": "000067",
+      "mask_iou": {
+        "A_to_A": 0.999944208881946,
+        "A_to_B": 2.5999012037542573e-05,
+        "B_to_A": 0.0,
+        "B_to_B": 0.9999513145082766
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.030986785888671875
+    },
+    {
+      "sequence_id": "pair22/kiss22/cam4",
+      "source_frame": "000054",
+      "mask_iou": {
+        "A_to_A": 0.9998378728923476,
+        "A_to_B": 4.7963931123794903e-05,
+        "B_to_A": 2.3982540710362855e-05,
+        "B_to_B": 0.999784473468684
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.031444549560546875
+    },
+    {
+      "sequence_id": "pair28/basketball28/cam4",
+      "source_frame": "000109",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 2,
+      "rgb_mean_abs_error": 0.019598642985026043
+    },
+    {
+      "sequence_id": "pair28/dance28/cam4",
+      "source_frame": "000120",
+      "mask_iou": {
+        "A_to_A": 1.0,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.03199132283528646
+    },
+    {
+      "sequence_id": "pair28/fight28/cam4",
+      "source_frame": "000108",
+      "mask_iou": {
+        "A_to_A": 0.9999579354730156,
+        "A_to_B": 0.0,
+        "B_to_A": 0.0,
+        "B_to_B": 1.0
+      },
+      "canonical_match_better_than_swapped": true,
+      "rgb_max_abs_error": 3,
+      "rgb_mean_abs_error": 0.03253046671549479
+    }
+  ],
+  "remediation": {
+    "status": "PASS",
+    "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4",
+    "producer_sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985",
+    "validator_sha256": "beaa1a4e504046b11a4237e9c7d4ac941bea277b05378d46b11e946b4adf6cdd",
+    "independent_r4_full_report": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/independent_r4_full_v2/summary.json",
+    "counts": {
+      "rows": 6558,
+      "rows_checked": 6558,
+      "targets": 1500,
+      "persons": 3000,
+      "split_rows": {
+        "test": 600,
+        "val": 600,
+        "train": 5358
+      },
+      "unresolvable_manifest_rows_excluded": 42,
+      "source_left": {
+        "B": 2972,
+        "A": 3586
+      }
+    },
+    "full_error_count": 0,
+    "above_head_true": 101,
+    "historical_head15": {
+      "cases": 15,
+      "errors": 0,
+      "above_head_remaining": 0
+    },
+    "metadata_negative_artifacts": {
+      "good": {
+        "status": "PASS",
+        "error_count": 0,
+        "errors_by_unit": {},
+        "error_examples": []
+      },
+      "bad": {
+        "status": "FAIL",
+        "error_count": 8,
+        "errors_by_unit": {
+          "row": 3,
+          "build_metadata": 4,
+          "release_marker": 1
+        },
+        "error_examples": [
+          {
+            "unit": "row",
+            "id": "test_pair00_hug00_cam4_000026_000072",
+            "problem": "status:legacy_metadata"
+          },
+          {
+            "unit": "row",
+            "id": "test_pair00_hug00_cam4_000026_000072",
+            "problem": "is_crossed:legacy_metadata"
+          },
+          {
+            "unit": "row",
+            "id": "test_pair00_hug00_cam4_000026_000072",
+            "problem": "min_keypoint_distance:legacy_metadata"
+          },
+          {
+            "unit": "build_metadata",
+            "id": "summary_and_marker",
+            "problem": "summary.schema:value"
+          },
+          {
+            "unit": "build_metadata",
+            "id": "summary_and_marker",
+            "problem": "summary.status:value"
+          },
+          {
+            "unit": "build_metadata",
+            "id": "summary_and_marker",
+            "problem": "summary.rows:number"
+          },
+          {
+            "unit": "build_metadata",
+            "id": "summary_and_marker",
+            "problem": "BUILD_COMPLETE.code_sha256:value"
+          },
+          {
+            "unit": "release_marker",
+            "id": "READY",
+            "problem": "READY.status:value"
+          }
+        ]
+      }
+    },
+    "unit_tests": {
+      "command": "python -m pytest tests/test_hi4d_grounded_v5.py tests/test_hi4d_grounded_v5_verifier.py -q",
+      "result": "50 passed in 1.42s",
+      "first_new_regressions_red": "8 failed, 24 passed",
+      "additional_ready_stale_hash_regression_red": "1 failed, 31 deselected"
+    },
+    "resolved_coverage": [
+      "Raw head vertices and canonical head segmentation determine crown, never SMPL joint 15.",
+      "Unrounded raw crown and wrist coordinates determine the above-head threshold.",
+      "Declared crop and resize reconstruct A, K and actual official RGB/canonical-mask 512 canvases.",
+      "Legacy crossing, projected minimum distance, source gap, complete status and pair ID are recomputed.",
+      "Build summary and BUILD_COMPLETE metadata/code/counts/source references are checked.",
+      "Existing READY must reference a matching PASS audit with current producer/validator/prompt-bank hashes."
+    ],
+    "non_authoritative_legacy_telemetry": [
+      "shard",
+      "attempt",
+      "seconds",
+      "tokens",
+      "tokens_per_sec",
+      "source_order.reason",
+      "code.source_path"
+    ],
+    "scope": "The original review findings above are historical r3 evidence; this remediation section describes final r4 validation."
+  }
+}

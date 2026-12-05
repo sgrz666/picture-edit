@@ -3,7 +3,7 @@
 # then immediately runs the exclusive compute benchmark (BF16 vs Q4_K_M) on Hi4D.
 set -uo pipefail
 TIKTOK_LOG="/home/shangguanrz/project/pic-edit/experiments/3.singel man/tiktok_pe_prompt_rewrite_20261014/logs/full_run.log"
-HI4D_DIR="/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020"
+HI4D_DIR="/home/shangguanrz/project/pic-edit/experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020"
 PY="/home/shangguanrz/nihaochen/envs/qwen21/bin/python"
 
 echo "[$(date -Is)] Chain watcher started. Watching $TIKTOK_LOG for FULL_DONE..."

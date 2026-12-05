@@ -1,0 +1,103 @@
+{
+  "schema": "native_v5_training_v1",
+  "stage": {
+    "stage_id": "S0_body",
+    "phase": "S0",
+    "routes": [
+      {
+        "name": "body",
+        "branch": "body",
+        "weight": 1.0,
+        "source_ids": [],
+        "loss": {
+          "velocity": 1.0,
+          "face": 0.0,
+          "hand": 0.0,
+          "identity": 0.0,
+          "perceptual": 0.0,
+          "auxiliary_every": 4,
+          "auxiliary_sigma_max": 0.35
+        },
+        "controls": {},
+        "base_controls": {}
+      }
+    ],
+    "budget_updates": null,
+    "accumulation": 1,
+    "max_attempts": null,
+    "optimizer": {
+      "preset": "protect_inherited",
+      "multiplier": 1.0,
+      "group_lrs": {},
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "clip_norm": 1.0,
+      "scheduler": "constant",
+      "warmup_updates": 0
+    },
+    "unfreeze_geometry": false,
+    "include_groups": [],
+    "exclude_groups": []
+  },
+  "sources": [
+    {
+      "source_id": "audit_train",
+      "role": "train",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_train_original.jsonl",
+        "sha256": "200bb23cc4921c0fdfbbd98a9dae491f48ee2158ae7c0b62ed531017c6455257"
+      },
+      "groups": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/train_groups.json",
+        "sha256": "6d5816cc0405279c20d66b876fb8693e64f2b645ef203d31f97a49f0e7d5b672"
+      },
+      "data_profile": "hybrid_hi4d",
+      "scene_kind": "dual",
+      "weight": null
+    },
+    {
+      "source_id": "audit_observation",
+      "role": "observation",
+      "manifest": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/typed_observation.jsonl",
+        "sha256": "83fee4e4e7ffb4ed8320b802a706a836b1c99c70e1156b9fad282bee6fbd91ec"
+      },
+      "groups": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_negative_json/observation_groups.json",
+        "sha256": "94f8d8645033fe4728fdf8d86bc81dad17577e8e0a1cd156153321ac5440a88d"
+      },
+      "data_profile": "hybrid_hi4d",
+      "scene_kind": "dual",
+      "weight": null
+    }
+  ],
+  "initialization": null,
+  "model_path": "/home/shangguanrz/project/pic-edit/models/Qwen-Image-2.1",
+  "model_manifest": null,
+  "cache_root": null,
+  "cache_identity": null,
+  "evaluators": null,
+  "output_root": null,
+  "gradient_report": null,
+  "body_baseline_report": null,
+  "seed": 42,
+  "prompt": "Change the poses of the existing people. Preserve identities, clothing, faces, hands, and background.",
+  "save_every_updates": 100,
+  "probe_every_updates": 0,
+  "probe_samples": 8,
+  "num_workers": 0,
+  "micro_batch": 1,
+  "world_size": 1,
+  "eligibility_min_spatial_cells": 4,
+  "eligibility_feather_px": 8,
+  "experiment_mode": "fixed_pair_overfit",
+  "qwen_condition_profile": "dual_4ref",
+  "generation_every_updates": 0,
+  "generation_steps": 20,
+  "generation_seed": 42,
+  "continuous_stage_authorization": null
+}

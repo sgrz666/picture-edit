@@ -1,0 +1,184 @@
+{
+  "schema": "hi4d_pei2i_q4_plan_a_v5",
+  "pair_id": "val_pair28_dance28_cam4_000001_000103",
+  "split": "val",
+  "sequence_id": "pair28/dance28/cam4",
+  "pair": "pair28",
+  "action": "dance28",
+  "camera_id": 4,
+  "source_frame_id": 1,
+  "target_frame_id": 103,
+  "left_actor": "B",
+  "right_actor": "A",
+  "side_ambiguous": false,
+  "source_order": {
+    "resolvable": true,
+    "reason": null,
+    "cx_A": 311.6,
+    "cx_B": 197.5,
+    "gap": 114.1,
+    "left_actor": "B"
+  },
+  "min_keypoint_distance": 5.3,
+  "is_crossed": false,
+  "shard": "1/3",
+  "status": "complete",
+  "attempt": 1,
+  "seconds": 13.36,
+  "tokens": 257,
+  "tokens_per_sec": 19.2,
+  "extracted_pose_semantics": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center. Person 1's anatomical left hand is near Person 2's anatomical right shoulder. Person 1's anatomical right hand is near Person 2's base of the neck. Person 1's torso is upright with the shoulders above the hips. Person 1's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical right arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical left leg has a slightly bent knee. Person 1's anatomical right leg has a slightly bent knee. Person 1's ankles are held moderately apart. Person 2's torso is upright with the shoulders above the hips. Person 2's anatomical left arm has a sharply bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical right arm has a bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical left leg has a slightly bent knee. Person 2's anatomical right leg has a slightly bent knee. Person 2's ankles are held well apart.",
+  "pose_words": 216,
+  "rewritten_prompt": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center. Person 1's anatomical left hand is near Person 2's anatomical right shoulder. Person 1's anatomical right hand is near Person 2's base of the neck. Person 1's torso is upright with the shoulders above the hips. Person 1's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical right arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical left leg has a slightly bent knee. Person 1's anatomical right leg has a slightly bent knee. Person 1's ankles are held moderately apart. Person 2's torso is upright with the shoulders above the hips. Person 2's anatomical left arm has a sharply bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical right arm has a bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical left leg has a slightly bent knee. Person 2's anatomical right leg has a slightly bent knee. Person 2's ankles are held well apart.",
+  "compiled_prompt": "Edit the two existing people in the source photograph to match the interaction pose described in this instruction. The combined dual-person skeleton defines their mutual spatial layout. Person 1 is the person on the left in the source photograph and follows the first isolated skeleton; Person 2 is the person on the right and follows the second isolated skeleton. Anatomical left and right refer to each person's own body. Re-pose both individuals: In the target guide images, Person 1's projected center lies to the left of Person 2's projected center. Person 1's anatomical left hand is near Person 2's anatomical right shoulder. Person 1's anatomical right hand is near Person 2's base of the neck. Person 1's torso is upright with the shoulders above the hips. Person 1's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical right arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical left leg has a slightly bent knee. Person 1's anatomical right leg has a slightly bent knee. Person 1's ankles are held moderately apart. Person 2's torso is upright with the shoulders above the hips. Person 2's anatomical left arm has a sharply bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical right arm has a bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical left leg has a slightly bent knee. Person 2's anatomical right leg has a slightly bent knee. Person 2's ankles are held well apart. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from the source photograph without identity swap, letting fabric folds, shadows, and occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render skeleton lines or guide colors.",
+  "compiled_prompt_training": "Edit the two existing people in the source photograph to match the interaction pose described in this instruction. The combined dual-person skeleton defines their mutual spatial layout. Person 1 is the person on the left in the source photograph and follows the first isolated skeleton; Person 2 is the person on the right and follows the second isolated skeleton. Anatomical left and right refer to each person's own body. Re-pose both individuals: In the target guide images, Person 1's projected center lies to the left of Person 2's projected center. Person 1's anatomical left hand is near Person 2's anatomical right shoulder. Person 1's anatomical right hand is near Person 2's base of the neck. Person 1's torso is upright with the shoulders above the hips. Person 1's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical right arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical left leg has a slightly bent knee. Person 1's anatomical right leg has a slightly bent knee. Person 1's ankles are held moderately apart. Person 2's torso is upright with the shoulders above the hips. Person 2's anatomical left arm has a sharply bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical right arm has a bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical left leg has a slightly bent knee. Person 2's anatomical right leg has a slightly bent knee. Person 2's ankles are held well apart. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from the source photograph without identity swap, letting fabric folds, shadows, and occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render skeleton lines or guide colors.",
+  "compiled_prompt_inference": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides Person 1, the person on the left in <image1>, and <image4> guides Person 2, the person on the right in <image1>. Anatomical left and right refer to each person's own body. Re-pose both individuals: In the target guide images, Person 1's projected center lies to the left of Person 2's projected center. Person 1's anatomical left hand is near Person 2's anatomical right shoulder. Person 1's anatomical right hand is near Person 2's base of the neck. Person 1's torso is upright with the shoulders above the hips. Person 1's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical right arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical left leg has a slightly bent knee. Person 1's anatomical right leg has a slightly bent knee. Person 1's ankles are held moderately apart. Person 2's torso is upright with the shoulders above the hips. Person 2's anatomical left arm has a sharply bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical right arm has a bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side. Person 2's anatomical left leg has a slightly bent knee. Person 2's anatomical right leg has a slightly bent knee. Person 2's ankles are held well apart. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render skeleton lines or guide colors.",
+  "compiled_prompt_sha256": "02a2feebdf6dcf9245b9e0d948afbed7f231513d6d592dae56ba362dffc6b27d",
+  "compiled_prompt_inference_sha256": "2969b1d6807f69e5cce3e961a5588c8b1ff15373350d54203f325666a719fe19",
+  "interaction": {
+    "near_threshold_m": 0.2,
+    "near_hits": [
+      {
+        "person": "1",
+        "side": "left",
+        "wrist_index": 20,
+        "identity": "B",
+        "other_person": "2",
+        "other_identity": "A",
+        "other_index": 17,
+        "other_part": "anatomical right shoulder",
+        "distance_m": 0.139768
+      },
+      {
+        "person": "1",
+        "side": "right",
+        "wrist_index": 21,
+        "identity": "B",
+        "other_person": "2",
+        "other_identity": "A",
+        "other_index": 12,
+        "other_part": "base of the neck",
+        "distance_m": 0.169536
+      }
+    ],
+    "text": "Person 1's anatomical left hand is near Person 2's anatomical right shoulder. Person 1's anatomical right hand is near Person 2's base of the neck."
+  },
+  "per_person": {
+    "person_1": {
+      "identity": "B",
+      "official_actor_index": 1,
+      "description": {
+        "torso": "upright with the shoulders above the hips",
+        "stance": "held moderately apart",
+        "left_arm": "has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side",
+        "left_leg": "has a slightly bent knee",
+        "right_arm": "has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side",
+        "right_leg": "has a slightly bent knee"
+      },
+      "cache": "person_cache/val/val__pair28_dance28_cam4_000103__B.json",
+      "facts_cache": "person_cache/val/val__pair28_dance28_cam4_000103__B.json",
+      "cache_sha256": "47ffd8c26ca61368ce29303dd4c3237b1f2f0e2c028171e0c25b31d531b4fe46",
+      "problems": [],
+      "fallback_fields": []
+    },
+    "person_2": {
+      "identity": "A",
+      "official_actor_index": 0,
+      "description": {
+        "torso": "upright with the shoulders above the hips",
+        "stance": "held well apart",
+        "left_arm": "has a sharply bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side",
+        "left_leg": "has a slightly bent knee",
+        "right_arm": "has a bent elbow, with the hand below shoulder height and above waist height, on its own anatomical side",
+        "right_leg": "has a slightly bent knee"
+      },
+      "cache": "person_cache/val/val__pair28_dance28_cam4_000103__A.json",
+      "facts_cache": "person_cache/val/val__pair28_dance28_cam4_000103__A.json",
+      "cache_sha256": "0998282ddddd1ea4003967b18252723a41b548b6d3aeb6a14c69c9eb5304941e",
+      "problems": [],
+      "fallback_fields": []
+    }
+  },
+  "projected_layout": {
+    "person_1_center_x_px": 221.517746,
+    "person_2_center_x_px": 271.262085,
+    "gap_px": 49.744339,
+    "band": "person_1_left",
+    "text": "In the target guide images, Person 1's projected center lies to the left of Person 2's projected center."
+  },
+  "grounding": {
+    "schema": "hi4d_grounded_person_v5",
+    "code": {
+      "path": "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/r4_headfix_pilot_15/provenance/hi4d_grounded_v5.py",
+      "sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985",
+      "source_path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/hi4d_grounded_v5.py"
+    },
+    "code_sha256": "04a21b27ea3ad79430a8c55ed6f228414f40ca45d2eb9d0572dad4dd48d84985",
+    "source_v4_bank": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/val.jsonl",
+      "sha256": "18c8d261cc63a1d0ac486ec9f2537f3d81141145de48a0d1905b1dd7a0c7e29b"
+    },
+    "manifest": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests/pairs_1500_val.jsonl",
+      "sha256": "3214bbc0a7d6b53eebbffb2402cc5d86eab931e9e37acd53034b6fad5ffe4a21"
+    },
+    "source_order_measured": {
+      "resolvable": true,
+      "cx_A": 311.641796,
+      "cx_B": 197.511173,
+      "gap_fraction": 0.222911,
+      "left_actor": "B"
+    },
+    "source_masks": {
+      "A": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/person_mask/A/000001.png",
+        "sha256": "cad73409f4e0a13cc9f1425c0b4bd91d454205d9a30577482dca37a7d627fd1a"
+      },
+      "B": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/person_mask/B/000001.png",
+        "sha256": "b4234c5a9a2824d08e605c4e242968f2d578c95bf84d02b3a5dff01aa99ab990"
+      }
+    },
+    "source_rgb": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/rgb/000001.png",
+      "sha256": "cca40bdb8c868e84cf0b49b5e59c7e0a6812158308572e2fcf55a51d7a7e7a6c"
+    },
+    "target_rgb": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/rgb/000103.png",
+      "sha256": "bc74836cd546bb502eae70337adfbec7cc02c22607fa308247c291407442d538"
+    },
+    "target_guides": {
+      "A": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/pose/A/000103.png",
+        "sha256": "e80a276ebe168ab1183944e22cedb4b6f3c931f886e7614dbf6d1af2564b7f0f"
+      },
+      "B": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/pose/B/000103.png",
+        "sha256": "d48ceb395d08dbd22a81149ff1c44db4b45f9d1d77c92fc1fec783d253052540"
+      }
+    },
+    "target_combined_guide": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/pose/combined/000103.png",
+      "sha256": "48aeba635d4d959f32dc9d137129e84ee51c87a111a4c4b6cb4a258da464d06d"
+    },
+    "official_inputs": {
+      "official_smpl": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair28/dance28/smpl/000103.npz",
+        "sha256": "2cfe27a4f3039c0686687c1e39c6b8180c3216c1632151b0f9c2aad6ca23c0a6"
+      },
+      "sequence_meta": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair28/dance28/sequence_meta.json",
+        "sha256": "842709aed5055317be6b090fc543836cfb5c527448bbbbe5275be860fc578e1b"
+      },
+      "official_camera_file": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair28/dance28/cameras/rgb_cameras.npz",
+        "sha256": "4b68c67a22ae58af640f0a7a5c5138c3e2d21066390b9bbbf1e2d9512e7de20b"
+      },
+      "head_segmentation": {
+        "path": "/home/shangguanrz/project/pic-edit/add/hi4d_contact_semantics_v1/assets/smpl_vert_segmentation.json",
+        "sha256": "0af78b5c581a225998b4804b4c9dd8351e155b34253947eb2541160852105ab8"
+      }
+    },
+    "target_key": "val__pair28_dance28_cam4_000103"
+  }
+}

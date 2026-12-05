@@ -1,0 +1,29 @@
+{
+  "gate": "MISSING: gate_v3_purged never produced a summary",
+  "contamination": {
+    "n": 6600,
+    "expected_records": 6600,
+    "absent_bank_files": [],
+    "rates": {
+      "meta_geometry_assert": 12.67,
+      "colour_skeleton_claim": 18.55,
+      "negation_clause": 9.55,
+      "crossed_layout_sentence": 1.64
+    },
+    "counts": {
+      "colour_skeleton_claim": 1224,
+      "records_measured": 6600,
+      "rows_test": 600,
+      "rows_val": 600,
+      "rows_train": 5400,
+      "coverage_shortfall": 0
+    }
+  },
+  "exits": {
+    "purge": 0,
+    "gate": 0,
+    "contamination": 0,
+    "pilot_prerequisites": 1
+  },
+  "VERDICT": "BANK NOT READY: read the gate/contamination blocks in this file"
+}

@@ -1,0 +1,134 @@
+{
+  "total": 6600,
+  "effective_claims": {
+    "left": 4841,
+    "both": 1740,
+    "right": 19
+  },
+  "body_claims": {
+    "none": 4489,
+    "left": 352,
+    "both": 1740,
+    "right": 19
+  },
+  "template_asserts_left": 6600,
+  "body_silent_on_sides": 4489,
+  "body_vs_template_conflict": 1759,
+  "verdicts": {
+    "WRONG_binding": 2302,
+    "contradictory_text": 1740,
+    "ok": 2511,
+    "wrong_wording_only": 47
+  },
+  "rates": {
+    "WRONG_binding": 34.9,
+    "contradictory_text": 26.4,
+    "ok": 38.0,
+    "wrong_wording_only": 0.7
+  },
+  "by_split": {
+    "test": {
+      "WRONG_binding": 449,
+      "contradictory_text": 77,
+      "ok": 74
+    },
+    "val": {
+      "ok": 300,
+      "contradictory_text": 142,
+      "WRONG_binding": 158
+    },
+    "train": {
+      "WRONG_binding": 1695,
+      "contradictory_text": 1521,
+      "ok": 2137,
+      "wrong_wording_only": 47
+    }
+  },
+  "by_family": {
+    "hug": {
+      "WRONG_binding": 328,
+      "contradictory_text": 444,
+      "ok": 628
+    },
+    "taichi": {
+      "WRONG_binding": 96,
+      "contradictory_text": 4
+    },
+    "yoga": {
+      "WRONG_binding": 85,
+      "contradictory_text": 15
+    },
+    "backhug": {
+      "WRONG_binding": 85,
+      "contradictory_text": 15
+    },
+    "dance": {
+      "ok": 363,
+      "contradictory_text": 168,
+      "WRONG_binding": 269
+    },
+    "pose": {
+      "WRONG_binding": 89,
+      "contradictory_text": 11
+    },
+    "game": {
+      "ok": 75,
+      "contradictory_text": 24,
+      "WRONG_binding": 1
+    },
+    "kiss": {
+      "ok": 59,
+      "contradictory_text": 40,
+      "WRONG_binding": 1
+    },
+    "basketball": {
+      "ok": 100
+    },
+    "fight": {
+      "WRONG_binding": 256,
+      "contradictory_text": 202,
+      "ok": 242
+    },
+    "talk": {
+      "contradictory_text": 547,
+      "ok": 780,
+      "WRONG_binding": 473
+    },
+    "bend": {
+      "WRONG_binding": 171,
+      "contradictory_text": 78,
+      "wrong_wording_only": 47,
+      "ok": 4
+    },
+    "argue": {
+      "contradictory_text": 133,
+      "WRONG_binding": 167
+    },
+    "highfive": {
+      "ok": 260,
+      "contradictory_text": 40
+    },
+    "jump": {
+      "WRONG_binding": 281,
+      "contradictory_text": 19
+    }
+  },
+  "crosstab_pass1_vs_pass2": {
+    "ambiguous|WRONG_binding": 1036,
+    "WRONG_swapped|WRONG_binding": 1093,
+    "ambiguous|contradictory_text": 649,
+    "WRONG_swapped|contradictory_text": 414,
+    "body_correct|WRONG_binding": 168,
+    "body_correct|contradictory_text": 61,
+    "ambiguous|ok": 1122,
+    "wrong_reversed|contradictory_text": 90,
+    "ok|contradictory_text": 526,
+    "ok|ok": 1168,
+    "wrong_reversed|ok": 221,
+    "ok|WRONG_binding": 3,
+    "wrong_reversed|WRONG_binding": 2,
+    "ambiguous|wrong_wording_only": 34,
+    "body_correct|wrong_wording_only": 12,
+    "WRONG_swapped|wrong_wording_only": 1
+  }
+}

@@ -27,7 +27,7 @@ BANKS = {
         'labels': ('A source', 'skeleton', 'B target GT'),
     },
     'hi4d': {
-        'v3': {s: REPO / f'experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts_v3/hi4d_{s}_prompts_v3.jsonl'
+        'v3': {s: REPO / f'experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020/prompts_v3/hi4d_{s}_prompts_v3.jsonl'
                for s in ('train', 'val', 'test')},
         'field': 'compiled_prompt_training',
         'man': {s: REPO / f'datasets/Hi4D_pilot_v1/final_manifests/pairs_1500_{s}.jsonl'

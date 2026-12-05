@@ -39,7 +39,7 @@ BANKS = {
         'n_person': 1,
     },
     'hi4d': {
-        'dir': REPO / 'experiments/4.two man /hi4d_pe_prompt_rewrite_20261020',
+        'dir': REPO / 'experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020',
         'in': lambda s: f'hi4d_{s}_prompts_v1.jsonl',
         'out': lambda s: f'hi4d_{s}_prompts_v4.jsonl',
         'fields': ('compiled_prompt_training', 'compiled_prompt_inference'),

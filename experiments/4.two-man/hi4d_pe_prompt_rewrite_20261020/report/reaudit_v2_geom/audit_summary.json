@@ -1,0 +1,170 @@
+{
+  "total_items": 6600,
+  "join_misses": 0,
+  "join_miss_examples": [],
+  "slot3_matches_contract": {
+    "no": 3040,
+    "yes": 3554,
+    "unmeasurable": 6
+  },
+  "source_binding": {
+    "swapped": 3014,
+    "yes": 3586
+  },
+  "img3_claim": {
+    "contradictory": 2628,
+    "left": 3086,
+    "right": 886
+  },
+  "target_sides_disagree": {
+    "true": 6594,
+    "false": 6
+  },
+  "has_image5": 0,
+  "has_image5_train": 0,
+  "has_target_photograph": 59,
+  "has_target_photograph_train": 59,
+  "has_pe_scaffolding": 4,
+  "has_pe_scaffolding_train": 4,
+  "has_reasoning_leak": 41,
+  "has_reasoning_leak_train": 41,
+  "has_guide_color": 6600,
+  "has_guide_color_train": 6600,
+  "has_third_person": 22,
+  "has_third_person_train": 22,
+  "has_watermark": 0,
+  "has_watermark_train": 0,
+  "refs_illegal_any": 0,
+  "action_missing_family_words": 4017,
+  "action_unknown_family": 1100,
+  "families": {
+    "hug": 1400,
+    "taichi": 100,
+    "yoga": 100,
+    "backhug": 100,
+    "dance": 800,
+    "pose": 100,
+    "game": 100,
+    "kiss": 100,
+    "basketball": 100,
+    "fight": 700,
+    "talk": 1800,
+    "bend": 300,
+    "argue": 300,
+    "highfive": 300,
+    "jump": 300
+  },
+  "has_source_side_claim": 3962,
+  "dup_sentences_any": 0,
+  "persons_both_missing": 0,
+  "words_min": 112,
+  "words_median": 251,
+  "words_max": 481,
+  "words_lt_150": 666,
+  "words_gt_350": 50,
+  "left_target_npy": {
+    "B": 3040,
+    "A": 3560
+  },
+  "left_target_mask": {
+    "B": 3046,
+    "A": 3554
+  },
+  "left_target_png": {
+    "B": 3046,
+    "A": 3554
+  },
+  "left_source": {
+    "B": 3014,
+    "A": 3586
+  },
+  "img4_claim": {
+    "contradictory": 1660,
+    "right": 4753,
+    "left": 187
+  },
+  "side_measures_disagree": 6,
+  "ambiguous_gap_lt_40px": 502,
+  "persons_crossed_source_to_target": 134,
+  "cross_claim_vs_geometry": {
+    "contradictory|no|swapped": 1152,
+    "left|no|swapped": 1453,
+    "right|no|swapped": 355,
+    "contradictory|yes|yes": 1388,
+    "right|yes|yes": 491,
+    "left|yes|yes": 1627,
+    "left|unmeasurable|swapped": 1,
+    "right|unmeasurable|swapped": 2,
+    "contradictory|unmeasurable|swapped": 3,
+    "contradictory|yes|swapped": 32,
+    "right|yes|swapped": 15,
+    "left|yes|swapped": 1,
+    "contradictory|no|yes": 53,
+    "left|no|yes": 4,
+    "right|no|yes": 23
+  },
+  "by_family": {
+    "hug": {
+      "no": 400,
+      "swapped": 400,
+      "yes": 2000
+    },
+    "taichi": {
+      "no": 100,
+      "swapped": 100
+    },
+    "yoga": {
+      "no": 100,
+      "swapped": 100
+    },
+    "backhug": {
+      "no": 100,
+      "swapped": 100
+    },
+    "dance": {
+      "yes": 800,
+      "no": 400,
+      "swapped": 400
+    },
+    "pose": {
+      "no": 100,
+      "swapped": 100
+    },
+    "game": {
+      "yes": 200
+    },
+    "kiss": {
+      "yes": 200
+    },
+    "basketball": {
+      "yes": 200
+    },
+    "fight": {
+      "no": 394,
+      "swapped": 400,
+      "unmeasurable": 6,
+      "yes": 600
+    },
+    "talk": {
+      "yes": 2400,
+      "no": 600,
+      "swapped": 600
+    },
+    "bend": {
+      "no": 246,
+      "swapped": 214,
+      "yes": 140
+    },
+    "argue": {
+      "no": 300,
+      "swapped": 300
+    },
+    "highfive": {
+      "yes": 600
+    },
+    "jump": {
+      "no": 300,
+      "swapped": 300
+    }
+  }
+}

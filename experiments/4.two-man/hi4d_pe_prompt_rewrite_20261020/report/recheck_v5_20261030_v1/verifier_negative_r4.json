@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "cases": {
+    "good": {
+      "status": "PASS",
+      "error_count": 0,
+      "errors_by_unit": {},
+      "error_examples": []
+    },
+    "bad": {
+      "status": "FAIL",
+      "error_count": 8,
+      "errors_by_unit": {
+        "row": 3,
+        "build_metadata": 4,
+        "release_marker": 1
+      },
+      "error_examples": [
+        {
+          "unit": "row",
+          "id": "test_pair00_hug00_cam4_000026_000072",
+          "problem": "status:legacy_metadata"
+        },
+        {
+          "unit": "row",
+          "id": "test_pair00_hug00_cam4_000026_000072",
+          "problem": "is_crossed:legacy_metadata"
+        },
+        {
+          "unit": "row",
+          "id": "test_pair00_hug00_cam4_000026_000072",
+          "problem": "min_keypoint_distance:legacy_metadata"
+        },
+        {
+          "unit": "build_metadata",
+          "id": "summary_and_marker",
+          "problem": "summary.schema:value"
+        },
+        {
+          "unit": "build_metadata",
+          "id": "summary_and_marker",
+          "problem": "summary.status:value"
+        },
+        {
+          "unit": "build_metadata",
+          "id": "summary_and_marker",
+          "problem": "summary.rows:number"
+        },
+        {
+          "unit": "build_metadata",
+          "id": "summary_and_marker",
+          "problem": "BUILD_COMPLETE.code_sha256:value"
+        },
+        {
+          "unit": "release_marker",
+          "id": "READY",
+          "problem": "READY.status:value"
+        }
+      ]
+    }
+  },
+  "telemetry_note": "tokens=-1 is deliberately not an authoritative geometry/release assertion; it is listed as historical telemetry."
+}

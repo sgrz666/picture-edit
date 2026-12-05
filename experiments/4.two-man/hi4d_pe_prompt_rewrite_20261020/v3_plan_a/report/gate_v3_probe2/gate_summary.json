@@ -1,0 +1,31 @@
+{
+  "records_checked": 1200,
+  "bank_rows_by_split": {
+    "test": 600,
+    "val": 600
+  },
+  "bank_rows_total": 1200,
+  "expected_records": 1200,
+  "absent_banks": [
+    "experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v3_plan_a/prompts/hi4d_train_prompts_v2.jsonl"
+  ],
+  "coverage_shortfall": 0,
+  "unresolvable_or_missing": 0,
+  "side_claims": {
+    "left": 1133,
+    "contradictory": 67
+  },
+  "NEW_order_failures": 0,
+  "OLD_order_failures": 700,
+  "colour_contract_records": 198,
+  "NEW_failure_kinds": {},
+  "OLD_failure_kinds": {
+    "<image3> carries identity A but the source-left person is B;": 700
+  },
+  "advisories": {
+    "prompt calls <image3> both the left and the right person": 67,
+    "prompt names the <image3> skeleton red (slot 0 holds ide": 2,
+    "prompt names the <image3> skeleton blue (slot 0 holds id": 6
+  },
+  "unresolvable_examples": []
+}

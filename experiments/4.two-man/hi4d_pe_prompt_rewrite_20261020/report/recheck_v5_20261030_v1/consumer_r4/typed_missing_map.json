@@ -1,0 +1,209 @@
+{
+  "schema": "native_v5_qwen_condition_v2",
+  "profile": "dual_4ref",
+  "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+  "primary_source_index": 0,
+  "target_canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+  "images": [
+    {
+      "role": "source",
+      "file": {
+        "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+        "sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8"
+      },
+      "canvas": {
+        "version": "canvas_v2",
+        "policy": "native_pad",
+        "stride": 16,
+        "original_hw": [
+          1280,
+          940
+        ],
+        "resized_hw": [
+          1280,
+          940
+        ],
+        "canvas_hw": [
+          1280,
+          960
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          940,
+          1280
+        ],
+        "token_hw": [
+          80,
+          60
+        ]
+      },
+      "canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+      "space": "original"
+    },
+    {
+      "role": "combined_pose",
+      "file": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/typed_gt_smpl24/train_pair12_highfive12_cam4_000011_000082_combined.png",
+        "sha256": "9574d3cf20ed356a1392ad30cb835b261a8537fed62ef9f88bcfed85fb278556"
+      },
+      "canvas": {
+        "version": "canvas_v2",
+        "policy": "native_pad",
+        "stride": 16,
+        "original_hw": [
+          1280,
+          940
+        ],
+        "resized_hw": [
+          1280,
+          940
+        ],
+        "canvas_hw": [
+          1280,
+          960
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          940,
+          1280
+        ],
+        "token_hw": [
+          80,
+          60
+        ]
+      },
+      "canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+      "space": "canvas"
+    },
+    {
+      "role": "person_0_pose",
+      "file": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/typed_gt_smpl24/train_pair12_highfive12_cam4_000011_000082_A.png",
+        "sha256": "2c232abb04f9554fc39e6c613703435a9b8209b3a34fc0a0973f4ffdd03cdefc"
+      },
+      "canvas": {
+        "version": "canvas_v2",
+        "policy": "native_pad",
+        "stride": 16,
+        "original_hw": [
+          1280,
+          940
+        ],
+        "resized_hw": [
+          1280,
+          940
+        ],
+        "canvas_hw": [
+          1280,
+          960
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          940,
+          1280
+        ],
+        "token_hw": [
+          80,
+          60
+        ]
+      },
+      "canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+      "space": "canvas"
+    },
+    {
+      "role": "person_1_pose",
+      "file": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/typed_gt_smpl24/train_pair12_highfive12_cam4_000011_000082_B.png",
+        "sha256": "a4caad7a715247bf26f43eed4dfd4cabfc59aa0e637a72c30dae9d5181abe5ed"
+      },
+      "canvas": {
+        "version": "canvas_v2",
+        "policy": "native_pad",
+        "stride": 16,
+        "original_hw": [
+          1280,
+          940
+        ],
+        "resized_hw": [
+          1280,
+          940
+        ],
+        "canvas_hw": [
+          1280,
+          960
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          940,
+          1280
+        ],
+        "token_hw": [
+          80,
+          60
+        ]
+      },
+      "canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+      "space": "canvas"
+    }
+  ],
+  "person_order": {
+    "slot0_identity": "A",
+    "slot1_identity": "B",
+    "evidence": {
+      "resolvable": true,
+      "reason": null,
+      "cx_A": 339.0,
+      "cx_B": 739.0,
+      "gap": 400.0,
+      "gap_frac": 0.4255,
+      "mask_width": 940,
+      "left_actor": "A"
+    }
+  },
+  "prompt": {
+    "text": "Edit the two existing people in <image1> to match the interaction pose guided by the skeletons. <image2> defines the combined dual-person spatial layout, while <image3> guides Person 1, the person on the left in <image1>, and <image4> guides Person 2, the person on the right in <image1>. Anatomical left and right refer to each person's own body. Re-pose both individuals: In the target guide images, Person 1's projected center lies to the left of Person 2's projected center. Person 1's anatomical left hand is near Person 2's anatomical right hand. Person 1's anatomical right hand is near Person 2's anatomical left hand. Person 2's anatomical left hand is near Person 1's anatomical right hand. Person 2's anatomical right hand is near Person 1's anatomical left hand. Person 1's torso is slightly inclined from vertical. Person 1's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical right arm has a sharply bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 1's anatomical left leg has a nearly straight knee. Person 1's anatomical right leg has a slightly bent knee. Person 1's ankles are held moderately apart. Person 2's torso is slightly inclined from vertical. Person 2's anatomical left arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 2's anatomical right arm has a bent elbow, with the hand above shoulder height and above waist height, on its own anatomical side. Person 2's anatomical left leg has a nearly straight knee. Person 2's anatomical right leg has a nearly straight knee. Person 2's ankles are held moderately apart. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> without identity swap, letting fabric folds, shadows, and occlusions adapt naturally to the new pose. Do not add new objects, do not copy appearance from the pose guides, and do not render skeleton lines or guide colors.",
+    "sha256": "d580e03a78bdbd0262e76c0215f019043ef2c6c542bf0e7fc44f405a7a4e6c7f",
+    "bank": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+      "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+    },
+    "field": "compiled_prompt_inference",
+    "schema": "hi4d_pei2i_q4_plan_a_v5",
+    "pair_id": "train_pair12_highfive12_cam4_000011_000082"
+  },
+  "guide_kind": "official_smpl24_gt_projection",
+  "geometry_provenance": {
+    "target_pose_A_npy": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/A_npy/000082.npy",
+      "sha256": "e9bde3d5dfdcafc8b61b671f1cfaaff8fa74360daa2be61e569affd318a81ece"
+    },
+    "target_pose_B_npy": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/pose/B_npy/000082.npy",
+      "sha256": "0e30b13d9eeca6df357c74d428e0e715798f0d175baeeb2701d9f909ba00d191"
+    },
+    "sequence_meta": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair12/highfive12/sequence_meta.json",
+      "sha256": "1777e9ebb63ccc6c08c5c10e5dcb61ed3f1e4ec7a8bd421171fe8d356262ab82"
+    }
+  }
+}

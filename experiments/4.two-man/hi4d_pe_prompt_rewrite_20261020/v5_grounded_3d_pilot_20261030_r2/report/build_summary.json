@@ -1,0 +1,95 @@
+{
+  "schema": "hi4d_pei2i_q4_plan_a_v5",
+  "status": "complete",
+  "created_utc": "2026-10-29T17:01:32.924961+00:00",
+  "output": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_pilot_20261030_r2",
+  "code": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_pilot_20261030_r2/provenance/hi4d_grounded_v5.py",
+    "sha256": "48cf818bb5ff07a2283b878cab10978f9723f9e1551019a0637f2d9467fa4915",
+    "source_path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/scripts/hi4d_grounded_v5.py"
+  },
+  "thresholds": {
+    "elbow_knee_angle_deg": [
+      165,
+      145,
+      100
+    ],
+    "torso_inclination_deg": [
+      8,
+      20,
+      40
+    ],
+    "hand_relative_height_torso": 0.12,
+    "hand_above_head_torso": 0.08,
+    "torso_segment_distance_ratio": [
+      0.3,
+      0.8
+    ],
+    "ankle_separation_torso": [
+      0.55,
+      1.0
+    ],
+    "lateral_own_shoulder_widths": [
+      -0.7,
+      -0.25,
+      0.25
+    ],
+    "interperson_near_m": 0.2,
+    "projected_layout_gap_px": 20.0,
+    "source_resolvable_gap_fraction": 0.0390625,
+    "projection_xy_atol_px": 0.001,
+    "projection_depth_atol_m": 1e-05
+  },
+  "source_banks": {
+    "test": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/test.jsonl",
+      "sha256": "1b6ca38323d0bed660a2dc4ea1dbe88aa0c02ac4e045a24143f6109f6ac545e0"
+    },
+    "val": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/val.jsonl",
+      "sha256": "18c8d261cc63a1d0ac486ec9f2537f3d81141145de48a0d1905b1dd7a0c7e29b"
+    },
+    "train": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/train.jsonl",
+      "sha256": "a0253a135bb590ea1fb76c6665ed1f8f808a32f463f7c4812327d32b35a4135c"
+    }
+  },
+  "manifests": {
+    "test": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests/pairs_1500_test.jsonl",
+      "sha256": "233e6be1782118533809b48338fc59509d04303dd3aba71822e07121e2c265cb"
+    },
+    "val": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests/pairs_1500_val.jsonl",
+      "sha256": "3214bbc0a7d6b53eebbffb2402cc5d86eab931e9e37acd53034b6fad5ffe4a21"
+    },
+    "train": {
+      "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_manifests/pairs_1500_train.jsonl",
+      "sha256": "37080978a879b689ec01a51cbea627f06b0113684310f000edd8b0fa794b433e"
+    }
+  },
+  "rows": 8,
+  "targets": 8,
+  "person_cache": 16,
+  "source_left_counts": {
+    "B": 6,
+    "A": 2
+  },
+  "projected_layout_counts": {
+    "person_1_left": 6,
+    "person_1_right": 2
+  },
+  "near_rows": 4,
+  "splits": {
+    "test": {
+      "rows": 4,
+      "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_pilot_20261030_r2/prompts/test.jsonl",
+      "sha256": "9dcb248b089baf2a3357486baf29649753277e6024fa3a4d55c79b16ad0f5102"
+    },
+    "train": {
+      "rows": 4,
+      "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_pilot_20261030_r2/prompts/train.jsonl",
+      "sha256": "957ae10d10aba230f1e530806592268e0db6dfd1b8d685ee0ca093fd9d7d2092"
+    }
+  }
+}

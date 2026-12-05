@@ -17,7 +17,7 @@
 
 - 上游：技术线 1 的基座 `DeepGen-1.0-diffusers` 与自研 `Unified SMPL-X Adapter`（代码在 `src/pose_control/deepgen_*`）。
 - 本组产物是 DeepGen 侧的全部定量结论来源，被上层总报告与 `2.qwen-test/16-test/` 的跨架构对比引用。
-- 下游承接：`3.singel man/`（Qwen 迁移线单人）、`4.two man /`（双人）在能力上超越本组，但本组的消融与门禁结论（尤其面部单层注入 FAIL）是迁移决策的直接动因。
+- 下游承接：`3.singel man/`（Qwen 迁移线单人）、`4.two-man/`（双人）在能力上超越本组，但本组的消融与门禁结论（尤其面部单层注入 FAIL）是迁移决策的直接动因。
 
 ## 注意与坑
 

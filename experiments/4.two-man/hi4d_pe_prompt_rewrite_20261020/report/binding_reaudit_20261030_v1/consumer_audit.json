@@ -1,0 +1,584 @@
+{
+  "schema": "hi4d_consumer_binding_audit_v1",
+  "audited_at_utc": "2026-10-29T16:35:13.395691+00:00",
+  "remote_root": "/home/shangguanrz/project/pic-edit",
+  "fixedpair_root": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1",
+  "read_only_scope": "Read source files, JSON manifests, image masks and metadata; no train/cache/generation/kill operation; only this audit report is written after collection.",
+  "selection": {
+    "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/selection.json",
+    "sha256": "6361ceabf78f48e91a1438923dc0dd7998a83b7ad2eb25671f7a73795c28105f",
+    "schema": "native_v5_fixedpair_selection_v1",
+    "profile": "dual_4ref",
+    "bank_pinned": {
+      "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl",
+      "sha256": "ae9a95ccad74fd29097eb22c2db12e17b6c96b97968988905907181fa79ba588"
+    },
+    "bank_actual_sha256": "f2ec1bbb89194342725cbae6204929249caf6442229b89fb4ebd244dc4264c88",
+    "pairs": [
+      {
+        "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+        "role": "train",
+        "embedded_record_schema": "hi4d_pei2i_q4_plan_a_v1",
+        "prompt_sha256": "4c08a37879312d490602052b0e4d0d37dbc38e3840ea981b28722e2c82dda63c",
+        "embedded_left_actor": null
+      },
+      {
+        "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+        "role": "observation",
+        "embedded_record_schema": "hi4d_pei2i_q4_plan_a_v1",
+        "prompt_sha256": "e500d0c25d68fcd3a72cbfcd9a3d9504cd6790f3ca7e8429483872b718a7f50c",
+        "embedded_left_actor": null
+      }
+    ]
+  },
+  "current_v4_bank": {
+    "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_train_prompts_v2.jsonl",
+    "sha256": "a0253a135bb590ea1fb76c6665ed1f8f808a32f463f7c4812327d32b35a4135c",
+    "mtime_utc": "2026-10-29T15:59:38.958246+00:00",
+    "rows_train": 5358,
+    "selected_prompt_shas": {
+      "train_pair12_highfive12_cam4_000011_000082": {
+        "schema": "hi4d_pei2i_q4_plan_a_v4",
+        "left_actor": "A",
+        "prompt_sha256": "dd3e36061842d1d1ac611a1d42f24b9eee2cc20bd1213a6f0c2f6a8e827d863f"
+      },
+      "train_pair12_highfive12_cam4_000011_000112": {
+        "schema": "hi4d_pei2i_q4_plan_a_v4",
+        "left_actor": "A",
+        "prompt_sha256": "e26fc097114e89b7f1d81f4277dad8590315a76a3ec7ca0df735d3542b7bf12e"
+      }
+    }
+  },
+  "conditions": [
+    {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+      "sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9",
+      "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+      "schema": "native_v5_qwen_condition_v2",
+      "profile": "dual_4ref",
+      "person_order_present": false,
+      "person_order": null,
+      "prompt_schema": "hi4d_pei2i_q4_plan_a_v1",
+      "prompt_sha256": "4c08a37879312d490602052b0e4d0d37dbc38e3840ea981b28722e2c82dda63c",
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "ae9a95ccad74fd29097eb22c2db12e17b6c96b97968988905907181fa79ba588"
+      },
+      "images": [
+        {
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+            "sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8"
+          }
+        },
+        {
+          "role": "combined_pose",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_combined_pose.png",
+            "sha256": "eb5ec753db8d2a8b22549125786fee13fbc18c30e98fb6f124fafa545b9cd92c"
+          }
+        },
+        {
+          "role": "person_0_pose",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_person_0_pose.png",
+            "sha256": "f49a9bb444564c823d5434b24ac05027388ddc48f4b8da53b3b164fae34b2251"
+          }
+        },
+        {
+          "role": "person_1_pose",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_person_1_pose.png",
+            "sha256": "49b62da07063dcadc7aa04b47abc399696e5a8f4eeddcb91dcd5fbd806815b50"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+      "sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1",
+      "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+      "schema": "native_v5_qwen_condition_v2",
+      "profile": "dual_4ref",
+      "person_order_present": false,
+      "person_order": null,
+      "prompt_schema": "hi4d_pei2i_q4_plan_a_v1",
+      "prompt_sha256": "e500d0c25d68fcd3a72cbfcd9a3d9504cd6790f3ca7e8429483872b718a7f50c",
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "ae9a95ccad74fd29097eb22c2db12e17b6c96b97968988905907181fa79ba588"
+      },
+      "images": [
+        {
+          "role": "source",
+          "file": {
+            "path": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/raw/pair12/highfive12/images/4/000011.jpg",
+            "sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8"
+          }
+        },
+        {
+          "role": "combined_pose",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_combined_pose.png",
+            "sha256": "6b2de58b6f32d6b71a2dbeb54d6e8695952d66cd2f1b7e403baf47589423d254"
+          }
+        },
+        {
+          "role": "person_0_pose",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_person_0_pose.png",
+            "sha256": "03613892783ff5bd3707295ec5221bf409c14770b9ef00d73f8fffd64e8a3db8"
+          }
+        },
+        {
+          "role": "person_1_pose",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_person_1_pose.png",
+            "sha256": "9bbc98e0fb6ae19058b14374155ea721a3e5d3b9e942e9ae49d16ae1ef286959"
+          }
+        }
+      ]
+    }
+  ],
+  "cache": {
+    "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+    "sha256": "41cdda4b5d75569c455cae6efdacd2f865e2be99a166b789d693e91116f7fae7",
+    "index": {
+      "condition_bindings": {
+        "observation\u0000train_pair12_highfive12_cam4_000011_000112": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1",
+        "train\u0000train_pair12_highfive12_cam4_000011_000082": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9"
+      },
+      "entries": {
+        "observation\u0000train_pair12_highfive12_cam4_000011_000112": {
+          "condition_sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1",
+          "driver_rgb_sha256": "22811d4c3ad98d82c6235a8c201c73b6a6c22fc8ef3d70d143efaba813840557",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/pair_92c01ec87e76ebb2488f6aea.pt",
+            "sha256": "553354889693db9f4c42b24e5c59a9640c7985396a41d4213a1256581437580d"
+          },
+          "source_canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+          "source_rgb_sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8",
+          "target_canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d"
+        },
+        "train\u0000train_pair12_highfive12_cam4_000011_000082": {
+          "condition_sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9",
+          "driver_rgb_sha256": "18ceb641a39afe7dd8fcc663541f0f3b1bbfca5b8907d8dd49be7f220ebdb6b1",
+          "file": {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/pair_b614669dc1eacdeb9b138616.pt",
+            "sha256": "52f540623b269e7ac1612831682a7edef50dc7948c03f37178285c40e0fda87f"
+          },
+          "source_canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d",
+          "source_rgb_sha256": "ff0df3e16cb02a94d157cc221a37600278a320b5d2192f56a39bc09a370218c8",
+          "target_canvas_id": "df0b3447e28540ed5d08d79433bdd9328f638506c8b454bc7d80ce14b9c1b63d"
+        }
+      },
+      "model_manifest_sha256": "a8c34c15ce9632313dec2f1d96ff2629315d6a8d94b657b4539c196b2f6bcebb",
+      "profile": "dual_4ref",
+      "schema": "native_v5_frozen_cache_index_v2"
+    }
+  },
+  "s0_prepare": {
+    "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/configs/S0_prepare.json",
+    "sha256": "2bf951931b779209bce1dea3876d170f6157463f8310f23d95a9eae24d2c1706",
+    "sources": [
+      {
+        "source_id": "train",
+        "role": "train",
+        "manifest": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train.jsonl",
+          "sha256": "6bbaca2199810f24ae35b50848c6fed72056a097c2b6a5b4d2248479883b2381"
+        },
+        "groups": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_groups.json",
+          "sha256": "107f0eed63cc9a793103f671947317e5f843a8bf17e473352bd39c598922ed0b"
+        },
+        "data_profile": "hybrid_hi4d",
+        "scene_kind": "dual",
+        "weight": 1
+      },
+      {
+        "source_id": "observation",
+        "role": "observation",
+        "manifest": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/observation.jsonl",
+          "sha256": "4cc26228e3094b7d8d94330a24e2d88a59456363ba723cc3f2348f9006fd5b4e"
+        },
+        "groups": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/observation_groups.json",
+          "sha256": "4a6314cc174608ac6b781f1479642044c043d206c9aca202a803168a81083419"
+        },
+        "data_profile": "hybrid_hi4d",
+        "scene_kind": "dual",
+        "weight": 1
+      }
+    ],
+    "qwen_condition_profile": "dual_4ref",
+    "cache_root": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2"
+  },
+  "trained_segments": [
+    {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/advance-stage_4636c79bc5cc4d0eb299493e398d1bcc/resolved.json",
+      "sha256": "fb19d2b0ad203cd6169ff109fd9edff8d6bbbc976c4363b880f400ae0f727d96",
+      "cache_identity": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+        "sha256": "41cdda4b5d75569c455cae6efdacd2f865e2be99a166b789d693e91116f7fae7"
+      },
+      "qwen_condition_closure": {
+        "observation": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+            "sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1"
+          }
+        ],
+        "train": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+            "sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9"
+          }
+        ]
+      },
+      "conditioning_code_sha256": "a6bd58df4a7b4fa9c2fbfa115d8b8dfdfa55afb50407af5d68b3a52308fc827f"
+    },
+    {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/advance-stage_e27895cfb1e247e99003b47e26d16f22/resolved.json",
+      "sha256": "bed3d41a0e8b1e39d73b25be2841db16fbc79d821de7482973910c996cbc94de",
+      "cache_identity": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+        "sha256": "41cdda4b5d75569c455cae6efdacd2f865e2be99a166b789d693e91116f7fae7"
+      },
+      "qwen_condition_closure": {
+        "observation": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+            "sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1"
+          }
+        ],
+        "train": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+            "sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9"
+          }
+        ]
+      },
+      "conditioning_code_sha256": "f4e20f59b73d4770452baaeb72f2ec1272aeb0dc8bd392dddb07807827f67b51"
+    },
+    {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/advance-stage_fa376ab870794ee5be50957cccfbbe8c/resolved.json",
+      "sha256": "beaa6543521ba4ee3ebcab47fb0460f04ed7f97ba5e322ff467fb6090e730dfb",
+      "cache_identity": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+        "sha256": "41cdda4b5d75569c455cae6efdacd2f865e2be99a166b789d693e91116f7fae7"
+      },
+      "qwen_condition_closure": {
+        "observation": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+            "sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1"
+          }
+        ],
+        "train": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+            "sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9"
+          }
+        ]
+      },
+      "conditioning_code_sha256": "a6bd58df4a7b4fa9c2fbfa115d8b8dfdfa55afb50407af5d68b3a52308fc827f"
+    },
+    {
+      "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/train_2238a8a51de146559290446692f36404/resolved.json",
+      "sha256": "e7c9a6928ded6bdb105b243008c6960f48d177e3bdbb068779b664048b46b519",
+      "cache_identity": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+        "sha256": "41cdda4b5d75569c455cae6efdacd2f865e2be99a166b789d693e91116f7fae7"
+      },
+      "qwen_condition_closure": {
+        "observation": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+            "sha256": "3b8b487accc8520545f6dcb717d0bce97e76a6a347180327c71ec1ee35e6f6b1"
+          }
+        ],
+        "train": [
+          {
+            "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+            "sha256": "ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9"
+          }
+        ]
+      },
+      "conditioning_code_sha256": "a6bd58df4a7b4fa9c2fbfa115d8b8dfdfa55afb50407af5d68b3a52308fc827f"
+    }
+  ],
+  "checkpoint_300_commits": [
+    {
+      "commit_path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/checkpoints/update_00000300_5821758668f84b5e8b4d99dc5499c83e.commit.json",
+      "commit_sha256": "436deaaf5b186d191cd8c104d337014c4544b57b16170bc06f810692734eb037",
+      "commit_mtime_utc": "2026-10-26T08:27:03.220148+00:00",
+      "checkpoint_mtime_utc": "2026-10-26T08:26:57.075253+00:00",
+      "commit_contents": {
+        "checkpoint": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/checkpoints/update_00000300_5821758668f84b5e8b4d99dc5499c83e.pt",
+          "sha256": "6a340c0a9bde9fbea943bfb26cbfce425a893ac2201d1b23651e0508e4bd20e2"
+        },
+        "global_update": 300,
+        "schema": "native_v5_training_commit_v1",
+        "stage_update": 60,
+        "training_state_sha256": "bdb9b98abc960600c1f6a15f968d1dced77c871a90f99d6fa9c3c7b6d78e43e9"
+      },
+      "checkpoint_sha_status": "SHA read from commit, not recomputed over large checkpoint in this audit"
+    },
+    {
+      "commit_path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/checkpoints/update_00000300_91cf664e7c80426c8cc3b1df3f589e33.commit.json",
+      "commit_sha256": "6991d89a4ef89d7fb0cc2e6769a77926cde3badf3f6936779f44e13496999446",
+      "commit_mtime_utc": "2026-10-26T08:32:52.060116+00:00",
+      "checkpoint_mtime_utc": "2026-10-26T08:32:45.449355+00:00",
+      "commit_contents": {
+        "checkpoint": {
+          "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/checkpoints/update_00000300_91cf664e7c80426c8cc3b1df3f589e33.pt",
+          "sha256": "8561793441fc821118816be5ad4b523138489d5e6281fd9dfe534b6ff982ad7f"
+        },
+        "global_update": 300,
+        "schema": "native_v5_training_commit_v1",
+        "stage_update": 60,
+        "training_state_sha256": "7533746f138418273d36d8d819d3a319af7621edece41a3d8059cc46d7b170ea"
+      },
+      "checkpoint_sha_status": "SHA read from commit, not recomputed over large checkpoint in this audit"
+    }
+  ],
+  "independent_source_mask_order": {
+    "raw": {
+      "resolvable": true,
+      "reason": null,
+      "cx_A": 339,
+      "cx_B": 739,
+      "gap": 400,
+      "gap_frac": 0.4255,
+      "mask_width": 940,
+      "left_actor": "A"
+    },
+    "processed": {
+      "resolvable": true,
+      "reason": null,
+      "cx_A": 129.1,
+      "cx_B": 334.2,
+      "gap": 205.1,
+      "gap_frac": 0.4005,
+      "mask_width": 512,
+      "left_actor": "A"
+    }
+  },
+  "actual_read_condition_reproduction": {
+    "cwd": "/home/shangguanrz/project/pic-edit",
+    "python": "/home/shangguanrz/nihaochen/envs/qwen21/bin/python",
+    "python_code": "from src.pose_control.qwen21_full.native_v5.conditioning import read_condition;read_condition({'path': '/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json', 'sha256': 'ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9'})",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/conditioning.py\", line 53, in read_condition\n    verified(prompt['bank'])\n  File \"/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/conditioning.py\", line 32, in verified\n    raise ValueError('Qwen condition file/source SHA differs: ' + str(p))\nValueError: Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl\n"
+  },
+  "current_code_sha256": {
+    "scripts/data/prepare_qwen21_fixedpair_v5.py": "6e19da91134a622dddd0c25fc163aae7abb1af314f82ec181cf5df7064681e2b",
+    "scripts/data/assemble_qwen21_fixedpair_v5.py": "80311c2cbe82fb572b950ab330f280d027eb95d93ceddae90099d7cb5d72ff3e",
+    "src/pose_control/qwen21_full/native_v5/person_order.py": "8bf397da1105951b9f68bb903fec8f690d3cd1a899cb0a3c99f512bf0732e576",
+    "src/pose_control/qwen21_full/native_v5/conditioning.py": "a77e925eadf0695f6ff406cfbb23c4f65abce41fef9f9c86eba7ffc9f7027129"
+  },
+  "scope": {
+    "checked_training_root": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1",
+    "checked_selection_count": 1,
+    "checked_conditions": 2,
+    "checked_resolved_segments": 4,
+    "repository_grep_scope": "scripts/, src/, configs/ Python and JSON files: current v4_per_person path found only in scripts/data/prepare_qwen21_fixedpair_v5.py lock() default.",
+    "limits": "本轮结论仅覆盖已列出的fixedpair训练根、2份condition与4个segment；不声称整个服务器不存在其他V4训练。未加载大型checkpoint、未重训、未重新出图。"
+  },
+  "findings": [
+    {
+      "priority": "P1",
+      "title": "V4仅切换未来lock默认；已训练fixedpair仍使用V1文本",
+      "evidence": "selection与两份condition嵌入schema hi4d_pei2i_q4_plan_a_v1。四个训练segment/resolved.json仍绑定旧condition SHA和qwen_frozen_v2/index.json；300步checkpoint的mtime早于V4 bank生成日期。",
+      "impact": "不能把这组300步checkpoint或旧出图称为V4提示词验证结果。"
+    },
+    {
+      "priority": "P1",
+      "title": "旧condition现在因bank文件漂移而加载失败",
+      "evidence": "selection/condition钉bank ae9a95ccad74fd29097eb22c2db12e17b6c96b97968988905907181fa79ba588；同一路径实盘为f2ec1bbb89194342725cbae6204929249caf6442229b89fb4ebd244dc4264c88。实际read_condition返回码1，stdout空，stderr附完整堆栈。",
+      "impact": "不能靠修改默认bank路径或补改bank SHA完成升级；必须让selection、condition、manifest、frozen cache、training lineage形成新版本闭包。"
+    },
+    {
+      "priority": "P2",
+      "title": "历史condition缺少person_order，会跳过新增顺序验证",
+      "evidence": "两份condition都没有person_order；conditioning.py:58-63仅在order is not None时调用verify_condition。当前首先因bank SHA校验失败，修复bank绑定后仍须显式重建顺序证据。",
+      "impact": "新增person_order代码不会自动回填或验证历史产物。"
+    },
+    {
+      "priority": "scope",
+      "title": "两个checked固定pair没有A/B身份交换的独立证据",
+      "evidence": "原图官方mask0/1的质心x为339.0/739.0；processed A/B为129.1/334.2，均source-left=A。geometry rows source/target IDs均[pair12:0,pair12:1]，source_indices=[0,1]。",
+      "impact": "两例可证明旧文本/缓存未更新；不能据此宣称B-left路径已经被端到端图像测试，或把两例动作错描述归因于A/B交换。"
+    }
+  ],
+  "consumer_flow": [
+    {
+      "path": "scripts/data/prepare_qwen21_fixedpair_v5.py",
+      "lines": [
+        25,
+        41,
+        54
+      ],
+      "facts": "lock()读取当前V4 bank并将完整bank_record与prompt复制入selection；write()用exclusive x模式，已存在selection不会自动刷新。"
+    },
+    {
+      "path": "scripts/data/assemble_qwen21_fixedpair_v5.py",
+      "lines": [
+        85,
+        97,
+        133,
+        180
+      ],
+      "facts": "promote()读取selection；raw geometry槽位按[A,B]，图3按source-left身份重排；写入person_order、prompt和selection bank引用。旧condition未重装配。"
+    },
+    {
+      "path": "scripts/data/build_qwen21_native_dual_cache.py",
+      "lines": [
+        82,
+        100,
+        171
+      ],
+      "facts": "SMPL索引0/1导出固定person_ids pair:0/pair:1；source_masks按A/B；source_indices=[0,1]。"
+    },
+    {
+      "path": "src/pose_control/qwen21_full/native_v5/training/data.py",
+      "lines": [
+        100,
+        113
+      ],
+      "facts": "DataPlan实际读取config.source.manifest的qwen_condition，并经read_condition加载；不会回到prepare.py重新选择bank。"
+    },
+    {
+      "path": "src/pose_control/qwen21_full/native_v5/conditioning.py",
+      "lines": [
+        53,
+        58,
+        154,
+        178
+      ],
+      "facts": "先验证bank SHA；person_order仅有字段才验证；encode_pair编码已装配condition.prompt并存prompt_sha256。"
+    },
+    {
+      "path": "src/pose_control/qwen21_full/native_v5/training/backend.py",
+      "lines": [
+        39,
+        120,
+        136,
+        154
+      ],
+      "facts": "cache index condition_bindings必须等于DataPlan闭包；cached tensor prompt_sha与condition_sha必须一致；改变prompt须显式重建frozen cache。"
+    }
+  ],
+  "reproduce": [
+    {
+      "description": "在远端仓库中只读复现真实加载失败；不传sample，不调用训练",
+      "cwd": "/home/shangguanrz/project/pic-edit",
+      "argv": [
+        "/home/shangguanrz/nihaochen/envs/qwen21/bin/python",
+        "-c",
+        "from src.pose_control.qwen21_full.native_v5.conditioning import read_condition;read_condition({'path': '/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/native_v5_v1/train_pair12_highfive12_cam4_000011_000082_qwen.json', 'sha256': 'ea868d2affcf19605054ffdd55b92417d317c605f7a6fb80923dfca8b335dfa9'})"
+      ]
+    },
+    {
+      "description": "对比bank现盘SHA与selection/condition中的pinned SHA",
+      "argv": [
+        "sha256sum",
+        "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/prompts/hi4d_train_prompts_v2.jsonl",
+        "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v4_per_person/prompts/hi4d_train_prompts_v2.jsonl",
+        "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/selection.json"
+      ]
+    },
+    {
+      "description": "只读查看cache绑定与已训练闭包",
+      "files": [
+        "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/qwen_frozen_v2/index.json",
+        "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/advance-stage_4636c79bc5cc4d0eb299493e398d1bcc/resolved.json",
+        "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/advance-stage_e27895cfb1e247e99003b47e26d16f22/resolved.json",
+        "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/advance-stage_fa376ab870794ee5be50957cccfbbe8c/resolved.json",
+        "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/training/segments/train_2238a8a51de146559290446692f36404/resolved.json"
+      ]
+    }
+  ],
+  "geometry_mapping": {
+    "manifest_path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-fixedpair-v5_20261025_v1/data/geometry_v3_v3/pairs.jsonl",
+    "source_person_ids": [
+      "pair12:0",
+      "pair12:1"
+    ],
+    "target_person_ids": [
+      "pair12:0",
+      "pair12:1"
+    ],
+    "source_indices": [
+      0,
+      1
+    ],
+    "source_masks": [
+      "official seg/img_seg_mask/4/0/000011.png",
+      "official seg/img_seg_mask/4/1/000011.png"
+    ],
+    "note": "本轮读取的final_manifests/pairs_1500_train.jsonl使用processed_512_1500/pose/A、B以及person_mask/A、B；没有把stabletrack文件名当身份的推断。只核上述checked roots。"
+  },
+  "legacy_training_entry": {
+    "path": "scripts/train/train_hi4d_qwen21_dual.py",
+    "lines": [
+      23,
+      91,
+      97,
+      217
+    ],
+    "finding": "另一个旧版训练入口用build_dual_action_prompts(target_action, source masks)构造模板；它也不自动读取本V4 PE bank。"
+  },
+  "local_mirror": "D:/codeplus/pictureedit/experiments/hi4d_pe_prompt_rewrite_20261020/report/binding_reaudit_20261030_v1/consumer_audit.json",
+  "runtime_status": {
+    "checked_at_utc": "2026-10-29 16:37:01 UTC",
+    "checks_scope": "仅GET /health与DeepGen环境torch.cuda.mem_get_info；未发推理请求、未调用nvidia-smi、未修驱动、未重启或kill任何服务。",
+    "pe_ports": [
+      {
+        "port": 18791,
+        "command": "curl --silent --show-error --include --max-time 5 http://127.0.0.1:18791/health",
+        "chunk_id": "e7800e",
+        "wall_time_seconds": 1.5711312,
+        "exit_code": 0,
+        "original_token_count": 46,
+        "output": "HTTP/1.1 200 OK\r\nServer: llama.cpp\r\nAccess-Control-Allow-Origin: \r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 15\r\nKeep-Alive: timeout=5, max=100\r\n\r\n{\"status\":\"ok\"}"
+      },
+      {
+        "port": 18792,
+        "command": "curl --silent --show-error --include --max-time 5 http://127.0.0.1:18792/health",
+        "chunk_id": "bf7152",
+        "wall_time_seconds": 1.8440468,
+        "exit_code": 0,
+        "original_token_count": 46,
+        "output": "HTTP/1.1 200 OK\r\nServer: llama.cpp\r\nAccess-Control-Allow-Origin: \r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 15\r\nKeep-Alive: timeout=5, max=100\r\n\r\n{\"status\":\"ok\"}"
+      },
+      {
+        "port": 18793,
+        "command": "curl --silent --show-error --include --max-time 5 http://127.0.0.1:18793/health",
+        "chunk_id": "e2d235",
+        "wall_time_seconds": 2.0162488,
+        "exit_code": 0,
+        "original_token_count": 46,
+        "output": "HTTP/1.1 200 OK\r\nServer: llama.cpp\r\nAccess-Control-Allow-Origin: \r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 15\r\nKeep-Alive: timeout=5, max=100\r\n\r\n{\"status\":\"ok\"}"
+      }
+    ],
+    "cuda_mem_get_info": {
+      "command": "timeout 20s /home/shangguanrz/miniconda3/envs/deepgen/bin/python -c 'import torch;print(torch.cuda.mem_get_info())'",
+      "chunk_id": "9c5e10",
+      "wall_time_seconds": 6.0293006,
+      "exit_code": 0,
+      "original_token_count": 51,
+      "output": "/home/shangguanrz/miniconda3/envs/deepgen/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML\n  warnings.warn(\"Can't initialize NVML\")\n(36702715904, 89171099648)\n",
+      "free_bytes": 36702715904,
+      "total_bytes": 89171099648,
+      "free_gib": 34.18206787109375,
+      "total_gib": 83.04705810546875,
+      "interpretation": "本次CUDA mem_get_info成功；同时发出Can't initialize NVML警告。该结果不能替代HIA后台job健康证明，也不能推断PE生成请求会成功。"
+    }
+  }
+}

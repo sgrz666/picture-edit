@@ -1,0 +1,17 @@
+{
+  "schema": "hi4d_projected_guide_pixel_support_v1",
+  "bank": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4",
+  "person_guides_checked": 3000,
+  "source_errors": [],
+  "flagged_guides": 0,
+  "flagged_examples": [],
+  "support_passed": 3000,
+  "max_mean_distance_px": 0.0,
+  "max_p95_distance_px": 0.0,
+  "thresholds": {
+    "mean_px": 2,
+    "p95_px": 5,
+    "white_pixel_min_rgb": 127
+  },
+  "scope": "In-frame SMPL24 joints supported by expected original guide pixels; not identity recognition from RGB or a full line-rendering comparison"
+}

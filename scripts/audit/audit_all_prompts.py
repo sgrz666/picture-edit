@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-r4_dir = Path('/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts')
+r4_dir = Path('/home/shangguanrz/project/pic-edit/experiments/4.two-man/hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts')
 
 FORBIDDEN_LEAKS = [
     re.compile(r'\bperson\s+[AB]\b', re.I),

@@ -1,0 +1,41 @@
+{
+  "sample": {
+    "name": "hug00 (close embrace)",
+    "action": "hug00",
+    "pair_id": "test_pair00_hug00_cam4_000109_000026",
+    "source_rgb": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/rgb/000109.png",
+    "target_rgb": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/rgb/000026.png",
+    "target_pose_combined": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/combined/000026.png",
+    "target_pose_A": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/A/000026.png",
+    "target_pose_B": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair00/hug00/pose/B/000026.png"
+  },
+  "bf16": {
+    "arm_name": "BF16 (HuggingFace Native)",
+    "min_latency_seconds": 14.8,
+    "avg_latency_seconds": 15.26,
+    "preprocess_seconds": 0.14,
+    "avg_output_tokens": 467.7,
+    "avg_throughput_tok_per_sec": 30.6,
+    "peak_vram_gib": 19.31,
+    "best_prompt": "On <image1>, re-pose the two people into the hug interaction defined by the skeleton guides, using <image5> as the semantic reference for true interaction while never copying its identity, clothing, or appearance. The left person (the man in the light gray T-shirt and beige pants) must adopt the exact pose from <image3>: body angled toward the right, head tilted downward and to the right with a smile, right arm raised and wrapped over the partner's shoulder, left arm extended across the partner's mid-torso with hand placed on their back, legs in a staggered stance with knees slightly bent and weight shifted inward. The right person (the woman in the striped shirt and black pants) must adopt the exact pose from <image4>: torso leaning into the man, head turned to the left toward his face, right arm reaching up and around his neck/shoulder, left arm bent with hand resting on his upper arm, legs in a complementary staggered stance leaning toward him. The combined configuration must match <image2>: the two skeletons at close proximity with arms interlocked, torsos in contact, heads near each other with the man's cheek against the woman's head, and the woman's body tilted toward the man's. Keep the two individuals' facial identities, hairstyles, clothing (light gray T-shirt, beige pants, red-white-black striped socks, checkered sneakers on the man; navy-and-white striped T-shirt, black pants, navy sneakers with white soles on the woman), and the green-screen studio background with curtains, light panels, and support stands from <image1> completely unchanged. Torso contact must read as a genuine embrace: the man's chest near the woman's shoulder, the woman's weight pressing into the man, both with consistent contact shadows on the green floor. Gaze directions: the man looks down toward the woman's head, the woman looks toward the man's face. Preserve the spatial arrangement from <image1>: the man on the left, the woman on the right. Lighting, color temperature, and floor shadows must remain consistent with <image1>'s studio illumination.",
+    "repeats_detail": [
+      15.099408085923642,
+      15.8840959710069,
+      14.797735231928527
+    ]
+  },
+  "q4": {
+    "arm_name": "Q4_K_M GGUF (llama-server MTP)",
+    "min_latency_seconds": 2.33,
+    "avg_latency_seconds": 2.34,
+    "avg_output_tokens": 438.0,
+    "avg_throughput_tok_per_sec": 187.0,
+    "peak_vram_gib": 8.6,
+    "best_prompt": "On <image1> (the source photograph of two people hugging in a green-screen studio), re-pose the two existing individuals so their bodies match the dual-person skeleton configuration in <image2>, using <image3> as the exact joint guide for person 1 (the person on the left, wearing the light gray T-shirt, light beige trousers, red-green striped socks, and beige sneakers) and <image4> as the exact joint guide for person 2 (the person on the right, wearing the blue-white striped T-shirt, black trousers, and white-blue sneakers). Following the combined skeleton in <image2>, person 1 stands on the left side facing rightward toward the center, and person 2 stands on the right side facing leftward, with the two positioned at the same close interaction distance as the skeleton shows. Following <image3>, person 1's arm joints bend upward toward the right so that person 1's right arm reaches across and wraps around person 2's shoulder and neck, while person 1's left arm extends toward person 2's waist. Following <image4>, person 2's arm joints bend upward so that person 2's near arm wraps around person 1's neck and shoulder, and person 2's other arm rests on person 1's back, recreating the mutual embrace topology of the target reference (hug00): torsos in close contact, arms interlocked around each other's shoulders and backs, heads tilted toward each other with gazes directed at one another, and each person's feet planted at the skeleton's stance angles. Preserve from <image1> both individuals' facial identities, hairstyles, clothing, shoes, and the green-screen studio background with its lighting rigs completely unchanged; do not copy any clothing, identity, or background elements from the target photograph <image5>. The pose transfer must keep anatomically coherent joints, natural weight distribution, and consistent studio lighting on the re-posed bodies, with contact shadows on the green floor matching the existing overhead light direction.",
+    "repeats_detail": [
+      2.3581263149389997,
+      2.3319509170250967,
+      2.335591108072549
+    ]
+  }
+}

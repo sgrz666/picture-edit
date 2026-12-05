@@ -1,0 +1,746 @@
+{
+  "schema": "hi4d_v5_formal_consumer_fix_verification_v1",
+  "config": {
+    "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/configs/consumer_prepare.json",
+    "sha256": "130429ca72de2c8eda720a05e11e278a471d76a9a73a410e66b3d31eacb7c109"
+  },
+  "positives": [
+    {
+      "kind": "diagnostic",
+      "pair_id": "train_pair01_hug01_cam4_000006_000027",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/train_pair01_hug01_cam4_000006_000027_qwen.json",
+        "sha256": "931d5892e2048046d9ad681c2e14599297d66065216f9cb15faf6f05d2074575"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 142.0,
+          "cx_B": 369.9,
+          "gap": 227.9,
+          "gap_frac": 0.4451,
+          "mask_width": 512,
+          "left_actor": "A"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "c0b0dcc98c6a8af2b697cde2f5ced2602f6b5f161c4713d4f5f80a42c55ffba9",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "diagnostic",
+      "pair_id": "train_pair01_fight01_cam52_000001_000011",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/train_pair01_fight01_cam52_000001_000011_qwen.json",
+        "sha256": "2dac5ccecece51f17612b376ef656ea450fa378ba923866d448e8b03e0159598"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "B",
+        "slot1_identity": "A",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 372.5,
+          "cx_B": 131.6,
+          "gap": 240.9,
+          "gap_frac": 0.4706,
+          "mask_width": 512,
+          "left_actor": "B"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "c826ca073ef0c36d3b0a2bba2f50fab5e99c43429f5926820c9e169716eaea5b",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "diagnostic",
+      "pair_id": "train_pair01_fight01_cam52_000001_000080",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/train_pair01_fight01_cam52_000001_000080_qwen.json",
+        "sha256": "957ff22f184428a28c64495ee530f26640b7c00a252d079965d43af9c0a36397"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "B",
+        "slot1_identity": "A",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 372.5,
+          "cx_B": 131.6,
+          "gap": 240.9,
+          "gap_frac": 0.4706,
+          "mask_width": 512,
+          "left_actor": "B"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "e01b49f0678bb65e41380d1cecd241395354184cb83ce10409a5491026897904",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "diagnostic",
+      "pair_id": "test_pair00_yoga00_cam4_000001_000092",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/test_pair00_yoga00_cam4_000001_000092_qwen.json",
+        "sha256": "b5b8f256ab06df3c5ce3e6e53657793fc24c2ff6dac3bf313dff9bbd2d6e6845"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "B",
+        "slot1_identity": "A",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 357.7,
+          "cx_B": 100.1,
+          "gap": 257.7,
+          "gap_frac": 0.5032,
+          "mask_width": 512,
+          "left_actor": "B"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_test_prompts_v2.jsonl",
+        "sha256": "1e3ee867745c8ea2c32ce2e626a3f1e9cd2d4051d3f61dd841f5c0bf6593dddf"
+      },
+      "prompt_sha256": "a56036ddfd35a385f8b26eeae3509fff318d3d5da53950d34aa12959ef1d1626",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "diagnostic",
+      "pair_id": "train_pair10_dance10_cam4_000015_000002",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/train_pair10_dance10_cam4_000015_000002_qwen.json",
+        "sha256": "aeecb1503244f62cb32134ee777f2a3a6dd129acefc8df67f527ab9354281e1e"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 164.8,
+          "cx_B": 300.7,
+          "gap": 136.0,
+          "gap_frac": 0.2656,
+          "mask_width": 512,
+          "left_actor": "A"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "26f86d544c0a0b7453f8f28c7a3e4fdac3822312ca65e21ae0b1af404081a65f",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "diagnostic",
+      "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+        "sha256": "d1c060f7488c9adc9eaee154a4dcfec7a4ab0e00b27c8d7c1290eb68409e5c4a"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 129.1,
+          "cx_B": 334.2,
+          "gap": 205.1,
+          "gap_frac": 0.4005,
+          "mask_width": 512,
+          "left_actor": "A"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "d580e03a78bdbd0262e76c0215f019043ef2c6c542bf0e7fc44f405a7a4e6c7f",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "diagnostic",
+      "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/qwen_conditions/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+        "sha256": "5340460788170a997102055d769ca08e61b5baa73804a09608ad236c3960334a"
+      },
+      "actual_image_hws": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 129.1,
+          "cx_B": 334.2,
+          "gap": 205.1,
+          "gap_frac": 0.4005,
+          "mask_width": 512,
+          "left_actor": "A"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "c77e06971a6f7a65a79943d28a06fa3ba64e3df8479d544e483f843d9c0193d1",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "typed",
+      "pair_id": "train_pair12_highfive12_cam4_000011_000082",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/typed_conditions/train_pair12_highfive12_cam4_000011_000082_qwen.json",
+        "sha256": "0e1e8323875fcaf9943840c2cae11f69869deab2e79618c1d14bc98f2919b44b"
+      },
+      "actual_image_hws": [
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 339.0,
+          "cx_B": 739.0,
+          "gap": 400.0,
+          "gap_frac": 0.4255,
+          "mask_width": 940,
+          "left_actor": "A"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "d580e03a78bdbd0262e76c0215f019043ef2c6c542bf0e7fc44f405a7a4e6c7f",
+      "formal_read_passed": true
+    },
+    {
+      "kind": "typed",
+      "pair_id": "train_pair12_highfive12_cam4_000011_000112",
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/data/typed_conditions/train_pair12_highfive12_cam4_000011_000112_qwen.json",
+        "sha256": "173d2aebf0063defd817b103016edcc8b557981bc2edd87797ae0a89d99671f9"
+      },
+      "actual_image_hws": [
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ],
+        [
+          1280,
+          960
+        ]
+      ],
+      "person_order": {
+        "slot0_identity": "A",
+        "slot1_identity": "B",
+        "evidence": {
+          "resolvable": true,
+          "reason": null,
+          "cx_A": 339.0,
+          "cx_B": 739.0,
+          "gap": 400.0,
+          "gap_frac": 0.4255,
+          "mask_width": 940,
+          "left_actor": "A"
+        }
+      },
+      "bank": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+        "sha256": "f55779c661cbc83ca3549540bfc8de2fa9acc35eae86887255b5c7efc40473d6"
+      },
+      "prompt_sha256": "c77e06971a6f7a65a79943d28a06fa3ba64e3df8479d544e483f843d9c0193d1",
+      "formal_read_passed": true
+    }
+  ],
+  "positive_formal_DataPlan": {
+    "accepted": true
+  },
+  "typed_negative_cases": [
+    {
+      "mutation": "swapped_guides",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_swapped_guides.json",
+        "sha256": "7e8dfb752c9830a906df1b3d22b59f33008cfce8c5349515e5142f478be80ebf"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D guide identity differs from Qwen image3/image4"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D guide identity differs from Qwen image3/image4"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_swapped_guides.json",
+        "sha256": "78336760d592cff204752c46765f98af42724b67e2d00a20acaa18bd84d30ffe"
+      }
+    },
+    {
+      "mutation": "swapped_guides_and_map",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_swapped_guides_and_map.json",
+        "sha256": "f50f21576d8d94ac9d9cd830a1b139abc85f870e64ad5f575a39ec64c6995e8e"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D native guide identity differs from official world/camera projection: A"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D native guide identity differs from official world/camera projection: A"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_swapped_guides_and_map.json",
+        "sha256": "74c8b5693bf6cae96870942e7a28fa2e5e38eb6830f3e8a6d27a9b938d2d2085"
+      }
+    },
+    {
+      "mutation": "missing_map",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_missing_map.json",
+        "sha256": "5223800aa5a1308abfacb7f9d9a713146616a1627f96c5e91222f87a245b9edd"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D requires person_order and guide_identity_files"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D requires person_order and guide_identity_files"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_missing_map.json",
+        "sha256": "5f01301300bdacd3b8023669926b29bad0d2ab30fa1f019d743095c32a4577e5"
+      }
+    },
+    {
+      "mutation": "missing_order",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_missing_order.json",
+        "sha256": "8152f08e34c553aed902b2e792a4b783647d9ad6f9b47d5c7b53b270fb65c120"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D requires person_order and guide_identity_files"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D requires person_order and guide_identity_files"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_missing_order.json",
+        "sha256": "379772b6371d4441e073fd10dd818b49efdfd519b662efbc805d7e224579c248"
+      }
+    },
+    {
+      "mutation": "missing_schema",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_missing_schema.json",
+        "sha256": "ec46fb24d94ea04e3067f373a79a0a19217ab881dae9faac510168e4755498e9"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D bank row/schema/pair binding differs"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D bank row/schema/pair binding differs"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_missing_schema.json",
+        "sha256": "798024483549b6bd9882c795907f1f0e3cef023b84b8cfe0b66868acdc6e5f7f"
+      }
+    },
+    {
+      "mutation": "downgraded_schema",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_downgraded_schema.json",
+        "sha256": "5385dc03e04e545d60100c6e3156486fd2bc85cfa2ec96fc1412e2d7a090a447"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D bank row/schema/pair binding differs"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D bank row/schema/pair binding differs"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_downgraded_schema.json",
+        "sha256": "7acfecf6aadf4d5421794d8889f171412ac317756e209927d44408ab390ff8bb"
+      }
+    },
+    {
+      "mutation": "changed_prompt",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_changed_prompt.json",
+        "sha256": "a6fbea3a519bab2eaaf4336c23777d3a20d652be286843c372ebc15a62397c49"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D prompt differs from its actual bank row"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D prompt differs from its actual bank row"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_changed_prompt.json",
+        "sha256": "1dc853edf837507fd4b51ba0fb49f293c9a52747de5465e9efe1e7b1fae82968"
+      }
+    },
+    {
+      "mutation": "forged_order",
+      "fixture": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/typed_forged_order.json",
+        "sha256": "8f1bfd4e77c4f330d39020c57d27a530a14f4a953c76416256bc4a14fd2acbd1"
+      },
+      "outer_sha_is_recomputed": true,
+      "inner_image_sha_values_unchanged_and_valid": true,
+      "formal_read_condition": {
+        "accepted": false,
+        "reason": "Grounded Hi4D identity differs from measured bank source-left binding"
+      },
+      "formal_DataPlan": {
+        "accepted": false,
+        "reason": "Grounded Hi4D identity differs from measured bank source-left binding"
+      },
+      "config": {
+        "path": "/home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/report/recheck_v5_20261030_v1/consumer_r4/config_forged_order.json",
+        "sha256": "992b56815fca1028a8f0ddff729f3cfa64be75129479f8d37f82c061977c56ff"
+      }
+    }
+  ],
+  "diagnostic_negative_cases": [
+    {
+      "name": "bank_sha",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/experiments/4.two man /hi4d_pe_prompt_rewrite_20261020/v5_grounded_3d_20261030_r4/prompts/hi4d_train_prompts_v2.jsonl",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/bank_sha.json",
+        "sha256": "32a27ca05f7669253e201324f3f7984e691aa48755ed4b886e62fed656e358e6"
+      }
+    },
+    {
+      "name": "image_sha",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Qwen condition file/source SHA differs: /home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/processed_512_1500/pair01/hug01/pose/A/000027.png",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/image_sha.json",
+        "sha256": "11444bd20accfee3290595377f91e7d64fe9a6daae72eb27d95c51194f779dd8"
+      }
+    },
+    {
+      "name": "prompt_sha",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Exact final Prompt SHA differs",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/prompt_sha.json",
+        "sha256": "c1e3e45f25e51aa9e5b925585342d82ee600854251561f51dc4deece2fd16db6"
+      }
+    },
+    {
+      "name": "wrong_person_order",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Dual condition text contradicts its image order: <image3> carries identity B but the source-left person is A; the prompt addresses the two people by side",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/wrong_person_order.json",
+        "sha256": "43948ece7484f0cc76f0714b7c3625f995c886a9b716487112686e90eeff8aa0"
+      }
+    },
+    {
+      "name": "swapped_guides",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D guide identity differs from Qwen image3/image4",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/swapped_guides.json",
+        "sha256": "36d4a3fe78e9cf1ecd37f7a538be25eddd5240af791144af86a04a3b3efc7e33"
+      }
+    },
+    {
+      "name": "swapped_guides_and_identity_map",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D original guide/source identity differs from bank files",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/swapped_guides_and_identity_map.json",
+        "sha256": "5d3256c224b98270a64f123e9266e38cfd28b0d0be919c449f8cbf948f21fe49"
+      }
+    },
+    {
+      "name": "missing_guide_identity_files",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D requires person_order and guide_identity_files",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/missing_guide_identity_files.json",
+        "sha256": "f13fc139c1ccd9218b414f90dace4826cff5f288de90758cc346efe58431716e"
+      }
+    },
+    {
+      "name": "missing_person_order",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D requires person_order and guide_identity_files",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/missing_person_order.json",
+        "sha256": "63746f5a82e405733c703be55732d9db7c72e5d7ebdc663c5a181232d2385430"
+      }
+    },
+    {
+      "name": "missing_prompt_schema",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D bank row/schema/pair binding differs",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/missing_prompt_schema.json",
+        "sha256": "b9ac8e1408acc50e4c88eeba506e0843dec9cc613a29c5d062a91161a854d139"
+      }
+    },
+    {
+      "name": "downgraded_prompt_schema",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D bank row/schema/pair binding differs",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/downgraded_prompt_schema.json",
+        "sha256": "6c4e77b140e42844a2f34706a1a76dc1be7518aca1362b2e604be3ddcf151aec"
+      }
+    },
+    {
+      "name": "changed_prompt_rehashed",
+      "rejected": true,
+      "gate": "read_condition",
+      "reason": "Grounded Hi4D prompt differs from its actual bank row",
+      "fixture": {
+        "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/negative_cases/changed_prompt_rehashed.json",
+        "sha256": "47fd4747b3da8e7440008f507044a1a185c064380bbdfcaf02d55cc4416f01a5"
+      }
+    }
+  ],
+  "token_budget": {
+    "path": "/data/shangguanrz/pic-edit-experiments/qwen21_hi4d_dual/hi4d-v5-grounded-binding-pilot_20261030_r4/report/token_budget.json",
+    "sha256": "2cefc52bf25012d6155d917172dbf9f781bbe6fdcd423a7bc4d9679980c98d92"
+  },
+  "state": {
+    "training_ready": false,
+    "frozen_cache_status": "not_encoded",
+    "frozen_cache": null,
+    "cache_identity": null,
+    "updates": null,
+    "continuous_stage_authorization": null,
+    "not_ready_reasons": [
+      "frozen_VLM_VAE_not_encoded",
+      "training_budget_not_bound",
+      "non_pair12_typed_body_local_assets_not_exported"
+    ]
+  },
+  "shared_code_refs": [
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/conditioning.py",
+      "sha256": "0c81f1f2e4067fceb4d67c19311982a4bf7e7629a307c93d767b4c58c13072f3"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/src/pose_control/qwen21_full/native_v5/hi4d_guide_binding.py",
+      "sha256": "220663638eb30cbdbc0e561faf3dbbb2493aa29a86e1cee638e483b53ca773fd"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/scripts/train/run_qwen21_v5_fixedpair.py",
+      "sha256": "dec2fe348dac6c2881eaa914b9ada6f617d77e362506e38efa411c0b23d8708f"
+    },
+    {
+      "path": "/home/shangguanrz/project/pic-edit/scripts/data/prepare_qwen21_fixedpair_v5.py",
+      "sha256": "5abb0484289b8aba28aaf4aadced5ad0a69ddfc7db4791d11a0c5db93d474ceb"
+    }
+  ],
+  "models_loaded": false,
+  "training_started": false,
+  "images_modified_by_this_verification": false
+}

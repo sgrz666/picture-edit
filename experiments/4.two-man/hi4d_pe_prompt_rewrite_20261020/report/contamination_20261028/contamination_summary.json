@@ -1,0 +1,248 @@
+{
+  "summary": {
+    "n": 6600,
+    "counts": {
+      "left_actor_B": 3014,
+      "pixel_number": 3522,
+      "negation_clause": 2820,
+      "meta_geometry_assert": 113,
+      "exact_distance_phrase": 288,
+      "colour_skeleton_claim": 1295,
+      "left_actor_A": 3586,
+      "crossed_layout_sentence": 95,
+      "is_crossed_true": 134
+    },
+    "rates": {
+      "left_actor_B": 45.67,
+      "pixel_number": 53.36,
+      "negation_clause": 42.73,
+      "meta_geometry_assert": 1.71,
+      "exact_distance_phrase": 4.36,
+      "colour_skeleton_claim": 19.62,
+      "left_actor_A": 54.33,
+      "crossed_layout_sentence": 1.44,
+      "is_crossed_true": 2.03
+    },
+    "negation_vs_distance_matrix": {
+      "negation_and_touching_le5": 496,
+      "negation_and_touching_le16": 1270,
+      "negation_and_touching_le50": 1526
+    },
+    "dist_distribution_of_negation_items": [
+      0.5,
+      2.7,
+      3.6,
+      4.5,
+      5.6,
+      6.3,
+      7.3,
+      8.6,
+      10.6,
+      15.9,
+      32.2,
+      52.0,
+      60.7,
+      68.5,
+      77.4,
+      88.9,
+      97.9,
+      109.9,
+      125.3,
+      147.8
+    ]
+  },
+  "examples": {
+    "pixel_number": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000075",
+        "dist": 21.2,
+        "snippet": "ggered stance with the rear foot pivoted. The two persons stand in close proximity with a 21.2 pixel separation, with no arm wrapping, no hand holding, and no body contact between them; their extended arms pass"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000081",
+        "dist": 6.7,
+        "snippet": "n direct physical contact, touching at the wrapped arms and adjacent bodies, matching the 6.7-pixel contact gap in <image2>, with heads tilted toward each other and no separation. Transfer only this pose kinem"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000084",
+        "dist": 3.3,
+        "snippet": "ard and the rear leg angled back. The two persons must be in direct physical contact at a distance of 3.3 pixels, with Person 1's extended hand touching Person 2's torso and Person 2's hand resting on Person 1's back, exac"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000097",
+        "dist": 4.3,
+        "snippet": "o persons are in direct physical contact with zero gap between their bodies, matching the 4.3-pixel contact distance in <image2>. Preserve both individuals' facial identities, hairstyles, clothing, and the stu"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000101",
+        "dist": 6.9,
+        "snippet": "ised hand touches Person 2's raised hand at the center between them, exactly matching the 6.9-pixel contact topology of <image2>. Preserve both individuals' facial identities, hairstyles, clothing, and the stu"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000108",
+        "dist": 7.5,
+        "snippet": "d. The two bodies are in direct physical contact/touch at the hands with an interpersonal distance of 7.5 pixels, matching the contact topology in <image2>. Transfer only the pose kinematics from the skeletons. Preserve bo"
+      }
+    ],
+    "negation_clause": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000079",
+        "dist": 7.3,
+        "snippet": "nt leg bent and the back leg extended, and head tilted toward the center. The two persons remain separated with no physical contact, no hug, and no touch between them, matching the skeleton geometry exactly. Preserve"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000087",
+        "dist": 7.4,
+        "snippet": "ggered stance with the front leg forward and the back leg angled outward. The two persons remain separated with no physical contact, no hug, no hold, and no touching between them, exactly as the target skeletons show"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000095",
+        "dist": 4.9,
+        "snippet": "and the back leg extended, head tilted slightly downward toward Person 1. The two persons remain separated with no physical contact, no hug, no hold, preserving the exact body configurations, limb angles, and head ti"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000100",
+        "dist": 6.7,
+        "snippet": "oward Person 1's torso with an open hand, the other arm bent at the side. The two persons remain separated with no physical contact, no hug, no hold, and no touching hands, exactly as the skeletons show. Preserve bot"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000104",
+        "dist": 7.1,
+        "snippet": "ownward toward Person 1, legs in a staggered stance with one foot forward. The two bodies remain separated with no hug, no hold, and no physical contact between them, keeping the mutual orientation and close interper"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000109",
+        "dist": 7.4,
+        "snippet": " legs in a wide staggered stance with one leg forward and the other back. The two persons remain separated with no physical contact, no hug, no hold, no touching between them, preserving the left-right side assignmen"
+      }
+    ],
+    "meta_geometry_assert": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000079",
+        "dist": 7.3,
+        "snippet": "nt leg bent and the back leg extended, and head tilted toward the center. The two persons remain separated with no physical contact, no hug, and no touch between them, matching the skeleton geometry exactly. Preserve"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000087",
+        "dist": 7.4,
+        "snippet": "ggered stance with the front leg forward and the back leg angled outward. The two persons remain separated with no physical contact, no hug, no hold, and no touching between them, exactly as the target skeletons show"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000100",
+        "dist": 6.7,
+        "snippet": "oward Person 1's torso with an open hand, the other arm bent at the side. The two persons remain separated with no physical contact, no hug, no hold, and no touching hands, exactly as the skeletons show. Preserve bot"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000097",
+        "dist": 4.3,
+        "snippet": "t physical contact at the hands (4.3 pixels distance) exactly as the skeletons show, with no hug, hold, or embrace copied from <image1>. Preserve both individuals' facial identities, hairstyles, clothing, a"
+      },
+      {
+        "pair_id": "test_pair00_taichi00_cam4_000003_000049",
+        "dist": 4.3,
+        "snippet": "arm is lowered and bent at the side; legs in a slightly staggered stance. The two persons remain separated with no physical contact, no touching, no holding, no embracing between them, exactly as the skeletons show. "
+      },
+      {
+        "pair_id": "test_pair00_taichi00_cam4_000069_000047",
+        "dist": 10.5,
+        "snippet": "h the weight on the rear leg and the front knee bent. Keep the two persons separated with no physical contact, hands apart, exactly as the target skeletons show. Preserve both individuals' facial identities, hairstyles,"
+      }
+    ],
+    "exact_distance_phrase": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000084",
+        "dist": 3.3,
+        "snippet": "ard and the rear leg angled back. The two persons must be in direct physical contact at a distance of 3.3 pixels, with Person 1's extended hand touching Person 2's torso and Person 2's hand resting on Person 1's back, exac"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000108",
+        "dist": 7.5,
+        "snippet": "d. The two bodies are in direct physical contact/touch at the hands with an interpersonal distance of 7.5 pixels, matching the contact topology in <image2>. Transfer only the pose kinematics from the skeletons. Preserve bo"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000112",
+        "dist": 7.3,
+        "snippet": "oint where Person 2's reaching hand touches Person 1's upper torso, with an interpersonal distance of 7.3 pixels. Preserve both individuals' facial identities, hairstyles, clothing, and the studio background from <image1> "
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000125",
+        "dist": 6.3,
+        "snippet": "rect physical contact at the touching point of their extended arms, with an interpersonal distance of 6.3 pixels between their bodies. Preserve both individuals' facial identities, hairstyles, clothing, and the studio back"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000122",
+        "dist": 7.6,
+        "snippet": "on 1. The two bodies are in direct physical contact/touch at arm level with interpersonal distance of 7.6 pixels, exactly as encoded in the skeleton contact topology. Preserve both individuals' facial identities, hairstyle"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000142",
+        "dist": 2.8,
+        "snippet": "ended back. The two bodies are in direct physical contact at the arms, with interpersonal distance of 2.8 pixels, and no hugging, holding, or kissing contact from <image1> is copied. Head tilts follow the skeleton angles: "
+      }
+    ],
+    "colour_skeleton_claim": [
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000108",
+        "dist": 7.5,
+        "snippet": "d. The two bodies are in direct physical contact/touch at the hands with an interpersonal distance of 7.5 pixels, matching the contact topology in <image2>. Transfer only the pose kinematics from the skeletons. Preserve bo"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000026_000126",
+        "dist": 5.3,
+        "snippet": "t upright separated stance from <image1>. Person 1 (left person in <image1>, matching the blue skeleton in <image3>) remains on the left side, body angled toward the right, torso leaning forward, one arm extended "
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000076",
+        "dist": 12.3,
+        "snippet": ", <image3>, <image4>, keeping Person 1 (the left person in <image1>, corresponding to the blue skeleton in <image3>) on the left side and Person 2 (the right person in <image1>, corresponding to the red skeleton i"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000067_000104",
+        "dist": 7.1,
+        "snippet": " into the target interaction: Person 1 (the left person in <image1>, corresponding to the blue skeleton in <image3>) stays on the left side, standing upright with legs slightly apart, head tilted downward toward t"
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000035",
+        "dist": 189.2,
+        "snippet": " with feet apart. The two persons stand apart with a clear separation of 189.2 pixels and no physical contact, no hug, no hold, no touching hands. Preserve both individuals' facial identities, hairstyles, clothing, and "
+      },
+      {
+        "pair_id": "test_pair00_hug00_cam4_000109_000039",
+        "dist": 209.2,
+        "snippet": "feet slightly apart. The two persons stand apart with a clear separation of 209.2 pixels, no physical contact, no hug, no hold, no touching hands; both maintain independent separate postures. Remove the current embrace "
+      }
+    ],
+    "crossed_layout_sentence": [
+      {
+        "pair_id": "test_pair02_dance02_cam4_000011_000076",
+        "dist": 7.5,
+        "snippet": "skeletons <image2>, <image3>, <image4> onto the two women in <image1>, keeping the person originally on the left in <image1> (identity of <image3>) on the left side and the person originally on the right in <image1> ("
+      },
+      {
+        "pair_id": "val_pair22_game22_cam4_000001_000052",
+        "dist": 23.6,
+        "snippet": "apart, head tilted slightly toward Person 2. Person 2 stands facing Person 1 with one leg crossed over the other in a relaxed stance, one arm bent with the hand raised near the chest in an open-palm gesture, the "
+      },
+      {
+        "pair_id": "val_pair22_hug22_cam4_000100_000031",
+        "dist": 5.0,
+        "snippet": "e1>, corresponding to skeleton <image4>) remains on the right side, standing with one leg crossed over the other in a relaxed contrapposto stance, one arm extended upward and outward with the elbow bent and forea"
+      },
+      {
+        "pair_id": "train_pair01_fight01_cam52_000001_000080",
+        "dist": 2.5,
+        "snippet": ", direct physical contact. Wait, but the instruction says: \"In the target pose, Person 1 (originally on the left in <image1>) has crossed over to the right side, while Person 2 has moved to the left side.\" And. Preser"
+      },
+      {
+        "pair_id": "train_pair01_fight01_cam52_000008_000080",
+        "dist": 2.5,
+        "snippet": ": the Person 1 man from <image1> (dark grey T-shirt, black shorts, red-haired bearded man originally on the left) now stands on the right side, and the Person 2 man (blue T-shirt, red shorts, originally on the right) "
+      },
+      {
+        "pair_id": "train_pair01_fight01_cam52_000015_000080",
+        "dist": 2.5,
+        "snippet": "ight in <image1>. Re-pose both individuals into the target interaction: Person 1 (the man originally on the left in <image1>, identity from <image3>) now occupies the right side of the frame, and Person 2 (the man ori"
+      }
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "total_items": 6000,
+  "join_misses": 0,
+  "join_miss_examples": [],
+  "slot3_matches_contract": {
+    "yes": 3454,
+    "no": 2540,
+    "unmeasurable": 6
+  },
+  "source_binding": {
+    "yes": 3486,
+    "swapped": 2514
+  },
+  "img3_claim": {
+    "right": 1544,
+    "left": 1453,
+    "contradictory": 3003
+  },
+  "target_sides_disagree": {
+    "true": 5994,
+    "false": 6
+  },
+  "has_image5": 0,
+  "has_image5_train": 0,
+  "has_target_photograph": 59,
+  "has_target_photograph_train": 59,
+  "has_pe_scaffolding": 10,
+  "has_pe_scaffolding_train": 10,
+  "has_reasoning_leak": 7,
+  "has_reasoning_leak_train": 7,
+  "has_guide_color": 6000,
+  "has_guide_color_train": 6000,
+  "has_third_person": 9,
+  "has_third_person_train": 9,
+  "has_watermark": 0,
+  "has_watermark_train": 0,
+  "refs_illegal_any": 0,
+  "action_missing_family_words": 2892,
+  "action_unknown_family": 800,
+  "families": {
+    "game": 100,
+    "hug": 1300,
+    "kiss": 100,
+    "basketball": 100,
+    "dance": 700,
+    "fight": 700,
+    "talk": 1800,
+    "bend": 300,
+    "argue": 300,
+    "highfive": 300,
+    "jump": 300
+  },
+  "has_source_side_claim": 554,
+  "dup_sentences_any": 0,
+  "persons_both_missing": 0,
+  "words_min": 120,
+  "words_median": 240,
+  "words_max": 493,
+  "words_lt_150": 13,
+  "words_gt_350": 11,
+  "left_target_npy": {
+    "A": 3460,
+    "B": 2540
+  },
+  "left_target_mask": {
+    "A": 3454,
+    "B": 2546
+  },
+  "left_target_png": {
+    "A": 3454,
+    "B": 2546
+  },
+  "left_source": {
+    "A": 3486,
+    "B": 2514
+  },
+  "img4_claim": {
+    "left": 715,
+    "right": 2256,
+    "contradictory": 3029
+  },
+  "side_measures_disagree": 6,
+  "ambiguous_gap_lt_40px": 498,
+  "persons_crossed_source_to_target": 134,
+  "cross_claim_vs_geometry": {
+    "right|yes|yes": 892,
+    "left|yes|yes": 790,
+    "contradictory|yes|yes": 1724,
+    "left|no|swapped": 625,
+    "contradictory|no|swapped": 1203,
+    "right|no|swapped": 632,
+    "right|unmeasurable|swapped": 1,
+    "left|unmeasurable|swapped": 3,
+    "contradictory|unmeasurable|swapped": 2,
+    "contradictory|yes|swapped": 25,
+    "right|yes|swapped": 9,
+    "left|yes|swapped": 14,
+    "right|no|yes": 10,
+    "left|no|yes": 21,
+    "contradictory|no|yes": 49
+  },
+  "by_family": {
+    "game": {
+      "yes": 200
+    },
+    "hug": {
+      "yes": 2000,
+      "no": 300,
+      "swapped": 300
+    },
+    "kiss": {
+      "yes": 200
+    },
+    "basketball": {
+      "yes": 200
+    },
+    "dance": {
+      "no": 400,
+      "swapped": 400,
+      "yes": 600
+    },
+    "fight": {
+      "no": 394,
+      "swapped": 400,
+      "unmeasurable": 6,
+      "yes": 600
+    },
+    "talk": {
+      "yes": 2400,
+      "no": 600,
+      "swapped": 600
+    },
+    "bend": {
+      "no": 246,
+      "swapped": 214,
+      "yes": 140
+    },
+    "argue": {
+      "no": 300,
+      "swapped": 300
+    },
+    "highfive": {
+      "yes": 600
+    },
+    "jump": {
+      "no": 300,
+      "swapped": 300
+    }
+  }
+}
