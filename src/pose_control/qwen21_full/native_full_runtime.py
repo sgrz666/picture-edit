@@ -179,8 +179,12 @@ class NativeFullRuntimeV4(nn.Module):
         super().train(mode)
         if hasattr(self,'trainability'):
             for branch in ('face','hand'):
-                getattr(self,branch+'_preparer').train(mode and self.trainability[branch+'_encoder'])
-                getattr(self,branch+'_controller').train(mode and (self.trainability[branch+'_controller'] or self.trainability[branch+'_heads']))
+                preparer=getattr(self,branch+'_preparer')
+                controller=getattr(self,branch+'_controller')
+                if preparer is not None:
+                    preparer.train(mode and self.trainability[branch+'_encoder'])
+                if controller is not None:
+                    controller.train(mode and (self.trainability[branch+'_controller'] or self.trainability[branch+'_heads']))
         return self
 
     def encode(self,batch,*,target_token_hw,options=None,base_options=None,identity=None):

@@ -13,7 +13,7 @@ from torch.nn import functional as F
 from src.data.canvas_contract import TOKEN_SLOT_MULTIPLE
 
 from .conditions import verify_appearance_sources
-from .geometry import pixel_geometry
+from .geometry import pixel_geometry, restrict_support
 from .model import ContactHandAdapter, HandMemory
 from .prior import HandPrior, prior_attention_delta
 
@@ -25,6 +25,7 @@ class Binding:
     memory: HandMemory | None = None
     prior_strength: float = 0.
     prior_support: torch.Tensor | None = None
+    support_mask: torch.Tensor | None = None
 
 
 @dataclass
@@ -162,10 +163,33 @@ def _adapter_positions(memory, target_positions):
     return target_positions[memory.roi], target_positions[anchor]
 
 
-def _prior_support(condition):
+def _prior_support(condition, support_mask=None):
     condition.validate()
     _, support = pixel_geometry(condition)
+    support = restrict_support(support, support_mask)
     return F.avg_pool2d(support.amax(0, keepdim=True), condition.canvas.stride).flatten()
+
+
+def _checkpoint_hand_block(checkpoint, execution, layers, block, run_block, *args):
+    parent = execution.get()
+    if parent is None or block not in layers:
+        return checkpoint(run_block, *args)
+    frozen = replace(parent)
+
+    def run(state, tokens, spatial, *block_args):
+        memory = None if frozen.memory is None else replace(frozen.memory, tokens=tokens, spatial=spatial)
+        local = replace(frozen, state=state, memory=memory)
+        handle = execution.set(local)
+        try:
+            hidden = run_block(*block_args)
+            return hidden, local.state
+        finally:
+            execution.reset(handle)
+
+    memory = parent.memory
+    tokens, spatial = (None, None) if memory is None else (memory.tokens, memory.spatial)
+    hidden, parent.state = checkpoint(run, parent.state, tokens, spatial, *args)
+    return hidden
 
 
 class _TransformerIntegration:
@@ -182,25 +206,7 @@ class _TransformerIntegration:
 
         @wraps(original)
         def checkpoint_block(block, *args):
-            parent = execution.get()
-            if parent is None or block not in layers:
-                return original(block, *args)
-            frozen = replace(parent)
-
-            def run(state, tokens, spatial, *block_args):
-                memory = None if frozen.memory is None else replace(frozen.memory, tokens=tokens, spatial=spatial)
-                local = replace(frozen, state=state, memory=memory)
-                handle = execution.set(local)
-                try:
-                    hidden = block(*block_args)
-                    return hidden, local.state
-                finally:
-                    execution.reset(handle)
-
-            memory = parent.memory
-            tokens, spatial = (None, None) if memory is None else (memory.tokens, memory.spatial)
-            hidden, parent.state = original(run, parent.state, tokens, spatial, *args)
-            return hidden
+            return _checkpoint_hand_block(original, execution, layers, block, block, *args)
 
         checkpoint_block._contact_hand_bridge = True
         self._gradient_checkpointing_func = checkpoint_block
@@ -229,10 +235,11 @@ class _TransformerIntegration:
         with torch.autocast(device_type=device.type, enabled=False):
             if (binding.strength and memory is None) or (prior_active and prior_support is None):
                 condition = binding.condition.to(device)
+                support_mask = None if binding.support_mask is None else binding.support_mask.to(device)
                 if binding.strength and memory is None:
-                    memory = adapter.prepare(condition)
+                    memory = adapter.prepare(condition, support_mask=support_mask)
                 if prior_active and prior_support is None:
-                    prior_support = _prior_support(condition)
+                    prior_support = _prior_support(condition, support_mask)
         roi, anchors, prior_positions = None, None, None
         if (memory is not None and memory.roi.numel()) or (prior_active and prior_support.any()):
             target = _target_positions(self, values, binding.condition.canvas.token_hw)
@@ -258,8 +265,7 @@ class _TransformerIntegration:
             self._contact_hand_execution.reset(handle)
 
 
-def install_hand_adapter(model, adapter, *, hand_prior=None):
-    """Install once on a clean causal Qwen transformer and freeze its original parameters."""
+def _hand_installation_blocks(model, adapter, hand_prior):
     from diffusers.models.transformers.transformer_qwenimage21 import (
         QwenImage21AttnProcessor, QwenImage21FlexAttnProcessor, QwenImage21Transformer2DModel,
     )
@@ -281,14 +287,16 @@ def install_hand_adapter(model, adapter, *, hand_prior=None):
               if layer in adapter_indices or hand_prior is not None}
     if any(type(block.attn.processor) not in (QwenImage21AttnProcessor, QwenImage21FlexAttnProcessor) for block in blocks):
         raise ValueError("Expected a supported native Qwen attention processor with observable query normalization")
-    model.requires_grad_(False)
+    return blocks
+
+
+def _attach_hand_adapter(model, adapter, hand_prior, blocks, signature):
     model.add_module("contact_hand_adapter", adapter)
     model.add_module("contact_hand_prior", None if hand_prior is None else hand_prior.requires_grad_(False).eval())
-    model._contact_hand_signature = inspect.signature(type(model).forward)
+    model._contact_hand_signature = signature
     model._contact_hand_binding = ContextVar("contact_hand_binding", default=None)
     model._contact_hand_execution = ContextVar("contact_hand_execution", default=None)
     model._contact_hand_blocks = frozenset(blocks)
-    model.__class__ = type("HandControlled" + type(model).__name__, (_TransformerIntegration, type(model)), {})
     for block, (index, prior_index) in blocks.items():
         attention = block.attn
         if index is not None:
@@ -304,13 +312,22 @@ def install_hand_adapter(model, adapter, *, hand_prior=None):
             partial(_end_attention, **arguments),
             with_kwargs=True, always_call=True,
         )
+
+
+def install_hand_adapter(model, adapter, *, hand_prior=None):
+    """Install once on a clean causal Qwen transformer and freeze its original parameters."""
+    blocks = _hand_installation_blocks(model, adapter, hand_prior)
+    signature = inspect.signature(type(model).forward)
+    model.requires_grad_(False)
+    _attach_hand_adapter(model, adapter, hand_prior, blocks, signature)
+    model.__class__ = type("HandControlled" + type(model).__name__, (_TransformerIntegration, type(model)), {})
     if model.gradient_checkpointing:
         model._install_hand_checkpoint_bridge()
     return model
 
 
 @contextmanager
-def bind_hand_condition(model, condition, *, strength=1.0, source_hashes=None, prior_strength=0.):
+def bind_hand_condition(model, condition, *, strength=1.0, source_hashes=None, prior_strength=0., support_mask=None):
     if not isinstance(model, _TransformerIntegration) or model._contact_hand_binding.get() is not None:
         raise ValueError("Expected a clean installed Contact Hand Adapter binding")
     if not isinstance(strength, (int, float)) or not math.isfinite(strength) or strength < 0:
@@ -326,12 +343,13 @@ def bind_hand_condition(model, condition, *, strength=1.0, source_hashes=None, p
         adapter = model.contact_hand_adapter
         device = next(adapter.parameters()).device
         placed = condition.to(device)
+        support_mask = None if support_mask is None else support_mask.to(device)
         with torch.autocast(device_type=device.type, enabled=False):
             if strength:
-                memory = adapter.prepare(placed)
+                memory = adapter.prepare(placed, support_mask=support_mask)
             if prior_strength:
-                prior_support = _prior_support(placed)
-    handle = model._contact_hand_binding.set(Binding(condition, strength, memory, prior_strength, prior_support))
+                prior_support = _prior_support(placed, support_mask)
+    handle = model._contact_hand_binding.set(Binding(condition, strength, memory, prior_strength, prior_support, support_mask))
     try:
         yield model
     finally:

@@ -16,7 +16,8 @@ from ..native_v6.conditioning import primary_source,validate_pair
 
 
 @contextmanager
-def native_velocity(pipe,runtime,batch,pair,*,options,base_options,enabled=True,observer=None,sampling_report=None,poselink_strength=1.):
+def native_velocity(pipe,runtime,batch,pair,*,options,base_options,enabled=True,observer=None,sampling_report=None,
+                    poselink_strength=1.,bind_control=bind_native_full_v62):
     """Bind current Native features for sampling or differentiable replay."""
     device=next(pipe.transformer.parameters()).device
     pair={k:v.to(device) if torch.is_tensor(v) else v for k,v in pair.items() if k!='target_latent'}
@@ -54,14 +55,15 @@ def native_velocity(pipe,runtime,batch,pair,*,options,base_options,enabled=True,
                 relation_tokens=int(prepared.relation_valid.sum()),local=None if prepared.local is None else dict(
                 region_valid=prepared.local.region_valid.tolist(),token_valid=prepared.local.token_valid.sum(-1).tolist(),
                 detail_valid=prepared.local.detail_valid.tolist()))
-        with bind_native_full_v62(pipe.transformer,prepared,options=options,valid_mask=coverage,reference_roles=pair['reference_roles'],reference_canvas_ids=pair['reference_canvas_ids'],poselink_strength=poselink_strength), (observer.capture() if observer is not None else nullcontext()):
+        with bind_control(pipe.transformer,prepared,options=options,valid_mask=coverage,reference_roles=pair['reference_roles'],reference_canvas_ids=pair['reference_canvas_ids'],poselink_strength=poselink_strength), (observer.capture() if observer is not None else nullcontext()):
             yield predict
     else:
         yield predict
 
 
 @torch.no_grad()
-def generate_native(pipe,runtime,batch,pair,*,options,base_options,seed=42,steps=20,enabled=True,observer=None,sampling_report=None,poselink_strength=1.,step_override=None):
+def generate_native(pipe,runtime,batch,pair,*,options,base_options,seed=42,steps=20,enabled=True,observer=None,
+                    sampling_report=None,poselink_strength=1.,step_override=None,bind_control=bind_native_full_v62):
     from diffusers.pipelines.qwenimage21.pipeline_qwenimage21 import calculate_shift,retrieve_timesteps
     device=next(pipe.transformer.parameters()).device
     th,tw=pair['target_token_hw'];dtype=pair['prompt_embeds'].dtype
@@ -79,7 +81,8 @@ def generate_native(pipe,runtime,batch,pair,*,options,base_options,seed=42,steps
     if sampling_report is not None:
         sampling_report.update(timesteps=timesteps.detach().float().cpu().tolist(),scheduler=type(scheduler).__name__)
     with native_velocity(pipe,runtime,batch,pair,options=options,base_options=base_options,enabled=enabled,
-                         observer=observer,sampling_report=sampling_report,poselink_strength=poselink_strength) as predict:
+                         observer=observer,sampling_report=sampling_report,poselink_strength=poselink_strength,
+                         bind_control=bind_control) as predict:
         for i,t in enumerate(timesteps):
             velocity=predict(latent,t)
             next_latent=scheduler.step(velocity,t,latent,return_dict=False)[0]

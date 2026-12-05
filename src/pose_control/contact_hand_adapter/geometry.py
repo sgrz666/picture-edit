@@ -61,6 +61,14 @@ def pixel_geometry(condition, *, legacy=False, renderer_support=True):
     return heatmaps * coverage, support
 
 
+def restrict_support(support, mask):
+    if mask is None:
+        return support
+    if mask.shape != support.shape or mask.dtype != torch.bool or mask.device != support.device:
+        raise ValueError('Hand support mask must be boolean [4,H,W] on the condition device')
+    return support * mask
+
+
 def joint_spread(xy, valid):
     low = torch.where(valid[..., None], xy, float("inf")).amin(1)
     high = torch.where(valid[..., None], xy, -float("inf")).amax(1)

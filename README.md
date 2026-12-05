@@ -148,7 +148,9 @@ src/
     ├── v6/                 #   【DeepGen-1.0 V6 架构】(detail, face, hand, interface, reasoning)
     ├── qwen21/             #   【Qwen-Image-2.1 简化适配版】(body, face, dual, runtime)
     ├── qwen21_full/        #   【Qwen-Image-2.1 Full 全量迁移架构】
-    │   ├── native_v5/      #     最新 V5 模块化训练包 (conditioning, generation, source_bank, training)
+    │   ├── native_v5/      #     V5 模块化训练包 (conditioning, generation, source_bank, training)
+    │   ├── native_v7/      #     Body、Interaction、PoseLink、Face 与旧局部控制
+    │   ├── native_v8/      #     Native 全身控制与 Contact Hand V3 Attention 注入
     │   ├── qwen_adapter.py #     32 层单流 DiT 控制上下文管理器
     │   └── execution.py    #     全量训练循环与混合精度优化器
     ├── qwen21_pro/         #   【Qwen-Image-2.1 Pro 适配器架构】
@@ -159,6 +161,8 @@ src/
     │   └── refinement.py   #     Stage 2: 768px 高清面部与接触手部局部精修工厂
     └── qwen21_union/       #   【官方 ControlNet Union 适配层】(180 键权重校验与 Pipeline 包装)
 ```
+
+Native V8 的权重迁移、推理和 S0 验证见 [Native Full V8 与 Contact Hand V3](src/pose_control/qwen21_full/native_v8/README.md)。
 
 ---
 

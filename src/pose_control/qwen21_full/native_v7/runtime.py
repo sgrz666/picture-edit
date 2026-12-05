@@ -31,6 +31,7 @@ class NativeFullRuntimeV7(NativeFullRuntimeV62):
         self.poselink=PoseLinkAttentionV7(pose_config)
         for name,hand in (('face_controller',False),('hand_controller',True)):
             previous=getattr(self,name)
+            if previous is None: continue
             controller=NativeLocalControllerV7(config,hand=hand,identity_modulation=pose_config.identity_modulation)
             controller.load_state_dict(previous.state_dict(),strict=False)
             setattr(self,name,controller)
@@ -48,7 +49,8 @@ class NativeFullRuntimeV7(NativeFullRuntimeV62):
         config=replace(self.pose_config,**switches)
         self.pose_config=config;self.poselink.config=config
         self.face_controller.identity_modulation_enabled=config.identity_modulation
-        self.hand_controller.identity_modulation_enabled=config.identity_modulation
+        if self.hand_controller is not None:
+            self.hand_controller.identity_modulation_enabled=config.identity_modulation
         return self
 
     def encode(self,batch,**kwargs):
@@ -63,18 +65,26 @@ class NativeFullRuntimeV7(NativeFullRuntimeV62):
     def from_checkpoint(cls,saved):
         if saved.get('architecture')!=ARCHITECTURE:
             raise ValueError('V7 exact rebuild only; explicitly initialize weights from V6.2')
-        cfg,state=saved['runtime_config'],saved['state_dict']
-        if any(cfg.get(key)!=value for key,value in _V7_HEADER.items()):
+        if any(saved['runtime_config'].get(key)!=value for key,value in _V7_HEADER.items()):
             raise ValueError('V7 strict architecture/schema header differs')
+        return cls._rebuild_checkpoint(saved)
+
+    @classmethod
+    def _checkpoint_arguments(cls,cfg):
+        return dict(bps_convention=cfg['bps_convention'],face_parameter_basis=cfg['face_parameter_basis'],
+                    pose_config=PoseLinkConfigV7.from_dict(cfg['pose_config']))
+
+    @classmethod
+    def _rebuild_checkpoint(cls,saved):
+        cfg,state=saved['runtime_config'],saved['state_dict']
         base=NativeDualRuntime.from_checkpoint({'architecture':BASE_ARCH,'runtime_config':cfg['base'],
             'state_dict':{k[5:]:v for k,v in state.items() if k.startswith('base.')},
             'trainability':saved['base_trainability'],
             'metadata':deepcopy(saved.get('metadata',{}).get('base_provenance',{}))})
         result=cls(base,NativeConfigV5.from_dict(cfg['config']),profile=saved['profile'],
-            bps_convention=cfg['bps_convention'],face_parameter_basis=cfg['face_parameter_basis'],
-            pose_config=PoseLinkConfigV7.from_dict(cfg['pose_config']))
+                   **cls._checkpoint_arguments(cfg))
         result.set_trainability(saved['profile'],overrides=saved['trainability'])
-        if result.get_extra_state()!=cfg:raise ValueError('V7 strict architecture/schema header differs')
+        if result.get_extra_state()!=cfg:raise ValueError('Native strict architecture/schema header differs')
         _check_state(state,result.state_dict());result.load_state_dict(state,strict=True)
         meta=saved.get('metadata',{});result.inheritance_report=deepcopy(meta.get('inheritance',{}))
         for dest,key in (('source_provenance','appearance_sources'),('local_provenance','local_sources'),('detail_provenance','detail_sources')):

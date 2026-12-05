@@ -40,6 +40,8 @@ class NativeInteractionResidualHead(nn.Module):
 
 
 class NativeFullRuntimeV6(NativeFullRuntimeV4):
+    _legacy_hand = True
+
     def __init__(self,base=None,config=None,*,profile='poselink-full',bps_convention=None,face_parameter_basis=None,pose_config=None):
         # Do not construct V4 dynamic controllers or any DeepGen model.
         nn.Module.__init__(self);self.base=base or NativeDualRuntime();self.config=config or NativeConfigV5()
@@ -51,8 +53,10 @@ class NativeFullRuntimeV6(NativeFullRuntimeV4):
         if bps_convention is not None and (not isinstance(bps_convention,dict) or any(k not in bps_convention for k in keys)): raise ValueError('Complete BPS convention required')
         if face_parameter_basis is not None and not isinstance(face_parameter_basis,dict): raise ValueError('Face basis must be a named record')
         self.bps_convention=deepcopy(bps_convention);self.face_parameter_basis=deepcopy(face_parameter_basis)
-        self.face_preparer=NativeFacePreparerV5();self.hand_preparer=NativeHandPreparerV5(canonical=self.config.canonical_hand)
-        self.face_controller=NativeLocalControllerV5(self.config);self.hand_controller=NativeLocalControllerV5(self.config,hand=True)
+        self.face_preparer=NativeFacePreparerV5()
+        self.face_controller=NativeLocalControllerV5(self.config)
+        self.hand_preparer=NativeHandPreparerV5(canonical=self.config.canonical_hand) if self._legacy_hand else None
+        self.hand_controller=NativeLocalControllerV5(self.config,hand=True) if self._legacy_hand else None
         self.detail_bridge=NativeDetailAppearanceBridge();self.interaction_head=NativeInteractionResidualHead(self.config)
         self.strength=NativeStrengthController(self.config)
         self.pose_config=pose_config or PoseLinkConfig(hidden_dim=self.config.hidden_dim, injection_layers=self.config.injection_layers)
@@ -94,7 +98,7 @@ class NativeFullRuntimeV6(NativeFullRuntimeV4):
                 if c.expression_valid[i,p] and self.face_parameter_basis:
                     expected=self.face_parameter_basis.get('expression_basis_sha256')
                     if expected and meta.get('expression_basis_sha256',[None,None])[p]!=expected: raise ValueError('Face basis differs')
-                for side in range(2):
+                for side in range(2) if self._legacy_hand else ():
                     if not c.mesh_valid[i,p,side]: continue
                     keys=('basis_sha256','seed','coordinate','normalization','encoding','sides','mirror')
                     raw=meta.get('bps')
@@ -123,6 +127,9 @@ class NativeFullRuntimeV6(NativeFullRuntimeV4):
             if target_key in self.local_provenance and self.local_provenance[target_key]!=compact: raise ValueError('V6 local source changed')
             self.local_provenance[target_key]=compact
 
+    def _additional_parameter_group(self,name):
+        raise ValueError('Undeclared Native parameter '+name)
+
     def named_parameter_groups(self):
         groups={k:[] for k in ('inactive','face_encoder','hand_encoder','face_controller','hand_controller',
             'face_heads','hand_heads','detail_bridge','interaction_controller','interaction_heads')}
@@ -132,7 +139,9 @@ class NativeFullRuntimeV6(NativeFullRuntimeV4):
         for name,p in self.named_parameters():
             if name.startswith('base.'): continue
             first=name.split('.')[0]
-            if first=='strength': key='strength_'+name.split('.')[2]
+            if first=='strength':
+                branch=name.split('.')[2]
+                key='inactive' if not self._legacy_hand and branch.startswith('hand_') else 'strength_'+branch
             elif first in ('face_preparer','hand_preparer'): key=first.split('_')[0]+'_encoder'
             elif first in ('face_controller','hand_controller'):
                 family=first.split('_')[0];relative=name[len(first)+1:]
@@ -142,7 +151,7 @@ class NativeFullRuntimeV6(NativeFullRuntimeV4):
             elif first=='interaction_head': key='interaction_heads' if name.startswith('interaction_head.output_heads.') else 'interaction_controller'
             elif first=='detail_bridge': key='detail_bridge'
             elif first=='poselink': key='poselink_heads' if name.startswith('poselink.output_heads.') else 'poselink_controller'
-            else: raise ValueError('Undeclared V6 parameter '+name)
+            else: key=self._additional_parameter_group(name)
             groups.setdefault(key,[]).append((name,p))
         return groups
 

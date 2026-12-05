@@ -178,8 +178,8 @@ class NativeSourceBankV5:
             'reference_count':count,'source_reference_counts':[r0.arcface.shape[2],r1.arcface.shape[2]]} for m in self.metadata)
         return NativeLocalReferencesV4(**values,metadata=metadata).validate()
 
-    def validate_target(self,batch):
-        self.validate(require_latent=True)
+    def validate_target(self,batch,*,require_latent=True):
+        self.validate(require_latent=require_latent)
         if batch['native_scene_kind']!='dual': raise ValueError('Two-source bank requires a dual target scene')
         c=batch['local_condition_v4'];c.validate()
         if not torch.equal(c.source_indices.cpu(),self.source_indices.cpu()): raise ValueError('Local/Qwen source image mapping differs')

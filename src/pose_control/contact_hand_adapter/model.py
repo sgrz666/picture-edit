@@ -7,7 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .conditions import JOINT_PARENTS, JOINT_PARTS, UNKNOWN
-from .geometry import ContactGraph, SpatialEncoder, build_contact_graph, pixel_geometry
+from .geometry import ContactGraph, SpatialEncoder, build_contact_graph, pixel_geometry, restrict_support
 from .routing import (APPEARANCE, CONTACT, HAND, JOINT, SURFACE, InstanceSpatialAttention,
                       TypedDenoiseGate, contact_evidence, enhance_support, injection_magnitude,
                       spatial_evidence)
@@ -278,13 +278,14 @@ class ContactHandAdapter(nn.Module):
         self.capture_diagnostics = False
         self.diagnostics_history = []
 
-    def prepare(self, condition):
+    def prepare(self, condition, *, support_mask=None):
         condition.validate()
         legacy = self.config.architecture_version == 2
         v3 = self.config.architecture_version == 3
         heatmaps, support_pixels = pixel_geometry(condition, legacy=legacy, renderer_support=v3)
         if v3:
             support_pixels = enhance_support(condition, heatmaps, support_pixels, mode=self.config.support_mode)
+        support_pixels = restrict_support(support_pixels, support_mask)
         graph = build_contact_graph(condition, support_pixels, legacy=legacy,
                                     contact_level=self.config.contact_level if v3 else "surface")
         if not v3 and self.config.contact_level == "hand":
