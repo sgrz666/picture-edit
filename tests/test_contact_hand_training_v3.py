@@ -216,6 +216,14 @@ def test_wrist_coverage_gate_rejects_partial_preflight():
         check_wrist_coverage(8, 10, .9)
 
 
+def test_epoch_order_visits_all_pairs_and_resumes_the_exact_suffix():
+    from scripts.train.train_contact_hand_adapter import epoch_pair_indices
+
+    order = list(epoch_pair_indices(7, 0, 17, 42))
+    assert sorted(order[:7]) == sorted(order[7:14]) == list(range(7))
+    assert list(epoch_pair_indices(7, 5, 12, 42)) == order[5:]
+
+
 def test_wrist_transition_survives_hand_priority_without_overlap():
     from src.pose_control.contact_hand_adapter.training import RegionSupervision, wrist_transition, token_regions
 

@@ -6,6 +6,7 @@ from dataclasses import asdict
 import json
 import math
 from pathlib import Path
+import random
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -58,6 +59,18 @@ def _sample_sigma(rng, fixed=None):
     return torch.tensor([fixed], dtype=torch.float32)
 
 
+def epoch_pair_indices(size, first_item, item_count, seed):
+    """Shuffle each complete epoch and resume at an absolute microbatch offset."""
+    if size < 1 or min(first_item, item_count) < 0:
+        raise ValueError("An epoch sampler needs nonempty data and nonnegative offsets")
+    stop = first_item + item_count
+    for epoch in range(first_item // size, (stop + size - 1) // size):
+        order = list(range(size))
+        random.Random(seed + epoch).shuffle(order)
+        epoch_start = epoch * size
+        yield from order[max(0, first_item - epoch_start):min(size, stop - epoch_start)]
+
+
 def _gradient_norms(adapter):
     import torch
 
@@ -101,6 +114,8 @@ def main(argv=None):
     parser.add_argument("--updates", type=int, default=100, help="Final optimizer update")
     parser.add_argument("--save-every", type=int, default=100, help="Write immutable intermediate checkpoints every N updates")
     parser.add_argument("--accumulate", type=int, default=8)
+    parser.add_argument("--sample-order", choices=("random", "epoch"), default="random",
+                        help="Shuffle once per epoch for full coverage instead of drawing with replacement")
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--local-size", type=int, default=512)
     parser.add_argument("--local-fraction", type=float, help="Fraction of samples drawn from local rows")
@@ -160,6 +175,8 @@ def main(argv=None):
         parser.error("Invalid training updates, learning rate, local fraction, person swap probability or RGB settings")
     if not args.check_data and (args.model is None or args.out is None):
         parser.error("Training requires --model and --out")
+    if args.sample_order == "epoch" and (args.local_fraction is not None or args.local_context_weights is not None):
+        parser.error("Epoch order uses every row and cannot impose global/local sampling quotas")
     if args.hand_prior_strength is None:
         args.hand_prior_strength = 1. if args.hand_prior is not None else 0.
     if (bool(args.hand_prior) != bool(args.hand_prior_sha) or not math.isfinite(args.hand_prior_strength)
@@ -336,6 +353,8 @@ def _train(args, records, mixture):
                            gate_type_bypass=args.gate_type_bypass,
                            layers=tuple(range(32 // args.injection_layers - 1, 32, 32 // args.injection_layers)))
     signature["adapter_config"] = asdict(config)
+    if args.sample_order == "epoch":
+        signature["sample_order"] = args.sample_order
     step, saved = 0, None
     parent_path = args.resume or args.init_adapter
     parent_sha = sha256_file(parent_path) if parent_path else None
@@ -374,6 +393,11 @@ def _train(args, records, mixture):
     observed_coverage = Counter(saved.get("objective_coverage", {})) if saved is not None else Counter()
     curve_history = list(saved.get("diagnostics", [])) if saved is not None else []
     adapter.capture_diagnostics = True
+    epoch_order = None
+    if args.sample_order == "epoch":
+        epoch_order = epoch_pair_indices(len(records), step * args.accumulate,
+                                         (args.updates - step) * args.accumulate, args.seed)
+        print(f"sampling=epoch train_rows={len(records)} optimizer_updates={args.updates}", flush=True)
 
     def save(path, update):
         state = dict(signature=signature, optimizer=optimizer.state_dict(), sample_rng=rng.get_state(),
@@ -394,7 +418,8 @@ def _train(args, records, mixture):
                 ratio = args.local_fraction
                 local = math.floor((index + 1) * ratio) > math.floor(index * ratio)
                 pool = pools["local" if local else "global"]
-            row = pool[int(torch.randint(len(pool), (), generator=rng))]
+            row = (pool[int(torch.randint(len(pool), (), generator=rng))] if epoch_order is None
+                   else records[next(epoch_order)])
             if mixture is not None and row["mode"] == "local":
                 row = mixture.sample(rng)
             swap_people = (args.person_swap_probability > 0
