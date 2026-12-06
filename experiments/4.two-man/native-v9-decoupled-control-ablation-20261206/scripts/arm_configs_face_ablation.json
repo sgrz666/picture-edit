@@ -1,0 +1,42 @@
+{
+  "f0_e0_no_face": {
+    "schema": "native_v9_decoupled_control_v1",
+    "preset": "f0_e0_no_face",
+    "pose_gain": 1.0,
+    "hand_gain": 1.0,
+    "face_gain": 0.0,
+    "interaction_gain": 1.0,
+    "schedules": [],
+    "spatial": {"enabled": false},
+    "residual_cap": {"enabled": false}
+  },
+  "f1_e1_no_face": {
+    "schema": "native_v9_decoupled_control_v1",
+    "preset": "f1_e1_no_face",
+    "pose_gain": 1.0,
+    "hand_gain": 1.0,
+    "face_gain": 0.0,
+    "interaction_gain": 1.0,
+    "schedules": [
+      ["body", {"curve": "piecewise", "start": 0.0, "end": 1.0, "first": 1.0, "last": 0.2, "knots": [[0.0, 1.0], [0.45, 1.0], [0.75, 0.55], [1.0, 0.2]]}],
+      ["poselink", {"curve": "piecewise", "start": 0.0, "end": 1.0, "first": 1.0, "last": 0.15, "knots": [[0.0, 1.0], [0.4, 1.0], [0.7, 0.45], [1.0, 0.15]]}]
+    ],
+    "spatial": {"enabled": false},
+    "residual_cap": {"enabled": false}
+  },
+  "f2_e1_no_detail": {
+    "schema": "native_v9_decoupled_control_v1",
+    "preset": "f2_e1_no_detail",
+    "pose_gain": 1.0,
+    "hand_gain": 1.0,
+    "face_gain": 1.0,
+    "interaction_gain": 1.0,
+    "schedules": [
+      ["body", {"curve": "piecewise", "start": 0.0, "end": 1.0, "first": 1.0, "last": 0.2, "knots": [[0.0, 1.0], [0.45, 1.0], [0.75, 0.55], [1.0, 0.2]]}],
+      ["poselink", {"curve": "piecewise", "start": 0.0, "end": 1.0, "first": 1.0, "last": 0.15, "knots": [[0.0, 1.0], [0.4, 1.0], [0.7, 0.45], [1.0, 0.15]]}],
+      ["detail", {"curve": "constant", "start": 0.0, "end": 1.0, "first": 0.0, "last": 0.0, "knots": []}]
+    ],
+    "spatial": {"enabled": false},
+    "residual_cap": {"enabled": false}
+  }
+}
