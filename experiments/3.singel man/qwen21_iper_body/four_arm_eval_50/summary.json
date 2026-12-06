@@ -1,0 +1,825 @@
+{
+  "num_samples": 50,
+  "pairs": "/home/shangguanrz/project/pic-edit/datasets/iPER/iper_sampled_6src64tgt/splits/baseline_50_eval_pairs.jsonl",
+  "train_appearance_count": 69,
+  "test_appearance_count": 19,
+  "appearance_overlap_count": 0,
+  "generation_settings": {
+    "deepgen": {
+      "model": "/home/shangguanrz/project/pic-edit/models/DeepGen-1.0-diffusers",
+      "checkpoint": "experiments/iper_v6_native_20k_v1/checkpoint_last.pt",
+      "checkpoint_step": 20000,
+      "prompt": "Change the person pose to match the target pose. Preserve identity, clothing, and background.",
+      "negative_prompt": "blurry, low quality, low resolution, distorted, deformed, broken content, missing parts, damaged details, artifacts, glitch, noise, extra fingers, missing fingers, mutated hands, bad composition, wrong proportion, unfinished",
+      "inference_steps": 30,
+      "guidance_scale": 4.5,
+      "seed": 42,
+      "resolution": 512,
+      "geometry_strength_on": 1.0,
+      "geometry_strength_off": 0.0,
+      "native_off_direct_pipeline": true,
+      "detail_face_hand_strength": 0.0,
+      "timing_includes_control_geometry": true
+    },
+    "qwen21": {
+      "model": "/home/shangguanrz/project/pic-edit/models/Qwen-Image-2.1",
+      "model_revision": "790c92633540aa0cb11d9abf19eb46d861714758",
+      "checkpoint": "experiments/qwen21_iper_body/full_20k/checkpoint_last.pt",
+      "steps": 40,
+      "seed": 42,
+      "prompt": "Change the person pose to match the target pose. Preserve identity, clothing, and background.",
+      "kv_cache": true
+    }
+  },
+  "metric_definitions": {
+    "bootstrap_ci95": "Percentile interval from 5000 paired-sample bootstrap resamples with seed 20260927; descriptive uncertainty for the fixed 50 pairs.",
+    "pose_nme_diagonal": "Mean Euclidean error across jointly detected COCO17 body keypoints, divided by the 512x512 diagonal; lower is better.",
+    "pose_pck_005": "Fraction of target-visible COCO17 joints detected within 0.05 of image diagonal; missing generated joints count as failures.",
+    "pose_pck_002": "The same pose accuracy measure with a stricter 0.02 image-diagonal threshold.",
+    "identity_cosine": "AntelopeV2 face embedding cosine against source; only pairs with detected source and generated faces are included.",
+    "identity_target_cosine": "AntelopeV2 face embedding cosine against target, which shows the same person at the target pose; only jointly detected faces are included.",
+    "human_mae": "RGB MAE against target inside target person mask (0-255).",
+    "human_ssim": "SSIM in the target person bounding crop after filling outside-mask pixels from target.",
+    "background_mae_source": "RGB MAE against source outside the union of source and target person masks (0-255)."
+  },
+  "arms": {
+    "deepgen_off": {
+      "background_mae_source": {
+        "mean": 9.776435270309449,
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.8845014762878418,
+        "count": 50
+      },
+      "human_mae": {
+        "mean": 58.85464931488037,
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.6801829624176026,
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.25800608100488465,
+        "count": 47
+      },
+      "identity_detected": {
+        "mean": 0.94,
+        "count": 50
+      },
+      "identity_target_cosine": {
+        "mean": 0.22239098247444752,
+        "count": 49
+      },
+      "mae": {
+        "mean": 16.002075366973877,
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 14.511028528213501,
+        "count": 50
+      },
+      "pose_detected": {
+        "mean": 1.0,
+        "count": 50
+      },
+      "pose_joint_recall": {
+        "mean": 0.991764705882353,
+        "count": 50
+      },
+      "pose_matched_joints": {
+        "mean": 16.78,
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": 0.07038141832056748,
+        "count": 50
+      },
+      "pose_pck_002": {
+        "mean": 0.17443137254901964,
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.49772549019607837,
+        "count": 50
+      },
+      "psnr": {
+        "mean": 17.3518449338567,
+        "count": 50
+      },
+      "seconds": {
+        "mean": 3.8660479529795704,
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.8039964509010314,
+        "count": 50
+      }
+    },
+    "deepgen_on": {
+      "background_mae_source": {
+        "mean": 6.484942398071289,
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.9053619027137756,
+        "count": 50
+      },
+      "human_mae": {
+        "mean": 19.94661584854126,
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.7948878192901612,
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.2968068619833348,
+        "count": 47
+      },
+      "identity_detected": {
+        "mean": 0.94,
+        "count": 50
+      },
+      "identity_target_cosine": {
+        "mean": 0.2874733163614054,
+        "count": 49
+      },
+      "mae": {
+        "mean": 6.57314980506897,
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 14.525467338562011,
+        "count": 50
+      },
+      "pose_detected": {
+        "mean": 1.0,
+        "count": 50
+      },
+      "pose_joint_recall": {
+        "mean": 0.9976470588235294,
+        "count": 50
+      },
+      "pose_matched_joints": {
+        "mean": 16.88,
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": 0.006848037941626236,
+        "count": 50
+      },
+      "pose_pck_002": {
+        "mean": 0.9549803921568626,
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.9823529411764705,
+        "count": 50
+      },
+      "psnr": {
+        "mean": 24.54162464551166,
+        "count": 50
+      },
+      "seconds": {
+        "mean": 4.5106672085786705,
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.8756962478160858,
+        "count": 50
+      }
+    },
+    "qwen21_off": {
+      "background_mae_source": {
+        "mean": 3.0308665204048157,
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.9654663836956024,
+        "count": 50
+      },
+      "human_mae": {
+        "mean": 61.16452640533447,
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.695272718667984,
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.8186558941577343,
+        "count": 47
+      },
+      "identity_detected": {
+        "mean": 0.94,
+        "count": 50
+      },
+      "identity_target_cosine": {
+        "mean": 0.5173685097057993,
+        "count": 48
+      },
+      "mae": {
+        "mean": 13.613267650604248,
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 32.755057153701785,
+        "count": 50
+      },
+      "pose_detected": {
+        "mean": 1.0,
+        "count": 50
+      },
+      "pose_joint_recall": {
+        "mean": 0.9941176470588234,
+        "count": 50
+      },
+      "pose_matched_joints": {
+        "mean": 16.82,
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": 0.07820493580791653,
+        "count": 50
+      },
+      "pose_pck_002": {
+        "mean": 0.2031372549019608,
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.47050980392156866,
+        "count": 50
+      },
+      "psnr": {
+        "mean": 17.53470428191949,
+        "count": 50
+      },
+      "seconds": {
+        "mean": 5.84180687223794,
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.8362912714481354,
+        "count": 50
+      }
+    },
+    "qwen21_on": {
+      "background_mae_source": {
+        "mean": 5.306626291275024,
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.9160975110530853,
+        "count": 50
+      },
+      "human_mae": {
+        "mean": 17.574601707458495,
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.822025716304779,
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.35104678040172194,
+        "count": 47
+      },
+      "identity_detected": {
+        "mean": 0.94,
+        "count": 50
+      },
+      "identity_target_cosine": {
+        "mean": 0.3903310180318599,
+        "count": 49
+      },
+      "mae": {
+        "mean": 4.9257701921463015,
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 32.755125522613525,
+        "count": 50
+      },
+      "pose_detected": {
+        "mean": 1.0,
+        "count": 50
+      },
+      "pose_joint_recall": {
+        "mean": 0.9941176470588234,
+        "count": 50
+      },
+      "pose_matched_joints": {
+        "mean": 16.82,
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": 0.004719412379045905,
+        "count": 50
+      },
+      "pose_pck_002": {
+        "mean": 0.9800000000000001,
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.9917647058823529,
+        "count": 50
+      },
+      "psnr": {
+        "mean": 25.863256641638074,
+        "count": 50
+      },
+      "seconds": {
+        "mean": 5.87351588318299,
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.8968602991104127,
+        "count": 50
+      }
+    }
+  },
+  "source_target_identity_cosine": {
+    "mean": 0.6131631762761137,
+    "count": 46
+  },
+  "paired_deltas_second_minus_first": {
+    "backbone_native_change": {
+      "pose_pck_002": {
+        "mean": 0.02870588235294117,
+        "median": 0.0,
+        "bootstrap_ci95": [
+          -0.0211764705882353,
+          0.07812941176470571
+        ],
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": -0.027215686274509796,
+        "median": 0.0,
+        "bootstrap_ci95": [
+          -0.1036862745098039,
+          0.0480823529411764
+        ],
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": 0.007823517487349056,
+        "median": 0.0025690789587814386,
+        "bootstrap_ci95": [
+          9.925742112177947e-05,
+          0.016252583876928264
+        ],
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.5606498131528497,
+        "median": 0.572998434305191,
+        "bootstrap_ci95": [
+          0.5127853791011457,
+          0.6069081471722692
+        ],
+        "count": 47
+      },
+      "identity_target_cosine": {
+        "mean": 0.2944918697661099,
+        "median": 0.3032727837562561,
+        "bootstrap_ci95": [
+          0.23960425755940376,
+          0.34578752617671854
+        ],
+        "count": 48
+      },
+      "human_mae": {
+        "mean": 2.3098770904541017,
+        "median": -0.5110797882080078,
+        "bootstrap_ci95": [
+          -2.6389181432724,
+          7.736023189544675
+        ],
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.01508975625038147,
+        "median": 0.008084654808044434,
+        "bootstrap_ci95": [
+          0.006237108275294304,
+          0.025580380886793132
+        ],
+        "count": 50
+      },
+      "background_mae_source": {
+        "mean": -6.745568749904632,
+        "median": -6.19790780544281,
+        "bootstrap_ci95": [
+          -7.4882115904092785,
+          -5.995119796872139
+        ],
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.08096490740776062,
+        "median": 0.06091627478599548,
+        "bootstrap_ci95": [
+          0.061146277695894244,
+          0.10421875938773155
+        ],
+        "count": 50
+      },
+      "psnr": {
+        "mean": 0.18285934806279108,
+        "median": 0.0844090844735339,
+        "bootstrap_ci95": [
+          -0.3568622370483181,
+          0.7334667415835064
+        ],
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.032294820547103885,
+        "median": 0.015504956245422363,
+        "bootstrap_ci95": [
+          0.011560836315155028,
+          0.057092229545116426
+        ],
+        "count": 50
+      },
+      "seconds": {
+        "mean": 1.975758919258369,
+        "median": 1.9726838924980257,
+        "bootstrap_ci95": [
+          1.9684206202760106,
+          1.9871205749757792
+        ],
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 18.24402862548828,
+        "median": 18.24405527114868,
+        "bootstrap_ci95": [
+          18.24396800994873,
+          18.24406259536743
+        ],
+        "count": 50
+      }
+    },
+    "deepgen_control_gain": {
+      "pose_pck_002": {
+        "mean": 0.7805490196078431,
+        "median": 0.8450980392156863,
+        "bootstrap_ci95": [
+          0.7188156862745098,
+          0.8367058823529412
+        ],
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.4846274509803922,
+        "median": 0.46862745098039216,
+        "bootstrap_ci95": [
+          0.408078431372549,
+          0.5634509803921568
+        ],
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": -0.06353338037894124,
+        "median": -0.05403286889908871,
+        "bootstrap_ci95": [
+          -0.0754948524827831,
+          -0.05334314696678707
+        ],
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.03880078097845011,
+        "median": 0.042246609926223755,
+        "bootstrap_ci95": [
+          -0.01518064965593054,
+          0.09226146569733129
+        ],
+        "count": 47
+      },
+      "identity_target_cosine": {
+        "mean": 0.0650823338869579,
+        "median": 0.07510685920715332,
+        "bootstrap_ci95": [
+          0.020024496793499862,
+          0.10970423351783226
+        ],
+        "count": 49
+      },
+      "human_mae": {
+        "mean": -38.90803346633911,
+        "median": -33.766024589538574,
+        "bootstrap_ci95": [
+          -44.34753635168076,
+          -33.707989680290225
+        ],
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.11470485687255859,
+        "median": 0.11121267080307007,
+        "bootstrap_ci95": [
+          0.10093338593840599,
+          0.12927131481468676
+        ],
+        "count": 50
+      },
+      "background_mae_source": {
+        "mean": -3.2914928722381593,
+        "median": -3.0642144680023193,
+        "bootstrap_ci95": [
+          -3.976732656955719,
+          -2.648421864748001
+        ],
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.020860426425933838,
+        "median": 0.012513190507888794,
+        "bootstrap_ci95": [
+          0.014357188194990158,
+          0.027816824704408646
+        ],
+        "count": 50
+      },
+      "psnr": {
+        "mean": 7.189779711654965,
+        "median": 7.323366917539733,
+        "bootstrap_ci95": [
+          6.626498829543869,
+          7.753970428968304
+        ],
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.07169979691505432,
+        "median": 0.06970706582069397,
+        "bootstrap_ci95": [
+          0.06447663363814353,
+          0.0792067995071411
+        ],
+        "count": 50
+      },
+      "seconds": {
+        "mean": 0.6446192555991002,
+        "median": 0.6617985795164714,
+        "bootstrap_ci95": [
+          0.609176535628183,
+          0.662973641158067
+        ],
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 0.014438810348510743,
+        "median": 0.014399528503417969,
+        "bootstrap_ci95": [
+          0.014399528503417969,
+          0.014517374038696289
+        ],
+        "count": 50
+      }
+    },
+    "qwen21_control_gain": {
+      "pose_pck_002": {
+        "mean": 0.7768627450980392,
+        "median": 0.8235294117647058,
+        "bootstrap_ci95": [
+          0.7184215686274509,
+          0.830205882352941
+        ],
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.5212549019607843,
+        "median": 0.5,
+        "bootstrap_ci95": [
+          0.4435294117647058,
+          0.6024313725490196
+        ],
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": -0.07348552342887063,
+        "median": -0.0562855324675722,
+        "bootstrap_ci95": [
+          -0.0876549180327241,
+          -0.06150257466933674
+        ],
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": -0.4676091137560124,
+        "median": -0.4779854416847229,
+        "bootstrap_ci95": [
+          -0.5146352978185453,
+          -0.41775114369638106
+        ],
+        "count": 47
+      },
+      "identity_target_cosine": {
+        "mean": -0.12776734210395566,
+        "median": -0.12436917424201965,
+        "bootstrap_ci95": [
+          -0.17965126275084914,
+          -0.07175343561975756
+        ],
+        "count": 48
+      },
+      "human_mae": {
+        "mean": -43.58992469787598,
+        "median": -41.08208465576172,
+        "bootstrap_ci95": [
+          -50.20455714559555,
+          -37.23304338741304
+        ],
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.12675299763679504,
+        "median": 0.12189584970474243,
+        "bootstrap_ci95": [
+          0.11373866426944733,
+          0.13985129159688947
+        ],
+        "count": 50
+      },
+      "background_mae_source": {
+        "mean": 2.275759770870209,
+        "median": 1.9848439693450928,
+        "bootstrap_ci95": [
+          1.7390590304136277,
+          2.8389065082073204
+        ],
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": -0.04936887264251709,
+        "median": -0.04906556010246277,
+        "bootstrap_ci95": [
+          -0.056946154057979585,
+          -0.04193845129013062
+        ],
+        "count": 50
+      },
+      "psnr": {
+        "mean": 8.32855235971858,
+        "median": 8.775586906865946,
+        "bootstrap_ci95": [
+          7.7560288727140625,
+          8.877627395251054
+        ],
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.060569027662277224,
+        "median": 0.06528851389884949,
+        "bootstrap_ci95": [
+          0.05111668860912323,
+          0.06920360845327377
+        ],
+        "count": 50
+      },
+      "seconds": {
+        "mean": 0.03170901094505098,
+        "median": 0.05250432497996371,
+        "bootstrap_ci95": [
+          -0.010739836176362587,
+          0.05394883043935988
+        ],
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 6.836891174316406e-05,
+        "median": 0.0,
+        "bootstrap_ci95": [
+          0.0,
+          0.00020510673522949218
+        ],
+        "count": 50
+      }
+    },
+    "controlled_model_change": {
+      "pose_pck_002": {
+        "mean": 0.02501960784313726,
+        "median": 0.0,
+        "bootstrap_ci95": [
+          0.010901960784313727,
+          0.04117647058823531
+        ],
+        "count": 50
+      },
+      "pose_pck_005": {
+        "mean": 0.009411764705882356,
+        "median": 0.0,
+        "bootstrap_ci95": [
+          0.0011764705882352944,
+          0.017647058823529415
+        ],
+        "count": 50
+      },
+      "pose_nme_diagonal": {
+        "mean": -0.002128625562580331,
+        "median": -0.0010824952548612377,
+        "bootstrap_ci95": [
+          -0.0031872128467751973,
+          -0.0012398919309173574
+        ],
+        "count": 50
+      },
+      "identity_cosine": {
+        "mean": 0.05423991841838715,
+        "median": 0.049955397844314575,
+        "bootstrap_ci95": [
+          0.018008421682455443,
+          0.09351286914477003
+        ],
+        "count": 47
+      },
+      "identity_target_cosine": {
+        "mean": 0.10285770167045448,
+        "median": 0.11102968454360962,
+        "bootstrap_ci95": [
+          0.06670112402691525,
+          0.13902711524457043
+        ],
+        "count": 49
+      },
+      "human_mae": {
+        "mean": -2.3720141410827638,
+        "median": -2.4532289505004883,
+        "bootstrap_ci95": [
+          -3.512093286514282,
+          -1.1881682176589967
+        ],
+        "count": 50
+      },
+      "human_ssim": {
+        "mean": 0.02713789701461792,
+        "median": 0.025004088878631592,
+        "bootstrap_ci95": [
+          0.019732400357723237,
+          0.03452582892775535
+        ],
+        "count": 50
+      },
+      "background_mae_source": {
+        "mean": -1.1783161067962646,
+        "median": -0.9835054874420166,
+        "bootstrap_ci95": [
+          -1.5493937431573868,
+          -0.8081648521423342
+        ],
+        "count": 50
+      },
+      "background_ssim_source": {
+        "mean": 0.010735608339309692,
+        "median": -0.0028742551803588867,
+        "bootstrap_ci95": [
+          -0.002902116537094116,
+          0.02787146624922751
+        ],
+        "count": 50
+      },
+      "psnr": {
+        "mean": 1.3216319961264076,
+        "median": 1.1058025743030537,
+        "bootstrap_ci95": [
+          0.9637105243121016,
+          1.687122791000539
+        ],
+        "count": 50
+      },
+      "ssim": {
+        "mean": 0.02116405129432678,
+        "median": 0.0077252984046936035,
+        "bootstrap_ci95": [
+          0.008495800435543061,
+          0.037136764943599694
+        ],
+        "count": 50
+      },
+      "seconds": {
+        "mean": 1.36284867460432,
+        "median": 1.3623793924925849,
+        "bootstrap_ci95": [
+          1.3576760563290735,
+          1.3686254250205385
+        ],
+        "count": 50
+      },
+      "peak_cuda_gib": {
+        "mean": 18.229658184051512,
+        "median": 18.229655742645264,
+        "bootstrap_ci95": [
+          18.229655742645264,
+          18.229663066864013
+        ],
+        "count": 50
+      }
+    }
+  }
+}

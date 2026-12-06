@@ -1,0 +1,86 @@
+[
+  {
+    "index": 0,
+    "pair": "pair14",
+    "source": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_assets_v4_2/sources/pair14/cam4/talk14/000032/rgb.jpg",
+    "target": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_assets_v4_2/targets/pair14/hug14/cam4/000062/rgb.jpg",
+    "prompts": {
+      "native_detailed": "Edit the supplied photo of exactly two existing people. The person on the left and the person on the right move toward each other and hug. Their torsos touch and their arms wrap around each other's shoulders and backs. Preserve each person's face, hair, clothing and proportions, as well as the camera view, lighting and background. Do not add another person or change the setting.",
+      "adapter_short": "Make the two existing people hug. Preserve their appearance and background."
+    },
+    "oracle_target_geometry": true,
+    "metrics": {
+      "off_detailed": {
+        "pose_pck_a": 0.3333333333333333,
+        "pose_pck_b": 0.25,
+        "detected_person_count": 2,
+        "assigned_person_count": 2,
+        "third_person_detected": false,
+        "two_person_pose_evaluable": true,
+        "detection_note": null,
+        "contact_distance_error": 0.11322303296475858,
+        "body_identity_a": 0.8205456137657166,
+        "body_identity_b": 0.7775284051895142,
+        "identity_swap": false,
+        "background_mae": 4.425790786743164
+      },
+      "geometry_short": {
+        "pose_pck_a": 0.26666666666666666,
+        "pose_pck_b": null,
+        "detected_person_count": 1,
+        "assigned_person_count": 1,
+        "third_person_detected": false,
+        "two_person_pose_evaluable": false,
+        "detection_note": "fewer_than_two_detected_in_target_and_generated",
+        "contact_distance_error": null,
+        "body_identity_a": 0.7868822813034058,
+        "body_identity_b": 0.7650144100189209,
+        "identity_swap": null,
+        "background_mae": 4.561773300170898
+      },
+      "full_short": {
+        "pose_pck_a": 0.4666666666666667,
+        "pose_pck_b": null,
+        "detected_person_count": 1,
+        "assigned_person_count": 1,
+        "third_person_detected": false,
+        "two_person_pose_evaluable": false,
+        "detection_note": "fewer_than_two_detected_in_target_and_generated",
+        "contact_distance_error": null,
+        "body_identity_a": 0.8657445907592773,
+        "body_identity_b": 0.7384960055351257,
+        "identity_swap": null,
+        "background_mae": 3.1420955657958984
+      },
+      "off_short": {
+        "pose_pck_a": 0.3333333333333333,
+        "pose_pck_b": 0.25,
+        "detected_person_count": 2,
+        "assigned_person_count": 2,
+        "third_person_detected": false,
+        "two_person_pose_evaluable": true,
+        "detection_note": null,
+        "contact_distance_error": 0.09749667330870755,
+        "body_identity_a": 0.7840011119842529,
+        "body_identity_b": 0.7102517485618591,
+        "identity_swap": false,
+        "background_mae": 4.517089366912842
+      },
+      "full_detailed": {
+        "pose_pck_a": 0.4666666666666667,
+        "pose_pck_b": null,
+        "detected_person_count": 1,
+        "assigned_person_count": 1,
+        "third_person_detected": false,
+        "two_person_pose_evaluable": false,
+        "detection_note": "fewer_than_two_detected_in_target_and_generated",
+        "contact_distance_error": null,
+        "body_identity_a": 0.8689017295837402,
+        "body_identity_b": 0.740862250328064,
+        "identity_swap": null,
+        "background_mae": 3.164494752883911
+      }
+    },
+    "target_detected_person_count": 1
+  }
+]

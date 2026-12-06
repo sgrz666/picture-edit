@@ -1,0 +1,43 @@
+[
+  {
+    "index": 0,
+    "pair": "pair01",
+    "source": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_assets_v4_2/sources/pair01/cam4/hug01/000016/rgb.jpg",
+    "target": "/home/shangguanrz/project/pic-edit/datasets/Hi4D_pilot_v1/final_assets_v4_2/targets/pair01/hug01/cam4/000087/rgb.jpg",
+    "metrics": {
+      "off": {
+        "pose_pck_a": 0.07692307692307693,
+        "pose_pck_b": 0.0625,
+        "detected_person_count": 2,
+        "assigned_person_count": 2,
+        "contact_distance_error": 0.11693960513544117,
+        "body_identity_a": 0.5826500654220581,
+        "body_identity_b": 0.677208662033081,
+        "identity_swap": false,
+        "background_mae": 6.368489742279053
+      },
+      "geometry": {
+        "pose_pck_a": 0.3076923076923077,
+        "pose_pck_b": null,
+        "detected_person_count": 1,
+        "assigned_person_count": 1,
+        "contact_distance_error": null,
+        "body_identity_a": 0.8422001600265503,
+        "body_identity_b": 0.8249194025993347,
+        "identity_swap": null,
+        "background_mae": 5.870833873748779
+      },
+      "full": {
+        "pose_pck_a": 0.3076923076923077,
+        "pose_pck_b": null,
+        "detected_person_count": 1,
+        "assigned_person_count": 1,
+        "contact_distance_error": null,
+        "body_identity_a": 0.8504500985145569,
+        "body_identity_b": 0.8573516607284546,
+        "identity_swap": null,
+        "background_mae": 4.06060791015625
+      }
+    }
+  }
+]
