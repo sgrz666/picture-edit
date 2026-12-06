@@ -1,76 +1,66 @@
-# Native Full V9.1 — Identity-Only FaceID 架构 (`src/pose_control/qwen21_full/native_v91`)
+# Native Full V9.1 / V9.1.1 — Identity-Only FaceID 架构 (`src/pose_control/qwen21_full/native_v91`)
 
-## 1. 架构重构目的与新旧 Face 对比
+## 1. 架构重构目的与演进边界
 
-V9 消融实测表明，关闭旧 Face 与 Detail 分支后人脸破坏显著缓解，根因在于旧 Face 分支将目标几何、五官坐标、表情、下颌姿态、浅层 DINO 纹理与 VAE 细节全部经 `4096 -> 512` 窄通道强注入到 Block 输出，与 Body / PoseLink 及 Qwen 自身人脸生成发生冲突。
+V9 消融实测表明关闭旧 Face 与 Detail 分支后人脸破坏显著缓解。Native V9.1 彻底退役旧 Face Geometry / Landmark / Jaw / DINO Texture / VAE Detail Bridge 分支，替换为 Identity-Only 的 **Native FaceID Adapter（NFI）**；**Native V9.1.1** 在保留原有 Body、PoseLink、Interaction、Contact Hand V3、GlintR100、Identity Resampler、Native-width Attention 及 V9.1 Coordinator 主体的前提下，完成 P0 正确性修复与 P1/P2 模块化完善。
 
-Native V9.1 完整继承 V9 的 Body、PoseLink、Interaction、Contact Hand V3、DenoiseControlCoordinator 以及 Source Bank / Canvas / Person Ownership 契约，彻底退役旧 Face/Detail 分支，替换为 Identity-Only 的 **Native FaceID Adapter（NFI）**：
+### 三类变更明确区分
 
-| 维度 | 旧 Native V8 / V9 Face 分支（V9.1 中永久退役） | 新 Native V9.1 FaceID 分支（NFI） |
-|---|---|---|
-| 控制目标 | 复现目标五官坐标、表情、下颌姿态 + 浅层纹理 + VAE 细节 | **仅保持 Source 人物身份**；头姿归 Body/PoseLink，表情/光影/肤质归 Qwen |
-| 输入特征 | Target Landmark Heatmap、Jaw/Expression、DINO Texture、VAE Detail Bridge | 冻结 GlintR100 **Source-Only** Global(512) + Penultimate(49×512)（禁读 Target RGB/Landmark） |
-| 注入位置与宽度 | Qwen Block 输出后经 `4096 -> 512` 压缩查询控制 | Qwen Attention 内部 **Pre-RoPE Query 原生全宽（`H=32, D=128`）**，与 Contact Hand V3 并行叠加 |
-| 多人隔离 | 局部区域混合调制 | Resampler 按 `B*P` 独立重采样 + Attention 稀疏逐人 Gather/Scatter + 重叠模糊衰减 |
-| 初始行为 | 训练后权重，未针对身份解耦 | Low-Rank `up` 严格零初始化，`faceid_strength=0` 或初始权重下与无旧 Face 的 V9 逐 bit 一致 |
-| 兼容边界 | 保留 `native_v8` / `native_v9` 独立入口不破坏既有实验 | V9.1 强制 `face=False, detail=False, hand=False`，禁止新旧 Face 同时激活 |
+1. **已修复的工程正确性问题（P0 + 批处理契约）**
+   - 同 Source 双人 ROI 重叠时由逐人贪心改为**联合一对一 Hungarian Matching**（`assign_person_bound_detections`），允许 `unmatched`，禁止重复选脸与低质量强配，满足排列置换不变性。
+   - 缓存升级为 `native_faceid_feature_cache_v2`，键纳入 `source_person_index`、`roi_fingerprint`、`matching_version`、`detector_config_sha256`、`quality_mode`，彻底杜绝旧缓存绕过新绑定逻辑。
+   - 空间路由重构为像素空间联合 `Support = FaceRegion ∩ VisibleRegion ∩ ResolvedPersonOwnership ∩ ValidCanvas` 单次池化 + **Support-Constrained Inner Feather**，彻底消除向外泄漏与小脸面积平方衰减，明确解决冲突不混脸并保护单 Token 小脸。
+   - `prepare_faceid_condition()` 拆分单样本 `prepare_single_faceid_condition()` 与批量 `collate_faceid_conditions()`，多样本 `B>1` 禁止静默丢弃 `batch[1:]`。
+   - `NativeFullRuntimeV91.from_checkpoint()` 同时严格兼容历史 V9.1（`native_faceid_v1`）与新 V9.1.1（`native_faceid_v1_1`）checkpoint。
+
+2. **新增但尚未验证生成有效性的架构机制（P1，仅完成工程正确性验证）**
+   - `SemanticActivationGate` 新增 `native_lowrank` 模式（`4096 -> 64 -> 256`）替代 32 Head 直接均值。
+   - 独立模块化 `InterpretableFaceQualityEstimator`（6 项细分指标，已验证 GlintR100 归一化前范数随模糊/低清/暗图单调下降），提供 `composite` 质量模式。
+   - `per_person_roi_rms` 逐人独立残差限幅（在 Scatter Add 前基于 `qwen_pre_attention_hidden` 独立计算，A 限幅不影响 B）。
+
+3. **保留的实验候选配置（P2 与对照开关，待阶段二消融）**
+   - Identity Resampler 容量档位：`full`（默认 `1024/4/16/32`，72.64 M）、`medium`（`768/3/12/24`，37.75 M）、`lite`（`512/2/8/16`，17.94 M）。
+   - `semantic_query_mode`：`native_lowrank`（默认） / `head_mean`（V9.1 对照） / `disabled`。
+   - `quality_mode`：`detector_only`（默认） / `composite`（待校准候选）。
+   - `face_id_residual_cap`：默认 `null`（关闭）；开启时可切 `per_person_roi_rms`（默认） / `joint_roi_rms`（对照）。
 
 ## 2. 目录结构与仓级入口
 
 | 路径 | 说明 |
 |---|---|
-| `src/pose_control/qwen21_full/native_v91/contracts.py` | `ControlConfigV91` 预设（`v91_default`、`v91_zero_faceid`、`v91_e0_compat`、`v91_hand_spatial`）、退役前缀常量 |
-| `src/pose_control/qwen21_full/native_v91/coordinator.py` | `DenoiseControlCoordinatorV91`：真实归一化 `sigma` 调度、`face_id` 分段曲线、`beta_face` 默认关闭且 `face_id==0` 强制关闭、独立 Attention 空间 `apply_faceid_attention_cap` |
-| `src/pose_control/qwen21_full/native_v91/conditions.py` | `prepare_faceid_condition`：支持 2/4/5-ref 与独立双源 Source Bank，校验 `driver_rgb_sha256` 永不进入身份特征 |
-| `src/pose_control/qwen21_full/native_v91/runtime.py` | `NativeFullRuntimeV91`：退役 5 个旧模块、`from_v8_or_v9_checkpoint()` 逐张量验证迁移、`from_checkpoint()` 严格重建、`set_trainability('frozen'\|'faceid-only'\|'faceid-heads')` |
-| `src/pose_control/qwen21_full/native_v91/integration.py` | `NativeV91BlockMixin`（含快照/恢复 Hand 状态的 FaceID ON/OFF Block-Output 探针）、`NativeV91TransformerMixin`（统一非重入 Gradient Checkpointing）、`install_native_full_v91`、`bind_native_full_v91` |
-| `configs/native_v91_faceid.json` | 生产默认配置与全部阶段二消融开关清单 |
-| `scripts/data/migrate_qwen21_native_full_v91.py` | V8/V9 → V9.1 原子迁移、SHA256 锁定、严格回读与 JSON 迁移报告脚本 |
-| `scripts/run/run_qwen21_native_full_v91.py` | V9.1 推理 CLI 入口（支持 `--faceid-strength`、`--contact-hand-strength`、`--v91-preset`、`--antelope-dir`、`--faceid-cache-dir`、`--diagnostics`、`--probe-faceid-impact`） |
+| `src/pose_control/qwen21_full/native_v91/contracts.py` | `ControlConfigV91`（新增 `face_id_cap_mode='per_person_roi_rms'\|'joint_roi_rms'`）及 4 个预设 |
+| `src/pose_control/qwen21_full/native_v91/coordinator.py` | `DenoiseControlCoordinatorV91`：真实 `sigma` 调度、`faceid_cap_spec()` 与 `joint_roi_rms` 对照限幅 |
+| `src/pose_control/qwen21_full/native_v91/conditions.py` | `prepare_single_faceid_condition`（按共享 Source 分组联合匹配 + V2 缓存）与支持 `B>=1` 的 `prepare_faceid_condition` |
+| `src/pose_control/qwen21_full/native_v91/runtime.py` | `NativeFullRuntimeV91`：`from_v8_or_v9_checkpoint()`、`from_v91_checkpoint()`（4 类显式张量台账，零 `strict=False`）、`from_checkpoint()`（严格支持 V9.1 & V9.1.1） |
+| `src/pose_control/qwen21_full/native_v91/integration.py` | `NativeV91BlockMixin`、`NativeV91TransformerMixin`（支持 `per_person_roi_rms` 透传、Hand+FaceID 并行捕获、非重入 Gradient Checkpointing、隔离 Hand 状态的 ON/OFF 探针） |
+| `configs/native_v91_faceid.json` | 保留的 V9.1 原始配置（`head_mean`，不破坏旧入口） |
+| `configs/native_v911_faceid.json` | V9.1.1 生产默认配置（`native_lowrank`、Full/Medium/Lite 预设与完整消融开关清单） |
+| `scripts/data/migrate_qwen21_native_full_v91.py` | V8/V9 → V9.1 迁移脚本（原样保留） |
+| `scripts/data/migrate_qwen21_native_full_v911.py` | V9.1（或 V8/V9）→ V9.1.1 原子迁移、严格回读与 JSON 报告脚本（支持 `--resampler-preset`） |
+| `scripts/run/run_qwen21_native_full_v91.py` | 兼容 V9.1 与 V9.1.1 checkpoint 的推理 CLI 入口 |
 
-## 3. 完整数据流、并行注入与 Gradient Checkpointing
+## 3. 实测权重迁移与参数统计（2026-12-06，`sg` 实跑验证）
 
-1. **条件编码**：
-   - `runtime.encode()` 仅编码 Body / PoseLink / Interaction（若 `options.face`/`detail`/`hand` 任一为 `True` 直接报错）。
-   - `prepare_hand_condition()` 构建 Contact Hand V3 条件；`prepare_faceid_condition()` 仅从 Source RGB（共享源或 5-ref 独立双源 Bank）构建 `FaceIDCondition`。
-2. **Attention 层内并行注入（零钩子冲突）**：
-   - `install_native_full_v91()` 为 Contact Hand V3 与 Native FaceID 安装**唯一一组** `UnifiedAttentionCapture` 钩子：
-     - `attn.norm_q` 前向钩子只捕获一次 Post-QK-Norm、Pre-RoPE Query `[B, N, 32, 128]`，并行分发给 Contact Hand（施加局部几何 RoPE）与 FaceID（直接使用 Pre-RoPE Query）。
-     - `attn` 前向钩子在原始输出后并行叠加 `H_native + ΔH_hand + ΔH_faceid`，两者互不读取对方当层残差，且不修改 `block.attn.processor`。
-   - **Block-Output Impact Probe**：开启 `FaceIDDiagnostics(probe_faceid_block_impact=True)` 时，探针在重放 `FaceID OFF` 块前会深拷快照并恢复 `hand_exec.state` 与 `v9_exec` 状态，确保 Contact Hand V3 跨层记忆与最终输出逐 bit 不变；Attention 空间与 Block-Output 空间 RMS 严格分表记录。
-3. **非重入 Gradient Checkpointing**：
-   - `NativeV91TransformerMixin._native_checkpoint_block` 将 `(id_tokens, id_summary, shared_k, shared_v)` 与 Hand 状态显式作为 `torch.utils.checkpoint(..., use_reentrant=False)` 张量参数透传，保证重算时梯度无损回传至 `IdentityResampler`、`k_proj/v_proj`、`output_heads`、`semantic_gate`、`contact_hand_adapter` 与 `poselink`。
+### 3.1 V8 → V9.1 基线初始化产物（保留）
+- **父权重（V8）**：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v8-contact-hand-foundhand-20261205T175225Z/output/native-v8-foundhand-hand.pt`（SHA256 `c566d302a44697b838a60f24b2f1ba7fd7575700c4f0d94abd921e00a3999277`）
+- **V9.1 产物**：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v91-faceid-init-20261206/native-v91-faceid-init.pt`（SHA256 `af65c2c20bcd3942845692c6591f8d1bc88f7b33e191e3907071012c20b54633`，`1,234.01 MB`，`323.348 M` 参数）
 
-## 4. 默认调度与协调策略（`v91_default`）
-
-- **Body**：`[(0.0, 1.0), (0.45, 1.0), (0.75, 0.55), (1.0, 0.20)]`（沿用 V9 E1 后期衰减）
-- **PoseLink**：`[(0.0, 1.0), (0.40, 1.0), (0.70, 0.45), (1.0, 0.15)]`（沿用 V9 E1 后期衰减）
-- **Contact Hand V3**：外部乘子保持恒定 `1.0`，内部 `TypedDenoiseGate` 原样保留
-- **FaceID (`face_id`)**：`[(0.00, 0.20), (0.25, 0.60), (0.50, 1.00), (0.75, 1.00), (1.00, 0.80)]`（由真实归一化 `sigma` 计算 `progress = 1 - sigma`）
-- **空间让权 `beta_face`**：默认关闭（`0.0`）；即便自定义配置开启，在 `face_id` 乘子为 `0` 时仍强制置零
-- **残差上限 `face_id_residual_cap`**：默认关闭（`None`）；独立作用于 Attention 空间，绝不复用旧 Face 的 `0.035` Block 空间阈值
-
-## 5. 实测权重迁移与参数统计（2026-12-06，`sg` 实跑验证）
-
-由 V8 锁定权重迁移生成的 V9.1 初始化产物已落盘并通过 `NativeFullRuntimeV91.from_checkpoint()` 严格逐张量回读校验：
-
-- **父权重（V8）**：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v8-contact-hand-foundhand-20261205T175225Z/output/native-v8-foundhand-hand.pt`
-  - SHA256：`c566d302a44697b838a60f24b2f1ba7fd7575700c4f0d94abd921e00a3999277`
-  - Qwen Base SHA256：`ee1727122c0e8f0533199fc284224de93dda7db5362c4485c4ff9be6e2adfaa5`
-- **V9.1 初始化权重**：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v91-faceid-init-20261206/native-v91-faceid-init.pt`
-  - SHA256：`af65c2c20bcd3942845692c6591f8d1bc88f7b33e191e3907071012c20b54633`（磁盘大小 `1,234.01 MB`，FP32）
-  - 迁移报告：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v91-faceid-init-20261206/native-v91-migration-report.json`
+### 3.2 V9.1 → V9.1.1 严格增量迁移产物（新增）
+- **父权重（V9.1）**：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v91-faceid-init-20261206/native-v91-faceid-init.pt`（SHA256 `af65c2c20bcd3942845692c6591f8d1bc88f7b33e191e3907071012c20b54633`）
+- **V9.1.1 产物**：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-faceid-init-20261206/native-v911-faceid-init.pt`
+  - SHA256：`0dcd568952e10ca56388d576574190e77f41573bf34c9955210948d72ceed7c6`（磁盘大小 `1,234.95 MB`，FP32）
+  - 迁移报告：`/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-faceid-init-20261206/native-v911-migration-report.json`
 - **逐张量核对统计**：
-  - 继承张量：**972 个**（`250,948,832` 可学习参数 / `250,948,880` 总元素，含 Body、PoseLink、Interaction、Strength、Contact Hand V3，与父权重逐 bit 相等）
-  - 退役旧 Face/Detail 张量：**245 个**（`63,171,024` 参数，零残留）
-  - 新增 FaceID 张量：**98 个**（`72,398,851` 参数 / `72.40 M`，全部有限且 8 个 Low-Rank `up.weight` 严格全零）
-  - V9.1 总参数量：**323,347,683（323.35 M）**；`optimizer_inherited=False`、`rng_inherited=False`、`legacy_face_active=False`、`training_started=False`
+  - **继承张量**：**1,068 个**（`323,314,707` 元素 = 全部 972 个 V8 继承张量 + 全部 96 个未变动 FaceID 张量，与父权重逐 bit 相等）
+  - **新增张量**：**4 个**（`278,848` 参数：`semantic_gate.q_down.{weight,bias}`、`semantic_gate.q_up.{weight,bias}`）
+  - **退役张量**：**2 个**（`33,024` 参数：`semantic_gate.q_proj.{weight,bias}`）
+  - **替换张量**：`0 个`；`strict_readback=True`、`zero_init_output_heads_verified=True`、`optimizer_inherited=False`、`rng_inherited=False`、`legacy_face_active=False`、`training_started=False`
+  - **V9.1.1 总参数量**：**323,593,507（323.594 M）**（其中 `NativeFaceIDAdapter` `72.645 M`，净增 `+0.246 M`）
 
-## 6. 工程验收结果与当前边界
+## 4. 工程验收结果与当前边界
 
-- **环境冲突修复**：已在远端 `/home/shangguanrz/nihaochen/envs/qwen21` 解决 `huggingface-hub 2.5.0` 与 `diffusers 0.41.0.dev0` / `transformers 5.17.0` 版本冲突（降级至 `huggingface-hub==1.33.0`），`qwen21` 与 `sdpose` 两个环境均可零 `PYTHONPATH` 绕过干净导入。
-- **全量自动化测试通过**：
-  - 本地 Windows：`pytest -q tests/test_native_faceid.py tests/test_native_v91.py tests/test_native_v9.py tests/test_native_v8.py tests/test_contact_hand_adapter.py` → **57 passed, 0 failed**
-  - 远端 `sg`（`qwen21` 环境，无 `PYTHONPATH` 绕过）：同命令 + `py_compile` → **57 passed, 0 failed（55.59s）**
-  - 完整覆盖全部 11 项工程验收标准：零强度与 V9 逐 bit 一致、零初始化精确为 0、非零头仅修改正确 Target ROI、替换 ID Bank A 不影响 Person B 当层直接残差、单人/双人/独立双源/2-4-5 ref、缺脸/空 ROI/全遮挡/非方画布零 NaN 零泄漏、Hand+FaceID 并行精确可加性与探针状态隔离、非重入 Gradient Checkpointing 前反向逐张量一致、`faceid-only` 冻结隔离与旧 Face 禁用、V8→V9.1 迁移与严格回读、以及全部 V8/V9/Contact Hand 回归测试。
-- **阶段边界与待办**：本阶段严格未修改 SFT/RL Loss、未启动任何训练、未执行生成质量消融实验。阶段二可直接在 `native-v91-faceid-init.pt` 上使用 `profile='faceid-only'` / `'faceid-heads'` 及 `configs/native_v91_faceid.json` 消融开关开展训练与对比评测。
+- **自动化测试（本地 + 远端全通过）**：
+  - 远端 `sg`（`/home/shangguanrz/nihaochen/envs/qwen21/bin/python -m pytest -q tests/test_native_v911.py tests/test_native_faceid.py tests/test_native_v91.py tests/test_native_v9.py tests/test_native_v8.py tests/test_contact_hand_adapter.py`，含 `py_compile`，无 `PYTHONPATH` 绕过）：**73 passed, 0 failed（91.51s）**（16 项新增 V9.1.1 验收测试 + 全部 57 项 V9.1 / V9 / V8 / Contact Hand 回归测试）。
+  - 本地 Windows：`tests/test_native_v911.py`、`tests/test_native_faceid.py`、`tests/test_native_v91.py` 全部通过（39/39）。
+- **真实 AntelopeV2 联合匹配与质量分解实测（`sg`）**：双人图 `pair_089_698ede2e` 联合一对一匹配 `detection_index=[0, 1]`、`matching_confidence=[0.9674, 0.9589]`、`detector_only=[0.8369, 0.7947]`、`composite=[0.9264, 0.9411]`，`glintr100.onnx` 磁盘零改动。
+- **本轮边界**：严格未恢复旧 Face Geometry/DINO/Detail，未修改 Body/PoseLink/Interaction/Hand 权重，未修改 SFT/RL Loss，未启动训练或生成质量消融实验。

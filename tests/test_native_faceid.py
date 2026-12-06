@@ -101,9 +101,12 @@ def test_faceid_config_and_contracts_roundtrip():
     assert FaceIDConfig.from_dict(cfg.to_dict()) == cfg
     assert cfg.layers == (3, 7, 11, 15, 19, 23, 27, 31)
     assert cfg.base_width == 4096 and cfg.base_heads == 32 and cfg.head_dim == 128
-    # Verify configs/native_v91_faceid.json parses cleanly against FaceIDConfig
-    raw = json.loads(Path('configs/native_v91_faceid.json').read_text(encoding='utf-8'))
-    assert FaceIDConfig.from_dict(raw['faceid_config']) == cfg
+    # Verify legacy V9.1 config JSON parses cleanly as head_mean, and V9.1.1 JSON matches default native_lowrank
+    raw_v91 = json.loads(Path('configs/native_v91_faceid.json').read_text(encoding='utf-8'))
+    cfg_v91 = FaceIDConfig.from_dict(raw_v91['faceid_config'])
+    assert cfg_v91.semantic_query_mode == 'head_mean'
+    raw_v911 = json.loads(Path('configs/native_v911_faceid.json').read_text(encoding='utf-8'))
+    assert FaceIDConfig.from_dict(raw_v911['faceid_config']) == cfg
     with pytest.raises(ValueError, match='divisible'):
         FaceIDConfig(base_width=4096, base_heads=30)
 

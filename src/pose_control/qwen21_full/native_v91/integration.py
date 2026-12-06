@@ -357,9 +357,10 @@ class NativeV91TransformerMixin(NativeV9TransformerMixin):
                 target_positions = _target_positions(self, values, memory.routing.token_hw)
                 if diag_fid is not None:
                     diag_fid.record_condition(memory)
+                cap_mode, cap_value, cap_eps = coordinator.faceid_cap_spec()
                 cap_fn = (
                     coordinator.apply_faceid_attention_cap
-                    if coordinator.v91_config.face_id_residual_cap is not None
+                    if (cap_value is not None and cap_mode == 'joint_roi_rms')
                     else None
                 )
                 fid_exec = FaceIDExecution(
@@ -370,6 +371,9 @@ class NativeV91TransformerMixin(NativeV9TransformerMixin):
                     strength=eff_fid_strength,
                     step_index=step_index,
                     cap_fn=cap_fn,
+                    cap_mode=cap_mode,
+                    cap_value=cap_value,
+                    cap_eps=cap_eps,
                 )
 
         hand_mult = (
@@ -504,8 +508,14 @@ def bind_native_full_v91(
         if (control.pose.canvas_ids != faceid_condition.routing.canvas_ids
                 or control.pose.target_token_hw != faceid_condition.routing.token_hw):
             raise ValueError('V9.1 FaceID and Native controls must share the exact target Canvas and real token_hw')
-        if faceid_condition.routing.person_ids[0] != people[:len(faceid_condition.routing.person_ids[0])]:
-            raise ValueError('V9.1 FaceID and Native controls must have the same A/B person order')
+        for row_idx in range(len(control.pose.canvas_ids)):
+            row_people = tuple(
+                pid if active else None
+                for pid, active in zip(control.routing.person_ids[row_idx], control.pose.person_valid[row_idx].tolist())
+            )
+            fid_people = faceid_condition.routing.person_ids[row_idx]
+            if fid_people != row_people[:len(fid_people)]:
+                raise ValueError('V9.1 FaceID and Native controls must have the same A/B person order')
     elif faceid_strength > 0:
         raise ValueError('Positive faceid_strength requires a FaceIDCondition')
 

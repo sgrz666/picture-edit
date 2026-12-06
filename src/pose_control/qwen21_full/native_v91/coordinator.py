@@ -90,20 +90,41 @@ class DenoiseControlCoordinatorV91(DenoiseControlCoordinator):
                 self.config = prev_cfg
         return super().pose_spatial_attenuation(sigma, masks, target=target)
 
+    def faceid_cap_spec(self) -> tuple[str, float | None, float]:
+        """Return (cap_mode, cap_value_or_None, cap_eps) for FaceID Attention-space capping."""
+        return (
+            self.v91_config.face_id_cap_mode,
+            self.v91_config.face_id_residual_cap,
+            float(self.v91_config.face_id_residual_cap_eps),
+        )
+
     def apply_faceid_attention_cap(
         self,
         delta_id: torch.Tensor,          # [B, N, 4096]
         pre_attn_hidden: torch.Tensor,   # [B, N, 4096]
         routing,
     ) -> tuple[torch.Tensor, dict]:
-        """Independent Attention-space residual cap for FaceID (default disabled)."""
+        """Joint-ROI Attention-space residual cap for FaceID (retained as comparison mode; default OFF)."""
         cap = self.v91_config.face_id_residual_cap
         if cap is None or delta_id.numel() == 0:
-            return delta_id, {'capped': False, 'cap': None, 'scale': 1.0}
+            return delta_id, {
+                'mode': 'joint_roi_rms',
+                'reference_space': 'qwen_pre_attention_hidden',
+                'capped': False,
+                'cap': None,
+                'scale': 1.0,
+            }
         eps = float(self.v91_config.face_id_residual_cap_eps)
         active = routing.person_weights.sum(dim=1) > 0.05  # [B, N]
         if not bool(active.any()):
-            return delta_id, {'capped': False, 'cap': cap, 'pre_ratio': 0.0, 'scale': 1.0}
+            return delta_id, {
+                'mode': 'joint_roi_rms',
+                'reference_space': 'qwen_pre_attention_hidden',
+                'capped': False,
+                'cap': cap,
+                'pre_ratio': 0.0,
+                'scale': 1.0,
+            }
         d = delta_id.float()[active]
         h = pre_attn_hidden.float()[active]
         d_rms = d.square().mean().sqrt()
@@ -113,6 +134,8 @@ class DenoiseControlCoordinatorV91(DenoiseControlCoordinator):
         scale_val = float(scale.detach().item())
         capped = (delta_id.float() * scale).to(delta_id.dtype) if scale_val < 1.0 - 1e-6 else delta_id
         return capped, {
+            'mode': 'joint_roi_rms',
+            'reference_space': 'qwen_pre_attention_hidden',
             'capped': scale_val < 1.0 - 1e-6,
             'cap': cap,
             'pre_ratio': float(ratio.detach().item()),

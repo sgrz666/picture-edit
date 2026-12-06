@@ -407,7 +407,8 @@ def test_acceptance_8_gradient_checkpointing_matches_eager_forward_and_backward(
         'native_faceid_adapter.resampler.global_query_mod.1.weight',
         'native_faceid_adapter.attention.k_proj.weight',
         'native_faceid_adapter.attention.output_heads.0.up.weight',
-        'native_faceid_adapter.attention.semantic_gate.q_proj.weight',
+        'native_faceid_adapter.attention.semantic_gate.q_down.weight',
+        'native_faceid_adapter.attention.semantic_gate.q_up.weight',
         'contact_hand_adapter.feedback.image_query.weight',
         'native_v62_poselink.output_heads.0.weight',
     ):

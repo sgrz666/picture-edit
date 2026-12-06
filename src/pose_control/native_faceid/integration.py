@@ -36,6 +36,9 @@ class FaceIDExecution:
     strength: float | torch.Tensor
     step_index: int = 0
     cap_fn: object | None = None
+    cap_mode: str = 'per_person_roi_rms'
+    cap_value: float | None = None
+    cap_eps: float = 1e-6
 
 
 @dataclass
@@ -173,16 +176,36 @@ def _end_unified_attention(
         if capture.faceid_query is None:
             raise RuntimeError('Qwen attention processor did not call its native query normalization for FaceID')
         with torch.autocast(device_type=out.device.type, enabled=False):
+            pre_attn_target = hidden_states.index_select(1, capture.faceid_positions).float()
+            use_per_person_cap = (
+                f_exec.cap_value is not None and f_exec.cap_mode == 'per_person_roi_rms'
+            )
+            extra_cap_kwargs = (
+                {
+                    'pre_attn_hidden': pre_attn_target,
+                    'per_person_cap': f_exec.cap_value,
+                    'cap_eps': f_exec.cap_eps,
+                }
+                if use_per_person_cap
+                else {}
+            )
             delta_id, meta = f_exec.adapter.forward_attention(
                 capture.faceid_query,
                 f_exec.memory,
                 faceid_layer,
                 f_exec.sigma,
                 strength=f_exec.strength,
+                **extra_cap_kwargs,
             )
-            pre_attn_target = hidden_states.index_select(1, capture.faceid_positions).float()
             cap_info = None
-            if f_exec.cap_fn is not None and not meta.get('skipped', False):
+            if use_per_person_cap:
+                cap_info = {
+                    'mode': 'per_person_roi_rms',
+                    'reference_space': 'qwen_pre_attention_hidden',
+                    'cap': f_exec.cap_value,
+                    'scale': 1.0,
+                }
+            elif f_exec.cap_fn is not None and not meta.get('skipped', False):
                 delta_id, cap_info = f_exec.cap_fn(delta_id, pre_attn_target, f_exec.memory.routing)
 
             diag = current_faceid_diagnostics()

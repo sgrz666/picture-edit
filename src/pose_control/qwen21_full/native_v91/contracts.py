@@ -20,6 +20,7 @@ RETIRED_LEGACY_FACE_PREFIXES = ('face_preparer.', 'face_controller.', 'detail_br
 RETIRED_LEGACY_HAND_PREFIXES = ('hand_preparer.', 'hand_controller.')
 FACEID_PREFIX = 'faceid_adapter.'
 COORDINATED_BRANCHES_V91 = ('body', 'interaction', 'poselink', 'contact_hand', 'face_id')
+FACEID_CAP_MODES = ('per_person_roi_rms', 'joint_roi_rms')
 
 
 def _pw(*knots: tuple[float, float]) -> dict[str, Any]:
@@ -70,6 +71,7 @@ class ControlConfigV91:
     residual_cap: ResidualCapConfigV9 = ResidualCapConfigV9()
     face_id_residual_cap: float | None = None
     face_id_residual_cap_eps: float = 1e-6
+    face_id_cap_mode: str = 'per_person_roi_rms'
 
     def __post_init__(self):
         if not isinstance(self.preset, str) or not self.preset:
@@ -93,6 +95,8 @@ class ControlConfigV91:
                 raise ValueError('face_id_residual_cap must be finite positive or None')
         if type(self.face_id_residual_cap_eps) not in (int, float) or not math.isfinite(self.face_id_residual_cap_eps) or self.face_id_residual_cap_eps <= 0:
             raise ValueError('face_id_residual_cap_eps must be finite positive')
+        if self.face_id_cap_mode not in FACEID_CAP_MODES:
+            raise ValueError(f'Unsupported face_id_cap_mode {self.face_id_cap_mode!r}; expected {FACEID_CAP_MODES}')
 
     def resolved_schedules(self) -> dict[str, Schedule]:
         result = {b: Schedule() for b in COORDINATED_BRANCHES_V91}
@@ -134,6 +138,7 @@ class ControlConfigV91:
             'residual_cap': self.residual_cap.to_dict(),
             'face_id_residual_cap': None if self.face_id_residual_cap is None else float(self.face_id_residual_cap),
             'face_id_residual_cap_eps': float(self.face_id_residual_cap_eps),
+            'face_id_cap_mode': self.face_id_cap_mode,
         }
 
     @classmethod
@@ -159,6 +164,7 @@ class ControlConfigV91:
             residual_cap=ResidualCapConfigV9.from_dict(raw.get('residual_cap')),
             face_id_residual_cap=None if raw.get('face_id_residual_cap') is None else float(raw['face_id_residual_cap']),
             face_id_residual_cap_eps=float(raw.get('face_id_residual_cap_eps', 1e-6)),
+            face_id_cap_mode=str(raw.get('face_id_cap_mode', 'per_person_roi_rms')),
         )
 
     @classmethod

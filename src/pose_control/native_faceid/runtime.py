@@ -50,6 +50,9 @@ class NativeFaceIDAdapter(nn.Module):
         *,
         strength: float | torch.Tensor = 1.0,
         return_person_deltas: bool = False,
+        pre_attn_hidden: torch.Tensor | None = None,
+        per_person_cap: float | None = None,
+        cap_eps: float = 1e-6,
     ) -> tuple[torch.Tensor, dict]:
         return self.attention(
             q_native_pre_rope,
@@ -58,6 +61,9 @@ class NativeFaceIDAdapter(nn.Module):
             sigma,
             strength=strength,
             return_person_deltas=return_person_deltas,
+            pre_attn_hidden=pre_attn_hidden,
+            per_person_cap=per_person_cap,
+            cap_eps=cap_eps,
         )
 
     def parameter_report(self) -> dict:
@@ -75,6 +81,9 @@ class NativeFaceIDAdapter(nn.Module):
         return {
             'total_parameters': total,
             'total_millions': round(total / 1e6, 3),
+            'resampler_preset': self.config.resampler_preset_name,
+            'semantic_query_mode': self.config.semantic_query_mode,
+            'semantic_query_rank': self.config.semantic_query_rank,
             'resampler': resampler_params,
             'kv_projection_and_norm': kv_params,
             'low_rank_output_heads': out_params,

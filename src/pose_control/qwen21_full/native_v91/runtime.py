@@ -8,9 +8,10 @@ import torch
 from torch import nn
 
 from ...contact_hand_adapter.model import AdapterConfig
-from ...native_faceid.contracts import FACEID_SCHEMA, FaceIDConfig
+from ...native_faceid.contracts import FACEID_SCHEMA, FACEID_SCHEMA_V1, FaceIDConfig
 from ...native_faceid.runtime import NativeFaceIDAdapter
 from ..native_depth_runtime import _check_state
+from ..native_dual_runtime import ARCHITECTURE as BASE_ARCH, NativeDualRuntime
 from ..native_v5.contracts import NativeConfigV5, NativeControlOptionsV5
 from ..native_v8.runtime import ARCHITECTURE as V8_ARCH, NativeFullRuntimeV8
 from ..native_v9.runtime import ARCHITECTURE as V9_ARCH, NativeFullRuntimeV9
@@ -175,10 +176,214 @@ class NativeFullRuntimeV91(NativeFullRuntimeV8):
         }
 
     @classmethod
+    def _verify_header_match(cls, saved_cfg: dict, rebuilt_cfg: dict) -> None:
+        """Strictly match V9.1.1 headers exactly; allow explicit V9.1 -> V9.1.1 schema compatibility."""
+        if rebuilt_cfg == saved_cfg:
+            return
+        # Allow reading historical V9.1 checkpoints (schema native_faceid_v1) without mutating their weights.
+        if saved_cfg.get('faceid_schema') == FACEID_SCHEMA_V1 and saved_cfg.get('faceid_config', {}).get('schema') == FACEID_SCHEMA_V1:
+            normalized = deepcopy(saved_cfg)
+            normalized['faceid_schema'] = FACEID_SCHEMA
+            normalized['faceid_config'] = FaceIDConfig.from_dict(saved_cfg['faceid_config']).to_dict()
+            normalized['control_config_v91'] = ControlConfigV91.from_dict(saved_cfg.get('control_config_v91')).to_dict()
+            if rebuilt_cfg == normalized:
+                return
+        raise ValueError('Native V9.1/V9.1.1 strict architecture/schema header differs')
+
+    @classmethod
+    def _rebuild_checkpoint(cls, saved):
+        cfg, state = saved['runtime_config'], saved['state_dict']
+        base = NativeDualRuntime.from_checkpoint({
+            'architecture': BASE_ARCH,
+            'runtime_config': cfg['base'],
+            'state_dict': {k[5:]: v for k, v in state.items() if k.startswith('base.')},
+            'trainability': saved['base_trainability'],
+            'metadata': deepcopy(saved.get('metadata', {}).get('base_provenance', {})),
+        })
+        result = cls(
+            base,
+            NativeConfigV5.from_dict(cfg['config']),
+            profile=saved['profile'],
+            **cls._checkpoint_arguments(cfg),
+        )
+        result.set_trainability(saved['profile'], overrides=saved['trainability'])
+        cls._verify_header_match(cfg, result.get_extra_state())
+        load_state = (
+            {**state, '_extra_state': result.get_extra_state()}
+            if cfg.get('faceid_schema') == FACEID_SCHEMA_V1 and state.get('_extra_state') == cfg
+            else state
+        )
+        _check_state(load_state, result.state_dict())
+        result.load_state_dict(load_state, strict=True)
+        meta = saved.get('metadata', {})
+        result.inheritance_report = deepcopy(meta.get('inheritance', {}))
+        for dest, key in (
+            ('source_provenance', 'appearance_sources'),
+            ('local_provenance', 'local_sources'),
+            ('detail_provenance', 'detail_sources'),
+        ):
+            setattr(result, dest, deepcopy(meta.get(key, {})))
+        return result
+
+    @classmethod
     def from_checkpoint(cls, saved):
         if saved.get('architecture') != ARCHITECTURE:
             raise ValueError('V9.1 exact rebuild requires a Native V9.1 checkpoint')
         return cls._rebuild_checkpoint(saved)
+
+    @classmethod
+    def from_v91_checkpoint(
+        cls,
+        saved,
+        *,
+        faceid_config: FaceIDConfig | None = None,
+        control_config: ControlConfigV91 | None = None,
+        profile: str = 'frozen',
+    ) -> 'NativeFullRuntimeV91':
+        """Strictly migrate a Native V9.1 checkpoint -> V9.1.1 with explicit 4-way tensor accounting.
+
+        - Inherits every unchanged tensor bit-for-bit (Body, PoseLink, Interaction, Contact Hand V3,
+          and all unchanged FaceID tensors such as Resampler, K/V, Low-Rank Output Heads, Gate MLP).
+        - Explicitly accounts for replaced/new/retired keys (e.g., head_mean q_proj -> native_lowrank
+          q_down/q_up, or Resampler preset swap). Never uses strict=False or silent missing keys.
+        """
+        if saved.get('architecture') != ARCHITECTURE:
+            raise ValueError(f'from_v91_checkpoint requires a native_full_v91 checkpoint, got {saved.get("architecture")!r}')
+        previous = cls.from_checkpoint(saved)
+        if faceid_config is None:
+            prev_dict = previous.faceid_config.to_dict()
+            prev_dict['semantic_query_mode'] = 'native_lowrank'
+            prev_dict['semantic_gate_enabled'] = True
+            prev_dict['semantic_query_rank'] = 64
+            cfg_faceid = FaceIDConfig.from_dict(prev_dict)
+        else:
+            cfg_faceid = faceid_config
+        cfg_ctrl = control_config or ControlConfigV91.from_dict(previous.control_config.to_dict())
+
+        result = cls(
+            previous.base,
+            previous.config,
+            contact_config=previous.contact_hand_adapter.config,
+            faceid_config=cfg_faceid,
+            control_config=cfg_ctrl,
+            base_sha=previous.qwen_base_sha,
+            profile='frozen',
+            bps_convention=previous.bps_convention,
+            face_parameter_basis=previous.face_parameter_basis,
+            pose_config=previous.pose_config,
+        )
+        old_state = previous.state_dict()
+        new_state = result.state_dict()
+
+        inherited: dict[str, torch.Tensor] = {}
+        replaced_keys: list[str] = []
+        new_keys: list[str] = []
+        retired_keys: list[str] = []
+
+        # Explicitly categorize every key across old_state and new_state (ZERO silent missing keys!)
+        for key, new_val in new_state.items():
+            if key == '_extra_state':
+                continue
+            if not key.startswith(FACEID_PREFIX):
+                if key not in old_state:
+                    raise ValueError(f'Non-FaceID tensor missing in V9.1 parent checkpoint: {key}')
+                old_val = old_state[key]
+                if torch.is_tensor(new_val) and (old_val.shape != new_val.shape or old_val.dtype != new_val.dtype):
+                    raise ValueError(f'Non-FaceID tensor shape/dtype mismatch during V9.1->V9.1.1 migration: {key}')
+                inherited[key] = old_val.clone() if torch.is_tensor(old_val) else deepcopy(old_val)
+                continue
+
+            # FaceID tensor: inherit if identical key/shape/dtype exists in parent; else track explicitly!
+            if key in old_state:
+                old_val = old_state[key]
+                if torch.is_tensor(new_val) and torch.is_tensor(old_val) and old_val.shape == new_val.shape and old_val.dtype == new_val.dtype:
+                    inherited[key] = old_val.clone()
+                else:
+                    replaced_keys.append(key)
+            else:
+                new_keys.append(key)
+
+        for key in old_state:
+            if key == '_extra_state':
+                continue
+            if key not in new_state:
+                if not key.startswith(FACEID_PREFIX):
+                    raise ValueError(f'Unexpected retired non-FaceID tensor during V9.1->V9.1.1 migration: {key}')
+                retired_keys.append(key)
+
+        # Verify every new/replaced/retired FaceID key is legitimately explained by declared config deltas.
+        gate_changed = (
+            previous.faceid_config.semantic_query_mode != cfg_faceid.semantic_query_mode
+            or previous.faceid_config.semantic_query_rank != cfg_faceid.semantic_query_rank
+            or previous.faceid_config.semantic_gate_hidden_dim != cfg_faceid.semantic_gate_hidden_dim
+        )
+        resampler_changed = any(
+            getattr(previous.faceid_config, f) != getattr(cfg_faceid, f)
+            for f in ('resampler_width', 'resampler_depth', 'resampler_heads', 'num_id_tokens')
+        )
+        kv_changed = (
+            previous.faceid_config.share_kv_across_layers != cfg_faceid.share_kv_across_layers
+            or previous.faceid_config.layers != cfg_faceid.layers
+            or previous.faceid_config.output_rank != cfg_faceid.output_rank
+        )
+        for k in sorted(set(new_keys) | set(replaced_keys) | set(retired_keys)):
+            rel = k[len(FACEID_PREFIX):]
+            if rel.startswith('attention.semantic_gate.'):
+                if not (gate_changed or resampler_changed or kv_changed):
+                    raise ValueError(f'Unexplained semantic_gate key delta during migration: {k}')
+            elif rel.startswith('resampler.') or rel.startswith(('attention.k_proj', 'attention.v_proj', 'attention.k_norm', 'attention.v_norm')):
+                if not (resampler_changed or kv_changed):
+                    raise ValueError(f'Unexplained resampler/kv key delta during migration: {k}')
+            elif rel.startswith('attention.output_heads.'):
+                if not kv_changed:
+                    raise ValueError(f'Unexplained output_heads key delta during migration: {k}')
+            else:
+                raise ValueError(f'Unexplained FaceID key delta during migration: {k}')
+
+        merged = {
+            '_extra_state': new_state['_extra_state'],
+            **inherited,
+            **{k: new_state[k] for k in replaced_keys},
+            **{k: new_state[k] for k in new_keys},
+        }
+        _check_state(merged, new_state)
+        result.load_state_dict(merged, strict=True)
+
+        # Strict bit-for-bit verification of every inherited tensor against V9.1 parent.
+        reloaded = result.state_dict()
+        for key, expected in inherited.items():
+            if torch.is_tensor(expected) and not torch.equal(reloaded[key].cpu(), expected.cpu()):
+                raise RuntimeError('Inherited tensor drift detected in V9.1->V9.1.1 migration: ' + key)
+
+        def _count_params(state_map, keys):
+            return sum(state_map[k].numel() for k in keys if torch.is_tensor(state_map[k]))
+
+        result.inheritance_report = {
+            'migration_kind': 'v91_to_v911',
+            'source_architecture': ARCHITECTURE,
+            'source_faceid_schema': saved['runtime_config'].get('faceid_schema'),
+            'target_faceid_schema': FACEID_SCHEMA,
+            'parent_inheritance': deepcopy(previous.inheritance_report),
+            'inherited_tensors': sum(1 for v in inherited.values() if torch.is_tensor(v)),
+            'inherited_parameters': sum(v.numel() for v in inherited.values() if torch.is_tensor(v)),
+            'replaced_tensors': len(replaced_keys),
+            'replaced_parameters': _count_params(reloaded, replaced_keys),
+            'replaced_keys': sorted(replaced_keys),
+            'new_tensors': len(new_keys),
+            'new_parameters': _count_params(reloaded, new_keys),
+            'new_keys': sorted(new_keys),
+            'retired_tensors': len(retired_keys),
+            'retired_parameters': _count_params(old_state, retired_keys),
+            'retired_keys': sorted(retired_keys),
+            'legacy_face_active': False,
+            'optimizer_inherited': False,
+            'rng_inherited': False,
+            'strict_tensor_verified': True,
+        }
+        for name in ('source_provenance', 'local_provenance', 'detail_provenance'):
+            setattr(result, name, deepcopy(getattr(previous, name)))
+        result.set_trainability(profile)
+        return result
 
     @classmethod
     def from_v8_or_v9_checkpoint(

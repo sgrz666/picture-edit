@@ -143,15 +143,26 @@ class FaceIDDiagnostics:
                     'sem_gate_max': st.get('sem_gate_max', 0.0),
                     'eff_gate_mean': st['eff_gate_mean'],
                     'eff_gate_max': st.get('eff_gate_max', 0.0),
+                    'cap_mode': st.get('cap_mode', 'none'),
+                    'cap_reference_space': st.get('cap_reference_space'),
+                    'cap_threshold': st.get('cap_threshold'),
+                    'pre_cap_rms': st.get('pre_cap_rms', rms_info['delta_rms']),
+                    'post_cap_rms': st.get('post_cap_rms', rms_info['delta_rms']),
+                    'pre_cap_ratio': st.get('pre_cap_ratio', rms_info['rms_ratio']),
+                    'post_cap_ratio': st.get('post_cap_ratio', rms_info['rms_ratio']),
+                    'cap_scale': st.get('cap_scale', 1.0),
+                    'cap_triggered': bool(st.get('cap_triggered', False)),
                     **rms_info,
                 })
             self.attention_records.append({
                 'space': 'qwen_attention_output',
+                'reference_space': 'qwen_pre_attention_hidden',
                 'step': int(step),
                 'adapter_layer': int(adapter_layer),
                 'qwen_layer': int(qwen_layer),
                 'sigma': float(sigma),
                 'effective_strength': float(effective_strength),
+                'cap_mode': 'none' if not cap_info else str(cap_info.get('mode', 'joint_roi_rms')),
                 'cap_scale': 1.0 if not cap_info else float(cap_info.get('scale', 1.0)),
                 'persons': person_rows,
             })
@@ -208,6 +219,10 @@ class FaceIDDiagnostics:
             for p in rec['per_person_roi']
             if p['tokens'] > 0
         ]
+        active_persons = [
+            p for rec in self.attention_records for p in rec['persons'] if p['active']
+        ]
+        cap_triggers = [1.0 if p.get('cap_triggered', False) else 0.0 for p in active_persons]
         return {
             'schema': 'native_faceid_diagnostics_v1',
             'tensor_retention': False,
@@ -217,6 +232,7 @@ class FaceIDDiagnostics:
                 'attention_space_mean_rms_ratio': float(sum(attn_ratios) / len(attn_ratios)) if attn_ratios else 0.0,
                 'attention_space_max_rms_ratio': float(max(attn_ratios)) if attn_ratios else 0.0,
                 'semantic_gate_mean': float(sum(sem_gates) / len(sem_gates)) if sem_gates else 0.0,
+                'per_person_cap_trigger_rate': float(sum(cap_triggers) / len(cap_triggers)) if cap_triggers else 0.0,
                 'block_output_probe_records': len(self.block_impact_records),
                 'block_output_mean_roi_rms_ratio': float(sum(block_ratios) / len(block_ratios)) if block_ratios else 0.0,
                 'routing_violation_audits': len(self.routing_violation_records),
