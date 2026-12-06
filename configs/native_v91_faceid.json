@@ -1,0 +1,123 @@
+{
+  "architecture": "native_full_v91",
+  "schema_version": 1,
+  "description": "Native V9.1 Identity-Only FaceID Adapter (NFI) + V9 E1 Pose Late Decay + Contact Hand V3 unified configuration.",
+  "encoder": {
+    "backbone": "glintr100",
+    "detector": "scrfd_10g_bnkps",
+    "antelope_dir": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2",
+    "global_output_node": "1333",
+    "penultimate_output_node": "1330",
+    "input_size": [112, 112],
+    "strict_person_binding": true,
+    "forbid_largest_face_in_dual": true,
+    "preprocessing_version": "antelopev2_normcrop_112_rgb_pm1_v1"
+  },
+  "faceid_config": {
+    "schema": "native_faceid_v1",
+    "global_id_dim": 512,
+    "local_feature_dim": 512,
+    "local_feature_tokens": 49,
+    "num_id_tokens": 32,
+    "num_global_context_tokens": 4,
+    "resampler_width": 1024,
+    "resampler_depth": 4,
+    "resampler_heads": 16,
+    "resampler_ff_mult": 4,
+    "base_width": 4096,
+    "base_heads": 32,
+    "layers": [3, 7, 11, 15, 19, 23, 27, 31],
+    "output_rank": 64,
+    "share_kv_across_layers": true,
+    "k_norm_mode": "rms_norm",
+    "v_norm_mode": "rms_norm",
+    "semantic_gate_enabled": true,
+    "semantic_gate_hidden_dim": 256,
+    "semantic_gate_init_bias": 2.5,
+    "max_persons": 2,
+    "ambiguity_threshold": 0.65,
+    "mask_feather_kernel": 3
+  },
+  "control_config_v91": {
+    "schema": "native_v91_decoupled_control_v1",
+    "preset": "v91_default",
+    "pose_gain": 1.0,
+    "hand_gain": 1.0,
+    "face_id_gain": 1.0,
+    "interaction_gain": 1.0,
+    "schedules": [
+      [
+        "body",
+        {
+          "curve": "piecewise",
+          "start": 0.0,
+          "end": 1.0,
+          "first": 1.0,
+          "last": 0.2,
+          "knots": [[0.0, 1.0], [0.45, 1.0], [0.75, 0.55], [1.0, 0.2]]
+        }
+      ],
+      [
+        "poselink",
+        {
+          "curve": "piecewise",
+          "start": 0.0,
+          "end": 1.0,
+          "first": 1.0,
+          "last": 0.15,
+          "knots": [[0.0, 1.0], [0.4, 1.0], [0.7, 0.45], [1.0, 0.15]]
+        }
+      ],
+      [
+        "face_id",
+        {
+          "curve": "piecewise",
+          "start": 0.0,
+          "end": 1.0,
+          "first": 0.2,
+          "last": 0.8,
+          "knots": [[0.0, 0.2], [0.25, 0.6], [0.5, 1.0], [0.75, 1.0], [1.0, 0.8]]
+        }
+      ]
+    ],
+    "spatial": {
+      "enabled": false,
+      "beta_hand": {
+        "curve": "constant",
+        "start": 0.0,
+        "end": 1.0,
+        "first": 0.0,
+        "last": 0.0
+      },
+      "beta_face": {
+        "curve": "constant",
+        "start": 0.0,
+        "end": 1.0,
+        "first": 0.0,
+        "last": 0.0
+      },
+      "min_pose_retention": 0.25,
+      "preserve_contact_floor": 0.5,
+      "mask_blur_kernel": 3
+    },
+    "residual_cap": {
+      "enabled": false,
+      "body_pose_cap": 0.12,
+      "hand_cap": 0.08,
+      "face_cap": 0.035,
+      "eps": 1e-6
+    },
+    "face_id_residual_cap": null,
+    "face_id_residual_cap_eps": 1e-6
+  },
+  "ablation_switches": {
+    "share_kv_across_layers": "Toggle layer-shared K/V vs per-layer K/V projections in NativeFaceIDAttention",
+    "semantic_gate_enabled": "Toggle query-level SemanticActivationGate (on by default, bias init 2.5)",
+    "layers": "Default [3,7,11,15,19,23,27,31]; test narrower/wider subsets independently",
+    "face_id_schedule": "Default piecewise [(0,0.2),(0.25,0.6),(0.5,1.0),(0.75,1.0),(1.0,0.8)]",
+    "beta_face": "Default 0.0 (OFF); enable in spatial config only when testing Face-vs-Body spatial suppression",
+    "face_id_residual_cap": "Default null (OFF); independent Attention-space RMS cap separate from block-output Body/Pose cap",
+    "mask_feather_kernel": "Soft 2D feathering kernel on token grid (1/3/5)",
+    "ambiguity_threshold": "A/B overlap dominance threshold in (0.5, 1.0]"
+  }
+}
