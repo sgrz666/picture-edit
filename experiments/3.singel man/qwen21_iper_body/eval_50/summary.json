@@ -1,0 +1,26 @@
+{
+  "checkpoint": "experiments/qwen21_iper_body/full_20k/checkpoint_last.pt",
+  "model": "/home/shangguanrz/project/pic-edit/models/Qwen-Image-2.1",
+  "model_revision": "790c92633540aa0cb11d9abf19eb46d861714758",
+  "pairs": "/home/shangguanrz/project/pic-edit/datasets/iPER/iper_sampled_6src64tgt/splits/baseline_50_eval_pairs.jsonl",
+  "steps": 40,
+  "seed": 42,
+  "prompt": "Change the person pose to match the target pose. Preserve identity, clothing, and background.",
+  "kv_cache": true,
+  "num_samples": 50,
+  "timing_includes_control_geometry": true,
+  "mean": {
+    "off": {
+      "mae": 13.624012060165406,
+      "mse": 1445.0186515808105,
+      "psnr": 17.521451783088292,
+      "ssim_skimage": 0.8359754955768586
+    },
+    "on": {
+      "mae": 4.909727573394775,
+      "mse": 193.31696411132813,
+      "psnr": 25.856804530973037,
+      "ssim_skimage": 0.8968185484409332
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "checkpoint": "experiments/qwen21_iper_body/pilot_3k_acc4_resumed/checkpoint_last.pt",
+  "model": "/home/shangguanrz/project/pic-edit/models/Qwen-Image-2.1",
+  "model_revision": "790c92633540aa0cb11d9abf19eb46d861714758",
+  "pairs": "/home/shangguanrz/nihaochen/qwen21_dev_val_8_spread.jsonl",
+  "steps": 40,
+  "seed": 42,
+  "prompt": "Change the person pose to match the target pose. Preserve identity, clothing, and background.",
+  "kv_cache": true,
+  "num_samples": 8,
+  "timing_includes_control_geometry": true,
+  "mean": {
+    "off": {
+      "mae": 12.830986559391022,
+      "mse": 1186.2409324645996,
+      "psnr": 18.285717079225485,
+      "ssim_skimage": 0.8323026821017265
+    },
+    "on": {
+      "mae": 7.251148104667664,
+      "mse": 348.2054748535156,
+      "psnr": 23.353295581840587,
+      "ssim_skimage": 0.8785030469298363
+    }
+  }
+}
