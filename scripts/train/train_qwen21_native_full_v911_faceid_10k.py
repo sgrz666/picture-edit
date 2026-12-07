@@ -19,13 +19,16 @@ from __future__ import annotations
 import argparse
 from collections import OrderedDict, defaultdict
 from dataclasses import replace
+import gc
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import queue
 import random
 import sys
+import threading
 import time
 
 import numpy as np
@@ -227,13 +230,15 @@ class NoteBalancedSampler:
 
 
 class LRUSampleCache:
-    def __init__(self, rows: list[dict], faceid_config, capacity: int = 512):
+    def __init__(self, rows: list[dict], faceid_config, capacity: int = 0):
         self.rows = rows
         self.faceid_config = faceid_config
-        self.capacity = capacity
+        self.capacity = int(capacity)
         self.cache: OrderedDict[int, dict] = OrderedDict()
 
     def get(self, idx: int) -> dict:
+        if self.capacity <= 0:
+            return load_v911_sample_nodetail(self.rows[idx], self.faceid_config)
         if idx in self.cache:
             self.cache.move_to_end(idx)
             return self.cache[idx]
@@ -242,6 +247,81 @@ class LRUSampleCache:
         if len(self.cache) > self.capacity:
             self.cache.popitem(last=False)
         return item
+
+
+class MicroStepPrefetcher:
+    """Single-thread bounded background prefetcher so GPU never stalls while RAM stays <= prefetch*130MB."""
+
+    def __init__(
+        self,
+        cache: LRUSampleCache,
+        sampler: NoteBalancedSampler,
+        *,
+        start_update: int,
+        max_updates: int,
+        grad_accum: int,
+        world_size: int,
+        rank: int,
+        prefetch: int = 2,
+    ):
+        self.cache = cache
+        self.sampler = sampler
+        self.start_update = start_update
+        self.max_updates = max_updates
+        self.grad_accum = grad_accum
+        self.world_size = world_size
+        self.rank = rank
+        self.prefetch = max(int(prefetch), 0)
+        self._stop = threading.Event()
+        self._q: queue.Queue = queue.Queue(maxsize=max(self.prefetch, 1))
+        self._thread: threading.Thread | None = None
+        if self.prefetch > 0 and start_update <= max_updates:
+            self._thread = threading.Thread(target=self._run, name=f'prefetch-r{rank}', daemon=True)
+            self._thread.start()
+
+    def _run(self):
+        try:
+            for upd in range(self.start_update, self.max_updates + 1):
+                for acc in range(self.grad_accum):
+                    if self._stop.is_set():
+                        return
+                    g_micro = ((upd - 1) * self.grad_accum + acc) * self.world_size + self.rank
+                    s_idx = self.sampler.sample_index(g_micro)
+                    item = self.cache.get(s_idx)
+                    while not self._stop.is_set():
+                        try:
+                            self._q.put(((upd, acc), item, None), timeout=0.5)
+                            break
+                        except queue.Full:
+                            continue
+        except BaseException as exc:
+            while not self._stop.is_set():
+                try:
+                    self._q.put((None, None, exc), timeout=0.5)
+                    break
+                except queue.Full:
+                    continue
+
+    def get(self, upd: int, acc: int) -> dict:
+        if self._thread is None:
+            g_micro = ((upd - 1) * self.grad_accum + acc) * self.world_size + self.rank
+            return self.cache.get(self.sampler.sample_index(g_micro))
+        key, item, err = self._q.get()
+        if err is not None:
+            raise err
+        if key != (upd, acc):
+            raise RuntimeError(f'Prefetch order mismatch: expected {(upd, acc)}, got {key}')
+        return item
+
+    def close(self):
+        self._stop.set()
+        while not self._q.empty():
+            try:
+                self._q.get_nowait()
+            except queue.Empty:
+                break
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
 
 
 def _load_w600k(onnx_path: Path):
@@ -473,7 +553,8 @@ def main(argv=None):
     p.add_argument('--save-every', type=int, default=500)
     p.add_argument('--val-every', type=int, default=1000)
     p.add_argument('--val-steps', type=int, default=20)
-    p.add_argument('--cache-capacity', type=int, default=512)
+    p.add_argument('--cache-capacity', type=int, default=0, help='Per-rank LRU sample cache size (0 = zero-RAM streaming)')
+    p.add_argument('--prefetch', type=int, default=2, help='Bounded background prefetch queue depth per rank')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--resume', choices=('none', 'auto'), default='auto')
     p.add_argument('--dist-backend', choices=('gloo', 'nccl'), default='gloo')
@@ -599,14 +680,13 @@ def main(argv=None):
     val_rows = [json.loads(l) for l in args.val_manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
     sampler = NoteBalancedSampler(train_rows, seed=args.seed)
     sample_cache = LRUSampleCache(train_rows, runtime.faceid_config, capacity=args.cache_capacity)
-    val_items = [load_v911_sample_nodetail(r, runtime.faceid_config) for r in val_rows]
     val_evaluator = Val16Evaluator(val_rows, args.antelope_dir, args.w600k_onnx) if is_main else None
 
     if is_main:
         print(
             f'[setup] world={world_size} eff_batch={world_size * args.grad_accum} '
             f'train_pairs={len(train_rows)} unique_notes={len(sampler.notes)} val_pairs={len(val_rows)} '
-            f'trainable={trainable_count:,}/{total_rt_count:,} load={t_load_s}s',
+            f'trainable={trainable_count:,}/{total_rt_count:,} cache_cap={args.cache_capacity} prefetch={args.prefetch} load={t_load_s}s',
             flush=True,
         )
 
@@ -698,16 +778,18 @@ def main(argv=None):
     val_hist_path = args.out_dir / 'val_history.jsonl'
     resume_path = ckpt_dir / 'latest_state.pt'
 
-    def run_one_update(upd: int) -> dict:
+    def run_one_update(upd: int, prefetcher: MicroStepPrefetcher | None = None) -> dict:
         t_u = time.monotonic()
         cur_lr = set_lr(upd)
         optimizer.zero_grad(set_to_none=True)
         tot_l, glob_l, face_l, sigs = [], [], [], []
 
         for acc in range(args.grad_accum):
-            g_micro = ((upd - 1) * args.grad_accum + acc) * world_size + rank
-            s_idx = sampler.sample_index(g_micro)
-            item = sample_cache.get(s_idx)
+            if prefetcher is not None:
+                item = prefetcher.get(upd, acc)
+            else:
+                g_micro = ((upd - 1) * args.grad_accum + acc) * world_size + rank
+                item = sample_cache.get(sampler.sample_index(g_micro))
             l_tot, l_glob, l_face, _, sig = fm_forward_loss(item)
             if not torch.isfinite(l_tot):
                 raise RuntimeError(f'Non-finite loss at upd={upd} rank={rank} pair={item["pair_id"]}')
@@ -716,6 +798,7 @@ def main(argv=None):
             glob_l.append(float(l_glob.item()))
             face_l.append(float(l_face.item()))
             sigs.append(sig)
+            del item
 
         # Synchronize gradients across DDP ranks (1-shot packed average)
         allreduce_grads(trainable_params)
@@ -771,12 +854,13 @@ def main(argv=None):
         if is_dist:
             dist.barrier()
 
-        # Shard val_16 across ranks (8 images/GPU on 2 GPUs!)
-        for idx in range(rank, len(val_items), world_size):
-            it = val_items[idx]
-            out_p = img_out / f'{it["pair_id"]}.png'
+        # Shard val_16 across ranks (8 images/GPU on 2 GPUs, loaded on-demand to keep RAM minimal!)
+        for idx in range(rank, len(val_rows), world_size):
+            r = val_rows[idx]
+            out_p = img_out / f'{r["pair_id"]}.png'
             if out_p.is_file() and step_label == 'off_baseline':
                 continue
+            it = load_v911_sample_nodetail(r, runtime.faceid_config)
             im = _sample_val_image(
                 transformer, vae, scheduler_cfg, image_processor, vae_scale_factor,
                 runtime, it, options=native_options, base_options=base_options,
@@ -786,8 +870,10 @@ def main(argv=None):
                 faceid_strength=faceid_strength,
             )
             im.save(out_p)
+            del it
         vae.to('cpu')
         torch.cuda.empty_cache()
+        gc.collect()
         transformer.enable_gradient_checkpointing()
         runtime.faceid_adapter.train()
         if is_dist:
@@ -795,7 +881,7 @@ def main(argv=None):
 
         res = None
         if is_main:
-            pids = [it['pair_id'] for it in val_items]
+            pids = [r['pair_id'] for r in val_rows]
             res = val_evaluator.score_dir(img_out, pids)
             res['step_label'] = step_label
             res['val_sec'] = round(time.monotonic() - t_v, 1)
@@ -895,66 +981,101 @@ def main(argv=None):
     elif is_main and val_off_summary is None:
         val_off_summary = json.loads(off_cache_json.read_text(encoding='utf-8'))
 
-    # 6. Main 10,000-Update Training Loop
+    # 6. Main 10,000-Update Training Loop (bounded background prefetcher + periodic GC)
+    prefetcher = MicroStepPrefetcher(
+        sample_cache, sampler,
+        start_update=start_update, max_updates=args.max_updates,
+        grad_accum=args.grad_accum, world_size=world_size, rank=rank,
+        prefetch=args.prefetch,
+    )
     window_tot, window_face, window_glob = [], [], []
-    for upd in range(start_update, args.max_updates + 1):
-        rec = run_one_update(upd)
-        window_tot.append(rec['loss_total'])
-        window_face.append(rec['loss_face'])
-        window_glob.append(rec['loss_global'])
+    try:
+        for upd in range(start_update, args.max_updates + 1):
+            rec = run_one_update(upd, prefetcher=prefetcher)
+            if upd % 25 == 0:
+                gc.collect()
+            window_tot.append(rec['loss_total'])
+            window_face.append(rec['loss_face'])
+            window_glob.append(rec['loss_global'])
 
-        if is_main and (upd % 50 == 0 or upd == args.max_updates):
-            mt, mf, mg = float(np.mean(window_tot[-50:])), float(np.mean(window_face[-50:])), float(np.mean(window_glob[-50:]))
-            eta_h = (args.max_updates - upd) * rec['update_sec'] / 3600.0
-            print(
-                f'[upd {upd:05d}/{args.max_updates}] lr={rec["lr"]:.2e} '
-                f'loss50={mt:.4f} (face={mf:.4f}, glob={mg:.4f}, f-g={mf-mg:+.4f}) '
-                f'gn={rec["grad_norm_total"]:.3f} g_res={rec["grad_norm_resampler"]:.4f} g_gate={rec["grad_norm_gate"]:.4f} '
-                f'dt={rec["update_sec"]:.2f}s eta~{eta_h:.2f}h',
-                flush=True,
-            )
-
-        if upd % args.save_every == 0 or upd == args.max_updates:
-            if is_main:
-                ckpt_p = ckpt_dir / f'step_{upd:05d}.pt'
-                sha = save_checkpoint_atomic(runtime, ckpt_p, metadata={
-                    'phase': 'v911_single_faceid_xhs_10k',
-                    'init_checkpoint': str(args.init_checkpoint),
-                    'init_sha256': args.init_sha,
-                    'update': upd,
-                    'effective_batch_size': world_size * args.grad_accum,
-                    'loss_total': rec['loss_total'],
-                    'loss_face': rec['loss_face'],
-                })
-                save_resume_state_atomic(resume_path, upd, optimizer, runtime, {'seed': args.seed})
-                print(f'[CKPT] saved {ckpt_p.name} sha={sha[:16]}', flush=True)
-            if is_dist:
-                dist.barrier()
-
-        if upd == 500 or upd % args.val_every == 0 or upd == args.max_updates:
-            vres = run_val16(f'step_{upd:05d}', faceid_strength=args.faceid_strength)
-            if is_main and vres is not None:
-                off_g = val_off_summary['glint_cos'] if val_off_summary else 0.0
-                off_w = val_off_summary['w600k_cos'] if val_off_summary else 0.0
-                dg = round(vres['glint_cos'] - off_g, 4) if vres['glint_cos'] is not None else None
-                dw = round(vres['w600k_cos'] - off_w, 4) if vres['w600k_cos'] is not None else None
-                row_v = {
-                    'update': upd,
-                    'glint_cos': vres['glint_cos'], 'glint_delta_vs_off': dg,
-                    'w600k_cos': vres['w600k_cos'], 'w600k_delta_vs_off': dw,
-                    'face_det_rate': vres['face_det_rate'],
-                    'sharpness': vres['sharpness'],
-                    'bg_l1_gt': vres['bg_l1_gt'],
-                    'val_sec': vres['val_sec'],
-                }
-                with val_hist_path.open('a', encoding='utf-8') as f:
-                    f.write(json.dumps(row_v) + '\n')
+            if is_main and (upd % 50 == 0 or upd == args.max_updates):
+                mt, mf, mg = float(np.mean(window_tot[-50:])), float(np.mean(window_face[-50:])), float(np.mean(window_glob[-50:]))
+                eta_h = (args.max_updates - upd) * rec['update_sec'] / 3600.0
                 print(
-                    f'[VAL16 step={upd:05d}] glint={vres["glint_cos"]} ({dg:+.4f}) | '
-                    f'w600k={vres["w600k_cos"]} ({dw:+.4f}) | det={vres["face_det_rate"]} '
-                    f'sharp={vres["sharpness"]} bg_l1={vres["bg_l1_gt"]} ({vres["val_sec"]}s)',
+                    f'[upd {upd:05d}/{args.max_updates}] lr={rec["lr"]:.2e} '
+                    f'loss50={mt:.4f} (face={mf:.4f}, glob={mg:.4f}, f-g={mf-mg:+.4f}) '
+                    f'gn={rec["grad_norm_total"]:.3f} g_res={rec["grad_norm_resampler"]:.4f} g_gate={rec["grad_norm_gate"]:.4f} '
+                    f'dt={rec["update_sec"]:.2f}s eta~{eta_h:.2f}h',
                     flush=True,
                 )
+
+            if upd % args.save_every == 0 or upd == args.max_updates:
+                if is_main:
+                    ckpt_p = ckpt_dir / f'step_{upd:05d}.pt'
+                    sha = save_checkpoint_atomic(runtime, ckpt_p, metadata={
+                        'phase': 'v911_single_faceid_xhs_10k',
+                        'init_checkpoint': str(args.init_checkpoint),
+                        'init_sha256': args.init_sha,
+                        'update': upd,
+                        'effective_batch_size': world_size * args.grad_accum,
+                        'loss_total': rec['loss_total'],
+                        'loss_face': rec['loss_face'],
+                    })
+                    save_resume_state_atomic(resume_path, upd, optimizer, runtime, {'seed': args.seed})
+                    print(f'[CKPT] saved {ckpt_p.name} sha={sha[:16]}', flush=True)
+                if is_dist:
+                    dist.barrier()
+
+            if upd == 500 or upd % args.val_every == 0 or upd == args.max_updates:
+                vres = run_val16(f'step_{upd:05d}', faceid_strength=args.faceid_strength)
+                if is_main and vres is not None:
+                    off_g = val_off_summary['glint_cos'] if val_off_summary else 0.0
+                    off_w = val_off_summary['w600k_cos'] if val_off_summary else 0.0
+                    dg = round(vres['glint_cos'] - off_g, 4) if vres['glint_cos'] is not None else None
+                    dw = round(vres['w600k_cos'] - off_w, 4) if vres['w600k_cos'] is not None else None
+                    row_v = {
+                        'update': upd,
+                        'glint_cos': vres['glint_cos'], 'glint_delta_vs_off': dg,
+                        'w600k_cos': vres['w600k_cos'], 'w600k_delta_vs_off': dw,
+                        'face_det_rate': vres['face_det_rate'],
+                        'sharpness': vres['sharpness'],
+                        'bg_l1_gt': vres['bg_l1_gt'],
+                        'val_sec': vres['val_sec'],
+                    }
+                    with val_hist_path.open('a', encoding='utf-8') as f:
+                        f.write(json.dumps(row_v) + '\n')
+                    print(
+                        f'[VAL16 step={upd:05d}] glint={vres["glint_cos"]} ({dg:+.4f}) | '
+                        f'w600k={vres["w600k_cos"]} ({dw:+.4f}) | det={vres["face_det_rate"]} '
+                        f'sharp={vres["sharpness"]} bg_l1={vres["bg_l1_gt"]} ({vres["val_sec"]}s)',
+                        flush=True,
+                    )
+
+            # Safe on-demand checkpoint & stop: `touch <out_dir>/STOP_AND_SAVE`
+            stop_file = args.out_dir / 'STOP_AND_SAVE'
+            stop_flag = torch.tensor([1 if (is_main and stop_file.exists()) else 0], dtype=torch.int64, device='cpu' if args.dist_backend == 'gloo' else device)
+            if is_dist:
+                dist.broadcast(stop_flag, src=0)
+            if int(stop_flag.item()) == 1:
+                if is_main:
+                    ckpt_p = ckpt_dir / f'step_{upd:05d}.pt'
+                    sha = save_checkpoint_atomic(runtime, ckpt_p, metadata={
+                        'phase': 'v911_single_faceid_xhs_10k_paused',
+                        'init_checkpoint': str(args.init_checkpoint),
+                        'init_sha256': args.init_sha,
+                        'update': upd,
+                        'effective_batch_size': world_size * args.grad_accum,
+                        'loss_total': rec['loss_total'],
+                        'loss_face': rec['loss_face'],
+                    })
+                    save_resume_state_atomic(resume_path, upd, optimizer, runtime, {'seed': args.seed})
+                    stop_file.unlink(missing_ok=True)
+                    print(f'[STOP_AND_SAVE] cleanly saved step_{upd:05d}.pt sha={sha[:16]} and latest_state.pt; exiting.', flush=True)
+                if is_dist:
+                    dist.barrier()
+                return
+    finally:
+        prefetcher.close()
 
     # 7. Final frozen audit & final.pt
     if is_main:
