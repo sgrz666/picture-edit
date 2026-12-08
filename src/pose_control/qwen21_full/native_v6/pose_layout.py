@@ -9,6 +9,7 @@ import torch
 
 REFERENCE_ROLE_LAYOUTS = (
     ("source", "target_pose"),
+    ("source", "source_face", "target_pose"),
     ("source", "combined_pose", "person_0_pose", "person_1_pose"),
     ("source_a", "source_b", "person_0_pose", "person_1_pose", "combined_pose"),
 )

@@ -36,7 +36,7 @@ def validate_pair(pair):
     if (not isinstance(target, str) or not target or len(ids) != len(pair['reference_roles'])
             or any(not isinstance(value, str) or not value for value in ids)):
         raise ValueError('V6 references require explicit target/reference Canvas IDs')
-    if any(value != target for value, role in zip(ids, pair['reference_roles']) if role not in ('source', 'source_a', 'source_b')):
+    if any(value != target for value, role in zip(ids, pair['reference_roles']) if role not in ('source', 'source_a', 'source_b', 'source_face')):
         raise ValueError('V6 Pose Canvas differs from target geometry Canvas')
     return pair
 
