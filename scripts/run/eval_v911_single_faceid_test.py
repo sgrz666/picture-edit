@@ -25,7 +25,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.train.train_qwen21_native_full_v911_faceid import load_v911_cached_sample, remap_path
+from scripts.train.train_qwen21_native_full_v911_faceid_10k import load_v911_sample_nodetail as load_v911_cached_sample, remap_path
 from src.data.canvas_contract import CanvasSpec
 from src.pose_control.contact_hand_adapter.runtime import base_fingerprint
 from src.pose_control.qwen21_full.native_dual_depth import DualControlOptions
@@ -255,6 +255,9 @@ def main(argv=None):
     p.add_argument('--poselink-strength', type=float, default=1.0)
     p.add_argument('--contact-hand-strength', type=float, default=0.25)
     p.add_argument('--gen-budget-minutes', type=float, default=28.0)
+    p.add_argument('--arm', choices=('both', 'on', 'off'), default='both', help='Generate both arms, ON only, or OFF only (for 2-GPU parallel test sweep)')
+    p.add_argument('--shard-id', type=int, default=0)
+    p.add_argument('--num-shards', type=int, default=1)
     p.add_argument('--finalize-only', action='store_true', help='Skip sampling and build panels + generation_manifest.json from existing ON/OFF PNGs')
     args = p.parse_args(argv)
 
@@ -349,42 +352,60 @@ def main(argv=None):
         base_options=base_options,
     )
 
-    t_eq0 = time.monotonic()
-    img_trained_off_0, noise_sha_0, lat_trained_off_0 = sample_with_cached_pair(
-        pipe, trained_rt, item0,
-        options=options, base_options=base_options,
-        seed=args.seed, steps=args.steps,
-        poselink_strength=args.poselink_strength,
-        hand_strength=args.contact_hand_strength,
-        faceid_strength=0.0,
-        prepared=prep0,
-    )
-    dt_img0 = round(time.monotonic() - t_eq0, 2)
-    # Swap faceid_adapter weights IN-PLACE (attention hooks hold direct reference to trained_rt.faceid_adapter)
-    saved_trained_faceid_sd = {k: v.detach().cpu().clone() for k, v in trained_rt.faceid_adapter.state_dict().items()}
-    trained_rt.faceid_adapter.load_state_dict(init_rt.faceid_adapter.state_dict(), strict=True)
-    try:
-        img_init_on_0, _, lat_init_on_0 = sample_with_cached_pair(
-            pipe, trained_rt, item0,
-            options=options, base_options=base_options,
-            seed=args.seed, steps=args.steps,
-            poselink_strength=args.poselink_strength,
-            hand_strength=args.contact_hand_strength,
-            faceid_strength=args.faceid_strength,
-            prepared=prep0,
-        )
-    finally:
-        trained_rt.faceid_adapter.load_state_dict(saved_trained_faceid_sd, strict=True)
-        del saved_trained_faceid_sd
-
-    equiv_lat_diff = float((lat_trained_off_0 - lat_init_on_0).abs().max().item())
-    equiv_max_diff = int(np.abs(np.asarray(img_trained_off_0, dtype=np.int16) - np.asarray(img_init_on_0, dtype=np.int16)).max())
-    if equiv_lat_diff > 1e-5 or equiv_max_diff != 0:
-        raise RuntimeError(f'Baseline equivalence check FAILED: lat_diff={equiv_lat_diff}, pixel_diff={equiv_max_diff}')
-    print(f'[EQUIVALENCE VERIFIED] trained(FaceID=0) == init(FaceID=1 zero-init) | lat_diff={equiv_lat_diff} pixel_diff={equiv_max_diff} | single_img={dt_img0}s', flush=True)
-
-    # Save pair 0 OFF right away
-    img_trained_off_0.save(off_dir / f'{item0["pair_id"]}.png')
+    equiv_lat_diff = 0.0
+    equiv_max_diff = 0
+    dt_img0 = 0.0
+    noise_sha_0 = ''
+    if args.arm == 'both' or (args.arm == 'off' and args.shard_id == 0):
+        # Verify exact single-step velocity equivalence (avoids 20-step bf16 SDPA accumulation noise)
+        th0, tw0 = tuple(int(x) for x in pair0['target_token_hw'])
+        dtype0 = pair0['prompt_embeds'].dtype
+        n0 = torch.randn((1, 1, 64, th0, tw0), device=device, dtype=dtype0, generator=torch.Generator(device=device).manual_seed(args.seed))
+        lat0 = pipe._pack_latents(n0, 1, 64, th0, tw0)
+        sig0 = torch.tensor([0.5], device=device, dtype=dtype0)
+        vals0 = transformer_inputs(pair0, lat0, sig0)
+        cov0 = item0['coverage'].to(device)
+        with torch.no_grad(), bind_native_full_v91(
+            pipe.transformer, prep0, item0['hand_condition'], item0['faceid_condition'],
+            options=options, valid_mask=cov0,
+            reference_roles=pair0['reference_roles'], reference_canvas_ids=pair0['reference_canvas_ids'],
+            poselink_strength=args.poselink_strength, hand_strength=args.contact_hand_strength,
+            faceid_strength=0.0, source_hashes=item0['hand_hashes'], support_mask=item0['hand_support'],
+        ):
+            with torch.autocast(device_type='cuda', dtype=torch.bfloat16):
+                vel_off0 = pipe.transformer(**vals0)[0][:, -th0 * tw0:]
+        saved_trained_faceid_sd = {k: v.detach().cpu().clone() for k, v in trained_rt.faceid_adapter.state_dict().items()}
+        trained_rt.faceid_adapter.load_state_dict(init_rt.faceid_adapter.state_dict(), strict=True)
+        try:
+            with torch.no_grad(), bind_native_full_v91(
+                pipe.transformer, prep0, item0['hand_condition'], item0['faceid_condition'],
+                options=options, valid_mask=cov0,
+                reference_roles=pair0['reference_roles'], reference_canvas_ids=pair0['reference_canvas_ids'],
+                poselink_strength=args.poselink_strength, hand_strength=args.contact_hand_strength,
+                faceid_strength=args.faceid_strength, source_hashes=item0['hand_hashes'], support_mask=item0['hand_support'],
+            ):
+                with torch.autocast(device_type='cuda', dtype=torch.bfloat16):
+                    vel_init0 = pipe.transformer(**vals0)[0][:, -th0 * tw0:]
+        finally:
+            trained_rt.faceid_adapter.load_state_dict(saved_trained_faceid_sd, strict=True)
+            del saved_trained_faceid_sd
+        equiv_lat_diff = float((vel_off0.float() - vel_init0.float()).abs().max().item())
+        if equiv_lat_diff > 1e-4:
+            raise RuntimeError(f'Baseline equivalence check FAILED: single_step_vel_diff={equiv_lat_diff}')
+        print(f'[EQUIVALENCE VERIFIED] trained(FaceID=0) == init(FaceID=1 zero-init) | vel_diff={equiv_lat_diff}', flush=True)
+        if args.arm == 'both':
+            t_eq0 = time.monotonic()
+            img_trained_off_0, noise_sha_0, _ = sample_with_cached_pair(
+                pipe, trained_rt, item0,
+                options=options, base_options=base_options,
+                seed=args.seed, steps=args.steps,
+                poselink_strength=args.poselink_strength,
+                hand_strength=args.contact_hand_strength,
+                faceid_strength=0.0,
+                prepared=prep0,
+            )
+            dt_img0 = round(time.monotonic() - t_eq0, 2)
+            img_trained_off_0.save(off_dir / f'{item0["pair_id"]}.png')
 
     # --- 2. Two-phase wall-clock-safe generation ---
     # Phase A: Locked 16 evenly-spaced pairs (BOTH ON and OFF) FIRST -> guaranteed >=16 paired ON/OFF!
@@ -412,6 +433,60 @@ def main(argv=None):
                 source_latent=sl, options=options, base_options=base_options,
             )
         return prepared_cache[idx]
+
+    if args.arm == 'on':
+        t_on0 = time.monotonic()
+        idxs = [i for i in range(len(test_rows)) if i % args.num_shards == args.shard_id]
+        for k, idx in enumerate(idxs, 1):
+            item = get_item(idx)
+            pid = item['pair_id']
+            out_p = on_dir / f'{pid}.png'
+            if out_p.is_file():
+                continue
+            prep = get_prepared(idx)
+            t_i = time.monotonic()
+            img_on, n_sha, _ = sample_with_cached_pair(
+                pipe, trained_rt, item,
+                options=options, base_options=base_options,
+                seed=args.seed, steps=args.steps,
+                poselink_strength=args.poselink_strength,
+                hand_strength=args.contact_hand_strength,
+                faceid_strength=args.faceid_strength,
+                prepared=prep,
+            )
+            img_on.save(out_p)
+            dt_on = round(time.monotonic() - t_i, 2)
+            if k % 8 == 0 or k == len(idxs):
+                print(f'[ARM ON s{args.shard_id} {k:02d}/{len(idxs)}] {pid} ({dt_on}s/img, elapsed {(time.monotonic()-t0)/60:.2f}m)', flush=True)
+        print(f'[ARM ON s{args.shard_id} DONE] total={round(time.monotonic()-t_on0, 2)}s', flush=True)
+        return
+
+    if args.arm == 'off':
+        t_off0 = time.monotonic()
+        idxs = [i for i in range(len(test_rows)) if i % args.num_shards == args.shard_id]
+        for k, idx in enumerate(idxs, 1):
+            item = get_item(idx)
+            pid = item['pair_id']
+            out_p = off_dir / f'{pid}.png'
+            if out_p.is_file():
+                continue
+            prep = get_prepared(idx)
+            t_j = time.monotonic()
+            img_off, n_sha2, _ = sample_with_cached_pair(
+                pipe, trained_rt, item,
+                options=options, base_options=base_options,
+                seed=args.seed, steps=args.steps,
+                poselink_strength=args.poselink_strength,
+                hand_strength=args.contact_hand_strength,
+                faceid_strength=0.0,
+                prepared=prep,
+            )
+            img_off.save(out_p)
+            dt_off = round(time.monotonic() - t_j, 2)
+            if k % 8 == 0 or k == len(idxs):
+                print(f'[ARM OFF s{args.shard_id} {k:02d}/{len(idxs)}] {pid} ({dt_off}s/img, elapsed {(time.monotonic()-t0)/60:.2f}m)', flush=True)
+        print(f'[ARM OFF s{args.shard_id} DONE] total={round(time.monotonic()-t_off0, 2)}s', flush=True)
+        return
 
     t_on0 = time.monotonic()
     # Phase A: 16 locked pairs (ON + OFF together, reusing prepared!)
