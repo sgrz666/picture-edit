@@ -21,6 +21,8 @@ DEFAULT_OUT_DIR = Path(
 )
 
 NEW_ARMS = [
+    "trackA_bicubic_off",
+    "trackA_bicubic_adapter_orig",
     "trackA_sr_off",
     "trackA_sr_adapter_orig",
     "trackA_sr_adapter_sr",
@@ -270,6 +272,63 @@ def stage_boards(out_dir: Path) -> None:
 
     build_board("TRACK A (3-Ref: Source + SR Face + Pose)", ["trackA_sr_off", "trackA_sr_adapter_orig", "trackA_sr_adapter_sr"], boards_dir / "board_trackA_8sentinels.jpg")
     build_board("TRACK B (2-Ref: SR-PasteBack + Pose)", ["trackB_sr_off", "trackB_sr_adapter_orig", "trackB_sr_adapter_sr"], boards_dir / "board_trackB_8sentinels.jpg")
+
+    # Direct Bicubic vs Kandinsky SR 3-ref comparison board (8 columns)
+    if (out_dir / "images_trackA_bicubic_off").is_dir() and (out_dir / "images_trackA_bicubic_adapter_orig").is_dir():
+        col_w, col_h = 240, 320
+        header_h = 34
+        row_h = col_h + header_h
+        cols = ["Source", "Bicubic 256", "SR x2_c0 256", "Base OFF", "A2-Bicubic", "A2-SR", "A3-Bicubic+ID", "A3-SR+ID"]
+        W = col_w * len(cols)
+        title_h = 42
+        canvas = Image.new("RGB", (W, title_h + row_h * len(sentinels)), (16, 16, 20))
+        draw = ImageDraw.Draw(canvas)
+        draw.text((12, 12), "BICUBIC vs KANDINSKY SR (Track A 3-Ref)  |  Cols: " + " | ".join(cols), fill=(255, 255, 255))
+        for r_idx, pid in enumerate(sentinels):
+            row = test_rows[pid]
+            frame_id = Path(row["faceid_cache"]["path"]).stem
+            cond = json.loads(Path(row["qwen_condition"]["path"]).read_text(encoding="utf-8"))
+            v4_row = json.loads(Path(row["v4_manifest"]["path"]).read_text(encoding="utf-8").splitlines()[0])
+            src_canvas = CanvasSpec.from_record(cond["images"][0]["canvas"])
+            with Image.open(remap_path(v4_row["source_rgb"]["path"])) as im:
+                im_src = src_canvas.image(im.convert("RGB"), fill=(128, 128, 128)).resize((col_w, col_h), Image.Resampling.LANCZOS)
+
+            def pad_sq(p: Path):
+                with Image.open(p) as im:
+                    sq = im.convert("RGB").resize((col_w, col_w), Image.Resampling.LANCZOS)
+                c = Image.new("RGB", (col_w, col_h), (40, 40, 44))
+                c.paste(sq, (0, (col_h - col_w) // 2))
+                return c
+
+            def load_g(p: Path):
+                with Image.open(p) as im:
+                    return im.convert("RGB").resize((col_w, col_h), Image.Resampling.LANCZOS)
+
+            sr_p = Path(sr_manifest["frames"][frame_id]["files"]["sr_face_ref256"]["path"])
+            bic_p = sr_p.parent / "orig_face_ref256_bicubic.png"
+            imgs = [
+                im_src,
+                pad_sq(bic_p),
+                pad_sq(sr_p),
+                load_g(BASE_EVAL_DIR / "images_faceid_off" / f"{pid}.png"),
+                load_g(out_dir / "images_trackA_bicubic_off" / f"{pid}.png"),
+                load_g(out_dir / "images_trackA_sr_off" / f"{pid}.png"),
+                load_g(out_dir / "images_trackA_bicubic_adapter_orig" / f"{pid}.png"),
+                load_g(out_dir / "images_trackA_sr_adapter_orig" / f"{pid}.png"),
+            ]
+            y0 = title_h + r_idx * row_h
+            hdr_txt = (
+                f"{pid} | Glint: BaseOFF={off_f[pid]['glint_source_cos']:.3f} | "
+                f"A2-Bic={arm_fms['trackA_bicubic_off'][pid]['glint_source_cos']:.3f} vs A2-SR={arm_fms['trackA_sr_off'][pid]['glint_source_cos']:.3f} | "
+                f"A3-Bic={arm_fms['trackA_bicubic_adapter_orig'][pid]['glint_source_cos']:.3f} vs A3-SR={arm_fms['trackA_sr_adapter_orig'][pid]['glint_source_cos']:.3f}"
+            )
+            draw.rectangle([0, y0, W, y0 + header_h], fill=(28, 28, 34))
+            draw.text((10, y0 + 9), hdr_txt, fill=(255, 232, 160))
+            for c_idx, im in enumerate(imgs):
+                canvas.paste(im, (c_idx * col_w, y0 + header_h))
+        out_p = boards_dir / "board_bicubic_vs_sr_8sentinels.jpg"
+        canvas.save(out_p, quality=90)
+        print(f"[boards] saved {out_p} ({canvas.width}x{canvas.height})", flush=True)
 
 
 def main() -> None:
