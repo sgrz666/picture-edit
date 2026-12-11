@@ -1,0 +1,53 @@
+{
+  "purpose": "Archived same-dataset workflow fit for illustration, not a replacement for the EXP-06 frozen pose bank.",
+  "example": {
+    "sequence": "00303",
+    "frame": "0098",
+    "source_video_group": "seq_00289_00307",
+    "archived_workflow": "/home/shangguanrz/project/pic-edit/workflow/runs/tiktok/tt_00303_0180_0098",
+    "pair_metadata_dir": "/home/shangguanrz/project/pic-edit/workflow/runs/tiktok/pairs/tt_00303_0180_0098",
+    "smplest_checkpoint_name": "smplest_x_h",
+    "original_size_wh": [
+      604,
+      1080
+    ],
+    "original_and_staged_rgb_pixel_identical": true,
+    "original_frame_sha256": "653ec78ef231bf78d52e889a31f9e44eba3bebf74f5871fbee2778557b22d486",
+    "staged_png_sha256": "bed8c8326ba3809b0475e559574927078babbce03bba8b741be4ecf55c596238",
+    "fitted_params_sha256": "4351e5fc43fd0e64de2c5403794a0daab1ee0fda145753e20bc1f81359cc3e60",
+    "archived_camera_sha256": "1cf8ceca3cbd811cb5c804ae6eddecc1af395d2f73d5f916c5be125b58284c8b"
+  },
+  "camera": {
+    "focal_xy_px": [
+      18735.859375,
+      18735.861328125
+    ],
+    "principal_xy_px": [
+      291.10113525390625,
+      652.4642333984375
+    ],
+    "projection_denominator_epsilon": 0.0001,
+    "projected_mesh_pixels": 97385,
+    "vertices": 10475,
+    "faces": 20908
+  },
+  "body_pose": {
+    "size": 63,
+    "representation": "SMPL-X principal axis-angle, radians",
+    "first_rotvec": [
+      -1.4855147600173952,
+      -0.2234202176332474,
+      0.3440348207950592
+    ]
+  },
+  "frozen_archive_check": {
+    "archive_sha256": "776458139a07e648b5173da2218a5a66c9bd62afb691d7dacbb83d6817d9b009",
+    "nearest_test_row_zero_based": 524,
+    "nearest_source_video_group": "seq_00289_00307",
+    "rmse_rad_per_coordinate": 0.005724357716147593,
+    "max_abs_coordinate_error_rad": 0.013696949928998947
+  },
+  "neutral_body_model_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+  "neutral_view": "orthographic, looking from positive Z",
+  "figure_sha256": "7e51581ab6979cb0b3d3073c0e39f8356f0fcfd8caa8a77eba13071b4b20d2bf"
+}

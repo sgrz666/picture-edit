@@ -2,7 +2,13 @@
 
 ## 实验目的
 
-把前五组的 Flow Matching 应用到真实视频上的身体姿态估计。目标是每帧单人的 21 个非根身体关节，每关节三个轴角坐标，共 63 维。每个样本独立生成一帧姿态，渲染时使用共同的中性体型、根朝向、手部与表情。评估关注留出视频上的似然、姿态分布距离和实际网格解码。
+用 Flow Matching 估计真实视频中身体姿态的联合分布。先用已有 SMPLest-X 把单人帧转换为 21 个非根身体关节的局部轴角，共 63 维。再用训练视频组的向量估计密度，给留出组的姿态打似然分，也可从高斯噪声生成新的姿态向量。每个生成样本是一帧，渲染时采用共同的中性体型、根朝向、手部与表情。
+
+## 一帧怎样变成 63 维向量
+
+[拟合过程三联图](output/fit-example-20261211-v2/fit-example.png)使用 TikTok 序列 `00303` 中编号为 `0098` 的帧。左为 604×1080 原图，中间把该帧已拟合的 10,475 个 SMPL-X 顶点投回原图，右侧只用同一个 `body_pose` 解码中性网格。左图的原始归档与拟合入口保存的 PNG 的 RGB 像素完全一致。彩色网格可见抬膝的整体形态，也可看到脚和鞋轮廓间的偏差。
+
+SMPLest-X 先做人形检测及裁剪，用预训练的 `smplest_x_h` 预测身体姿态、根朝向、体型和相机等参数。使用保存的相机坐标顶点、原图有效焦距与主点做针孔投影。随后只取 `body_pose` 的 21 组局部轴角，舍弃画面和其他参数，得到密度模型所需的向量。此例为同数据集的独立历史拟合展示。其向量与冻结库中最近的测试向量相差 0.00572 rad/坐标（RMSE），正式分组结果继续以冻结库为准。[原帧、拟合及相机指纹](output/fit-example-20261211-v2/fit_example_manifest.json)
 
 ## 数据与模型
 
@@ -67,7 +73,7 @@ CUDA_VISIBLE_DEVICES=$GPU "$PY" experiments/exp06-smplx-pose/scripts/run_exp06.p
   --device cuda --data "$DATA/poses.npz" --smplx-model "$SMPLX" --run-name exp06-repro-01
 ```
 
-加 `--quick` 可用一个种子和 4 次更新走完整的读取、训练、似然、采样、网格路径。重建姿态库时运行 `scripts/pose_data.py --dataset-root /data/shangguanrz/pic-edit-datasets-test/TikTokDataset --output <新目录>`，然后将 `--data` 指向新目录内的 `poses.npz`。每个生成归档的键为 `flow_matching`、`realnvp`、`gmm`、`gaussian`，数组每行是 63 个轴角分量，单位为弧度。
+加 `--quick` 可用一个种子和 4 次更新走完整的读取、训练、似然、采样、网格路径。正式复跑直接使用上述冻结归档。重建姿态库需完整的 TikTok v3 清单和逐序列拟合缓存，执行 `scripts/pose_data.py --dataset-root <已挂载的 TikTokDataset 根目录> --output <新目录>`。旧原始数据路径 `/data/shangguanrz/pic-edit-datasets-test/TikTokDataset` 当前无法在 `sg` 上访问。每个生成归档的键为 `flow_matching`、`realnvp`、`gmm`、`gaussian`，数组每行是 63 个轴角分量，单位为弧度。
 
 用同一 `PY`、`DATA` 变量复现五折实验时，执行以下命令。选择尚未使用的 `RUN` 路径。
 
@@ -76,6 +82,17 @@ RUN=/data/shangguanrz/pic-edit-experiments/exp06-group-cv-repro-01
 CV=experiments/exp06-smplx-pose/scripts/run_group_cv.py
 CUDA_VISIBLE_DEVICES=$GPU "$PY" "$CV" run --device cuda --data "$DATA/poses.npz" --output "$RUN/folds"
 "$PY" "$CV" aggregate --runs "$RUN/folds" --output "$RUN/evidence"
+```
+
+沿用 `PY`、`DATA` 和 `SMPLX`，可在 CPU 上复画报告里的三联图。每次指定一个新输出目录。
+
+```bash
+RUNS=/home/shangguanrz/project/pic-edit/workflow/runs/tiktok
+CASE=tt_00303_0180_0098
+"$PY" experiments/exp06-smplx-pose/scripts/render_fit_example.py \
+  --run "$RUNS/$CASE" --pair "$RUNS/pairs/$CASE" \
+  --smplx-model "$SMPLX" --pose-archive "$DATA/poses.npz" \
+  --output /data/shangguanrz/pic-edit-experiments/exp06-fit-example-repro-01
 ```
 
 ## 文件与上游
