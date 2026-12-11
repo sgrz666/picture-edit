@@ -15,6 +15,7 @@ from ..contact_hand_adapter.integration import (
     _target_positions,
 )
 from ..contact_hand_adapter.prior import prior_attention_delta
+from ..residual_ablation import residual_write_enabled, scale_residual
 from .contracts import FaceIDCondition, PreparedFaceIDMemory
 from .diagnostics import current_faceid_diagnostics
 from .runtime import NativeFaceIDAdapter
@@ -141,7 +142,12 @@ def _end_unified_attention(
                 attention, h_exec.prior.blocks[prior_layer], hidden_states, capture.prior_roi,
                 h_exec.prior_gain, capture.prior_projected, rotary, kwargs.get('key_valid'),
             )
-            out = out.index_add(1, capture.prior_roi, delta_prior.to(out.dtype))
+            delta_prior = scale_residual(
+                'hand_prior', delta_prior, hidden_states.index_select(1, capture.prior_roi),
+                layer=qwen_layer, positions=capture.prior_roi,
+            )
+            if residual_write_enabled('hand_prior'):
+                out = out.index_add(1, capture.prior_roi, delta_prior.to(out.dtype))
 
         if capture.hand_roi is not None:
             if capture.hand_query is None:
@@ -168,7 +174,12 @@ def _end_unified_attention(
                     support = h_exec.memory.support[:, h_exec.memory.roi].sum(0)[:, None]
                     update = update + lora[hand_layer](capture.native_values.float()) * support
                 update = update * h_exec.strength
-            out = out.index_add(1, h_exec.roi_positions, update[None].to(out.dtype))
+            update = scale_residual(
+                'hand', update[None], hidden_states.index_select(1, h_exec.roi_positions),
+                layer=qwen_layer, positions=h_exec.roi_positions,
+            )
+            if residual_write_enabled('hand'):
+                out = out.index_add(1, h_exec.roi_positions, update.to(out.dtype))
 
     # --- Branch 2: Native FaceID Attention (parallel, reads same pre-RoPE norm_q Query, never sees Hand residual) ---
     f_exec = None if faceid_execution is None else faceid_execution.get()
@@ -222,7 +233,12 @@ def _end_unified_attention(
                     attn_meta=meta,
                     cap_info=cap_info,
                 )
-        out = out.index_add(1, capture.faceid_positions, delta_id.to(out.dtype))
+        delta_id = scale_residual(
+            'face', delta_id, pre_attn_target, layer=qwen_layer,
+            positions=capture.faceid_positions,
+        )
+        if residual_write_enabled('face'):
+            out = out.index_add(1, capture.faceid_positions, delta_id.to(out.dtype))
 
     return out
 

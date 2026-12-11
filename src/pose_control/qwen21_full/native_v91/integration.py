@@ -9,6 +9,7 @@ import math
 import torch
 
 from ...contact_hand_adapter.conditions import HandCondition
+from ...residual_ablation import residual_ablation_active, scale_residual
 from ...contact_hand_adapter.integration import (
     _checkpoint_hand_block,
     _hand_installation_blocks,
@@ -89,7 +90,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
         )
 
         # Fast-path bit-for-bit identity when block coordinator is identity and no diagnostics/probes are active.
-        if v9.coordinator.is_identity() and diag_v9 is None and not should_probe_faceid:
+        if v9.coordinator.is_identity() and diag_v9 is None and not should_probe_faceid and not residual_ablation_active():
             return BlockMixin.forward(self, *args, native_v62_execution=native_v62_execution, **kwargs)
 
         # Snapshot Hand state before Qwen block runs so FaceID ON/OFF side probe never mutates Hand Memory!
@@ -198,10 +199,11 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                 )
                 if diag_v9 is not None:
                     diag_v9.record_cap(step=v9.step_index, layer=layer, sigma=sigma_val, branch='body', info=cap_info)
+            if layer in owner.native_body.config.injection_layers:
+                body_update = scale_residual('body', body_update, hidden, layer=layer)
+                branch_deltas['body'] = body_update
             observe_branch('body', body_update, hidden, layer=layer, metadata=p.gates.metadata)
             observe_residual('body', body_update, layer=layer, sigma=e.sigma, gain=body_gain)
-            if layer in owner.native_body.config.injection_layers:
-                branch_deltas['body'] = body_update
             delta = body_update
 
             # --- 2. Interaction branch (legacy Face/Detail/Hand are permanently retired in V9.1) ---
@@ -220,6 +222,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                         )
                         if diag_v9 is not None:
                             diag_v9.record_cap(step=v9.step_index, layer=layer, sigma=sigma_val, branch='interaction', info=cap_info)
+                    update = scale_residual('interaction', update, hidden, layer=layer)
                     observe_branch('interaction', update, hidden, layer=layer, metadata=p.gates.metadata)
                     observe_residual('interaction', update, layer=layer, sigma=e.sigma, gain=inter_gain)
                     branch_deltas['interaction'] = update
@@ -262,6 +265,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                             diag_v9.record_cap(step=v9.step_index, layer=layer, sigma=sigma_val, branch='poselink', info=cap_info)
                 else:
                     update = hidden.new_zeros(hidden.shape)
+                update = scale_residual('poselink', update, hidden, layer=layer)
                 observe_branch('poselink', update, hidden, layer=layer, metadata=p.gates.metadata)
                 observe_residual('poselink', update, layer=layer, sigma=e.sigma)
                 branch_deltas['poselink'] = update
