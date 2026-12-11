@@ -13,7 +13,7 @@
 - [EXP-01 高斯验证](experiments/exp01-gaussian/README.md)使用一维及相关二维高斯，依次比较中间分布统计量、解析 ODE 与离散求解、学习速度场与解析速度场。
 - [EXP-02 至 EXP-05 实验](experiments/complex-distributions/README.md)给出多峰、曲线、高维、样本量和求解器对照的运行方式与结果入口。
 - [EXP-06 SMPL-X 姿态分布](experiments/exp06-smplx-pose/README.md)使用真实视频的 63 维身体姿态参数。原始留出集用于似然、旋转和网格诊断，五折交叉验证覆盖了全部 26 个来源视频组。
-- [精修版 Word 作业](report/概率统计大作业_FlowMatching_精修版.docx)和[研究报告](report/研究报告.md)包含六组实验的数学推导、结果与复现方法。Word 第 8 节用一张真实舞蹈帧说明从 SMPL-X 拟合到姿态分布估计的过程。
+- [精修版 Word 作业（含流程图）](report/概率统计大作业_FlowMatching_精修版_含流程图.docx)和[研究报告](report/研究报告.md)包含六组实验的数学推导、结果与复现方法。Word 第 8 节先用中文流程图串起原图、姿态参数、训练、生成和留出评估，再展示一张真实舞蹈帧的拟合。
 
 | 实验 | 研究对象 | 主要检验 |
 | --- | --- | --- |

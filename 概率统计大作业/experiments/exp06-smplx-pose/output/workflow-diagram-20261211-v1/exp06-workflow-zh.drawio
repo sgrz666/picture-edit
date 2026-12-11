@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" pages="1">
+  <diagram id="exp06-zh" name="EXP-06 中文流程">
+    <mxGraphModel dx="1380" dy="842" page="1" pageScale="1" pageWidth="1380" pageHeight="842" grid="0" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="raw_to_fit" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="431" y="103" />
+            <mxPoint as="targetPoint" x="483" y="103" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fit_to_pose" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="895" y="103" />
+            <mxPoint as="targetPoint" x="947" y="103" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pose_to_video_split" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1153" y="191" />
+            <mxPoint as="targetPoint" x="1153" y="242" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="train_group_to_model" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="853" y="330" />
+            <mxPoint as="targetPoint" x="710" y="330" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speed_to_fork" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=none;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="365" y="422" />
+            <mxPoint as="targetPoint" x="365" y="508" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speed_fork" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=none;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="330" y="508" />
+            <mxPoint as="targetPoint" x="972" y="508" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speed_to_generation" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="330" y="508" />
+            <mxPoint as="targetPoint" x="330" y="557" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="speed_to_eval" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#24537B;endArrow=block;endFill=1;endSize=8;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="972" y="508" />
+            <mxPoint as="targetPoint" x="972" y="557" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test_group_to_eval" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#28685F;endArrow=block;endFill=1;endSize=8;dashed=1;dashPattern=6 5;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1210" y="390" />
+            <mxPoint as="targetPoint" x="1210" y="557" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="generated_for_sw1" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#28685F;endArrow=block;endFill=1;endSize=8;dashed=1;dashPattern=6 5;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="656" y="755" />
+            <mxPoint as="targetPoint" x="711" y="755" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="raw" value="&lt;span style=&quot;font-weight:bold;font-size:35px;color:#182A40&quot;&gt;1  原图&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输入&lt;/span&gt;　真实舞蹈视频&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输出&lt;/span&gt;　单人 RGB 图像" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F1F6FB;strokeColor=#A8BECF;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=30;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="22" y="14" width="407" height="175" />
+        </mxCell>
+        <mxCell id="smplx_fit" value="&lt;span style=&quot;font-weight:bold;font-size:35px;color:#182A40&quot;&gt;2  SMPL-X 拟合&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输入&lt;/span&gt;　单人 RGB 图像&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;方法&lt;/span&gt;　SMPLest-X&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输出&lt;/span&gt;　姿态、体型、相机" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F1F6FB;strokeColor=#A8BECF;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=30;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="486" y="14" width="407" height="175" />
+        </mxCell>
+        <mxCell id="pose63" value="&lt;span style=&quot;font-weight:bold;font-size:35px;color:#182A40&quot;&gt;3  63 维姿态参数&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输入&lt;/span&gt;　拟合的身体旋转&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输出&lt;/span&gt;　21 关节 × 3 轴角分量" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F1F6FB;strokeColor=#A8BECF;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=30;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="950" y="14" width="407" height="175" />
+        </mxCell>
+        <mxCell id="flow_matching" value="&lt;span style=&quot;font-weight:bold;font-size:35px;color:#182A40&quot;&gt;4  Flow Matching 训练&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输入&lt;/span&gt;　训练姿态、高斯噪声、随机时刻&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输出&lt;/span&gt;　学到的速度场" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E8F0F8;strokeColor=#6890B0;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=30;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="22" y="245" width="685" height="175" />
+        </mxCell>
+        <mxCell id="group_split" value="&lt;span style=&quot;font-weight:bold;font-size:34px;color:#182A40&quot;&gt;按来源视频组划分&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;分组&lt;/span&gt;　训练组 / 验证组 / 留出组" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F1F6FB;strokeColor=#A8BECF;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=29;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="855" y="245" width="502" height="143" />
+        </mxCell>
+        <mxCell id="generate" value="&lt;span style=&quot;font-weight:bold;font-size:35px;color:#182A40&quot;&gt;5  生成&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输入&lt;/span&gt;　新高斯噪声、已训练速度场&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;方法&lt;/span&gt;　正向积分（RK4）&lt;br&gt;&lt;span style=&quot;color:#24537B;font-weight:bold;font-size:25px;&quot;&gt;输出&lt;/span&gt;　新 63 维姿态，可解码为网格" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E8F0F8;strokeColor=#6890B0;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=30;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="22" y="560" width="632" height="257" />
+        </mxCell>
+        <mxCell id="evaluate" value="&lt;span style=&quot;font-weight:bold;font-size:35px;color:#182A40&quot;&gt;6  留出评估&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#28685F;font-weight:bold;font-size:25px;&quot;&gt;输入&lt;/span&gt;　留出姿态、已训练速度场&lt;br&gt;&lt;span style=&quot;color:#28685F;font-weight:bold;font-size:25px;&quot;&gt;输出&lt;/span&gt;　每维 NLL（反向积分）&lt;br&gt;&lt;span style=&quot;color:#28685F;font-weight:bold;font-size:25px;&quot;&gt;对照&lt;/span&gt;　生成与留出姿态的 SW1 距离" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF4F0;strokeColor=#7FA79E;strokeWidth=2;align=left;verticalAlign=top;spacingLeft=20;spacingTop=19;fontFamily=Microsoft YaHei;fontSize=30;fontColor=#182A40;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="714" y="560" width="643" height="257" />
+        </mxCell>
+        <mxCell id="only_train" value="训练组" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=25;fontStyle=1;fontColor=#24537B;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="726" y="282" width="108" height="38" />
+        </mxCell>
+        <mxCell id="learned" value="已训练速度场" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=25;fontStyle=1;fontColor=#24537B;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="568" y="460" width="190" height="38" />
+        </mxCell>
+        <mxCell id="only_held_out" value="留出组姿态" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=25;fontStyle=1;fontColor=#28685F;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1188" y="441" width="190" height="38" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
