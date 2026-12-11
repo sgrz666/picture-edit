@@ -15,7 +15,7 @@ from run_branch_ablation import ARMS, REPO, ROOT, json, load_row, sha256_file, v
 from src.data.canvas_contract import CanvasSpec
 from src.evaluation.sdpose import scoring_identity
 from src.pose_control.qwen21_full.native_full_data import NativeFullDatasetV4, _rgb
-from src.pose_control.qwen21_full.native_rl.appearance import DINOv2AppearanceMetric
+from src.pose_control.qwen21_full.native_rl.appearance import DINOv2AppearanceMetric, appearance_assets
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.rewards import (
     ImageRewardBank, UnscorableTarget, _head_box, score_candidate,
@@ -100,26 +100,45 @@ def review_board(path, subject, columns, boxes, crops=None):
         board.save(stream, format='PNG')
 
 
-def output_cells(samples, settings):
+def output_cells(samples, settings, *, pair_indices=None):
     """Verify coverage, image identity, initial noise and bypass for each sample."""
     output = []
+    run_sha = sha256_file(ROOT / 'configs/stage1.json')
     for index, row in enumerate(samples):
+        if pair_indices is not None and index not in pair_indices:
+            continue
         key = f'{index:02d}-{row["pair_id"]}'
         records = {}
         for arm, scale in ARMS.items():
             cell = ROOT / 'output' / arm / key
             record = json.loads((cell / 'request.json').read_text(encoding='utf-8'))
-            if record['run_config_sha256'] != sha256_file(ROOT / 'configs/stage1.json'):
+            if record['run_config_sha256'] != run_sha or record['arm'] != arm or record['pair_id'] != row['pair_id']:
                 raise ValueError(f'Config SHA differs: {cell}')
             if record['image_sha256'] != sha256_file(cell / 'image.png'):
                 raise ValueError(f'Image SHA differs: {cell}')
             expected_checkpoint = settings['checkpoint']['sha256'] if scale is not None else None
             if record['checkpoint_sha256'] != expected_checkpoint:
                 raise ValueError(f'Checkpoint differs: {cell}')
+            if (record['qwen_base_sha256'] != settings['qwen_base_sha256']
+                    or record['condition_sha256'] != row['qwen_condition']['sha256']
+                    or record['sampling']['seed'] != settings['seed']
+                    or len(record['velocity_sha256s']) != settings['steps']):
+                raise ValueError(f'Base, condition, seed or step count differs: {cell}')
+            trace = json.loads((cell / 'diagnostics.json').read_text(encoding='utf-8'))
+            if ([step['velocity_sha256'] for step in trace['steps']] != record['velocity_sha256s']
+                    or any(scale is None or (scale.for_branch(site['branch']) == 0 and site['injected_rms'] != 0)
+                           for site in trace['sites'])):
+                raise ValueError(f'Invalid branch write or diffusion trace: {cell}')
+            if trace['sites'] and not (cell / '残差空间图.npz').is_file():
+                raise FileNotFoundError(f'Missing spatial residual map: {cell}')
             records[arm] = (cell, record)
-        noise = {record['sampling']['initial_noise_sha256'] for _, record in records.values()}
+        schedules = {(record['sampling']['initial_noise_sha256'], tuple(record['sampling']['timesteps']),
+                      record['sampling']['scheduler']) for _, record in records.values()}
         parity = json.loads((records['e0-Adapter全旁路'][0] / 'parity.json').read_text(encoding='utf-8'))
-        if len(noise) != 1 or not parity['equal']:
+        _, native = records['e-1-原生Qwen']
+        _, bypass = records['e0-Adapter全旁路']
+        if (len(schedules) != 1 or not parity['equal'] or native['image_sha256'] != bypass['image_sha256']
+                or native['velocity_sha256s'] != bypass['velocity_sha256s']):
             raise ValueError(f'Noise or bypass mismatch: {key}')
         output.append((key, row, records))
     return output
@@ -181,26 +200,55 @@ def score_image(bank, target, canvas, image, lpips, device):
     detected = [value for value in details['id_cosine'] if value is not None]
     metrics = {
         'pck_002': details['pck_002'], 'pose_oks': mean(details['person_pose']),
+        'worst_person_pose_oks': details['worst_person_pose'],
         'hands': reward.get('hands'), 'hand_gesture': details.get('hands_gesture', reward.get('hands_gesture')),
         'hand_placement': details.get('hands_placement', reward.get('hands_placement')),
+        'eligible_hands': details.get('eligible_hands'), 'eligible_gestures': details.get('eligible_gestures'),
+        'worst_person_hands': details.get('worst_person_hands'),
         'face_id_cosine_detected': mean(detected) if detected else None,
         'face_identity_score_with_misses': reward.get('identity'),
         'id_eligible': details['id_eligible'], 'id_missing': details['id_missing'],
         'contact_2d_proxy': reward.get('contact'),
+        'contact_scored_pairs': details.get('contact_scored_pairs'),
         'two_person_detected': details.get('two_person_detected'),
         'person_appearance': reward.get('appearance'),
         'masked_background_lpips': details.get('masked_background_lpips'),
         'source_background_l1': details.get('background_l1'),
     }
-    return metrics, details
+    return metrics, details, poses
+
+
+def pose_overlay(image, targets, detections):
+    overlay = image.copy()
+    draw = ImageDraw.Draw(overlay)
+    for pose in targets:
+        for x, y in pose.points[pose.valid]:
+            draw.ellipse((x - 4, y - 4, x + 4, y + 4), outline='white', width=1)
+    colors = ('#00ed77', '#58adff', '#ffb849')
+    for index, pose in enumerate(detections):
+        for x, y in pose.points[pose.valid]:
+            draw.ellipse((x - 2, y - 2, x + 2, y + 2), fill=colors[min(index, 2)])
+    return overlay
+
+
+def evaluator_manifest(settings):
+    for path, sha in settings['face_onnx'].items():
+        verified({'path': path, 'sha256': sha})
+    pose = scoring_identity()
+    pose['code_sha256'] = {
+        relative: sha256_file(ROOT / 'source' / relative)
+        for relative in ('src/evaluation/sdpose.py', 'src/pose_control/qwen21_full/native_rl/pose_worker.py')
+    }
+    return {'pose': pose, 'face': settings['face_onnx'], 'lpips': sha256_file(LPIPS),
+            'appearance': {str(path): sha256_file(path) for path in appearance_assets(DINO)}}
 
 
 def evaluate(cells, settings, destination, device):
-    for path, sha in settings['face_onnx'].items():
-        verified({'path': path, 'sha256': sha})
-    provenance = {'pose': scoring_identity(), 'face': settings['face_onnx'], 'lpips': sha256_file(LPIPS)}
+    provenance = evaluator_manifest(settings)
+    locked = json.loads((ROOT / 'configs/evaluator-lock.json').read_text(encoding='utf-8'))
+    if provenance != locked:
+        raise ValueError('An evaluator weight, model configuration or scoring module changed')
     appearance = DINOv2AppearanceMetric(DINO, device=device)
-    provenance['appearance'] = {str(path): sha256_file(path) for path in appearance.files}
     lpips = torch.jit.load(str(LPIPS), map_location=device).eval()
     all_rows = []
     with SDPoseWorker(POSE_PY, device=device) as pose:
@@ -223,8 +271,10 @@ def evaluate(cells, settings, destination, device):
                     image_sha = request['image_sha256']
                     if image_sha not in cache:
                         cache[image_sha] = score_image(bank, target, canvas, images[arm], lpips, device)
-                    metrics, details = cache[image_sha]
-                    result = {**common, 'status': 'ok', 'metrics': metrics, 'details': details}
+                    metrics, details, poses = cache[image_sha]
+                    result = {**common, 'status': 'ok', 'metrics': dict(metrics), 'details': details}
+                    with (destination / 'overlays' / f'{key}-{arm}.png').open('xb') as stream:
+                        pose_overlay(images[arm], target.poses, poses).save(stream, format='PNG')
                 sites = json.loads((cell / 'diagnostics.json').read_text(encoding='utf-8'))['sites']
                 for branch in sorted({site['branch'] for site in sites}):
                     ratios = [site['residual_hidden_ratio'] for site in sites if site['branch'] == branch]
@@ -270,14 +320,21 @@ def main():
     parser.add_argument('--device', default='cuda:0')
     parser.add_argument('--name', default='第一阶段')
     parser.add_argument('--boards-only', action='store_true')
+    parser.add_argument('--lock-evaluators', action='store_true')
+    parser.add_argument('--pair-index', type=int, nargs='+')
     args = parser.parse_args()
     torch.set_num_threads(4)
     settings = json.loads((ROOT / 'configs/stage1.json').read_text(encoding='utf-8'))
+    if args.lock_evaluators:
+        write_json(ROOT / 'configs/evaluator-lock.json', evaluator_manifest(settings))
+        return
     samples = json.loads(verified(settings['samples']).read_text(encoding='utf-8'))
-    cells = output_cells(samples, settings)
+    if args.pair_index and (min(args.pair_index) < 0 or max(args.pair_index) >= len(samples)):
+        parser.error('Pair index outside the locked sample list')
+    cells = output_cells(samples, settings, pair_indices=args.pair_index)
     destination = ROOT / 'report' / args.name
     destination.mkdir(parents=True)
-    for part in ('review', 'blind', 'per_sample'):
+    for part in ('review', 'blind', 'per_sample', 'overlays'):
         (destination / part).mkdir()
     build_boards(cells, destination)
     if not args.boards_only:

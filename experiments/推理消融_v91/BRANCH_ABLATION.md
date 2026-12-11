@@ -2,7 +2,7 @@
 
 用同一套冻结权重对比 Global、Hand、Face 的八种组合与原生 Qwen。所有配置共用 20 对留出条件、seed 42、20 步、BF16、同一 scheduler 和 true_cfg_scale=1.0。每对样本沿用自己的目标 Canvas。推理仅使用 Source、姿态条件和锁定 Prompt，评测与对比图才读取目标 RGB。
 
-服务器实验目录为 `/data/shangguanrz/pic-edit-experiments/推理消融/adapter推理消融`。冻结配置在 `configs/stage1.json`，样本和原始资产指纹在 `data/samples.json`。20 对由 8 对单人、6 对双人和 6 对双人近手压力样本组成。近手组按目标手部掩码交叠和手部点距选择，接触标签覆盖由评测单列。
+服务器实验目录为 `/data/shangguanrz/pic-edit-experiments/推理消融/adapter推理消融`。冻结配置在 `configs/stage1.json`，样本和原始资产指纹在 `data/samples.json`，评测器指纹在 `configs/evaluator-lock.json`。20 对由 8 对单人、6 对双人和 6 对双人近手压力样本组成。近手组按目标手部掩码交叠和手部点距选择，接触标签覆盖由评测单列。12 对双人与 update 125 ODE 门禁样本的 pair ID 重合数为 0。
 
 | 结果目录 | Global | Hand | Face |
 |---|---:|---:|---:|
@@ -36,7 +36,7 @@ tail -f logs/gpu1-*.log logs/gpu2-*.log
 
 每个 `output/<配置>/<样本>/` 有原图、`request.json`、逐步逐层 `diagnostics.json` 和 `残差空间图.npz`。空间图第一维对应诊断 JSON 的 `sites`，第二维是原始和实际注入 RMS，最后两维对应目标 token 网格。采集点位为 checkpoint 原调度和路由之后、写回类型转换之前。条件未触发的分支没有写入记录。
 
-`report/第一阶段/review/` 按样本横向显示目标 GT、Source A、九组原图与统一目标 ROI 裁剪。原像素裁剪在 `crops/`。评测产物包括 `逐样本.csv`、`分场景汇总.csv`、`配对差值.csv`、逐样本 JSON 和评测器指纹。
+`report/第一阶段/review/` 按样本横向显示目标 GT、Source A、九组原图与统一目标 ROI 裁剪。原像素裁剪在 `crops/`。评测产物包括 `逐样本.csv`、`分场景汇总.csv`、`配对差值.csv`、逐样本 JSON 和 SDPose 叠图。叠图中白圈是目标关节，彩色点是生成检测。两张卡收齐 180 张并退出后，`scripts/finish_branch_ablation.sh` 会自动开始核对和评测。
 
 `blind/` 用逐样本打乱的 A–I 匿名列。可用 `盲评表.csv` 分别填手部畸形、面部畸形和接触正确性，填 0、1 或留空，接触只评可见且目标可判断的样本。完成评分后用 `盲评答案.csv` 回填配置。SDPose 使用 geometry134 槽位、Body17 映射与 0.30 置信度门。身份由 SCRFD + GlintR100 按人匹配，服饰用 DINOv2，背景只在与 Source A 可对齐且排除动态前景的区域计算掩码 LPIPS。接触代理仅在固定目标有正接触证据时统计。
 
