@@ -1,0 +1,2606 @@
+{
+  "cutoff_utc": "2026-12-11T09:03:12Z",
+  "run": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1",
+  "initialization": {
+    "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/initialization/native-v911-dual-faceid-warm.pt",
+    "sha256": "f27f356d27308391b04857634372aa0db1872e1909cbfb5795cb33cada857363"
+  },
+  "checkpoint": {
+    "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-003/update-000130-batch-000130.pt",
+    "sha256": "168e203d8645961ba3f1544643761b168e5cbfc4ae7ec07b363c153f927c4512"
+  },
+  "state_phase": "training",
+  "last_segment": "segment-004",
+  "counts": {
+    "train": 1074,
+    "validation": 25,
+    "test": 25
+  },
+  "effective_updates": 130,
+  "rolled_back_updates": 10,
+  "actual_weights": {
+    "background": 0.05,
+    "binding": 0.1,
+    "hands": 0.15000000000000002,
+    "identity": 0.2,
+    "layout": 0.05,
+    "pose": 0.2,
+    "spatial_face": 0.1,
+    "spatial_hand": 0.15
+  },
+  "new_weights": {
+    "spatial_face": 0.3,
+    "spatial_hand": 0.3,
+    "identity": 0.15,
+    "hands": 0.1,
+    "binding": 0.1,
+    "layout": 0.05
+  },
+  "severe_and_positives": [
+    18,
+    5,
+    8,
+    2
+  ],
+  "changed_top": 112,
+  "timing_minutes": [
+    9.72,
+    9.35,
+    37.24
+  ],
+  "phases": [
+    {
+      "segment": "segment-001",
+      "launch_est": "12-08 07:44",
+      "spatial_json_failure": false
+    },
+    {
+      "segment": "segment-002",
+      "launch_est": "12-08 22:52",
+      "spatial_json_failure": true
+    },
+    {
+      "segment": "segment-003",
+      "launch_est": "12-09 11:41",
+      "spatial_json_failure": true
+    },
+    {
+      "segment": "segment-004",
+      "launch_est": "12-10 00:02",
+      "spatial_json_failure": false
+    }
+  ],
+  "ode": [
+    {
+      "label": "初始化",
+      "path": "output/segment-001/ode-sft.json",
+      "score": 0.7499478752142343,
+      "regressed": null,
+      "pose": 0.9729523111608718,
+      "hands": 0.645241167140713,
+      "hands_gesture": 0.4498408870052391,
+      "identity": 0.6255958221366872,
+      "worst_person_identity": 0.5968447612679523,
+      "binding": 0.8003502653999088,
+      "background": 0.35286406765898226,
+      "spatial_face": 0.3135588235294118,
+      "spatial_hand": 0.009166666666666667,
+      "two_person_detection_rate": 1.0
+    },
+    {
+      "label": "U025",
+      "path": "output/segment-001/ode-000025.json",
+      "score": 0.7490452335160294,
+      "regressed": [
+        "two_person_detection_rate",
+        "person_count_error"
+      ],
+      "pose": 0.9729208392114108,
+      "hands": 0.6434931316107025,
+      "hands_gesture": 0.44626593714507495,
+      "identity": 0.6234024541614496,
+      "worst_person_identity": 0.5932792057485684,
+      "binding": 0.8002505840183235,
+      "background": 0.35545240131359995,
+      "spatial_face": 0.29264705882352937,
+      "spatial_hand": 0.009166666666666667,
+      "two_person_detection_rate": 0.96
+    },
+    {
+      "label": "U050",
+      "path": "output/segment-001/ode-000050.json",
+      "score": 0.7491515248703002,
+      "regressed": [],
+      "pose": 0.9742201553959103,
+      "hands": 0.6438133382941118,
+      "hands_gesture": 0.44961212250930394,
+      "identity": 0.6244133252083607,
+      "worst_person_identity": 0.5949365371919196,
+      "binding": 0.7974479225816212,
+      "background": 0.35209815361999675,
+      "spatial_face": 0.2837647058823529,
+      "spatial_hand": 0.009166666666666667,
+      "two_person_detection_rate": 1.0
+    },
+    {
+      "label": "U075",
+      "path": "output/segment-002/ode-000075.json",
+      "score": 0.7493531507019305,
+      "regressed": [
+        "two_person_detection_rate",
+        "person_count_error"
+      ],
+      "pose": 0.978515186647187,
+      "hands": 0.6456867824435326,
+      "hands_gesture": 0.4538100017094255,
+      "identity": 0.6229421808181898,
+      "worst_person_identity": 0.5935519444553748,
+      "binding": 0.7919444256826801,
+      "background": 0.34886990487755243,
+      "spatial_face": 0.3054705882352941,
+      "spatial_hand": 0.04583333333333334,
+      "two_person_detection_rate": 0.96
+    },
+    {
+      "label": "U100",
+      "path": "output/segment-002/ode-000100.json",
+      "score": 0.7496563163857981,
+      "regressed": [],
+      "pose": 0.9790852968664061,
+      "hands": 0.6456952258088529,
+      "hands_gesture": 0.45320303737697326,
+      "identity": 0.6245419377461076,
+      "worst_person_identity": 0.5946707999252755,
+      "binding": 0.7960992459921504,
+      "background": 0.3368686962043243,
+      "spatial_face": 0.29458823529411765,
+      "spatial_hand": 0.04583333333333334,
+      "two_person_detection_rate": 1.0
+    },
+    {
+      "label": "U125",
+      "path": "output/segment-003/ode-000125.json",
+      "score": 0.7480963136622013,
+      "regressed": [],
+      "pose": 0.9764804070979334,
+      "hands": 0.6419188301826131,
+      "hands_gesture": 0.4468340377384523,
+      "identity": 0.6237275963568168,
+      "worst_person_identity": 0.5941201121262882,
+      "binding": 0.7915175337311411,
+      "background": 0.3463453037928461,
+      "spatial_face": 0.3211176470588235,
+      "spatial_hand": 0.009166666666666667,
+      "two_person_detection_rate": 1.0
+    }
+  ],
+  "case": {
+    "pair_id": "pair_050_6ac78549",
+    "condition": {
+      "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production/conditions/pair_050_6ac78549.json",
+      "sha256": "48cd5d56c006493dd0718afba22b353917b9fec83cde224efe395407b9ca40eb"
+    },
+    "sde_step": 1,
+    "refs": [
+      {
+        "role": "source",
+        "file": {
+          "path": "/data/shangguanrz/datasets/xiaohongshu(two)/pairs/pairs/pair_050_6ac78549/a_6ac7854900000000140391f6_3.jpg",
+          "sha256": "7aa24fc4d114aa90e15de66f85d275b741ab06f20e7019b605dc7adcb425af72"
+        },
+        "canvas": {
+          "version": "canvas_v2",
+          "policy": "aspect_preserving",
+          "stride": 16,
+          "original_hw": [
+            1438,
+            1080
+          ],
+          "resized_hw": [
+            768,
+            577
+          ],
+          "canvas_hw": [
+            768,
+            608
+          ],
+          "offset_xy": [
+            15,
+            0
+          ],
+          "valid_rect": [
+            15,
+            0,
+            592,
+            768
+          ],
+          "token_hw": [
+            48,
+            38
+          ]
+        },
+        "canvas_id": "73789e72d4c7b7fc7c9d7988eebb00fa8038b6c1f397f6b25962adcac6631bd5",
+        "space": "original"
+      },
+      {
+        "role": "combined_pose",
+        "file": {
+          "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production/guides/15632e0b63857fd3d22540acd651f1f2f999ecb568196a9b1b4061ce1c801116.png",
+          "sha256": "a38669df104b543dac5a1e3f7c74e3d6610a2d6583916067020803eecbad75bd"
+        },
+        "canvas": {
+          "version": "canvas_v2",
+          "policy": "aspect_preserving",
+          "stride": 16,
+          "original_hw": [
+            1438,
+            1080
+          ],
+          "resized_hw": [
+            768,
+            577
+          ],
+          "canvas_hw": [
+            768,
+            608
+          ],
+          "offset_xy": [
+            15,
+            0
+          ],
+          "valid_rect": [
+            15,
+            0,
+            592,
+            768
+          ],
+          "token_hw": [
+            48,
+            38
+          ]
+        },
+        "canvas_id": "73789e72d4c7b7fc7c9d7988eebb00fa8038b6c1f397f6b25962adcac6631bd5",
+        "space": "canvas"
+      },
+      {
+        "role": "person_0_pose",
+        "file": {
+          "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production/guides/8a720703f21c70b3d589a06175a235a90d78c95457b7ef7f649d4e3124600d64.png",
+          "sha256": "ab55a1a6b8cd5bc3833d8c4b3a2561c50f90dd23cfe22d472b286e9963bfdcf2"
+        },
+        "canvas": {
+          "version": "canvas_v2",
+          "policy": "aspect_preserving",
+          "stride": 16,
+          "original_hw": [
+            1438,
+            1080
+          ],
+          "resized_hw": [
+            768,
+            577
+          ],
+          "canvas_hw": [
+            768,
+            608
+          ],
+          "offset_xy": [
+            15,
+            0
+          ],
+          "valid_rect": [
+            15,
+            0,
+            592,
+            768
+          ],
+          "token_hw": [
+            48,
+            38
+          ]
+        },
+        "canvas_id": "73789e72d4c7b7fc7c9d7988eebb00fa8038b6c1f397f6b25962adcac6631bd5",
+        "space": "canvas"
+      },
+      {
+        "role": "person_1_pose",
+        "file": {
+          "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production/guides/4650fc67bc8bb3f386b05cc713406dc0eea3a6dd4ef465b96241cbd715d0fdfa.png",
+          "sha256": "62a094682d9a73a337a3e2eb09271baad437de0936ef97ff5852b3b1c7693e9f"
+        },
+        "canvas": {
+          "version": "canvas_v2",
+          "policy": "aspect_preserving",
+          "stride": 16,
+          "original_hw": [
+            1438,
+            1080
+          ],
+          "resized_hw": [
+            768,
+            577
+          ],
+          "canvas_hw": [
+            768,
+            608
+          ],
+          "offset_xy": [
+            15,
+            0
+          ],
+          "valid_rect": [
+            15,
+            0,
+            592,
+            768
+          ],
+          "token_hw": [
+            48,
+            38
+          ]
+        },
+        "canvas_id": "73789e72d4c7b7fc7c9d7988eebb00fa8038b6c1f397f6b25962adcac6631bd5",
+        "space": "canvas"
+      }
+    ],
+    "group": {
+      "candidates": [
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 2,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5135318040847778,
+          "hands_gesture": 0.34031677693029444,
+          "hands_placement": 0.644051188816703,
+          "id_cosine": [
+            0.5904657244682312,
+            0.6257193088531494
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.38074028491973877,
+            0.4847860336303711
+          ],
+          "identity_cross_gains": [
+            -0.20972543954849243,
+            -0.14093327522277832
+          ],
+          "identity_direct_cosines": [
+            0.5904657244682312,
+            0.6257193088531494
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.5904657244682312,
+              0.4847860336303711
+            ],
+            [
+              0.38074028491973877,
+              0.6257193088531494
+            ]
+          ],
+          "identity_swap_margin": 0.35065871477127075,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-00.png",
+            "sha256": "2ba552b7d5793bdc968745d4033dd6f321bdb53165a1a9c17addf9654629609d"
+          },
+          "joint_recall": 0.9,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0718201398849487,
+          "pck_002": 0.7181818181818183,
+          "person0_hand_pck_002": 0.6190476190476191,
+          "person0_hands_reward": 0.5758576169499314,
+          "person1_hand_pck_002": 0.6190476190476191,
+          "person1_hands_reward": 0.40851034879706605,
+          "person_binding": [
+            0.8906360340345905,
+            0.8036606798125769
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.7952328622341156,
+            "1": 0.8128596544265747
+          },
+          "person_pose": [
+            0.7896241968390499,
+            0.9698479090100306
+          ],
+          "reward": {
+            "background": 0.0452133469866383,
+            "binding": 0.8341020537902817,
+            "hands": 0.4670818926505689,
+            "identity": 0.8014022395014762,
+            "layout": 0.9684027100501011,
+            "person_count": 1.0,
+            "pose": 0.8527024960988931,
+            "spatial_face": 0.7065000000000001,
+            "spatial_hand": 0.232
+          },
+          "seed": 1754199944375906131,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.15481814742088318,
+          "source_background_mse": 0.05148099362850189,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.7065000000000001,
+            "hand_anatomy": 0.232,
+            "id": 0,
+            "person_face_scores": {
+              "0": 0.64,
+              "1": 0.8300000000000001
+            },
+            "person_hand_anatomy": {
+              "0": 0.12,
+              "1": 0.44
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  125,
+                  211,
+                  288,
+                  414
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": null,
+                  "reasoning": "Proportions and alignment look coherent: eyes, nose, and mouth are well-placed with natural symmetry. Hair and headband integrate smoothly. Minor softness/plasticity in skin and slight edge smoothing around hair/ear, but no major distortions or broken features.",
+                  "score": [
+                    20,
+                    22
+                  ],
+                  "severity": "normal"
+                },
+                "pq_score": 0.84,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    0,
+                    1000,
+                    1000
+                  ],
+                  "reasoning": "The two images show a different person with distinct facial features (eye shape, nose, mouth, hair parting, and headwear). The framing and viewpoint are also different, indicating a full-face replacement rather than a subtle edit. While lighting and general style remain similar, the identity and key features are not preserved.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.64,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  193,
+                  193,
+                  360
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    0,
+                    500,
+                    500
+                  ],
+                  "reasoning": "The hand shows severe anatomical issues: finger count appears inconsistent, with fused/misaligned digits and unnatural proportions. The palm and wrist connection looks distorted and poorly defined, giving a melted appearance. No natural occlusion or realistic contact is present.",
+                  "score": [
+                    3,
+                    6
+                  ],
+                  "severity": "severe"
+                },
+                "pq_score": 0.12,
+                "score": 0.12,
+                "status": "scored"
+              },
+              "1:face": {
+                "crop": [
+                  283,
+                  199,
+                  449,
+                  406
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": null,
+                  "reasoning": "Proportions and alignment look natural: eyes, nose, and mouth are well-placed with consistent lighting and shading. Hair and accessories integrate smoothly. Minor softness/plasticity in skin and slight edge smoothing on hair/headband, but no clear distortions or broken features.",
+                  "score": [
+                    22,
+                    23
+                  ],
+                  "severity": "normal"
+                },
+                "pq_score": 0.9,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and upper body",
+                  "reasoning": "The second image shows a different person with a different face shape, hair, and outfit, so identity is not preserved. While the overall look (large eyes, soft makeup, similar framing) is somewhat consistent, the distinctiveness of facial features is low. Lighting and viewpoint are similar, but the edit is a full replacement rather than a subtle adjustment.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "sc_score": 0.76,
+                "score": 0.8300000000000001,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  388,
+                  205,
+                  576,
+                  399
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    150,
+                    100,
+                    600,
+                    800
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers are fused/merged with an unnatural bend, the ring finger is deformed and partially merged with the middle finger, and the pinky is missing. The palm appears overly smooth and lacks natural definition, and the wrist connection looks awkward. These distortions are prominent and reduce realism.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              }
+            },
+            "reward": 0.42180000000000006
+          },
+          "spatial_rois": {
+            "0:face": [
+              125,
+              211,
+              288,
+              414
+            ],
+            "0:right_hand": [
+              15,
+              193,
+              193,
+              360
+            ],
+            "1:face": [
+              283,
+              199,
+              449,
+              406
+            ],
+            "1:left_hand": [
+              388,
+              205,
+              576,
+              399
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.8036606798125769,
+          "worst_person_hands": 0.40851034879706605,
+          "worst_person_identity": 0.7952328622341156,
+          "worst_person_pose": 0.7896241968390499
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 2,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5315870046615601,
+          "hands_gesture": 0.6062290270315205,
+          "hands_placement": 0.7393840753150538,
+          "id_cosine": [
+            0.618924617767334,
+            0.5191203355789185
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.5017410516738892,
+            0.3228175938129425
+          ],
+          "identity_cross_gains": [
+            -0.11718356609344482,
+            -0.19630274176597595
+          ],
+          "identity_direct_cosines": [
+            0.618924617767334,
+            0.5191203355789185
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.618924617767334,
+              0.3228175938129425
+            ],
+            [
+              0.5017410516738892,
+              0.5191203355789185
+            ]
+          ],
+          "identity_swap_margin": 0.3134863078594208,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-01.png",
+            "sha256": "41b0715e53698d377d56de4d5b3de36f00f2e19622904ce5a79d50f8c3ee88cb"
+          },
+          "joint_recall": 0.95,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0717225074768066,
+          "pck_002": 0.7636363636363637,
+          "person0_hand_pck_002": 0.7619047619047619,
+          "person0_hands_reward": 0.6303531224009241,
+          "person1_hand_pck_002": 0.9047619047619048,
+          "person1_hands_reward": 0.7152599799456502,
+          "person_binding": [
+            0.7634766597775089,
+            0.8768602151575002
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.809462308883667,
+            "1": 0.7595601677894592
+          },
+          "person_pose": [
+            0.8812677968683186,
+            0.9257773481859716
+          ],
+          "reward": {
+            "background": 0.07982647679464816,
+            "binding": 0.8031609041605058,
+            "hands": 0.6600705225415782,
+            "identity": 0.7770259171724319,
+            "layout": 0.9582070066799556,
+            "person_count": 1.0,
+            "pose": 0.8968461398294971,
+            "spatial_face": 0.5155,
+            "spatial_hand": 0.44
+          },
+          "seed": 4693285474357962885,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.12639500200748444,
+          "source_background_mse": 0.04270351305603981,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.5155,
+            "hand_anatomy": 0.44,
+            "id": 1,
+            "person_face_scores": {
+              "0": 0.6,
+              "1": 0.47
+            },
+            "person_hand_anatomy": {
+              "0": 0.44,
+              "1": 0.44
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  128,
+                  227,
+                  289,
+                  411
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "face",
+                  "reasoning": "Proportions are mostly coherent (eyes, nose, mouth roughly aligned), but the lips look oddly shaped and slightly blurred, and the chin/jawline appears unnaturally smoothed. Hairline and ear area show blending artifacts and softness, with some texture smearing near the headband. Overall natural but with noticeable AI softness and minor distortions.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The two images show a different person: facial structure, hair, and headwear are inconsistent, and the framing/composition changed (mirror/frame removed, different angle). While the overall look (anime style, blush, hair color) is somewhat similar, the identity and key features are not preserved, indicating a heavy transformation.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.6,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  191,
+                  195,
+                  395
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    0,
+                    500,
+                    500
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers appear fused/merged with an unnatural joint and shape; the ring finger is deformed and oddly connected; the pinky is missing/merged; the palm looks overly smooth and lacks knuckle definition; wrist-to-hand transition is unclear. These issues are prominent and reduce realism.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              },
+              "1:face": {
+                "crop": [
+                  286,
+                  208,
+                  447,
+                  406
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "The entire face exhibits severe distortion and artifacts, especially around the mouth, eyes, and cheeks.",
+                  "reasoning": "The facial structure is severely distorted, particularly the mouth which is unnaturally wide and malformed. The eyes and nose are also misaligned and appear warped. The skin is overly smooth and glossy, lacking natural texture, and there are significant blending issues around the mouth and cheeks, indicating severe local artifacts.",
+                  "score": [
+                    10,
+                    15
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.5,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "background and composition",
+                  "reasoning": "The edit changes the framing and removes the glasses, altering the viewpoint and composition. The lips are changed to a different expression and the facial features are modified, which impacts the identity preservation. The background and overall scene are also significantly altered.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.47,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  390,
+                  169,
+                  554,
+                  388
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    178,
+                    156,
+                    600,
+                    700
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers are fused/merged with an unnatural gap and misaligned nail; the ring finger appears short and oddly shaped; the palm looks overly smooth and lacks knuckle definition; wrist attachment is unclear. These distortions are noticeable though not extreme.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              }
+            },
+            "reward": 0.4702
+          },
+          "spatial_rois": {
+            "0:face": [
+              128,
+              227,
+              289,
+              411
+            ],
+            "0:right_hand": [
+              15,
+              191,
+              195,
+              395
+            ],
+            "1:face": [
+              286,
+              208,
+              447,
+              406
+            ],
+            "1:left_hand": [
+              390,
+              169,
+              554,
+              388
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.7634766597775089,
+          "worst_person_hands": 0.6303531224009241,
+          "worst_person_identity": 0.7595601677894592,
+          "worst_person_pose": 0.8812677968683186
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 3,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 3,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5661460161209106,
+          "hands_gesture": 0.6231628760655652,
+          "hands_placement": 0.7513007847101876,
+          "id_cosine": [
+            0.4070650041103363,
+            0.452923446893692
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.4411361515522003,
+            0.367831289768219
+          ],
+          "identity_cross_gains": [
+            0.034071147441864014,
+            -0.08509215712547302
+          ],
+          "identity_direct_cosines": [
+            0.4070650041103363,
+            0.452923446893692
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.4070650041103363,
+              0.367831289768219
+            ],
+            [
+              0.4411361515522003,
+              0.452923446893692
+            ]
+          ],
+          "identity_swap_margin": 0.05102100968360901,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-02.png",
+            "sha256": "f71da06d287c49fd05a0e562629fa92f0247a4be1a220fb471018a3305b54db8"
+          },
+          "joint_recall": 0.9045454545454545,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0796401500701904,
+          "pck_002": 0.8590909090909091,
+          "person0_hand_pck_002": 0.9047619047619048,
+          "person0_hands_reward": 0.7062887962501302,
+          "person1_hand_pck_002": 0.7619047619047619,
+          "person1_hands_reward": 0.6681748645256227,
+          "person_binding": [
+            0.4156366617808473,
+            0.7007604273363048
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.7035325020551682,
+            "1": 0.726461723446846
+          },
+          "person_pose": [
+            0.8918099390402799,
+            0.8962707265386608
+          ],
+          "reward": {
+            "background": 0.041010807122360105,
+            "binding": 0.5154299797252574,
+            "hands": 0.6815147406292003,
+            "identity": 0.7115577295422554,
+            "layout": 0.995835292363909,
+            "person_count": 1.0,
+            "pose": 0.8933712146647133,
+            "spatial_face": 0.6,
+            "spatial_hand": 0.552
+          },
+          "seed": 5291131059880526799,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.15969598293304443,
+          "source_background_mse": 0.054561395198106766,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.6,
+            "hand_anatomy": 0.552,
+            "id": 2,
+            "person_face_scores": {
+              "0": 0.6,
+              "1": 0.6
+            },
+            "person_hand_anatomy": {
+              "0": 0.44,
+              "1": 0.76
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  129,
+                  222,
+                  284,
+                  412
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding hair/edges",
+                  "reasoning": "Proportions are mostly coherent (eyes, nose, mouth roughly aligned), but the face has a plastic, overly smoothed look with airbrushed skin and soft, indistinct edges. Hairline and ear details are smudged, and there’s a noticeable blur/halo around the hand near the temple, indicating generation artifacts. No major structural distortions, but texture realism is weak.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The two faces are not the same: different eye shape and makeup, hair styling, accessories, and overall styling. The second image also shows a hand gesture and different framing, indicating a different pose and composition. This is a heavy transformation rather than a subtle edit.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.6,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  209,
+                  195,
+                  376
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    130,
+                    750,
+                    750
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index finger appears fused/merged with the middle finger, with an unnatural single knuckle and odd nail shape. Finger separation and proportions are inconsistent, and the palm/wrist area is cropped out, making attachment unclear. Overall, the hand looks deformed and not natural.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              },
+              "1:face": {
+                "crop": [
+                  287,
+                  203,
+                  447,
+                  408
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "face",
+                  "reasoning": "Proportions are mostly coherent (forehead, nose, mouth alignment look plausible). However, the eyes are heavily stylized with exaggerated lashes and uneven rendering, giving a slightly unnatural look. Skin appears overly smooth and airbrushed, with minor edge artifacts around hair and hand near the ear. No major distortions, but the stylization reduces realism.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The edit changes the viewpoint from a mirror reflection to a direct frontal shot, removes the glasses, and alters hair and accessories. While the overall doll-like aesthetic and general features (large eyes, blush, hair color) remain, the identity isn’t clearly preserved and distinctive elements (glasses, reflection context) are replaced. Lighting and expression also shift, making it more than a subtle edit.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.6,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  390,
+                  177,
+                  552,
+                  393
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "hand and fingers",
+                  "reasoning": "The visible hand shows a plausible V-sign with natural finger separation and consistent lighting. Minor softness and slight proportion/edge artifacts around the fingers and wrist reduce realism, but no major deformations or extra digits are evident.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "score": 0.76,
+                "status": "scored"
+              }
+            },
+            "reward": 0.5711999999999999
+          },
+          "spatial_rois": {
+            "0:face": [
+              129,
+              222,
+              284,
+              412
+            ],
+            "0:right_hand": [
+              15,
+              209,
+              195,
+              376
+            ],
+            "1:face": [
+              287,
+              203,
+              447,
+              408
+            ],
+            "1:left_hand": [
+              390,
+              177,
+              552,
+              393
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.4156366617808473,
+          "worst_person_hands": 0.6681748645256227,
+          "worst_person_identity": 0.7035325020551682,
+          "worst_person_pose": 0.8918099390402799
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 3,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5796179175376892,
+          "hands_gesture": 0.6893436384753273,
+          "hands_placement": 0.7822842720882177,
+          "id_cosine": [
+            0.43901434540748596,
+            0.6505160927772522
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.4962414503097534,
+            0.45556163787841797
+          ],
+          "identity_cross_gains": [
+            0.057227104902267456,
+            -0.19495445489883423
+          ],
+          "identity_direct_cosines": [
+            0.43901434540748596,
+            0.6505160927772522
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.43901434540748596,
+              0.45556163787841797
+            ],
+            [
+              0.4962414503097534,
+              0.6505160927772522
+            ]
+          ],
+          "identity_swap_margin": 0.13772734999656677,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-03.png",
+            "sha256": "ae175c68a8b9d4c0e6cb03b3ae5b486f94c7ff85fe0fa3d8daf9ab47cb0285da"
+          },
+          "joint_recall": 1.0,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0717610120773315,
+          "pck_002": 0.9545454545454546,
+          "person0_hand_pck_002": 0.9047619047619048,
+          "person0_hands_reward": 0.8424578949705273,
+          "person1_hand_pck_002": 0.7142857142857143,
+          "person1_hands_reward": 0.6291700155930178,
+          "person_binding": [
+            0.3607129574569451,
+            0.8753969710239153
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.719507172703743,
+            "1": 0.8252580463886261
+          },
+          "person_pose": [
+            0.9912353568921255,
+            0.9711713537053653
+          ],
+          "reward": {
+            "background": 0.09141151590649974,
+            "binding": 0.5408523622053847,
+            "hands": 0.703820773375146,
+            "identity": 0.756519978493452,
+            "layout": 0.9699738493393498,
+            "person_count": 1.0,
+            "pose": 0.9781937548207313,
+            "spatial_face": 0.5805,
+            "spatial_hand": 0.26599999999999996
+          },
+          "seed": 7854007304908295623,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.11961919069290161,
+          "source_background_mse": 0.03909182921051979,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.5805,
+            "hand_anatomy": 0.26599999999999996,
+            "id": 3,
+            "person_face_scores": {
+              "0": 0.6,
+              "1": 0.57
+            },
+            "person_hand_anatomy": {
+              "0": 0.0,
+              "1": 0.76
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  127,
+                  232,
+                  288,
+                  411
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": null,
+                  "reasoning": "Symmetry and proportions are mostly coherent (eyes, nose, mouth aligned; hair and accessories consistent). However, the skin appears overly smoothed and airbrushed, with slight edge halos around hair and accessories, giving a mildly synthetic look. No major distortions or broken features.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The two faces are noticeably different: the second has a different head angle, expression, and lighting. Key features like the eyes, lips, and hair styling are altered, and the framing is tighter, removing the mirror and plush toy. This suggests a re-render rather than a faithful transformation of the original face, so identity and distinctive features are not well preserved.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.6,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  202,
+                  185,
+                  353
+                ],
+                "pq": {
+                  "assessable": false,
+                  "edit_region": [
+                    0,
+                    0,
+                    500,
+                    500
+                  ],
+                  "reasoning": "The hand shows severe anatomical issues: finger count appears inconsistent, with fused/misaligned digits and unnatural proportions. The palm and wrist connection is unclear, and the overall shape looks deformed. These problems are obvious and significantly degrade realism.",
+                  "score": null,
+                  "severity": null
+                },
+                "score": 0.0,
+                "status": "unassessable",
+                "unassessable_streams": [
+                  "pq"
+                ]
+              },
+              "1:face": {
+                "crop": [
+                  287,
+                  213,
+                  450,
+                  408
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "face and surrounding hair/accessories",
+                  "reasoning": "Proportions are mostly coherent (eyes, nose, mouth aligned and plausible), but the face has a plastic, airbrushed look with overly smooth skin and soft, smudged edges around hair and accessories. Some minor warping/blur near the hand and plush toy, and slight asymmetry around the mouth/cheek. No severe distortions, but noticeable smoothing and blending artifacts.",
+                  "score": [
+                    18,
+                    17
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.7,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The edit changes the framing from a tight close-up to a wider view, removes the glasses and hand, and alters hair and accessories. While the subject remains a young East Asian woman with similar eye shape and blush, the overall look and styling are notably different, making the identity feel changed rather than preserved. Lighting and viewpoint are acceptable but the composition shift is substantial.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.57,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  394,
+                  177,
+                  564,
+                  402
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    150,
+                    150,
+                    500,
+                    800
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers are fused with an extra/merged finger segment, and the ring finger is missing. Proportions and separation are off, though the pose and lighting are plausible. No major background interference.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "score": 0.76,
+                "status": "scored"
+              }
+            },
+            "reward": 0.3918
+          },
+          "spatial_rois": {
+            "0:face": [
+              127,
+              232,
+              288,
+              411
+            ],
+            "0:right_hand": [
+              15,
+              202,
+              185,
+              353
+            ],
+            "1:face": [
+              287,
+              213,
+              450,
+              408
+            ],
+            "1:left_hand": [
+              394,
+              177,
+              564,
+              402
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.3607129574569451,
+          "worst_person_hands": 0.6291700155930178,
+          "worst_person_identity": 0.719507172703743,
+          "worst_person_pose": 0.9711713537053653
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 2,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5025202631950378,
+          "hands_gesture": 0.7132119029138503,
+          "hands_placement": 0.8625577618757896,
+          "id_cosine": [
+            0.5992796421051025,
+            0.6955934762954712
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.48813775181770325,
+            0.43684113025665283
+          ],
+          "identity_cross_gains": [
+            -0.11114189028739929,
+            -0.25875234603881836
+          ],
+          "identity_direct_cosines": [
+            0.5992796421051025,
+            0.6955934762954712
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.5992796421051025,
+              0.43684113025665283
+            ],
+            [
+              0.48813775181770325,
+              0.6955934762954712
+            ]
+          ],
+          "identity_swap_margin": 0.36989423632621765,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-04.png",
+            "sha256": "96062dbca9276ce30141614a1a1c9937674dae5d96add2c8304a14c2c57bf030"
+          },
+          "joint_recall": 0.95,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0714770555496216,
+          "pck_002": 0.8590909090909091,
+          "person0_hand_pck_002": 1.0,
+          "person0_hands_reward": 0.77854513851332,
+          "person1_hand_pck_002": 1.0,
+          "person1_hands_reward": 0.7972245262763199,
+          "person_binding": [
+            0.7523935441509226,
+            0.9300542814982022
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.7996398210525513,
+            "1": 0.8477967381477356
+          },
+          "person_pose": [
+            0.8918212197970178,
+            0.9275883701011695
+          ],
+          "reward": {
+            "background": 0.03548118627813967,
+            "binding": 0.8145748022224705,
+            "hands": 0.7850829242303698,
+            "identity": 0.8164947420358657,
+            "layout": 0.9307321020965592,
+            "person_count": 1.0,
+            "pose": 0.9043397224034708,
+            "spatial_face": 0.8274999999999999,
+            "spatial_hand": 0.154
+          },
+          "seed": 6450968488446896835,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.16693763434886932,
+          "source_background_mse": 0.06084197759628296,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.8274999999999999,
+            "hand_anatomy": 0.154,
+            "id": 4,
+            "person_face_scores": {
+              "0": 0.81,
+              "1": 0.86
+            },
+            "person_hand_anatomy": {
+              "0": 0.0,
+              "1": 0.44
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  130,
+                  218,
+                  287,
+                  414
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": null,
+                  "reasoning": "Proportions and alignment look natural: eyes, nose, and mouth are well-placed with consistent lighting and shading. Hair and headband integrate smoothly. Minor softness/plasticity in skin and slight edge smoothing around hair/headband, but no clear distortions or broken features.",
+                  "score": [
+                    22,
+                    23
+                  ],
+                  "severity": "normal"
+                },
+                "pq_score": 0.9,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    0,
+                    999,
+                    999
+                  ],
+                  "reasoning": "The second image shows a different person with altered facial features (eye shape, nose, mouth, hair parting) and accessories, indicating a full-face replacement rather than a subtle edit. Lighting and framing are similar, but the identity and distinct features are not preserved.",
+                  "score": [
+                    18,
+                    18
+                  ],
+                  "severity": "mild"
+                },
+                "sc_score": 0.72,
+                "score": 0.81,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  209,
+                  183,
+                  360
+                ],
+                "pq": {
+                  "assessable": false,
+                  "edit_region": [
+                    0,
+                    0,
+                    500,
+                    500
+                  ],
+                  "reasoning": "The hand shows severe anatomical issues: duplicated/misaligned fingers, translucent/ghosted appearance, and unclear wrist attachment. Occlusion and depth are inconsistent, making the gesture look unnatural. Visible artifacts and deformations dominate the region.",
+                  "score": null,
+                  "severity": null
+                },
+                "score": 0.0,
+                "status": "unassessable",
+                "unassessable_streams": [
+                  "pq"
+                ]
+              },
+              "1:face": {
+                "crop": [
+                  287,
+                  202,
+                  451,
+                  402
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": null,
+                  "reasoning": "Proportions look coherent: eyes, nose, and mouth are aligned and proportionate; symmetry is good. Hair and hand edges are clean with no visible distortions or glitches. Slight over-smoothing and stylized makeup give a mildly artificial look but no clear artifacts.",
+                  "score": [
+                    20,
+                    22
+                  ],
+                  "severity": "normal"
+                },
+                "pq_score": 0.84,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    0,
+                    999,
+                    999
+                  ],
+                  "reasoning": "The two images show the same person with a similar pose and styling, but the framing and viewpoint changed notably (glasses/frame removed, hand and hair positions shifted). Lighting and color tone differ slightly. Identity is preserved well, yet the edit is more than a minor crop/zoom, so not perfect.",
+                  "score": [
+                    22,
+                    22
+                  ],
+                  "severity": "mild"
+                },
+                "sc_score": 0.88,
+                "score": 0.86,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  393,
+                  175,
+                  554,
+                  385
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    140,
+                    170,
+                    700,
+                    990
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers appear fused/merged with an unnatural bend, the ring finger is missing/obscured, and the palm/wrist proportions look distorted. Lighting and motion blur further reduce clarity, making the gesture look inconsistent. Background is irrelevant to the assessment.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              }
+            },
+            "reward": 0.42339999999999994
+          },
+          "spatial_rois": {
+            "0:face": [
+              130,
+              218,
+              287,
+              414
+            ],
+            "0:right_hand": [
+              15,
+              209,
+              183,
+              360
+            ],
+            "1:face": [
+              287,
+              202,
+              451,
+              402
+            ],
+            "1:left_hand": [
+              393,
+              175,
+              554,
+              385
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.7523935441509226,
+          "worst_person_hands": 0.77854513851332,
+          "worst_person_identity": 0.7996398210525513,
+          "worst_person_pose": 0.8918212197970178
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 3,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.4498794972896576,
+          "hands_gesture": 0.358021004859312,
+          "hands_placement": 0.6157486608353951,
+          "id_cosine": [
+            0.3562435805797577,
+            0.49765545129776
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": true,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.389669269323349,
+            0.4959745407104492
+          ],
+          "identity_cross_gains": [
+            0.03342568874359131,
+            -0.001680910587310791
+          ],
+          "identity_direct_cosines": [
+            0.3562435805797577,
+            0.49765545129776
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.3562435805797577,
+              0.4959745407104492
+            ],
+            [
+              0.389669269323349,
+              0.49765545129776
+            ]
+          ],
+          "identity_swap_margin": -0.03174477815628052,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-05.png",
+            "sha256": "dbbfa0a33c522e8927fb742630d1107f3e663b6acec2b396ea290d57f35d6a4e"
+          },
+          "joint_recall": 0.9545454545454546,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0743223428726196,
+          "pck_002": 0.7636363636363637,
+          "person0_hand_pck_002": 0.19047619047619047,
+          "person0_hands_reward": 0.29501579631260477,
+          "person1_hand_pck_002": 0.7619047619047619,
+          "person1_hands_reward": 0.6787538693821024,
+          "person_binding": [
+            0.4172052187968103,
+            0.5042021775263579
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.6781217902898788,
+            "1": 0.74882772564888
+          },
+          "person_pose": [
+            0.9540656853906173,
+            0.8516983060753691
+          ],
+          "reward": {
+            "background": 0.07533199319302324,
+            "binding": 0.4476541543521519,
+            "hands": 0.42932412188692887,
+            "identity": 0.7028688676655293,
+            "layout": 0.9784587625816099,
+            "person_count": 1.0,
+            "pose": 0.887526888835706,
+            "spatial_face": 0.496,
+            "spatial_hand": 0.44
+          },
+          "seed": 724970448469797265,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.12929251790046692,
+          "source_background_mse": 0.042264197021722794,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.496,
+            "hand_anatomy": 0.44,
+            "id": 5,
+            "person_face_scores": {
+              "0": 0.6,
+              "1": 0.44
+            },
+            "person_hand_anatomy": {
+              "0": 0.44,
+              "1": 0.44
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  130,
+                  209,
+                  287,
+                  415
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "face and surrounding hair/headpiece area",
+                  "reasoning": "Proportions are mostly coherent (eyes, nose, mouth aligned and plausible), but the skin is overly smoothed with airbrushed gradients, giving a plastic look. Hair edges and accessories show smearing and soft, indistinct boundaries, with slight haloing and texture loss. No major distortions, but noticeable generative artifacts reduce realism.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding area",
+                  "reasoning": "The second image shows a different person: facial structure, eye shape, hair parting, and headgear details are inconsistent with the first. Expression and viewpoint changed (mouth closed, angle shifted). Lighting and color tone differ, and the framing is altered. Only the general theme (hair, headband) loosely matches, but identity and key features are not preserved.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.6,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  205,
+                  186,
+                  388
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    10,
+                    12
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: finger count appears inconsistent (looks like only three distinct digits), with fused/merged segments and unclear separations. Proportions are off and the palm/wrist connection is awkward. While the rest of the image is plausible, the hand’s structure is noticeably deformed.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              },
+              "1:face": {
+                "crop": [
+                  288,
+                  212,
+                  448,
+                  406
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "face",
+                  "reasoning": "The face exhibits a stiff, doll-like expression with overly smooth and glossy skin lacking natural texture. The eyes are unnaturally large and perfectly symmetrical, and the lips appear too uniform and bright. The overall appearance is highly artificial, resembling a 3D render or a heavily filtered image rather than a natural human face.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "The entire image has been regenerated, resulting in a complete change of the background, the removal of the glasses, and a change in the facial expression and features.",
+                  "reasoning": "The edit changes the composition by removing the glasses and altering the framing. While the general facial structure is maintained, the specific features such as the eye shape, eyelashes, and the hand holding the glasses are significantly altered. The background is also completely different, and the facial expression has changed from a subtle smile to a wide smile with visible teeth. These modifications go beyond a simple crop and significantly change the identity and features of the subject.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  389,
+                  170,
+                  556,
+                  393
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    104,
+                    158,
+                    788,
+                    850
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers are fused/merged with an unnatural bend, the ring finger is missing/obscured, and the pinky is deformed. The palm looks overly smooth and lacks knuckle definition, and the wrist connection is unclear. Overall pose is plausible but the finger structure is inconsistent.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              }
+            },
+            "reward": 0.46240000000000003
+          },
+          "spatial_rois": {
+            "0:face": [
+              130,
+              209,
+              287,
+              415
+            ],
+            "0:right_hand": [
+              15,
+              205,
+              186,
+              388
+            ],
+            "1:face": [
+              288,
+              212,
+              448,
+              406
+            ],
+            "1:left_hand": [
+              389,
+              170,
+              556,
+              393
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.4172052187968103,
+          "worst_person_hands": 0.29501579631260477,
+          "worst_person_identity": 0.6781217902898788,
+          "worst_person_pose": 0.8516983060753691
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 2,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5563933253288269,
+          "hands_gesture": 0.5921030551659393,
+          "hands_placement": 0.7179395001398436,
+          "id_cosine": [
+            0.47291553020477295,
+            0.5098671913146973
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.37300896644592285,
+            0.3532790541648865
+          ],
+          "identity_cross_gains": [
+            -0.0999065637588501,
+            -0.1565881371498108
+          ],
+          "identity_direct_cosines": [
+            0.47291553020477295,
+            0.5098671913146973
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.47291553020477295,
+              0.3532790541648865
+            ],
+            [
+              0.37300896644592285,
+              0.5098671913146973
+            ]
+          ],
+          "identity_swap_margin": 0.2564947009086609,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-06.png",
+            "sha256": "b71ea228345d776576fc54f4f79e75dc0beeb7379820dc3414d91ac1147276ee"
+          },
+          "joint_recall": 0.95,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0712628364562988,
+          "pck_002": 0.7681818181818182,
+          "person0_hand_pck_002": 0.6190476190476191,
+          "person0_hands_reward": 0.579384360964321,
+          "person1_hand_pck_002": 0.8571428571428571,
+          "person1_hands_reward": 0.7306581943414618,
+          "person_binding": [
+            0.7308748321738272,
+            0.8271956723171257
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.7364577651023865,
+            "1": 0.7549335956573486
+          },
+          "person_pose": [
+            0.8952014185304806,
+            0.9733212232806129
+          ],
+          "reward": {
+            "background": 0.06554703722823306,
+            "binding": 0.7645871262239816,
+            "hands": 0.6323302026463202,
+            "identity": 0.7429243057966233,
+            "layout": 0.9817094042017923,
+            "person_count": 1.0,
+            "pose": 0.9225433501930269,
+            "spatial_face": 0.614,
+            "spatial_hand": 0.44
+          },
+          "seed": 7265351536167127908,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.1362493634223938,
+          "source_background_mse": 0.0461156889796257,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.614,
+            "hand_anatomy": 0.44,
+            "id": 6,
+            "person_face_scores": {
+              "0": 0.64,
+              "1": 0.6
+            },
+            "person_hand_anatomy": {
+              "0": 0.44,
+              "1": 0.44
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  131,
+                  226,
+                  288,
+                  410
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": null,
+                  "reasoning": "Proportions look coherent: eyes, nose, and mouth are aligned and proportionate; hair and accessories integrate naturally. Minor softness and slight edge blending around hair/ear and some smoothing on skin, but no major distortions or broken features.",
+                  "score": [
+                    20,
+                    22
+                  ],
+                  "severity": "normal"
+                },
+                "pq_score": 0.84,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding area",
+                  "reasoning": "The two faces are not the same: the second has a different head shape, hairline, and facial structure. Key features like the large eyes and bangs are altered, and the hand/ear position and framing are changed. This looks like a different person rather than a consistent transformation of the original, indicating severe identity and feature mismatch.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.64,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  197,
+                  190,
+                  348
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    0,
+                    0,
+                    500,
+                    500
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: finger count appears inconsistent (looks like only three fingers are visible despite a full hand), with fused/merged knuckles and irregular spacing. Proportions are off and the palm/wrist connection looks awkward. No clear occlusion errors, but the deformations are obvious.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              },
+              "1:face": {
+                "crop": [
+                  286,
+                  209,
+                  453,
+                  409
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "hand near temple and mouth area",
+                  "reasoning": "Proportions are mostly coherent (forehead, nose, jawline), but the hand near the temple looks deformed and blends into the hair. The mouth/teeth area appears slightly warped and plastic, with soft, smudged edges around lips and hairline. Skin is overly smoothed, giving a synthetic look. No major distortions elsewhere.",
+                  "score": [
+                    18,
+                    20
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.76,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The edit changes the viewpoint from a mirror reflection to a direct frontal shot, removes the glasses, and alters the hand position. While the overall doll-like aesthetic and general features like bangs and hair remain, the facial structure, eye shape, and expression are significantly different, indicating a different identity and a substantial departure from the source features.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.6,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  388,
+                  157,
+                  558,
+                  382
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    124,
+                    130,
+                    600,
+                    800
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers are fused/overlapping with unclear separation, the ring finger is missing, and the pinky is indistinct. The wrist-to-palm connection looks awkward and the palm shape is vague. Overall, the gesture appears unnatural with visible deformations.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              }
+            },
+            "reward": 0.5096
+          },
+          "spatial_rois": {
+            "0:face": [
+              131,
+              226,
+              288,
+              410
+            ],
+            "0:right_hand": [
+              15,
+              197,
+              190,
+              348
+            ],
+            "1:face": [
+              286,
+              209,
+              453,
+              409
+            ],
+            "1:left_hand": [
+              388,
+              157,
+              558,
+              382
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.7308748321738272,
+          "worst_person_hands": 0.579384360964321,
+          "worst_person_identity": 0.7364577651023865,
+          "worst_person_pose": 0.8952014185304806
+        },
+        {
+          "background_mapping": "identity",
+          "background_reference": "source_a",
+          "background_source_index": 0,
+          "background_status": "aligned",
+          "confident_detections": 2,
+          "confirmed_cost": [],
+          "contact_label_count": 0,
+          "contact_scored_pairs": 0,
+          "contact_status": "no_positive_contact_labels",
+          "detections": 3,
+          "eligible_gestures": 2,
+          "eligible_hands": 2,
+          "generated_identity_similarity": 0.5312556028366089,
+          "hands_gesture": 0.4356922486161899,
+          "hands_placement": 0.5405627597031704,
+          "id_cosine": [
+            0.5413944125175476,
+            0.7396599650382996
+          ],
+          "id_eligible": 2,
+          "id_error_type": "none",
+          "id_missing": 0,
+          "id_swap": false,
+          "identity_collapse": false,
+          "identity_cross_cosines": [
+            0.47655627131462097,
+            0.42209571599960327
+          ],
+          "identity_cross_gains": [
+            -0.06483814120292664,
+            -0.3175642490386963
+          ],
+          "identity_direct_cosines": [
+            0.5413944125175476,
+            0.7396599650382996
+          ],
+          "identity_similarity_matrix": [
+            [
+              0.5413944125175476,
+              0.42209571599960327
+            ],
+            [
+              0.47655627131462097,
+              0.7396599650382996
+            ]
+          ],
+          "identity_swap_margin": 0.3824023902416229,
+          "image": {
+            "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1/output/segment-002/rollout-000100/00-07.png",
+            "sha256": "7ea10c81f778df5e702bc9a1ea24954c4f5c90bc985ce9402fafa2f9ea7e810d"
+          },
+          "joint_recall": 0.95,
+          "matched_people": 2,
+          "mesh_intersection_status": "generated_mesh_unavailable",
+          "next_sigma": 0.855689287185669,
+          "occlusion_consistency": null,
+          "occlusion_status": "generated_depth_order_unavailable",
+          "old_log_prob": -1.0749281644821167,
+          "pck_002": 0.7681818181818182,
+          "person0_hand_pck_002": 0.38095238095238093,
+          "person0_hands_reward": 0.46317012388919776,
+          "person1_hand_pck_002": 0.5238095238095238,
+          "person1_hands_reward": 0.5130848844301625,
+          "person_binding": [
+            0.6566456249349195,
+            0.9599073017680174
+          ],
+          "person_count_error": false,
+          "person_identity": {
+            "0": 0.7706972062587738,
+            "1": 0.8698299825191498
+          },
+          "person_pose": [
+            0.8943512908638718,
+            0.9141107214457758
+          ],
+          "reward": {
+            "background": 0.07982861793631983,
+            "binding": 0.7627872118265038,
+            "hands": 0.4806402900785354,
+            "identity": 0.8053936779499054,
+            "layout": 0.9160767177270086,
+            "person_count": 1.0,
+            "pose": 0.9012670915675381,
+            "spatial_face": 0.5635,
+            "spatial_hand": 0.154
+          },
+          "seed": 682050200464468416,
+          "sigma": 0.9311620593070984,
+          "source_background_l1": 0.126393660902977,
+          "source_background_mse": 0.04143362492322922,
+          "source_identity_similarity": 0.424105167388916,
+          "spatial": {
+            "face_consistency": 0.5635,
+            "hand_anatomy": 0.154,
+            "id": 7,
+            "person_face_scores": {
+              "0": 0.57,
+              "1": 0.56
+            },
+            "person_hand_anatomy": {
+              "0": 0.0,
+              "1": 0.44
+            },
+            "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+            "regions": {
+              "0:face": {
+                "crop": [
+                  130,
+                  216,
+                  286,
+                  412
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "face",
+                  "reasoning": "Symmetry and proportions are mostly coherent (eyes, nose, mouth aligned; head tilt plausible). However, the skin is overly smoothed with a plastic look, hair edges are smudged, and there are small speckles/artifacts near the cheek and around the eyes, indicating generation artifacts.",
+                  "score": [
+                    18,
+                    17
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.7,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The second image shows noticeable changes: the circular frame is removed, the pose and viewpoint shift, and the subject’s hair/headwear and background differ. While the overall youthful look and general facial structure remain, the specific identity is not clearly preserved and several distinctive features (accessories, framing) are altered.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.57,
+                "status": "scored"
+              },
+              "0:right_hand": {
+                "crop": [
+                  15,
+                  223,
+                  156,
+                  356
+                ],
+                "pq": {
+                  "assessable": false,
+                  "edit_region": [
+                    0,
+                    0,
+                    500,
+                    500
+                  ],
+                  "reasoning": "The hand is extremely blurry with indistinct finger shapes; count and separation are unclear, and there’s no clear palm/wrist boundary. No natural occlusion or normal contact is visible. Overall, the anatomy is not discernible.",
+                  "score": null,
+                  "severity": null
+                },
+                "score": 0.0,
+                "status": "unassessable",
+                "unassessable_streams": [
+                  "pq"
+                ]
+              },
+              "1:face": {
+                "crop": [
+                  288,
+                  208,
+                  453,
+                  406
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding hair/accessories",
+                  "reasoning": "Symmetry and alignment are mostly coherent (eyes, nose, mouth aligned; proportions plausible). However, the image shows clear generative artifacts: smudged/blurred skin patches, soft/undefined edges around hair and accessories, and slight warping near the hand and headpiece. These reduce realism and clarity.",
+                  "score": [
+                    18,
+                    16
+                  ],
+                  "severity": "mild"
+                },
+                "pq_score": 0.68,
+                "sc": {
+                  "assessable": true,
+                  "edit_region": "entire face and surrounding elements",
+                  "reasoning": "The second image shows a different person: facial structure, eye shape, hair, and accessories are all changed, and the framing is no longer through the glasses. While the expression and general viewpoint remain similar, the identity and many distinctive features are not preserved, indicating a heavy transformation.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "sc_score": 0.44,
+                "score": 0.56,
+                "status": "scored"
+              },
+              "1:left_hand": {
+                "crop": [
+                  400,
+                  197,
+                  560,
+                  390
+                ],
+                "pq": {
+                  "assessable": true,
+                  "edit_region": [
+                    100,
+                    0,
+                    999,
+                    999
+                  ],
+                  "reasoning": "The hand shows clear anatomical issues: the index and middle fingers are fused/merged with an extra-looking finger segment; the ring finger is deformed and misaligned; nail shapes and finger lengths are inconsistent. The palm appears overly transparent and the wrist connection looks awkward. Overall, the hand looks artificial and distorted.",
+                  "score": [
+                    10,
+                    12
+                  ],
+                  "severity": "obvious"
+                },
+                "pq_score": 0.44,
+                "score": 0.44,
+                "status": "scored"
+              }
+            },
+            "reward": 0.3178
+          },
+          "spatial_rois": {
+            "0:face": [
+              130,
+              216,
+              286,
+              412
+            ],
+            "0:right_hand": [
+              15,
+              223,
+              156,
+              356
+            ],
+            "1:face": [
+              288,
+              208,
+              453,
+              406
+            ],
+            "1:left_hand": [
+              400,
+              197,
+              560,
+              390
+            ]
+          },
+          "target_box_iou": 0.07973347677450465,
+          "target_detections": 3,
+          "target_min_visible_joints": 10,
+          "two_person_detected": true,
+          "worst_person_binding": 0.6566456249349195,
+          "worst_person_hands": 0.46317012388919776,
+          "worst_person_identity": 0.7706972062587738,
+          "worst_person_pose": 0.8943512908638718
+        }
+      ],
+      "condition": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production/conditions/pair_050_6ac78549.json",
+        "sha256": "48cd5d56c006493dd0718afba22b353917b9fec83cde224efe395407b9ca40eb"
+      },
+      "condition_sha256": "48cd5d56c006493dd0718afba22b353917b9fec83cde224efe395407b9ca40eb",
+      "pair_id": "pair_050_6ac78549",
+      "source": "train",
+      "spatial_target": {
+        "candidate_canvas": {
+          "crop": [
+            15,
+            0,
+            592,
+            768
+          ],
+          "size": [
+            608,
+            768
+          ]
+        },
+        "face_references": {
+          "0:face": {
+            "crop": [
+              84,
+              327,
+              427,
+              742
+            ],
+            "path": "/data/shangguanrz/datasets/xiaohongshu(two)/pairs/pairs/pair_050_6ac78549/a_6ac7854900000000140391f6_3.jpg",
+            "sha256": "7aa24fc4d114aa90e15de66f85d275b741ab06f20e7019b605dc7adcb425af72",
+            "size": [
+              1080,
+              1438
+            ]
+          },
+          "1:face": {
+            "crop": [
+              583,
+              314,
+              946,
+              736
+            ],
+            "path": "/data/shangguanrz/datasets/xiaohongshu(two)/pairs/pairs/pair_050_6ac78549/a_6ac7854900000000140391f6_3.jpg",
+            "sha256": "7aa24fc4d114aa90e15de66f85d275b741ab06f20e7019b605dc7adcb425af72",
+            "size": [
+              1080,
+              1438
+            ]
+          }
+        },
+        "prompt_sha256": "0e8b77630c2d30679153ebae8cf77cfa1179d0b1142f12c99058382540f038ab",
+        "references": [
+          {
+            "crop": null,
+            "path": "/data/shangguanrz/datasets/xiaohongshu(two)/pairs/pairs/pair_050_6ac78549/a_6ac7854900000000140391f6_3.jpg",
+            "sha256": "7aa24fc4d114aa90e15de66f85d275b741ab06f20e7019b605dc7adcb425af72",
+            "size": [
+              1080,
+              1438
+            ]
+          }
+        ],
+        "region_plan": {
+          "slot_sources": [
+            0,
+            0
+          ],
+          "source_faces": {
+            "0:face": {
+              "box": [
+                60,
+                175,
+                243,
+                396
+              ],
+              "source_index": 0
+            },
+            "1:face": {
+              "box": [
+                327,
+                168,
+                520,
+                393
+              ],
+              "source_index": 0
+            }
+          },
+          "target_rois": {
+            "0:face": [
+              131,
+              214,
+              285,
+              414
+            ],
+            "0:right_hand": [
+              15,
+              199,
+              190,
+              355
+            ],
+            "1:face": [
+              288,
+              212,
+              446,
+              404
+            ],
+            "1:left_hand": [
+              387,
+              162,
+              558,
+              390
+            ]
+          }
+        },
+        "roi_policy": "sdpose_hands42_scrfd_slots_v2",
+        "roles": [
+          "source"
+        ]
+      }
+    },
+    "original": [
+      -0.6483612656593323,
+      0.5523900389671326,
+      -0.32704806327819824,
+      1.058395266532898,
+      1.1832891702651978,
+      -1.906813383102417,
+      0.6364231705665588,
+      -0.5482748746871948
+    ],
+    "only_hand": [
+      -0.8310902118682861,
+      0.7516359686851501,
+      0.24271805584430695,
+      0.7749392986297607,
+      0.610820472240448,
+      -1.4419190883636475,
+      0.8265917301177979,
+      -0.9336963295936584
+    ],
+    "new": [
+      0.40453270077705383,
+      0.2001989632844925,
+      0.4870845079421997,
+      -0.556023895740509,
+      1.2708630561828613,
+      -1.282387614250183,
+      0.5336253046989441,
+      -1.0578930377960205
+    ],
+    "guarded": [
+      -0.19938206672668457,
+      0.20644588768482208,
+      0.39425039291381836,
+      -0.39701321721076965,
+      1.536889672279358,
+      -1.2817062139511108,
+      0.5411238670349121,
+      -0.8006083369255066
+    ],
+    "kl": 1.4515872379661232e-05,
+    "grad_norm": 0.001859961193986237,
+    "clip_fraction": 0.0
+  }
+}
