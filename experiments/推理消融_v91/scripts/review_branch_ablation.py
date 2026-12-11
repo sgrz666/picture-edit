@@ -119,6 +119,8 @@ def output_cells(samples, settings, *, pair_indices=None):
             expected_checkpoint = settings['checkpoint']['sha256'] if scale is not None else None
             if record['checkpoint_sha256'] != expected_checkpoint:
                 raise ValueError(f'Checkpoint differs: {cell}')
+            if scale is not None and record['base_controls']['detail'] != settings['depth_detail']:
+                raise ValueError(f'Geometry Detail configuration differs: {cell}')
             if (record['qwen_base_sha256'] != settings['qwen_base_sha256']
                     or record['condition_sha256'] != row['qwen_condition']['sha256']
                     or record['sampling']['seed'] != settings['seed']
@@ -258,7 +260,9 @@ def evaluate(cells, settings, destination, device):
         for key, row, records in cells:
             sample, condition, canvas, _, _, images = sample_images(row, records)
             try:
-                target = bank.target(sample, condition)
+                target, scored_canvas = bank.target(sample, condition)
+                if scored_canvas != canvas:
+                    raise ValueError(f'SDpose target Canvas differs: {key}')
             except UnscorableTarget as exc:
                 target = None
                 error = str(exc)

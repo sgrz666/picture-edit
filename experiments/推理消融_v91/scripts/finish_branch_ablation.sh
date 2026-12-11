@@ -27,5 +27,5 @@ for pid in "$@"; do
         sleep 2
     done
 done
-export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1
+export CUDA_HOME=/home/shangguanrz/nihaochen/envs/qwen21 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1
 exec "$python" -u scripts/review_branch_ablation.py

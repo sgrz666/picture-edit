@@ -2,7 +2,7 @@
 
 用同一套冻结权重对比 Global、Hand、Face 的八种组合与原生 Qwen。所有配置共用 20 对留出条件、seed 42、20 步、BF16、同一 scheduler 和 true_cfg_scale=1.0。每对样本沿用自己的目标 Canvas。推理仅使用 Source、姿态条件和锁定 Prompt，评测与对比图才读取目标 RGB。
 
-服务器实验目录为 `/data/shangguanrz/pic-edit-experiments/推理消融/adapter推理消融`。冻结配置在 `configs/stage1.json`，样本和原始资产指纹在 `data/samples.json`，评测器指纹在 `configs/evaluator-lock.json`。20 对由 8 对单人、6 对双人和 6 对双人近手压力样本组成。近手组按目标手部掩码交叠和手部点距选择，接触标签覆盖由评测单列。12 对双人与 update 125 ODE 门禁样本的 pair ID 重合数为 0。
+服务器实验目录为 `/data/shangguanrz/pic-edit-experiments/推理消融/adapter推理消融`，正式产物位于其 `正式第一阶段/` 子目录。冻结配置在正式子目录的 `configs/stage1.json`，样本和原始资产指纹在实验根的 `data/samples.json`，评测器指纹在正式子目录的 `configs/evaluator-lock.json`。20 对由 8 对单人、6 对双人和 6 对双人近手压力样本组成。近手组按目标手部掩码交叠和手部点距选择，接触标签覆盖由评测单列。12 对双人与 update 125 ODE 门禁样本的 pair ID 重合数为 0。
 
 | 结果目录 | Global | Hand | Face |
 |---|---:|---:|---:|
@@ -22,11 +22,13 @@
 
 Global 同时控制 Body、PoseLink 和 Interaction 的块输出残差。Body 与 Interaction 共享对 Qwen Hidden 的 Query 投影，ConvInput 为 Body 准备几何特征。V9.1.1 本路径的写入由块输出残差，以及共用 Qwen Attention Hook 的 Contact Hand V3 与 FaceID 完成。两者读同一个 pre-RoPE Query，Hand 的状态和 FaceID 的 K/V 各自维护。手分支内的 Native Attention LoRA 增量与 Hand 一起缩放。
 
+正式批次沿用 update 125 验收的 `DualControlOptions.detail=True`，Body 几何继续使用深度细节编码。Legacy Face/Hand/Detail 控制器仍按 V9.1.1 的生产配置关闭。实验根目录下的 `output/` 和 `report/` 保存预检口径的产物。正式 E−1 复用预检时加载 Adapter 之前生成的原生基线，导入时核对请求及图片 SHA。E0 到 E7 使用正式配置生成，诊断不会混入预检结果。
+
 相对 checkpoint 原生强度的倍数在残差写入处生效。Body 和 PoseLink 可再独立乘各自倍数。局部关闭时编码器可以计算候选残差供诊断。E−1 在安装或读取 Adapter 前生成。E−1 和 E0 的逐步速度张量、初始噪声和最终 PNG 都做 SHA 核对。比较失败会终止对应 GPU 分片。
 
 ## 查看与复现
 
-在服务器进入实验目录。
+在服务器进入 `正式第一阶段/`。
 
 ```bash
 find output -name request.json -type f | wc -l

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lock the first-stage checkpoint, conditions and balanced held-out sample list."""
 
+from argparse import ArgumentParser
 import json
 from pathlib import Path
 
@@ -84,9 +85,22 @@ def supported_rows(path, limit):
 
 
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--locked-from', type=Path)
+    args = parser.parse_args()
     torch.set_num_threads(2)
     for name in ('input/conditions', 'configs', 'data'):
         (ROOT / name).mkdir(parents=True, exist_ok=True)
+    if args.locked_from is not None:
+        original = args.locked_from.resolve()
+        config = original / 'configs/stage1.json'
+        settings = json.loads(config.read_text(encoding='utf-8'))
+        if settings['checkpoint']['sha256'] != CKPT_SHA or not settings['ode_gate']['passed']:
+            raise ValueError('Source run is not the fixed, gate-approved checkpoint')
+        verified(settings['samples'])
+        settings.update(depth_detail=True, baseline_reuse={'root': str(original), 'config_sha256': sha256_file(config)})
+        write_json(ROOT / 'configs' / 'stage1.json', settings)
+        return
     commit = json.loads((SEGMENT / 'update-000125-batch-000125.commit.json').read_text(encoding='utf-8'))
     checkpoint = commit['checkpoint']
     if checkpoint['sha256'] != CKPT_SHA or not commit['ode_gate']['passed']:
@@ -120,7 +134,7 @@ def main():
                       if path.endswith(('/glintr100.onnx', '/scrfd_10g_bnkps.onnx'))},
         'samples': ref(sample_path), 'original_test_manifests': [ref(SINGLE), ref(DUAL_TEST)],
         'base_commit': '77a1ebb7e7bdf91dd7bcc2c2c6a868575a619c3b',
-        'seed': 42, 'steps': 20, 'dtype': 'torch.bfloat16', 'true_cfg_scale': 1.0,
+        'seed': 42, 'steps': 20, 'dtype': 'torch.bfloat16', 'true_cfg_scale': 1.0, 'depth_detail': True,
         'hand_strength': 0.25, 'face_strength': 1.0, 'poselink_strength': 1.0,
         'branch_scales': {arm: None if scales is None else asdict(scales) for arm, scales in ARMS.items()},
         'gpus': [1, 2],

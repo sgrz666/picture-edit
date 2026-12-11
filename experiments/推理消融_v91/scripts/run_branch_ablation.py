@@ -7,6 +7,7 @@ from functools import partial
 import hashlib
 import json
 from pathlib import Path
+from shutil import copyfileobj
 import sys
 import time
 
@@ -131,15 +132,36 @@ def generate_cell(pipe, runtime, item, arm, settings, binder=None):
     if dest.exists():
         raise FileExistsError(f'Incomplete cell preserved at {dest}')
 
+    scales = ARMS[arm]
+    if scales is None and settings.get('baseline_reuse'):
+        reference = settings['baseline_reuse']
+        original = Path(reference['root']) / 'output' / arm / dest.name
+        recorded = json.loads((original / 'request.json').read_text(encoding='utf-8'))
+        if (recorded['run_config_sha256'] != reference['config_sha256']
+                or recorded['checkpoint_sha256'] is not None
+                or recorded['qwen_base_sha256'] != settings['qwen_base_sha256']
+                or recorded['condition_sha256'] != row['qwen_condition']['sha256']
+                or recorded['sampling']['seed'] != settings['seed']
+                or len(recorded['velocity_sha256s']) != settings['steps']
+                or recorded['image_sha256'] != sha256_file(original / 'image.png')):
+            raise ValueError(f'Locked clean baseline differs: {original}')
+        dest.mkdir(parents=True)
+        for name in ('image.png', 'diagnostics.json'):
+            with (original / name).open('rb') as source, (dest / name).open('xb') as output:
+                copyfileobj(source, output)
+        recorded.update(run_config_sha256=settings['run_config_sha256'], reused_from=str(original))
+        write_json(request_path, recorded)
+        print(f'[已复用原生基线] {index:02d}', flush=True)
+        return recorded
+
     dual = sample['native_scene_kind'] == 'dual'
     options = NativeControlOptionsV5(face=False, hand=False, detail=False, interaction=dual)
-    base = DualControlOptions(depth_mode='full_geometry', detail=False, raster=dual,
+    base = DualControlOptions(depth_mode='full_geometry', detail=settings['depth_detail'], raster=dual,
                               interaction=dual, part_contact=dual, identity=True)
     references = pair['reference_latents'].shape[1]
     # Four image tokens replace each condition-image slot in the prompt.
     trace = ResidualTrace(pair['target_token_hw'], pair['prompt_embeds'].shape[1] + 3 * (references // 4))
     sampling = {}
-    scales = ARMS[arm]
     start = time.monotonic()
     with nullcontext() if scales is None else residual_ablation(scales, trace.record):
         image = generate_native(
@@ -158,6 +180,8 @@ def generate_cell(pipe, runtime, item, arm, settings, binder=None):
         'scene': sample['native_scene_kind'], 'config': None if scales is None else asdict(scales),
         'checkpoint_sha256': None if scales is None else settings['checkpoint']['sha256'],
         'qwen_base_sha256': settings['qwen_base_sha256'], 'run_config_sha256': settings['run_config_sha256'],
+        'native_controls': None if scales is None else asdict(options),
+        'base_controls': None if scales is None else asdict(base),
         'condition_sha256': row['qwen_condition']['sha256'], 'prompt_sha256': spec['prompt']['sha256'],
         'reference_sha256s': pair['reference_sha256s'], 'canvas_hw': sample['target_canvas']['canvas_hw'],
         'image_sha256': sha256_file(dest / 'image.png'),
