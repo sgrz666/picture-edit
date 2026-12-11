@@ -1,0 +1,132 @@
+"""Frozen SDPose, glintr100, and Source A background constraints for Qwen LoRA."""
+from __future__ import annotations
+
+import hashlib
+import math
+from pathlib import Path
+from statistics import mean
+
+import numpy as np
+from PIL import Image
+
+from src.data.canvas_contract import native_pad
+from src.pose_control.qwen21_full.native_rl.background import prepare_source_background
+from src.pose_control.qwen21_full.native_rl.rewards import ImageRewardBank, RewardTarget, _head_box, score_candidate
+
+from .study_pose import _read_people, _target_poses
+
+
+IDENTITY_SHA256 = {
+    "scrfd_10g_bnkps.onnx": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+    "glintr100.onnx": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf",
+}
+
+_JUDGE_PARTS = {"left_hand": "hand", "right_hand": "hand", "face": "face",
+                "body": "body", "interaction": "interaction", "background": "background"}
+
+
+def judge_reward_dimensions(data: dict | None) -> dict[str, float | None]:
+    """Expose independent Judge scores for the global GRPO and GDPO controls."""
+    preservation = {} if data is None else data["preservation"]
+    groups = {part: [] for part in _JUDGE_PARTS.values()}
+    for row in () if data is None else data["regions"]:
+        if row["evaluable"] and row["confidence"] >= 0.5:
+            value = row.get("score_value", row["score"])
+            groups[_JUDGE_PARTS[row["body_part"]]].append(float(value) / 4)
+    return {
+        "overall": None if data is None else float(data["overall"]) / 4,
+        **{f"judge_{name}": mean(values) if values else None for name, values in groups.items()},
+        **{f"preserve_{name}": None if preservation.get(name) is None else float(preservation[name]) / 4
+           for name in ("pose", "identity", "clothing", "background")},
+    }
+
+
+def load_reward_bank(models_root: str | Path, worker) -> tuple[ImageRewardBank, dict]:
+    root = Path(models_root)
+    assets = {}
+    for filename, expected in IDENTITY_SHA256.items():
+        path = root / "antelopev2" / filename
+        with path.open("rb") as stream:
+            actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        if actual != expected:
+            raise ValueError(f"Frozen identity evaluator SHA256 differs for {filename}")
+        assets[filename] = {"path": str(path), "sha256": actual}
+    from src.evaluation import sdpose
+
+    source = Path(sdpose.__file__)
+    return ImageRewardBank(root, pose=worker), {
+        "pose_backend": "sdpose",
+        "estimator": "SDPose-Wholebody",
+        "detector": "YOLO11x",
+        "slot_order": "geometry",
+        "confidence_threshold": sdpose.DEFAULT_SCORE_THRESHOLD,
+        "pose_code_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "pose_environment": worker.identity,
+        "identity_assets": assets,
+        "background_foreground": "conservative_person_boxes",
+    }
+
+
+def _foreground(poses, hw):
+    """Exclude each accepted person box and let the shared background metric expand its boundary."""
+    if not poses or any(int(pose.valid.sum()) < 4 for pose in poses):
+        return None
+    mask = np.zeros(hw, dtype=bool)
+    height, width = hw
+    for pose in poses:
+        x1, y1, x2, y2 = pose.box
+        mask[max(0, math.floor(y1)):min(height, math.ceil(y2)),
+             max(0, math.floor(x1)):min(width, math.ceil(x2))] = True
+    return mask
+
+
+def build_reward_target(source: Image.Image, target_people: list[dict], bank, *, hw: tuple[int, int]) -> RewardTarget:
+    """Bind global evaluation before rollouts using Source A and target SDPose geometry."""
+    targets = tuple(_target_poses(target_people, hw))
+    if not targets or any(int(pose.valid.sum()) < 4 for pose in targets):
+        raise ValueError("Global constraints require a fixed qualifying Body17 target for each person")
+
+    own_hw = (source.height, source.width)
+    source_people = bank.pose.detect(source)["people"]
+    if len(source_people) == len(targets):
+        source_poses = tuple(_target_poses(source_people, own_hw))
+        identities = bank._faces(source, [_head_box(pose) for pose in source_poses])
+    else:
+        source_poses = ()
+        identities = (None,) * len(targets)
+
+    background, reason = prepare_source_background(
+        source, native_pad(own_hw), native_pad(hw), _foreground(source_poses, own_hw), _foreground(targets, hw),
+    )
+    return RewardTarget(
+        poses=targets, identities=identities, content_hw=hw,
+        background=background, background_status=reason or "aligned",
+    )
+
+
+def score_global_rewards(
+    image: Image.Image,
+    predicted_people: list[dict],
+    target: RewardTarget,
+    bank,
+    *,
+    judge_data: dict | None,
+) -> tuple[dict, dict]:
+    if image.size != target.content_hw[::-1]:
+        raise ValueError("Scored image does not match the fixed target canvas")
+    observed = _read_people(predicted_people, target.content_hw)
+    faces = bank._faces(image, [_head_box(pose) for pose in observed]) if any(
+        identity is not None for identity in target.identities
+    ) else (None,) * len(observed)
+    rewards, details = score_candidate(target, observed, faces)
+    details["background_status"] = target.background_status
+    if target.background is not None:
+        metric = target.background.score(image.convert("RGB"))
+        rewards["background"] = metric["background_reward"]
+        details.update(**metric, background_reference="source_a", background_source_index=0)
+    values = {key: rewards.get(key) for key in ("pose", "identity", "background", "person_count")}
+    values.update(judge_reward_dimensions(judge_data))
+    for value in values.values():
+        if value is not None and (not math.isfinite(value) or not 0 <= value <= 1):
+            raise ValueError("Independent evaluator returned an out-of-range reward")
+    return values, details

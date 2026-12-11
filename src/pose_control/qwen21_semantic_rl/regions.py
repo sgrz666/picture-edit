@@ -1,0 +1,298 @@
+"""Project verified semantic regions onto Qwen-Image-2.1 target tokens."""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from io import BytesIO
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+import torch
+from torch.nn import functional as F
+
+from .config import RegionConfigSpec
+from .judge.schema import RegionSpec, validate_box
+
+
+_TOKEN_PX = 16
+_NEGATIVE = (37, 81, 177)
+_POSITIVE = (192, 62, 39)
+_NEUTRAL = (232, 234, 238)
+_Box = tuple[float, float, float, float]
+
+
+@dataclass(frozen=True)
+class SpatialCredit:
+    region_ids: tuple[str, ...]
+    scores: torch.Tensor
+    masks: torch.Tensor
+    reasons: dict[str, str]
+
+
+def _token_grid(hw: tuple[int, int]) -> tuple[int, int]:
+    if len(hw) != 2 or any(type(side) is not int or side <= 0 or side % _TOKEN_PX for side in hw):
+        raise ValueError("RGB canvas dimensions must be positive multiples of 16 pixels")
+    return hw[0] // _TOKEN_PX, hw[1] // _TOKEN_PX
+
+
+def _validate_config(cfg: RegionConfigSpec) -> None:
+    ranges = {
+        "min_confidence": (0, 1),
+        "bbox_iou_threshold": (0, 1),
+        "bbox_prior_expand": (1, math.inf),
+        "dilate": (0, math.inf),
+        "soft_sigma_px": (0, math.inf),
+    }
+    for name, (low, high) in ranges.items():
+        value = getattr(cfg, name)
+        if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+            raise ValueError(f"Invalid spatial configuration value for {name}")
+
+
+def _expand(box: _Box, scale: float) -> _Box:
+    x1, y1, x2, y2 = box
+    dx = (x2 - x1) * (scale - 1) * 0.5
+    dy = (y2 - y1) * (scale - 1) * 0.5
+    return max(0, x1 - dx), max(0, y1 - dy), min(1000, x2 + dx), min(1000, y2 + dy)
+
+
+def _intersection(a: _Box, b: _Box) -> _Box | None:
+    x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    return (x1, y1, x2, y2) if x1 < x2 and y1 < y2 else None
+
+
+def _area(box: _Box | None) -> float:
+    return 0.0 if box is None else (box[2] - box[0]) * (box[3] - box[1])
+
+
+def _iou(a: _Box, b: _Box) -> float:
+    intersection = _area(_intersection(a, b))
+    return intersection / (_area(a) + _area(b) - intersection)
+
+
+def _within_center(box: _Box, bounds: _Box) -> bool:
+    x, y = (box[0] + box[2]) * 0.5, (box[1] + box[3]) * 0.5
+    return bounds[0] <= x <= bounds[2] and bounds[1] <= y <= bounds[3]
+
+
+def _pixel_window(box: _Box, hw: tuple[int, int]) -> tuple[int, int, int, int]:
+    height, width = hw
+    return (
+        math.floor(box[0] / 1000 * width), math.floor(box[1] / 1000 * height),
+        math.ceil(box[2] / 1000 * width), math.ceil(box[3] / 1000 * height),
+    )
+
+
+def _add_box_mask(pixels: np.ndarray, box: _Box, bounds: _Box, cfg: RegionConfigSpec) -> None:
+    # A 15% expansion per side gives the credit context around a tight region.
+    # Both its core and its three-sigma halo are clipped to the expanded SDPose prior.
+    expanded = _intersection(_expand(box, 1 + 2 * cfg.dilate), bounds)
+    if expanded is None:
+        raise ValueError("Spatial region must overlap its prior")
+    x1, y1, x2, y2 = _pixel_window(expanded, pixels.shape)
+    if cfg.soft_sigma_px == 0:
+        pixels[y1:y2, x1:x2] = 1
+        return
+    bx1, by1, bx2, by2 = _pixel_window(bounds, pixels.shape)
+    x, y = np.arange(bx1, bx2), np.arange(by1, by2)
+    dx = np.maximum(np.maximum(x1 - x, x - (x2 - 1)), 0)
+    dy = np.maximum(np.maximum(y1 - y, y - (y2 - 1)), 0)
+    squared_radius = dx[None, :] ** 2 + dy[:, None] ** 2
+    sigma = cfg.soft_sigma_px
+    # Keep a unit-valued rectangle and soften only its exterior.
+    radius = np.sqrt(squared_radius) / sigma
+    pixels[by1:by2, bx1:bx2] = np.exp(-0.5 * radius ** 2) * (radius <= 3.0)
+
+
+def _background_mask(support: np.ndarray | None, hw: tuple[int, int]) -> np.ndarray | None:
+    if support is None:
+        return None
+    if (not isinstance(support, np.ndarray) or support.shape != hw or support.dtype.kind not in "buif"
+            or not np.isfinite(support).all() or (support < 0).any() or (support > 1).any()):
+        raise ValueError("Source A background support must be a finite [H,W] array in [0,1]")
+    return support if support.any() else None
+
+
+def _normalized_score(row: dict, *, missing: bool) -> float:
+    score = row["score"]
+    if type(score) is not int or not 0 <= score <= 4:
+        raise ValueError("Spatial credit requires a validated integer score in [0,4]")
+    if missing:
+        if score > 1 or row.get("error_type") != "missing_abnormal":
+            raise ValueError("Missing abnormal requires a severe validated score")
+        return score / 4
+    value = row.get("score_value")
+    if value is None:
+        return score / 4
+    if type(value) not in (int, float) or not 0 <= value <= 4:
+        raise ValueError("A grounded judge score must be finite in [0,4]")
+    return value / 4
+
+
+def _fill_region(
+    spec: RegionSpec, ref: dict, row: dict | None, *, cfg: RegionConfigSpec,
+    pixels: np.ndarray, background: np.ndarray | None,
+) -> tuple[float, str]:
+    if not spec.expected_visible:
+        return math.nan, "target_unavailable"
+    if row is None:
+        return math.nan, "judge_region_missing"
+    visibility = row["visibility"]
+    if row["evaluable"] is not True or visibility not in ("visible", "partial", "missing_abnormal"):
+        return math.nan, visibility
+    if not cfg.min_confidence <= row["confidence"] <= 1:
+        return math.nan, "low_confidence"
+    missing = visibility == "missing_abnormal"
+    score = _normalized_score(row, missing=missing)
+    if spec.body_part == "background":
+        if background is None:
+            return math.nan, "source_a_support_unavailable"
+        pixels[:] = background
+        return score, "source_a_support"
+    if missing:
+        if spec.bbox is None:
+            return math.nan, "target_prior_missing"
+        _add_box_mask(pixels, spec.bbox, _expand(spec.bbox, cfg.bbox_prior_expand), cfg)
+        return score, "missing_abnormal"
+
+    prior = ref.get("bbox_1000")
+    if prior is None or ref.get("detectable") is False:
+        return math.nan, "candidate_prior_missing"
+    judge = row["bbox"]
+    validate_box(prior)
+    validate_box(judge)
+    bounds = _expand(prior, cfg.bbox_prior_expand)
+    if _iou(judge, prior) < cfg.bbox_iou_threshold and not _within_center(judge, bounds):
+        return math.nan, "bbox_outside_prior"
+    box = _intersection(judge, bounds)
+    if box is None:
+        return math.nan, "bbox_outside_prior"
+    _add_box_mask(pixels, box, bounds, cfg)
+    return score, "candidate_geometry"
+
+
+def build_spatial_credit(
+    anchors: tuple[RegionSpec, ...], references: dict, critique: dict | None, *,
+    hw: tuple[int, int], cfg: RegionConfigSpec, background_support: np.ndarray | None = None,
+) -> SpatialCredit:
+    """Map locked ROI scores and Source A support to CPU masks on the target token grid.
+
+    Visible and partial boxes must agree with the independently matched candidate ROI.
+    Intersect them with the expanded candidate ROI before rasterization. Abnormally
+    missing regions use the locked target ROI and the discrete severe score.
+    """
+    grid = _token_grid(hw)
+    _validate_config(cfg)
+    region_ids = tuple(spec.region_id for spec in anchors)
+    if len(set(region_ids)) != len(region_ids):
+        raise ValueError("Duplicate spatial anchor IDs")
+    background = _background_mask(background_support, hw)
+    judged = {}
+    if critique is not None:
+        judged = {row["region_id"]: row for row in critique["regions"]}
+        if len(judged) != len(critique["regions"]):
+            raise ValueError("Duplicate critique region IDs")
+    pixels = np.zeros((len(anchors), *hw), dtype=np.float32)
+    scores = torch.full((len(anchors),), math.nan, dtype=torch.float32, device="cpu")
+    reasons = {}
+    for i, spec in enumerate(anchors):
+        if critique is None:
+            reasons[spec.region_id] = "judge_unavailable"
+            continue
+        scores[i], reasons[spec.region_id] = _fill_region(
+            spec, references.get(spec.region_id, {}), judged.get(spec.region_id),
+            cfg=cfg, pixels=pixels[i], background=background,
+        )
+    if anchors:
+        masks = F.avg_pool2d(torch.from_numpy(pixels)[:, None], _TOKEN_PX).flatten(1)
+        masks = masks / masks.sum(0).clamp_min(1)
+    else:
+        masks = torch.zeros((0, math.prod(grid)), dtype=torch.float32, device="cpu")
+    return SpatialCredit(region_ids, scores, masks, reasons)
+
+
+def _preview_overlay(
+    image: Image.Image, values: np.ndarray, preview_wh: tuple[int, int], *, scale: float,
+) -> Image.Image:
+    rgb = np.asarray(image.resize(preview_wh, Image.Resampling.LANCZOS), dtype=np.float32)
+    strengths = values / scale if scale else values
+    heat = Image.fromarray(strengths.astype(np.float32)).resize(preview_wh, Image.Resampling.NEAREST)
+    signed = np.asarray(heat)[..., None]
+    alpha = np.abs(signed) * 0.78
+    colors = np.where(signed < 0, _NEGATIVE, _POSITIVE)
+    blended = np.rint(rgb * (1 - alpha) + colors * alpha).astype(np.uint8)
+    return Image.fromarray(blended)
+
+
+def _legend(panel: Image.Image, draw: ImageDraw.ImageDraw, y: int, *, scale: float, font) -> None:
+    width = min(320, panel.width - 32)
+    x = (panel.width - width) // 2
+    if scale == 0:
+        draw.text((panel.width // 2, y), "All token advantages are zero", fill="#303944", font=font, anchor="mt")
+        return
+    half = width // 2
+    colors = np.concatenate((
+        np.linspace(_NEGATIVE, _NEUTRAL, half, endpoint=False),
+        np.linspace(_NEUTRAL, _POSITIVE, width - half),
+    )).astype(np.uint8)
+    bar = Image.fromarray(np.repeat(colors[None, :, :], 10, axis=0))
+    panel.paste(bar, (x, y))
+    draw.text((x, y + 14), f"-{scale:.3g}", fill="#303944", font=font, anchor="lt")
+    draw.text((panel.width // 2, y + 14), "0", fill="#303944", font=font, anchor="mt")
+    draw.text((x + width, y + 14), f"+{scale:.3g}", fill="#303944", font=font, anchor="rt")
+
+
+def render_advantage_heatmap(
+    images: Sequence[Image.Image], token_advantages: torch.Tensor, path: Path,
+) -> Path:
+    """Save one signed overlay per candidate with a common group scale."""
+    if not images or any(not isinstance(image, Image.Image) or image.mode != "RGB" for image in images):
+        raise ValueError("Advantage heatmap requires RGB candidate images")
+    width, height = images[0].size
+    grid = _token_grid((height, width))
+    if any(image.size != (width, height) for image in images):
+        raise ValueError("Advantage heatmap requires matching RGB candidate canvases")
+    if not torch.is_tensor(token_advantages) or token_advantages.shape != (len(images), math.prod(grid)):
+        raise ValueError("Advantages must match the candidate and row-major token dimensions")
+    if token_advantages.is_complex():
+        raise ValueError("Token advantages must be real")
+    values = token_advantages.detach().to(device="cpu", dtype=torch.float32)
+    if not torch.isfinite(values).all():
+        raise ValueError("Token advantages must be finite")
+    values = values.reshape(len(images), *grid).numpy()
+    scale = float(np.abs(values).max())
+    path = Path(path)
+    if path.exists():
+        raise FileExistsError(path)
+
+    ratio = min(1.0, 384 / max(width, height))
+    preview_wh = max(1, round(width * ratio)), max(1, round(height * ratio))
+    tile_w, tile_h = max(184, preview_wh[0]) + 12, preview_wh[1] + 48
+    cols = min(4, len(images))
+    rows = math.ceil(len(images) / cols)
+    margin, gap, top = 14, 10, 38
+    height = top + rows * tile_h + (rows - 1) * gap + 45
+    width = 2 * margin + cols * tile_w + (cols - 1) * gap
+    panel = Image.new("RGB", (width, height), "#eef1f4")
+    draw = ImageDraw.Draw(panel)
+    title_font = ImageFont.load_default(size=18)
+    label_font = ImageFont.load_default(size=13)
+    draw.text((margin, 10), "Token advantage", fill="#202a33", font=title_font, anchor="lt")
+    for i, (image, advantage) in enumerate(zip(images, values, strict=True)):
+        row, col = divmod(i, cols)
+        x, y = margin + col * (tile_w + gap), top + row * (tile_h + gap)
+        draw.rectangle((x, y, x + tile_w - 1, y + tile_h - 1), fill="white")
+        label = f"min {advantage.min():+.2g}   max {advantage.max():+.2g}"
+        draw.text((x + 6, y + 6), f"Candidate {i + 1}", fill="#202a33", font=label_font, anchor="lt")
+        draw.text((x + 6, y + 21), label, fill="#303944", font=label_font, anchor="lt")
+        panel.paste(_preview_overlay(image, advantage, preview_wh, scale=scale),
+                    (x + (tile_w - preview_wh[0]) // 2, y + 41))
+    _legend(panel, draw, height - 34, scale=scale, font=label_font)
+    output = BytesIO()
+    panel.save(output, format="PNG")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write(output.getbuffer())
+    return path

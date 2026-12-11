@@ -1,0 +1,326 @@
+"""Configuration loading, validation, secret-free serialization, and run signatures."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+import yaml
+
+
+_KEY_PATTERN = re.compile(r"(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{8,}")
+
+
+def _contains_secret(obj: Any) -> bool:
+    if isinstance(obj, str):
+        return _KEY_PATTERN.search(obj) is not None
+    if isinstance(obj, dict):
+        return any(_contains_secret(k) or _contains_secret(v) for k, v in obj.items())
+    if isinstance(obj, (list, tuple)):
+        return any(_contains_secret(v) for v in obj)
+    return False
+
+
+def assert_no_secrets(obj: Any, *, context: str = "payload") -> None:
+    if _contains_secret(obj):
+        raise ValueError(f"Refusing to serialize potential API key in {context}")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_json(obj: Any) -> str:
+    assert_no_secrets(obj, context="sha256_json")
+    encoded = json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return sha256_bytes(encoded)
+
+
+@dataclass
+class LoRAConfigSpec:
+    rank: int = 32
+    alpha: int = 32
+    dropout: float = 0.0
+    target_modules: list[str] = field(
+        default_factory=lambda: [
+            "attn.to_q",
+            "attn.to_k",
+            "attn.to_v",
+            "attn.to_out.0",
+            "img_mlp.proj",
+            "img_mlp.gate_layer",
+            "img_mlp.out",
+        ]
+    )
+    include_text_stream: bool = False
+    init_from: str | None = None
+    init_sha256: str | None = None
+    adapter_name: str = "semantic_rl"
+
+
+@dataclass
+class RLConfigSpec:
+    lr: float = 1e-5
+    weight_decay: float = 0.0
+    group_size: int = 8
+    groups_per_update: int = 2
+    steps: int = 10
+    eval_steps: int = 20
+    sde_steps: list[int] = field(default_factory=lambda: [1, 2, 3])
+    sde_mode: str = "cycle"  # cycle | multi
+    noise_level: float = 0.7
+    clip: float = 1e-3
+    beta_kl: float = 1e-3
+    replay_epochs: int = 2
+    max_grad: float = 1.0
+    precision: str = "bf16"
+    resolution: int = 512
+    gradient_checkpointing: bool = True
+    save_every: int = 5
+    replay_tolerance: float = 1e-4
+    region_objective: str = "region_proxy"  # region_proxy | spatialflow_paper
+    lambda_region: float = 1.0
+    lambda_global: float = 0.5
+    global_weights: dict[str, float] = field(default_factory=lambda: {
+        "pose": 0.36, "identity": 0.32, "background": 0.12, "overall": 0.15, "person_count": 0.05,
+    })
+    spatialflow_beta: float = 0.7
+    spatialflow_tau: float = 1e-2
+    spatialflow_alpha_max: float = 0.5
+    spatialflow_warmup_steps: int = 500
+    save_all_step_latents: bool = False
+
+
+@dataclass
+class JudgeBudgetSpec:
+    max_total_tokens: int = 30_000_000
+    max_cost_cny: float = 150.0
+
+
+@dataclass
+class JudgeConfigSpec:
+    backend: str = "deepseek"  # deepseek | openai_compatible | qwen_vl | mock
+    model: str = "deepseek-flash"
+    model_revision: str | None = None
+    base_url: str = "https://api.deepseek.com"
+    local_model_path: str | None = None
+    input_mode: int = 3  # 1: gen only, 2: gen+crops, 3: src+pose+gen+crops, 4: +interaction_ref
+    concurrency: int = 4
+    rpm: int = 60
+    timeout_s: float = 120.0
+    connect_timeout_s: float | None = None
+    max_retries: int = 5
+    schema_retries: int = 2
+    temperature: float = 0.0
+    max_tokens: int = 3072
+    logprobs: bool = True
+    top_logprobs: int = 5
+    reasoning_effort: str = "low"
+    use_json_schema: bool = True
+    input_cny_per_million: float | None = None
+    cached_input_cny_per_million: float | None = None
+    output_cny_per_million: float | None = None
+    crop_margin: float = 0.25
+    cache_root: str = "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache"
+    allowed_upload_classes: list[str] = field(
+        default_factory=lambda: ["synthetic_qwen_t2i", "pose_skeleton_render"]
+    )
+    budget: JudgeBudgetSpec = field(default_factory=JudgeBudgetSpec)
+    on_invalid_policy: str = "skip_region"  # skip_region | skip_group | retry_error
+
+
+@dataclass
+class RegionConfigSpec:
+    min_valid: int = 4
+    std_floor: float = 0.05
+    min_confidence: float = 0.5
+    dilate: float = 0.15
+    soft_sigma_px: float = 8.0
+    min_hand_joints: int = 8
+    min_hand_diagonal_px: float = 24.0
+    min_face_joints: int = 3
+    interaction_proximity_ratio: float = 0.08
+    bbox_iou_threshold: float = 0.10
+    bbox_prior_expand: float = 1.5
+
+
+@dataclass
+class CorrectionConfigSpec:
+    mode: str = "image_conditioned"  # prompt_only | image_conditioned | mask_guided
+    max_rounds: int = 1
+    min_target_score_gain: float = 0.75
+    max_overall_drop: float = 0.25
+    min_confidence: float = 0.6
+    max_pose_oks_drop: float = 0.03
+    max_id_cos_drop: float = 0.03
+    max_bg_drop: float = 0.03
+
+
+@dataclass
+class SFTConfigSpec:
+    mode: str = "feedback_free"  # feedback_conditioned | feedback_free
+    weighting: str = "region_balanced_v1"  # uniform | pixel_weight | region_balanced_v1 | error_adaptive
+    lr: float = 1e-5
+    weight_decay: float = 0.0
+    max_grad: float = 1.0
+    region_weights: dict[str, float] = field(
+        default_factory=lambda: {
+            "global": 0.10,
+            "hands": 0.35,
+            "face": 0.20,
+            "body": 0.25,
+            "background": 0.10,
+        }
+    )
+
+
+@dataclass
+class DistillConfigSpec:
+    mode: str = "offline"  # offline | on_policy
+    error_alpha: float = 2.0
+    require_teacher_evidence: bool = True
+    teacher_update_mode: str = "frozen"  # frozen | ema | periodic
+    ema_decay: float = 0.999
+    periodic_update_steps: int = 50
+    lr: float = 1e-5
+    max_grad: float = 1.0
+
+
+@dataclass
+class JointConfigSpec:
+    schedule: str = "alternating"  # alternating | summed
+    cycle: list[str] = field(default_factory=lambda: ["rl", "sft", "distill"])
+    lambda_rl: float = 1.0
+    lambda_distill: float = 0.5
+    lambda_sft: float = 0.25
+    beta_kl: float = 1e-3
+    max_aux_grad_ratio: float | None = 2.0
+
+
+@dataclass
+class SemanticRLConfig:
+    model_path: str = "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1"
+    base_sha256_file: str = "/data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256"
+    base_manifest_sha256: str = "12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139"
+    models_root: str = "/data/shangguanrz/pic-edit-models/repo-models"
+    output_root: str = "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl"
+    train_lora: bool = True
+    enable_native_adapter: bool = False
+    judge_backend: str = "deepseek"
+    enable_dynamic_rubric: bool = True
+    enable_spatial_rl: bool = True
+    enable_semantic_correction: bool = True
+    enable_correction_sft: bool = True
+    enable_velocity_distillation: bool = False
+    enable_on_policy_distillation: bool = False
+    enable_temporal_credit: bool = False
+    rollout_group_size: int = 8
+    max_correction_rounds: int = 1
+    enable_reference_kl: bool = True
+    seed: int = 42
+    lora: LoRAConfigSpec = field(default_factory=LoRAConfigSpec)
+    rl: RLConfigSpec = field(default_factory=RLConfigSpec)
+    judge: JudgeConfigSpec = field(default_factory=JudgeConfigSpec)
+    region: RegionConfigSpec = field(default_factory=RegionConfigSpec)
+    correction: CorrectionConfigSpec = field(default_factory=CorrectionConfigSpec)
+    sft: SFTConfigSpec = field(default_factory=SFTConfigSpec)
+    distill: DistillConfigSpec = field(default_factory=DistillConfigSpec)
+    joint: JointConfigSpec = field(default_factory=JointConfigSpec)
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        assert_no_secrets(payload, context="SemanticRLConfig")
+        return payload
+
+    def signature(self) -> str:
+        return sha256_json(self.to_dict())
+
+    def validate(self) -> None:
+        if self.rl.group_size != self.rollout_group_size:
+            self.rl.group_size = self.rollout_group_size
+        if self.correction.max_rounds != self.max_correction_rounds:
+            self.correction.max_rounds = self.max_correction_rounds
+        if self.judge.backend != self.judge_backend:
+            self.judge.backend = self.judge_backend
+        if self.rl.group_size < 2:
+            raise ValueError("rollout_group_size must be >= 2")
+        if self.rl.precision not in ("bf16", "fp32"):
+            raise ValueError(f"Unsupported precision: {self.rl.precision}")
+        if self.rl.region_objective not in ("region_proxy", "spatialflow_paper"):
+            raise ValueError(f"Unsupported region_objective: {self.rl.region_objective}")
+        if self.judge.input_mode not in (1, 2, 3, 4):
+            raise ValueError("judge.input_mode must be in {1, 2, 3, 4}")
+        if self.correction.mode not in ("prompt_only", "image_conditioned", "mask_guided"):
+            raise ValueError(f"Unsupported correction.mode: {self.correction.mode}")
+        if self.sft.mode not in ("feedback_conditioned", "feedback_free"):
+            raise ValueError(f"Unsupported sft.mode: {self.sft.mode}")
+        if self.distill.mode not in ("offline", "on_policy"):
+            raise ValueError(f"Unsupported distill.mode: {self.distill.mode}")
+        if self.enable_temporal_credit:
+            raise ValueError("enable_temporal_credit is P3 deferred and must remain false in Stage 1-5")
+        assert_no_secrets(self.to_dict(), context="SemanticRLConfig.validate")
+
+
+def _merge_dataclass(cls, raw: dict[str, Any] | None):
+    if raw is None:
+        return cls()
+    kwargs = {}
+    for name, fdef in cls.__dataclass_fields__.items():
+        if name not in raw:
+            continue
+        val = raw[name]
+        if name == "budget" and isinstance(val, dict):
+            kwargs[name] = JudgeBudgetSpec(**val)
+        else:
+            kwargs[name] = val
+    return cls(**kwargs)
+
+
+def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None = None) -> SemanticRLConfig:
+    raw: dict[str, Any] = {}
+    if path is not None:
+        config_path = Path(path)
+        contents = config_path.read_text(encoding="utf-8")
+        raw = (json.loads(contents) if config_path.suffix.lower() == ".json" else yaml.safe_load(contents)) or {}
+    if overrides:
+        for k, v in overrides.items():
+            if isinstance(v, dict) and isinstance(raw.get(k), dict):
+                raw[k] = {**raw[k], **v}
+            else:
+                raw[k] = v
+
+    assert_no_secrets(raw, context="load_config")
+    cfg = SemanticRLConfig(
+        model_path=raw.get("model_path", SemanticRLConfig.model_path),
+        base_sha256_file=raw.get("base_sha256_file", SemanticRLConfig.base_sha256_file),
+        base_manifest_sha256=raw.get("base_manifest_sha256", SemanticRLConfig.base_manifest_sha256),
+        models_root=raw.get("models_root", SemanticRLConfig.models_root),
+        output_root=raw.get("output_root", SemanticRLConfig.output_root),
+        train_lora=bool(raw.get("train_lora", True)),
+        enable_native_adapter=bool(raw.get("enable_native_adapter", False)),
+        judge_backend=raw.get("judge_backend", "deepseek"),
+        enable_dynamic_rubric=bool(raw.get("enable_dynamic_rubric", True)),
+        enable_spatial_rl=bool(raw.get("enable_spatial_rl", True)),
+        enable_semantic_correction=bool(raw.get("enable_semantic_correction", True)),
+        enable_correction_sft=bool(raw.get("enable_correction_sft", True)),
+        enable_velocity_distillation=bool(raw.get("enable_velocity_distillation", False)),
+        enable_on_policy_distillation=bool(raw.get("enable_on_policy_distillation", False)),
+        enable_temporal_credit=bool(raw.get("enable_temporal_credit", False)),
+        rollout_group_size=int(raw.get("rollout_group_size", 8)),
+        max_correction_rounds=int(raw.get("max_correction_rounds", 1)),
+        enable_reference_kl=bool(raw.get("enable_reference_kl", True)),
+        seed=int(raw.get("seed", 42)),
+        lora=_merge_dataclass(LoRAConfigSpec, raw.get("lora")),
+        rl=_merge_dataclass(RLConfigSpec, raw.get("rl")),
+        judge=_merge_dataclass(JudgeConfigSpec, raw.get("judge")),
+        region=_merge_dataclass(RegionConfigSpec, raw.get("region")),
+        correction=_merge_dataclass(CorrectionConfigSpec, raw.get("correction")),
+        sft=_merge_dataclass(SFTConfigSpec, raw.get("sft")),
+        distill=_merge_dataclass(DistillConfigSpec, raw.get("distill")),
+        joint=_merge_dataclass(JointConfigSpec, raw.get("joint")),
+    )
+    cfg.validate()
+    return cfg

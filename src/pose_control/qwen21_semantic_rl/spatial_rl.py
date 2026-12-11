@@ -1,0 +1,388 @@
+"""On-policy Qwen LoRA rollouts and spatial Flow-SDE updates."""
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass, field
+from io import BytesIO
+import json
+import math
+from pathlib import Path
+
+from PIL import Image
+import torch
+
+from src.pose_control.qwen21_full.frozen_bfs_lora import _tensor_digest
+from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
+from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
+
+from .advantage import global_advantages, regional_advantages
+from .conditioning import Condition, encode_condition
+from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
+from .flow_sde import token_replay_parity_error
+from .judge.auth import ImageAsset
+from .judge.client import JudgeClient, JudgeResult
+from .judge.critique import critique_image
+from .judge.rubric import RubricLock, generate_rubric
+from .judge_study import _asset, _verified_bytes, load_study_manifest
+from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
+from .regions import build_spatial_credit, render_advantage_heatmap
+from .rewards import build_reward_target, load_reward_bank, score_global_rewards
+from .runtime import load_pipeline
+from .sampler import Rollout, choose_sde_steps, decode_latent, replay_transition, sample_candidate, save_rollout
+from .spatial_loss import gaussian_reference_kl, spatial_policy_loss
+from .study_pose import build_anchors, match_candidate
+
+
+@dataclass
+class SpatialBatch:
+    condition: Condition
+    rollouts: list[Rollout]
+    masks: torch.Tensor
+    advantages: torch.Tensor
+    global_advantage: torch.Tensor | None = None
+    references: list[list[torch.Tensor]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class SpatialTransitionLoss:
+    region: torch.Tensor
+    global_loss: torch.Tensor
+    kl: torch.Tensor
+    first_replay_deviation: float | None
+
+
+def _write_json(path: Path, data: dict) -> None:
+    assert_no_secrets(data, context=path.name)
+    with path.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+
+
+def _read_image(asset):
+    with Image.open(BytesIO(_verified_bytes(asset))) as image:
+        return image.convert("RGB")
+
+
+def _policy_version(transformer, base_sha, step):
+    return sha256_json({"base_manifest_sha256": base_sha, "lora": lora_parameters_digest(transformer), "step": step})
+
+
+def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed):
+    hw = tuple(group["hw"])
+    source = _asset(root, group["source"], "source", "synthetic_qwen_t2i")
+    pose = _asset(root, group["pose"], "pose guide", "pose_skeleton_render")
+    anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
+    target = build_reward_target(_read_image(source), group["target_people"], bank, hw=hw)
+    support = None if target.background is None else target.background.support
+    budget_before = client.ledger.summary() if client.ledger is not None else None
+    rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric)
+    condition = encode_condition(
+        pipe, group["prompt"], {"source": source.path, "pose": pose.path}, target_hw=hw, base_sha256=base_sha,
+    )
+    if [record[2] for record in condition.references] != [source.sha256, pose.sha256]:
+        raise ValueError("Rollout condition differs from the locked study assets")
+    directory.mkdir(parents=True, exist_ok=False)
+
+    images, assets, detections, rollouts = [], [], [], []
+    sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
+    if not sde_steps:
+        raise ValueError("Spatial RL needs a stochastic step")
+    for index in range(cfg.rl.group_size):
+        rollout = sample_candidate(
+            pipe, condition, seed=seed + index, steps=cfg.rl.steps, policy_version=policy,
+            sde_steps=sde_steps, noise_level=cfg.rl.noise_level,
+            save_all_step_latents=cfg.rl.save_all_step_latents,
+        )
+        image = decode_latent(pipe, rollout.final_latent, hw).convert("RGB")
+        candidate_dir = directory / f"{index:04d}"
+        record = save_rollout(candidate_dir, image, rollout, condition)
+        assets.append(ImageAsset("generated", candidate_dir / "image.png", source.upload_class, record["image"]["sha256"]))
+        images.append(image)
+        detections.append(bank.pose.detect(image))
+        rollouts.append(rollout)
+
+    if isinstance(rubric, RubricLock):
+        _write_json(directory / "rubric.json", asdict(rubric))
+        critiques = client.evaluate_many([
+            lambda asset=asset: critique_image(client, rubric, asset, source=source, pose=pose) for asset in assets
+        ])
+    else:
+        _write_json(directory / "rubric.json", rubric.record())
+        critiques = [JudgeResult("invalid", None, "rubric_invalid", None)] * len(images)
+
+    credits, global_rewards, details = [], [], []
+    for index, (image, detection, critique) in enumerate(zip(images, detections, critiques, strict=True)):
+        people = detection["people"]
+        references = match_candidate(group["target_people"], people, anchors, hw=hw, cfg=cfg.region)
+        structured = critique.data if critique.status == "ok" else None
+        credit = build_spatial_credit(anchors, references, structured, hw=hw, cfg=cfg.region, background_support=support)
+        values, detail = score_global_rewards(image, people, target, bank, judge_data=structured)
+        credits.append(credit)
+        global_rewards.append(values)
+        details.append({
+            "candidate": f"{index:04d}", "critique": critique.record(), "pose_detections": detection,
+            "reference_regions": references, "global_rewards": values, "global_details": detail,
+            "region_eligibility": credit.reasons,
+        })
+
+    scores = torch.stack([credit.scores for credit in credits])
+    masks = torch.stack([credit.masks for credit in credits])
+    advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    active = torch.tensor(stats["active_regions"], dtype=torch.bool)
+    masks = masks * active.view(1, -1, 1)
+    with (directory / "credit.pt").open("xb") as stream:
+        torch.save({"scores": scores, "masks": masks}, stream)
+    _write_json(directory / "credit.json", {
+        "schema": "semantic_rl_credit_v1", "group_id": group["group_id"], "hw": list(hw),
+        "region_ids": list(credits[0].region_ids), "region_statistics": stats,
+        "condition_sha256": condition.condition_sha256, "policy_version": policy,
+        "config_signature": cfg.signature(), "candidates": details,
+        "credit_sha256": sha256_bytes((directory / "credit.pt").read_bytes()),
+        "judge_budget_before": budget_before,
+        "judge_budget_after": client.ledger.summary() if client.ledger is not None else None,
+    })
+    render_advantage_heatmap(images, torch.einsum("brt,br->bt", masks, advantage), directory / "advantage.png")
+    print(f"Collected {group['group_id']}: {sum(c.status == 'ok' for c in critiques)}/{len(critiques)} valid critiques, "
+          f"{int(active.sum())} active regions", flush=True)
+    return SpatialBatch(condition, rollouts, masks, advantage), global_rewards
+
+
+def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig) -> dict:
+    """Recompute a heatmap from immutable scores, masks, and candidate images."""
+    meta = json.loads((group_dir / "credit.json").read_text(encoding="utf-8"))
+    if meta["schema"] != "semantic_rl_credit_v1" or meta["config_signature"] != cfg.signature():
+        raise ValueError("Saved group uses a different configuration or credit schema")
+    binary = (group_dir / "credit.pt").read_bytes()
+    if sha256_bytes(binary) != meta["credit_sha256"]:
+        raise ValueError("Saved credit SHA256 differs from the recorded group")
+    tensors = torch.load(BytesIO(binary), map_location="cpu", weights_only=True)
+    advantage, stats = regional_advantages(tensors["scores"], min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    images = []
+    for candidate in meta["candidates"]:
+        directory = group_dir / candidate["candidate"]
+        info = json.loads((directory / "rollout.json").read_text(encoding="utf-8"))
+        if (info["condition"]["condition_sha256"], info["policy_version"]) != (
+            meta["condition_sha256"], meta["policy_version"],
+        ):
+            raise ValueError("Saved candidate provenance differs from the group credit")
+        image = ImageAsset("candidate", directory / "image.png", "synthetic_qwen_t2i", info["image"]["sha256"])
+        images.append(_read_image(image))
+    render_advantage_heatmap(images, torch.einsum("brt,br->bt", tensors["masks"], advantage), output)
+    return stats
+
+
+@torch.no_grad()
+def prepare_replay(transformer, batches: list[SpatialBatch], policy: str, *, cfg, reference) -> float:
+    """Verify old-policy ratios and compute the fixed reference means before gradients."""
+    maximum = 0.0
+    for batch in batches:
+        for rollout in batch.rollouts:
+            for row in rollout.replay:
+                logp, _, _ = replay_transition(transformer, batch.condition, row, policy, noise_level=rollout.noise_level)
+                error = token_replay_parity_error(logp, row.old_log_prob_tokens.to(logp.device))
+                if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
+                    raise RuntimeError(f"First replay parity failed at seed {rollout.seed}: {error}")
+                maximum = max(maximum, error)
+    if reference is not None:
+        with reference.use():
+            for batch in batches:
+                batch.references = [
+                    [replay_transition(transformer, batch.condition, row, policy, noise_level=rollout.noise_level)[1].cpu()
+                     for row in rollout.replay]
+                    for rollout in batch.rollouts
+                ]
+    return maximum
+
+
+def iter_spatial_transition_losses(
+    transformer, batches: list[SpatialBatch], *, cfg: SemanticRLConfig,
+    rollout_policy: str, update_index: int, first_epoch: bool = False,
+) -> Iterator[SpatialTransitionLoss]:
+    """Yield one live Student graph for each locked stochastic action."""
+    for batch in batches:
+        device = batch.condition.prompt_embeds.device
+        if batch.global_advantage is None:
+            raise ValueError("The rollout batch needs its fixed global advantages")
+        for i, rollout in enumerate(batch.rollouts):
+            masks = batch.masks[i:i + 1].to(device)
+            regional = batch.advantages[i:i + 1].to(device)
+            global_value = batch.global_advantage[i:i + 1].to(device)
+            for j, row in enumerate(rollout.replay):
+                logp, mean, variance = replay_transition(
+                    transformer, batch.condition, row, rollout_policy, noise_level=rollout.noise_level,
+                )
+                old_logp = row.old_log_prob_tokens.to(device)
+                error = None
+                if first_epoch:
+                    error = token_replay_parity_error(logp, old_logp)
+                    if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
+                        raise RuntimeError(f"Differentiable first replay drifted for seed {rollout.seed}: {error}")
+                region, global_loss = spatial_policy_loss(
+                    logp, old_logp, masks, regional, global_value,
+                    cfg=cfg.rl, update_index=update_index,
+                )
+                kl = (gaussian_reference_kl(mean, batch.references[i][j].to(device), variance)
+                      if batch.references else mean.new_zeros(()))
+                yield SpatialTransitionLoss(region, global_loss, kl, error)
+
+
+def update_spatial_policy(
+    transformer, optimizer, batches: list[SpatialBatch], *, cfg: SemanticRLConfig,
+    active: list[torch.nn.Parameter], rollout_policy: str, update_index: int, first_epoch: bool = False,
+) -> dict:
+    """Replay a single policy cohort with one graph in memory at a time."""
+    transitions = sum(len(rollout.replay) for batch in batches for rollout in batch.rollouts)
+    if not transitions:
+        raise ValueError("No stochastic actions to update")
+    optimizer.zero_grad(set_to_none=True)
+    sums = dict(region=0.0, global_loss=0.0, kl=0.0, total=0.0)
+    ratio_error = None
+    for terms in iter_spatial_transition_losses(
+        transformer, batches, cfg=cfg, rollout_policy=rollout_policy, update_index=update_index, first_epoch=first_epoch,
+    ):
+        if terms.first_replay_deviation is not None:
+            ratio_error = max(ratio_error or 0.0, terms.first_replay_deviation)
+        loss = cfg.rl.lambda_region * terms.region + cfg.rl.lambda_global * terms.global_loss + cfg.rl.beta_kl * terms.kl
+        if not torch.isfinite(loss):
+            raise RuntimeError("Spatial policy loss is non-finite")
+        (loss / transitions).backward()
+        for name, value in (("region", terms.region), ("global_loss", terms.global_loss), ("kl", terms.kl), ("total", loss)):
+            sums[name] += float(value.detach()) / transitions
+    gradient = float(torch.nn.utils.clip_grad_norm_(active, cfg.rl.max_grad, error_if_nonfinite=True))
+    if gradient <= 0:
+        raise RuntimeError("The locked batch produced no LoRA gradient")
+    optimizer.step()
+    return {**sums, "gradient_norm": gradient, "transitions": transitions,
+            "differentiable_first_replay_deviation": ratio_error}
+
+
+def _frozen_digest(pipe):
+    return _tensor_digest(
+        (f"{name}.{key}", value)
+        for name, module in (("transformer", pipe.transformer), ("vae", pipe.vae), ("text_encoder", pipe.text_encoder))
+        for key, value in module.named_parameters() if not value.requires_grad
+    )
+
+
+def _selected_groups(manifests, group_ids, cfg):
+    groups = {}
+    for manifest in manifests:
+        catalog = load_study_manifest(manifest, cfg)
+        for group in catalog["groups"]:
+            group_id = group["group_id"]
+            if Path(group_id).name != group_id or group_id in (".", "..") or "\\" in group_id:
+                raise ValueError("Invalid run directory for a condition group")
+            if group_id in groups:
+                raise ValueError("Duplicate condition group across catalogs")
+            groups[group_id] = ({**group, "hw": catalog["hw"]}, manifest.resolve().parent, catalog["manifest_sha256"])
+    if not group_ids or any(group_id not in groups for group_id in group_ids) or len(set(group_ids)) != len(group_ids):
+        raise ValueError("Select distinct group IDs from the locked input manifests")
+    return [groups[group_id] for group_id in group_ids]
+
+
+def run_spatial_rl(
+    cfg: SemanticRLConfig,
+    *,
+    manifests: list[Path],
+    group_ids: list[str],
+    output: Path,
+    device: str,
+    sdpose_python: Path,
+    updates: int,
+    resume: Path | None = None,
+) -> dict:
+    from .checkpoint import load_checkpoint, save_checkpoint
+
+    if not cfg.enable_spatial_rl or not cfg.train_lora or min(updates, cfg.rl.replay_epochs, cfg.rl.save_every) < 1:
+        raise ValueError("Spatial RL requires LoRA training and positive update and checkpoint counts")
+    selected = _selected_groups(manifests, group_ids, cfg)
+    output.mkdir(parents=True, exist_ok=False)
+    _write_json(output / "config.json", cfg.to_dict())
+    cuda = torch.device(device).type == "cuda"
+    if cuda:
+        torch.cuda.init()
+        torch.cuda.reset_peak_memory_stats(device)
+    pipe, base_sha, _, initialization = load_pipeline(cfg, device)
+    transformer = pipe.transformer
+    if cfg.rl.gradient_checkpointing:
+        transformer.enable_gradient_checkpointing()
+    active, frozen = select_trainable_and_frozen(transformer)
+    optimizer = torch.optim.AdamW(active, lr=cfg.rl.lr, weight_decay=cfg.rl.weight_decay)
+    reference = FrozenReference(active, storage_device="cpu") if cfg.enable_reference_kl else None
+    step, batch_index, parent = 0, 0, None
+    if resume is not None:
+        restored = load_checkpoint(resume, transformer, optimizer, cfg=cfg, base_sha256=base_sha, reference=reference)
+        step, batch_index = int(restored["step"]), int(restored["extra"]["next_batch_index"])
+        parent = {"commit_sha256": restored["commit_sha256"], "step": step, "path": str(resume)}
+    initial_digest = lora_parameters_digest(transformer)
+    print("Verifying frozen Qwen tensors before spatial RL", flush=True)
+    frozen_before = _frozen_digest(pipe)
+    client = JudgeClient(cfg.judge)
+    usage_before = client.ledger.summary() if client.ledger is not None else None
+    final_step = step + updates
+    updates_log, training_groups = [], []
+    with SDPoseWorker(sdpose_python, device=device) as worker:
+        bank, evaluator = load_reward_bank(cfg.models_root, worker)
+        while step < final_step:
+            policy = _policy_version(transformer, base_sha, step)
+            batches, rewards = [], []
+            for offset, (group, root, catalog_sha) in enumerate(selected):
+                group_number = batch_index * len(selected) + offset
+                directory = output / f"batch-{batch_index:04d}" / group["group_id"]
+                batch, scores = _make_group(
+                    pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=policy,
+                    number=group_number, seed=cfg.seed + group_number * cfg.rl.group_size,
+                )
+                batches.append(batch)
+                rewards.append(scores)
+                training_groups.append({"group_id": group["group_id"], "catalog_sha256": catalog_sha,
+                                        "directory": str(directory.relative_to(output)), "policy_version": policy})
+            if cfg.rl.lambda_region > 0 and not any(bool(batch.masks.any()) for batch in batches):
+                raise RuntimeError("The rollout cohort has no eligible region with sufficient score variance")
+            mode = "sum" if sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1 else "gdpo-guarded"
+            global_values, trace = global_advantages(rewards, cfg.rl.global_weights, mode=mode)
+            for batch, values in zip(batches, global_values, strict=True):
+                batch.global_advantage = values
+            _write_json(output / f"batch-{batch_index:04d}" / "global_advantages.json", trace)
+            parity = prepare_replay(transformer, batches, policy, cfg=cfg, reference=reference)
+            epochs = min(cfg.rl.replay_epochs, final_step - step)
+            for epoch in range(epochs):
+                log = update_spatial_policy(
+                    transformer, optimizer, batches, cfg=cfg, active=active, rollout_policy=policy,
+                    update_index=step, first_epoch=epoch == 0,
+                )
+                step += 1
+                log.update(step=step, epoch=epoch, rollout_policy_version=policy, first_replay_parity=parity)
+                updates_log.append(log)
+                _write_json(output / f"update-{step:06d}.json", log)
+                print(f"Update {step}: grad norm {log['gradient_norm']:.6g}, first replay deviation {parity:.6g}", flush=True)
+            batch_index += 1
+            if step == final_step or step // cfg.rl.save_every > (step - epochs) // cfg.rl.save_every:
+                checkpoint = output / f"checkpoint-{step:06d}"
+                marker = save_checkpoint(
+                    checkpoint, transformer, optimizer, cfg=cfg, step=step,
+                    base_sha256=base_sha, policy_version=_policy_version(transformer, base_sha, step),
+                    reference=reference, extra={"next_batch_index": batch_index, "parent": parent},
+                )
+                parent = {"commit_sha256": marker["commit_sha256"], "step": step, "path": str(checkpoint)}
+    final_digest = lora_parameters_digest(transformer)
+    final_checkpoint = output / f"checkpoint-{step:06d}"
+    marker = load_checkpoint(final_checkpoint, transformer, None, cfg=cfg, base_sha256=base_sha)
+    if lora_parameters_digest(transformer) != final_digest or initial_digest == final_digest:
+        raise RuntimeError("LoRA update or checkpoint reload failed its parameter digest check")
+    unchanged = _frozen_digest(pipe) == frozen_before and all(value.grad is None for value in frozen)
+    if not unchanged:
+        raise RuntimeError("A frozen model tensor changed during spatial RL")
+    verify_freeze_integrity(transformer, expected_lora_count=len(active))
+    report = {
+        "schema": "semantic_rl_spatial_run_v1", "base_manifest_sha256": base_sha, "initialization": initialization,
+        "config_signature": cfg.signature(), "group_size": cfg.rl.group_size, "groups": training_groups,
+        "optimizer_updates": updates_log, "evaluator": evaluator, "frozen_sha256": frozen_before,
+        "frozen_unchanged": unchanged, "initial_lora_digest": initial_digest, "final_lora_digest": final_digest,
+        "checkpoint": {"path": final_checkpoint.name, "commit_sha256": marker["commit_sha256"], "reloaded": True},
+        "peak_allocated_cuda_bytes": torch.cuda.max_memory_allocated(device) if cuda else None,
+        "peak_reserved_cuda_bytes": torch.cuda.max_memory_reserved(device) if cuda else None,
+        "judge_budget_before": usage_before,
+        "judge_budget_after": client.ledger.summary() if client.ledger is not None else None,
+    }
+    _write_json(output / "run.json", report)
+    return report

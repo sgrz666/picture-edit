@@ -1,0 +1,67 @@
+"""Construct source/guide/candidate and crop modes for one frozen rubric."""
+from __future__ import annotations
+
+from dataclasses import asdict
+import json
+import math
+from typing import Mapping
+
+from .auth import Crop, ImageAsset
+from .client import JudgeClient, JudgeResult
+from .prompts import CRITIQUE_PROMPT_V1
+from .rubric import RubricLock
+from .schema import CRITIQUE_SCHEMA, validate_box, validate_critique
+
+
+def _crop_bounds(box: tuple[int, int, int, int], margin: float) -> tuple[int, int, int, int]:
+    validate_box(box)
+    if not 0 <= margin <= 1:
+        raise ValueError("Expected a crop margin between 0 and 1")
+    x1, y1, x2, y2 = box
+    w, h = margin * (x2 - x1), margin * (y2 - y1)
+    return max(0, math.floor(x1 - w)), max(0, math.floor(y1 - h)), min(1000, math.ceil(x2 + w)), min(1000, math.ceil(y2 + h))
+
+
+def critique_image(
+    client: JudgeClient,
+    rubric: RubricLock,
+    generated: ImageAsset,
+    *,
+    source: ImageAsset | None = None,
+    pose: ImageAsset | None = None,
+    interaction: ImageAsset | None = None,
+    mode: int | None = None,
+    repeat_index: int = 0,
+    crop_boxes: Mapping[str, tuple[int, int, int, int]] | None = None,
+) -> JudgeResult:
+    rubric.check()
+    if client.backend.revision != rubric.model_revision:
+        raise ValueError("Judge revision differs from the locked rubric")
+    mode = client.cfg.input_mode if mode is None else mode
+    if mode not in (1, 2, 3, 4):
+        raise ValueError("Unknown judge input mode")
+    images: list[ImageAsset | Crop] = []
+    if mode >= 3:
+        if source is None or pose is None or (source.sha256, pose.sha256) != rubric.reference_shas[:2]:
+            raise ValueError("Critique source and pose must match the locked rubric")
+        images.extend((source, pose))
+    if mode == 4:
+        if interaction is None or (interaction.sha256,) != rubric.reference_shas[2:]:
+            raise ValueError("Interaction reference must match the locked rubric")
+        images.append(interaction)
+    images.append(generated)
+    if mode >= 2:
+        supplied = crop_boxes or {}
+        for spec in rubric.regions:
+            bbox = supplied.get(spec.region_id, spec.bbox)
+            if bbox is not None and spec.body_part in ("left_hand", "right_hand", "face", "interaction"):
+                images.append(Crop(generated, spec.region_id, _crop_bounds(bbox, client.cfg.crop_margin)))
+    payload = {"rubric": rubric.criteria, "original_prompt": rubric.original_prompt,
+               "regions": [asdict(r) for r in rubric.regions]}
+    return client.evaluate(
+        CRITIQUE_PROMPT_V1 + "\n" + json.dumps(payload, ensure_ascii=False),
+        images, schema_name="critique", schema=CRITIQUE_SCHEMA,
+        validator=lambda result: validate_critique(result, rubric.regions),
+        mode=mode, rubric_sha=rubric.sha256, repeat_index=repeat_index,
+        score_logprobs=True, prompt_version=rubric.prompt_version,
+    )

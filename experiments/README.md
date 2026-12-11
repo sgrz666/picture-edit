@@ -26,6 +26,7 @@
 
 ## 二、最新重点实验物理落点与产物说明
 
+- [Semantic Feedback-guided Flow RL](semantic-feedback-flow-rl/README.md) 记录 Qwen LoRA 的语义 Judge、空间 RL、纠错 SFT 和蒸馏机制验证，含真机回执、热图与留出集对照。
 - [Qwen 2.1 手部生成先验 LoRA](qwen21-hand-prior-lora/README.md) 使用官方 I2I 训练入口和 InterHand2.6M 真实帧对，独立验证 Attention LoRA 的训练、保存与加载。
 - [FoundHand-10M 手部先验 LoRA](hand-prior-lora-foundhand10m/README.md) 将同序列配对导出为 A RGB、B SDPose 手部条件和 B RGB 监督，用独立 LoRA 训练真实手势与手物交互。
 - [Native V8 手分支 FoundHand SFT](native-v8-contact-hand-foundhand/README.md) 用同一批 FoundHand 帧对训练 V8 的 Contact Hand V3，并在回装时逐张量核对 Native 继承权重。

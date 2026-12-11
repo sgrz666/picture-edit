@@ -1,0 +1,112 @@
+# Apply config_overrides to the base config for the named entry point.
+# Dataset manifests and SHA-pinned weight arguments are supplied by the run.
+schema: semantic_feedback_rl_ablations_v1
+base_config: semantic_feedback_rl.yaml
+protocol:
+  canvas_hw: [512, 512]
+  heldout_groups: [single-012, dual-010]
+  heldout_seed: 7345
+  heldout_ode_steps: 20
+  correction_steps_per_arm: 20
+  correction_samples_per_case_and_arm: 1
+  correction_arms_share_seed_and_teacher: true
+  common_rl_init_and_budget: true
+  distillation_production_evidence: stable_paired_teacher_advantage
+
+experiments:
+  E0:
+    entrypoint: eval
+    initialization: qwen_base
+    config_overrides: {train_lora: false, enable_native_adapter: false}
+  E1:
+    entrypoint: scripts/run/run_qwen21_native_full_v91.py
+    initialization: accepted_native_adapter
+    verification: existing_native_pipeline_required
+  E2:
+    entrypoint: eval
+    initialization: sha_pinned_existing_sft_lora
+  E3:
+    entrypoint: spatial-rl
+    objective: scalar_grpo
+    config_overrides:
+      rl:
+        lambda_region: 0.0
+        lambda_global: 1.0
+        global_weights: {overall: 1.0}
+  E4:
+    entrypoint: spatial-rl
+    objective: multireward_gdpo
+    config_overrides:
+      rl:
+        lambda_region: 0.0
+        lambda_global: 1.0
+        global_weights:
+          judge_hand: 0.30
+          judge_face: 0.20
+          judge_interaction: 0.10
+          judge_body: 0.15
+          preserve_identity: 0.15
+          preserve_background: 0.10
+  E5:
+    entrypoint: spatial-rl
+    config_overrides:
+      rl: {region_objective: region_proxy, lambda_region: 1.0, lambda_global: 0.5}
+  E6:
+    entrypoint: correction-ablation
+    report_arms: [A0, A1]
+  E7:
+    entrypoint: correction-ablation
+    report_arms: [A4, A5]
+  E8:
+    entrypoint: correction-sft
+    config_overrides:
+      sft: {mode: feedback_free, weighting: region_balanced_v1}
+  E9:
+    entrypoint: distill
+    config_overrides:
+      distill: {mode: offline, teacher_update_mode: frozen, require_teacher_evidence: true}
+    production_requires: stable_paired_teacher_advantage
+  E10:
+    entrypoint: joint
+    config_overrides:
+      joint: {schedule: alternating, cycle: [rl, sft, distill], lambda_rl: 1.0, lambda_distill: 0.5, lambda_sft: 0.25, beta_kl: 0.001}
+    production_requires: stable_paired_teacher_advantage
+  E11:
+    entrypoint: evaluation.run_eval
+    interface: NativeCompositionEvaluator
+    initialization: sha_pinned_student_and_frozen_native_adapter
+    verification: deferred
+
+teacher_arms:
+  A0: {mode: prompt_only, feedback: original_prompt, references: [source, pose]}
+  A1: {mode: prompt_only, feedback: generic_quality, references: [source, pose]}
+  A2: {mode: prompt_only, feedback: region_location, references: [source, pose]}
+  A3: {mode: prompt_only, feedback: region_and_error_type, references: [source, pose]}
+  A4: {mode: prompt_only, feedback: full_semantic_critique, references: [source, pose]}
+  A5: {mode: image_conditioned, feedback: full_semantic_critique, references: [source, pose, failed]}
+  A6: {mode: prompt_only, feedback: seeded_mismatched_critique, references: [source, pose]}
+
+credit_assignment:
+  B0: {preset: E3}
+  B1: {preset: E4}
+  B2:
+    preset: E5
+    config_overrides:
+      rl: {lambda_global: 0.0}
+  B3: {preset: E5}
+  B4: {preset: E10, production_requires: stable_paired_teacher_advantage}
+
+internalization:
+  C0: {preset: E2}
+  C1: {preset: E8}
+  C2:
+    preset: E8
+    config_overrides:
+      sft: {mode: feedback_conditioned}
+  C3: {preset: E9}
+  C4:
+    preset: E9
+    config_overrides:
+      distill: {mode: on_policy}
+    production_requires: [stable_paired_teacher_advantage, enable_on_policy_distillation]
+  C5: {preset: E10}

@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""Unified CLI entry point for Semantic Feedback-guided Flow RL."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+import math
+import os
+from pathlib import Path
+import sys
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.pose_control.qwen21_semantic_rl.config import assert_no_secrets, load_config
+
+
+def _cmd_check_env(args: argparse.Namespace) -> int:
+    import diffusers
+    import peft
+    import torch
+
+    from src.pose_control.qwen21_semantic_rl.lora import (
+        inject_lora,
+        inspect_linear_modules,
+    )
+    from src.pose_control.qwen21_semantic_rl.runtime import verify_base_manifest
+
+    cfg = load_config(args.config)
+    gpus = []
+    if torch.cuda.is_available():
+        for i in range(torch.cuda.device_count()):
+            free, total = torch.cuda.mem_get_info(i)
+            gpus.append(
+                {
+                    "index": i,
+                    "name": torch.cuda.get_device_name(i),
+                    "free_gib": round(free / 2**30, 2),
+                    "total_gib": round(total / 2**30, 2),
+                }
+            )
+    report: dict[str, Any] = {
+        "torch": torch.__version__,
+        "diffusers": diffusers.__version__,
+        "peft": peft.__version__,
+        "cuda_available": torch.cuda.is_available(),
+        "gpus": gpus,
+        "config_signature": cfg.signature(),
+        "base_manifest": verify_base_manifest(Path(cfg.model_path), Path(cfg.base_sha256_file), cfg.base_manifest_sha256),
+    }
+
+    if report["base_manifest"]["verified"] and not args.skip_model:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        from diffusers import QwenImage21Pipeline
+
+        dtype = torch.bfloat16 if cfg.rl.precision == "bf16" else torch.float32
+        pipe = QwenImage21Pipeline.from_pretrained(cfg.model_path, torch_dtype=dtype, local_files_only=True)
+        report["transformer_class"] = type(pipe.transformer).__name__
+        report["scheduler_class"] = type(pipe.scheduler).__name__
+        report["vae_scale_factor"] = getattr(pipe, "vae_scale_factor", None)
+        report["linear_inventory"] = inspect_linear_modules(pipe.transformer)
+        report["lora_injection"] = inject_lora(
+            pipe,
+            rank=cfg.lora.rank,
+            alpha=cfg.lora.alpha,
+            dropout=cfg.lora.dropout,
+            target_suffixes=cfg.lora.target_modules,
+            include_text_stream=cfg.lora.include_text_stream,
+            adapter_name=cfg.lora.adapter_name,
+            init_from=cfg.lora.init_from,
+            init_sha256=cfg.lora.init_sha256,
+        )
+        # Verify row-major _pack_latents on real pipeline
+        th, tw, c = 32, 32, 64
+        probe = torch.zeros((1, 1, c, th, tw), dtype=torch.float32)
+        for r in range(th):
+            for col in range(tw):
+                probe[0, 0, 0, r, col] = float(r * tw + col)
+        packed = pipe._pack_latents(probe, 1, c, th, tw)
+        report["pack_latents_row_major_ok"] = bool(
+            packed.shape == (1, th * tw, c)
+            and torch.equal(packed[0, :, 0], torch.arange(th * tw, dtype=torch.float32))
+        )
+
+    assert_no_secrets(report, context="check-env")
+    text = json.dumps(report, indent=2, ensure_ascii=False)
+    if args.output:
+        out_p = Path(args.output)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0 if report["base_manifest"]["verified"] else 1
+
+
+def _cmd_rollout(args: argparse.Namespace) -> int:
+    import torch
+    from src.pose_control.qwen21_semantic_rl.conditioning import encode_condition
+    from src.pose_control.qwen21_semantic_rl.flow_sde import token_replay_parity_error
+    from src.pose_control.qwen21_semantic_rl.runtime import load_pipeline
+    from src.pose_control.qwen21_semantic_rl.sampler import (
+        choose_sde_steps, decode_latent, official_ode_parity, replay_transition, sample_candidate, save_rollout,
+    )
+
+    cfg = load_config(args.config)
+    hw = (args.height or cfg.rl.resolution, args.width or cfg.rl.resolution)
+    steps = args.steps or (cfg.rl.eval_steps if args.ode else cfg.rl.steps)
+    group_size = cfg.rl.group_size if args.group_size is None else args.group_size
+    seed = cfg.seed if args.seed is None else args.seed
+    if group_size < 1 or steps < 1 or not 0 <= seed <= 2**63 - group_size:
+        raise ValueError("Use a positive group size and step count and a valid seed")
+    sde_steps = () if args.ode else choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, args.group_index)
+    if not args.ode and not sde_steps:
+        raise ValueError("SDE rollout requires a stochastic step; use --ode for an all-Euler rollout")
+    output = args.output or Path(cfg.output_root) / "runs" / datetime.now(timezone.utc).strftime("rollout-%Y%m%dT%H%M%S%fZ")
+    output.mkdir(parents=True, exist_ok=False)
+    device = torch.device(args.device)
+    if device.type == "cuda":
+        torch.cuda.init()
+        torch.cuda.reset_peak_memory_stats(device)
+
+    print(f"Loading Qwen-Image-2.1 {cfg.base_manifest_sha256} on {device}", flush=True)
+    pipe, base_sha, policy, lora = load_pipeline(cfg, args.device)
+    if args.expected_policy_version is not None and args.expected_policy_version != policy:
+        raise ValueError("Queued rollout policy differs from the loaded weights")
+    refs = {"source": args.source, "pose": args.pose}
+    if args.interaction is not None:
+        refs["interaction"] = args.interaction
+    condition = encode_condition(pipe, args.prompt, refs, target_hw=hw, base_sha256=base_sha)
+    print(f"Bound condition {condition.condition_sha256} with policy {policy}", flush=True)
+
+    if args.official_parity:
+        parity = official_ode_parity(pipe, condition, seed=seed, policy_version=policy)
+        (output / "official_ode_parity.json").write_text(json.dumps(parity, indent=2) + "\n", encoding="utf-8")
+        print(f"Official six-step ODE parity: {parity['latent_relative_l2_error']:.6g} relative L2", flush=True)
+        if not parity["passed"]:
+            raise RuntimeError("The official Pipeline parity gate failed")
+
+    records, max_ratio_error = [], 0.0
+    for i in range(group_size):
+        rollout = sample_candidate(
+            pipe, condition, seed=seed + i, steps=steps, policy_version=policy, sde_steps=sde_steps,
+            noise_level=cfg.rl.noise_level, save_all_step_latents=cfg.rl.save_all_step_latents or args.save_all_steps,
+        )
+        with torch.no_grad():
+            for row in rollout.replay:
+                logp, _, _ = replay_transition(pipe.transformer, condition, row, policy, noise_level=rollout.noise_level)
+                error = token_replay_parity_error(logp, row.old_log_prob_tokens.to(logp.device))
+                if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
+                    raise RuntimeError(f"First replay parity failed for seed {rollout.seed}, step {row.step_index}: {error}")
+                max_ratio_error = max(max_ratio_error, error)
+        index = f"{i:04d}"
+        image = decode_latent(pipe, rollout.final_latent, hw)
+        saved = save_rollout(output / index, image, rollout, condition)
+        records.append({
+            "record": f"{index}/rollout.json", "seed": rollout.seed, "image_sha256": saved["image"]["sha256"],
+        })
+        print(f"Saved rollout {index}, seed {rollout.seed}, {len(rollout.replay)} stochastic step(s)", flush=True)
+
+    report = {
+        "schema": "semantic_rl_group_v1",
+        "run_signature": cfg.signature(),
+        "base_manifest_sha256": base_sha,
+        "model_path": cfg.model_path,
+        "policy_version": policy,
+        "lora": lora,
+        "condition": condition.record(),
+        "group_index": args.group_index,
+        "group_size": group_size,
+        "sde_steps": list(sde_steps),
+        "max_first_replay_abs_ratio_minus_one": max_ratio_error if sde_steps else None,
+        "peak_allocated_cuda_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
+        "peak_reserved_cuda_bytes": torch.cuda.max_memory_reserved(device) if device.type == "cuda" else None,
+        "rollouts": records,
+    }
+    assert_no_secrets(report, context="rollout group")
+    (output / "run.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {group_size} rollouts to {output} (first replay max deviation {report['max_first_replay_abs_ratio_minus_one']})")
+    return 0
+
+
+def _cmd_make_synthetic_data(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.synthetic_data import make_dataset
+
+    cfg = load_config(args.config)
+    result = make_dataset(
+        cfg, output=args.output, device=args.device, sdpose_python=args.sdpose_python,
+        sources_per_scene=args.sources_per_scene, candidates_per_group=args.candidates_per_group,
+        seed=args.seed, profile=args.profile,
+    )
+    print(f"Locked {len(result['groups'])} synthetic groups in {args.output / 'manifest.json'}")
+    return 0
+
+
+def _cmd_judge_test(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.judge_study import run_study
+
+    cfg = load_config(args.config)
+    if args.concurrency is not None:
+        cfg.judge.concurrency = args.concurrency
+    result = run_study(
+        cfg, manifest_path=args.manifest, output=args.output, repeats=args.repeats,
+        mock=args.mock,
+    )
+    return 0 if result["gate"]["passed"] is True and not result["failure"] else 1
+
+
+def _cmd_advantage(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.spatial_rl import render_saved_advantage
+
+    cfg = load_config(args.config)
+    report = render_saved_advantage(args.group, args.output, cfg)
+    print(json.dumps(report, indent=2, allow_nan=False))
+    return 0
+
+
+def _cmd_spatial_rl(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.spatial_rl import run_spatial_rl
+
+    cfg = load_config(args.config)
+    if args.steps is not None:
+        cfg.rl.steps = args.steps
+    if args.group_size is not None:
+        cfg.rl.group_size = cfg.rollout_group_size = args.group_size
+    if args.concurrency is not None:
+        cfg.judge.concurrency = args.concurrency
+    cfg.validate()
+    result = run_spatial_rl(
+        cfg, manifests=args.manifest, group_ids=args.group_id, output=args.output, device=args.device,
+        sdpose_python=args.sdpose_python, updates=args.updates, resume=args.resume,
+    )
+    print(f"Saved {len(result['optimizer_updates'])} verified updates to {args.output}", flush=True)
+    return 0
+
+
+def _cmd_correction(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.correction_runner import run_corrections
+
+    cfg = load_config(args.config)
+    if args.concurrency is not None:
+        cfg.judge.concurrency = args.concurrency
+    result = run_corrections(
+        cfg, inputs=[tuple(paths) for paths in args.input], output=args.output, device=args.device,
+        sdpose_python=args.sdpose_python, teacher_weights=args.teacher_lora, teacher_sha=args.teacher_sha,
+        count=args.cases, steps=args.steps, exclude_groups=set(args.exclude_group),
+        single_mode=args.mode, case_id=args.case_id,
+    )
+    print(f"Saved {len(result['case_ids'])} Teacher cases and {result['approved_dataset']['rows']} "
+          f"quality-gated samples to {args.output}")
+    return 0
+
+
+def _correction_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--input", required=True, nargs=3, action="append", type=Path,
+                        metavar=("CATALOG", "JUDGMENTS", "RUBRICS"))
+    parser.add_argument("--teacher-lora", required=True, type=Path)
+    parser.add_argument("--teacher-sha", required=True)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--sdpose-python", type=Path, default=Path(
+        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
+    ))
+    parser.add_argument("--steps", type=int, default=20)
+    parser.add_argument("--concurrency", type=int)
+    parser.add_argument("--exclude-group", action="append", default=[])
+
+
+def _cmd_segmented_review(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.segmented_review import run_segmented_review
+
+    result = run_segmented_review(
+        load_config(args.original / "config.json"), inputs=[tuple(paths) for paths in args.input],
+        original=args.original, output=args.output, segment_model=args.segment_model, segment_sha=args.segment_sha,
+        sdpose_python=args.sdpose_python, device=args.device, exclude_groups=set(args.exclude_group),
+    )
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
+    return 0
+
+
+def _set_lora_initialization(cfg, path: Path | None, sha: str | None) -> None:
+    if (path is None) != (sha is None):
+        raise ValueError("Specify both --init-lora and --init-sha")
+    if path is not None:
+        cfg.lora.init_from = str(path.resolve(strict=True))
+        cfg.lora.init_sha256 = sha
+
+
+def _cmd_correction_sft(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.sft import run_correction_sft
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    if args.mode is not None:
+        cfg.sft.mode = args.mode
+    if args.weighting is not None:
+        cfg.sft.weighting = args.weighting
+    cfg.validate()
+    run_correction_sft(
+        cfg, dataset=args.dataset, output=args.output, device=args.device,
+        steps=args.steps, inference_steps=args.inference_steps,
+    )
+    print(f"Saved Correction SFT checkpoint and reload inference to {args.output}", flush=True)
+    return 0
+
+
+def _cmd_distill(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.distill import run_distill
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    if args.mode is not None:
+        cfg.distill.mode = args.mode
+    if args.rollout_steps is not None:
+        cfg.rl.steps = args.rollout_steps
+    cfg.validate()
+    run_distill(
+        cfg, dataset=args.dataset, evidence=args.teacher_evidence, teacher_weights=args.teacher_lora,
+        teacher_sha=args.teacher_sha, output=args.output, device=args.device, steps=args.steps,
+        mechanism_smoke=args.mechanism_smoke,
+    )
+    print(f"Saved verified velocity distillation run to {args.output}", flush=True)
+    return 0
+
+
+def _cmd_joint(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.joint import run_joint
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    if args.schedule is not None:
+        cfg.joint.schedule = args.schedule
+    if args.rollout_steps is not None:
+        cfg.rl.steps = args.rollout_steps
+    if args.group_size is not None:
+        cfg.rl.group_size = cfg.rollout_group_size = args.group_size
+    if args.concurrency is not None:
+        cfg.judge.concurrency = args.concurrency
+    if args.mock_judge:
+        cfg.judge_backend = "mock"
+    cfg.validate()
+    run_joint(
+        cfg, manifests=args.manifest, group_ids=args.group_id, dataset=args.dataset,
+        evidence=args.teacher_evidence, teacher_weights=args.teacher_lora, teacher_sha=args.teacher_sha,
+        output=args.output, device=args.device, sdpose_python=args.sdpose_python, updates=args.updates,
+        mechanism_smoke=args.mechanism_smoke,
+    )
+    print(f"Saved joint training and per-loss gradient diagnostics to {args.output}", flush=True)
+    return 0
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.evaluation import run_eval
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    run_eval(
+        cfg, manifests=args.manifest, group_ids=args.group_id, output=args.output, device=args.device,
+        sdpose_python=args.sdpose_python, seed=cfg.seed if args.seed is None else args.seed,
+        steps=args.steps, baseline_weights=args.baseline_lora, baseline_sha=args.baseline_sha,
+    )
+    print(f"Saved held-out evaluation to {args.output}", flush=True)
+    return 0
+
+
+def _add_catalog_arguments(parser: argparse.ArgumentParser, *, required: bool = True) -> None:
+    parser.add_argument("--manifest", required=required, action="append", type=Path, default=[])
+    parser.add_argument("--group-id", required=required, action="append", default=[])
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--sdpose-python", type=Path, default=Path(
+        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
+    ))
+    parser.add_argument("--init-lora", type=Path)
+    parser.add_argument("--init-sha")
+
+
+_QUEUED_COMMANDS = {
+    "judge": "judge-test",
+    "teacher": "correction-ablation",
+    "dataset": "make-synthetic-data",
+    "rollout": "rollout",
+}
+
+
+def _queued_args(payload: dict, kind: str) -> list[str]:
+    if not isinstance(payload, dict) or payload.keys() - {"config", "args"}:
+        raise ValueError("Queue payload expects an args list and optional config path")
+    argv = payload.get("args")
+    if not isinstance(argv, list) or any(not isinstance(value, str) for value in argv):
+        raise ValueError("Queued command arguments must be strings")
+    config = payload.get("config")
+    if config is not None and (not isinstance(config, str) or not Path(config).is_absolute()):
+        raise ValueError("Queued config must name an absolute file path")
+    return (["--config", config] if config else []) + [_QUEUED_COMMANDS[kind], *argv]
+
+
+def _cmd_queue_submit(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.queue import FileJobQueue
+
+    payload = json.loads(args.payload.read_text(encoding="utf-8"))
+    _queued_args(payload, args.kind)
+    identifier = FileJobQueue(args.queue).enqueue(args.kind, payload, policy_version=args.policy_version)
+    print(identifier)
+    return 0
+
+
+def _cmd_queue_run(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.queue import FileJobQueue
+
+    queue = FileJobQueue(args.queue)
+    job = queue.claim(args.kind, args.worker, current_policy_version=args.policy_version, lease_seconds=args.lease_seconds)
+    if job is None:
+        print("No eligible queued job")
+        return 0
+    identifier, lease = job["job_id"], job["lease_token"]
+    try:
+        argv = _queued_args(job["payload"], job["kind"])
+        if job["kind"] == "rollout" and job["policy_version"] is not None:
+            argv += ["--expected-policy-version", job["policy_version"]]
+        status = main(argv)
+    except SystemExit as exc:
+        status = int(exc.code) if type(exc.code) is int else 1
+    except Exception as exc:
+        queue.fail(identifier, lease, f"handler_{type(exc).__name__}")
+        raise
+    if status:
+        queue.fail(identifier, lease, f"handler_exit_{status}")
+    else:
+        queue.complete(identifier, lease, {"exit_code": 0})
+    return status
+
+
+def _cmd_queue_retry(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.queue import FileJobQueue
+
+    FileJobQueue(args.queue).retry(args.job_id)
+    print(args.job_id)
+    return 0
+
+
+def _cmd_queue_status(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.queue import FileJobQueue
+
+    record = FileJobQueue(args.queue).get(args.job_id)
+    if record is None:
+        raise ValueError("Unknown queued job")
+    print(json.dumps(record, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Semantic Feedback-guided Flow RL CLI")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=ROOT / "configs" / "semantic_feedback_rl.yaml",
+        help="Path to semantic_feedback_rl.yaml",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_env = sub.add_parser("check-env", help="Verify environment, Qwen2.1 linear modules, LoRA, and token packing")
+    p_env.add_argument("--skip-model", action="store_true")
+    p_env.add_argument("--output", type=Path, default=None)
+    p_env.set_defaults(func=_cmd_check_env)
+
+    p_rollout = sub.add_parser("rollout", help="Generate an ordered Qwen rollout group and verify token replay")
+    p_rollout.add_argument("--source", type=Path, required=True)
+    p_rollout.add_argument("--pose", type=Path, required=True)
+    p_rollout.add_argument("--prompt", required=True)
+    p_rollout.add_argument("--interaction", type=Path)
+    p_rollout.add_argument("--output", type=Path)
+    p_rollout.add_argument("--device", default="cuda:0")
+    p_rollout.add_argument("--height", type=int)
+    p_rollout.add_argument("--width", type=int)
+    p_rollout.add_argument("--steps", type=int)
+    p_rollout.add_argument("--seed", type=int)
+    p_rollout.add_argument("--group-size", type=int)
+    p_rollout.add_argument("--group-index", type=int, default=0)
+    p_rollout.add_argument("--ode", action="store_true")
+    p_rollout.add_argument("--official-parity", action="store_true")
+    p_rollout.add_argument("--save-all-steps", action="store_true")
+    p_rollout.add_argument("--expected-policy-version", help=argparse.SUPPRESS)
+    p_rollout.set_defaults(func=_cmd_rollout)
+
+    p_synth = sub.add_parser("make-synthetic-data", help="Build the Stage 1 synthetic Qwen and SDPose catalog")
+    p_synth.add_argument("--output", required=True, type=Path)
+    p_synth.add_argument("--device", default="cuda:0")
+    p_synth.add_argument("--sdpose-python", type=Path, default=Path(
+        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
+    ))
+    p_synth.add_argument("--sources-per-scene", type=int, default=12)
+    p_synth.add_argument("--candidates-per-group", type=int, default=6)
+    p_synth.add_argument("--profile", choices=("mixed", "dual-contact"), default="mixed")
+    p_synth.add_argument("--seed", type=int)
+    p_synth.set_defaults(func=_cmd_make_synthetic_data)
+
+    p_judge = sub.add_parser("judge-test", help="Measure repeatability and localization on the locked synthetic catalog")
+    p_judge.add_argument("--manifest", required=True, type=Path)
+    p_judge.add_argument("--output", required=True, type=Path)
+    p_judge.add_argument("--repeats", type=int, default=3)
+    p_judge.add_argument("--concurrency", type=int)
+    p_judge.add_argument("--mock", action="store_true")
+    p_judge.set_defaults(func=_cmd_judge_test)
+
+    p_advantage = sub.add_parser("advantage", help="Recompute a saved spatial advantage heatmap")
+    p_advantage.add_argument("--group", required=True, type=Path)
+    p_advantage.add_argument("--output", required=True, type=Path)
+    p_advantage.set_defaults(func=_cmd_advantage)
+
+    p_spatial = sub.add_parser("spatial-rl", help="Update Qwen LoRA from a fresh cohort of semantic rollouts")
+    p_spatial.add_argument("--manifest", required=True, action="append", type=Path)
+    p_spatial.add_argument("--group-id", required=True, action="append")
+    p_spatial.add_argument("--output", required=True, type=Path)
+    p_spatial.add_argument("--device", default="cuda:0")
+    p_spatial.add_argument("--sdpose-python", type=Path, default=Path(
+        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
+    ))
+    p_spatial.add_argument("--steps", type=int)
+    p_spatial.add_argument("--group-size", type=int)
+    p_spatial.add_argument("--updates", type=int, default=2)
+    p_spatial.add_argument("--concurrency", type=int)
+    p_spatial.add_argument("--resume", type=Path)
+    p_spatial.set_defaults(func=_cmd_spatial_rl)
+
+    p_correct = sub.add_parser("correct", help="Run one Teacher correction and verify its quality gate")
+    _correction_arguments(p_correct)
+    p_correct.add_argument("--mode", choices=("prompt_only", "image_conditioned", "mask_guided"),
+                           default="image_conditioned")
+    p_correct.add_argument("--case-id")
+    p_correct.set_defaults(func=_cmd_correction, cases=1)
+
+    p_ablation = sub.add_parser("correction-ablation", help="Run budget-matched A0–A6 Teacher corrections")
+    _correction_arguments(p_ablation)
+    p_ablation.add_argument("--cases", type=int, default=16)
+    p_ablation.set_defaults(func=_cmd_correction, mode=None, case_id=None)
+
+    p_seg = sub.add_parser("segmented-review", help="Recheck the saved ablation with model-qualified Source A support")
+    p_seg.add_argument("--input", required=True, nargs=3, action="append", type=Path,
+                       metavar=("CATALOG", "JUDGMENTS", "RUBRICS"))
+    p_seg.add_argument("--original", required=True, type=Path)
+    p_seg.add_argument("--output", required=True, type=Path)
+    p_seg.add_argument("--device", default="cuda:0")
+    p_seg.add_argument("--sdpose-python", type=Path, default=Path(
+        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
+    ))
+    p_seg.add_argument("--exclude-group", action="append", default=[])
+    p_seg.add_argument("--segment-model", type=Path, default=Path(
+        "/data/shangguanrz/models/home-models/ultralytics/yolo11x-seg.pt",
+    ))
+    p_seg.add_argument("--segment-sha", default="4e53a5f5fd3ee2ae3361c62169c6bb3ed4ae251dd0e57606e230955aa52d919c")
+    p_seg.set_defaults(func=_cmd_segmented_review)
+
+    p_sft = sub.add_parser("correction-sft", help="Train Qwen LoRA on committed quality-gated correction pairs")
+    p_sft.add_argument("--dataset", type=Path, required=True)
+    p_sft.add_argument("--output", type=Path, required=True)
+    p_sft.add_argument("--device", default="cuda:0")
+    p_sft.add_argument("--init-lora", type=Path)
+    p_sft.add_argument("--init-sha")
+    p_sft.add_argument("--mode", choices=("feedback_conditioned", "feedback_free"))
+    p_sft.add_argument("--weighting", choices=("uniform", "pixel_weight", "region_balanced_v1", "error_adaptive"))
+    p_sft.add_argument("--steps", type=int, default=5)
+    p_sft.add_argument("--inference-steps", type=int, default=6)
+    p_sft.set_defaults(func=_cmd_correction_sft)
+
+    p_distill = sub.add_parser("distill", help="Distill a frozen semantic Teacher on the Student's latent states")
+    p_distill.add_argument("--dataset", type=Path, required=True)
+    p_distill.add_argument("--teacher-evidence", type=Path, required=True)
+    p_distill.add_argument("--teacher-lora", type=Path, required=True)
+    p_distill.add_argument("--teacher-sha", required=True)
+    p_distill.add_argument("--output", type=Path, required=True)
+    p_distill.add_argument("--device", default="cuda:0")
+    p_distill.add_argument("--init-lora", type=Path)
+    p_distill.add_argument("--init-sha")
+    p_distill.add_argument("--mode", choices=("offline", "on_policy"))
+    p_distill.add_argument("--steps", type=int, default=3)
+    p_distill.add_argument("--rollout-steps", type=int)
+    p_distill.add_argument("--mechanism-smoke", action="store_true")
+    p_distill.set_defaults(func=_cmd_distill)
+
+    p_joint = sub.add_parser("joint", help="Train spatial RL, correction SFT and gated velocity loss together")
+    _add_catalog_arguments(p_joint, required=False)
+    p_joint.add_argument("--dataset", type=Path)
+    p_joint.add_argument("--teacher-evidence", type=Path)
+    p_joint.add_argument("--teacher-lora", type=Path)
+    p_joint.add_argument("--teacher-sha")
+    p_joint.add_argument("--updates", type=int, default=3)
+    p_joint.add_argument("--rollout-steps", type=int)
+    p_joint.add_argument("--group-size", type=int)
+    p_joint.add_argument("--concurrency", type=int)
+    p_joint.add_argument("--schedule", choices=("alternating", "summed"))
+    p_joint.add_argument("--mock-judge", action="store_true")
+    p_joint.add_argument("--mechanism-smoke", action="store_true")
+    p_joint.set_defaults(func=_cmd_joint)
+
+    p_eval = sub.add_parser("eval", help="Evaluate feedback-free Qwen generation on fixed holdouts")
+    _add_catalog_arguments(p_eval)
+    p_eval.add_argument("--baseline-lora", type=Path)
+    p_eval.add_argument("--baseline-sha")
+    p_eval.add_argument("--steps", type=int, default=20)
+    p_eval.add_argument("--seed", type=int)
+    p_eval.set_defaults(func=_cmd_eval)
+
+    p_submit = sub.add_parser("queue-submit", help="Enqueue one allowed task")
+    p_submit.add_argument("--queue", type=Path, required=True)
+    p_submit.add_argument("--kind", choices=tuple(_QUEUED_COMMANDS), required=True)
+    p_submit.add_argument("--payload", type=Path, required=True)
+    p_submit.add_argument("--policy-version")
+    p_submit.set_defaults(func=_cmd_queue_submit)
+
+    p_qrun = sub.add_parser("queue-run", help="Claim and execute one current queued job")
+    p_qrun.add_argument("--queue", type=Path, required=True)
+    p_qrun.add_argument("--kind", choices=tuple(_QUEUED_COMMANDS), required=True)
+    p_qrun.add_argument("--worker", required=True)
+    p_qrun.add_argument("--policy-version")
+    p_qrun.add_argument("--lease-seconds", type=int, default=7200)
+    p_qrun.set_defaults(func=_cmd_queue_run)
+
+    p_retry = sub.add_parser("queue-retry", help="Return one failed job to pending")
+    p_retry.add_argument("--queue", type=Path, required=True)
+    p_retry.add_argument("--job-id", required=True)
+    p_retry.set_defaults(func=_cmd_queue_retry)
+
+    p_qstatus = sub.add_parser("queue-status", help="Read the stored state of one queued job")
+    p_qstatus.add_argument("--queue", type=Path, required=True)
+    p_qstatus.add_argument("--job-id", required=True)
+    p_qstatus.set_defaults(func=_cmd_queue_status)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -35,6 +35,12 @@
 | `protected_runs` / `protected_data` | 受保护 run 与数据（整理时不迁移、不清理）|
 
 
+### 3. Semantic Feedback-guided Flow RL
+
+- [semantic_feedback_rl.yaml](semantic_feedback_rl.yaml) 锁定 Qwen-Image-2.1 基座 manifest、DiT LoRA、Rollout、Judge 和各阶段训练参数。默认 SDE 从索引 1、2、3 中按组轮换。真实 Judge 的预算为 3000 万 tokens 及 ¥150，共享台账位于 `judge.cache_root`。
+- [semantic_feedback_rl_judge_schema.json](semantic_feedback_rl_judge_schema.json) 是发送给评分服务的 Rubric 和 Critique JSON Schema。运行时另行检查区域可见性、分值、bbox 顺序和冻结 Rubric 绑定。详见 [运行说明](../src/pose_control/qwen21_semantic_rl/README.md)。
+- [semantic_feedback_rl_ablations.yaml](semantic_feedback_rl_ablations.yaml) 登记 E0–E11、A0–A6、B0–B4、C0–C5。按对应 entrypoint 将 `config_overrides` 合入主配置，再提供数据清单和 SHA 锁定的权重。标注了稳定 Teacher 证据要求的方案使用独立的配对验证结果。
+
 ## 与上下层的关系
 
 - **被消费方**：`src/pose_control/v6/`（按 `adapter_v6_architecture.json` 实现与校验架构）、`scripts/train/`（训练入口对照参数策略）、`scripts/audit/`（按契约做架构保全/权重审计）、`scripts/data/`（条件通道数等来自 `condition_injection`）。

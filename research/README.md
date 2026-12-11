@@ -9,6 +9,7 @@
 | 调研子目录 | 专题方向与核心问题 | 核心证据形态 | 关联技术线 / 成果 |
 |---|---|---|---|
 | [`champ_detail_quality_20261025/`](champ_detail_quality_20261025/README.md) | **CHAMP 数据集细节质量与清洗规范**<br>肢体模糊度门禁、手部可用性判定、人脸清晰度多尺度过滤与训练对构建 | 30+ QC 脚本、`inspection/records.json` (7173 行质检记录)、`snapshot.json` | 数据清洗标准与高质量训练集构建 |
+| [`semantic-feedback-flow-rl/`](semantic-feedback-flow-rl/README.md) | **Semantic Feedback-guided Flow RL 调研与方案**<br>多模态 Judge、空间 Flow-GRPO、语义纠错与速度场蒸馏理论推导及代码映射 | `paper_review.md`、`code_mapping.md`、`mathematical_derivation.md`、`implementation_plan.md`、`ablation_plan.md` | [`src/pose_control/qwen21_semantic_rl/`](../src/pose_control/qwen21_semantic_rl/) |
 | [`union_adapter_architecture_20261017/`](union_adapter_architecture_20261017/README.md) | **Qwen21 Pro 与 Union 架构取舍与设计证据**<br>保留 16 个原生控制块、挂载 14.6M FP32 ProTaskAdapter、解耦外观 Bank 与显式接触 | `ARCHITECTURE.zh-CN.md`、`task_v3_requirements.json`、`official_matrix_records.jsonl` | [`src/pose_control/qwen21_pro/`](../src/pose_control/qwen21_pro/) |
 | `canvas_native_portrait_acceptance_20261022/` | **竖屏原生画布与尺度适配验收**<br>Letterbox 变换、高宽比保持与生成留边裁切对齐 | 画布测绘脚本与尺度评估 JSON | `src/pose_edit/geometry.py` |
 | `qwen21_depth_champ_20261023/` | **Depth 与 CHAMP 空间注意力编码融合**<br>核对深度图读取方向、10.7MB Depth 权重与 Native 融合分支 | 深度特征样本、注意力热图与复查脚本 | `src/pose_control/qwen21_full/` |

@@ -1,0 +1,264 @@
+{
+  "rubric": {
+    "type": "object",
+    "properties": {
+      "criteria": {
+        "type": "object",
+        "properties": {
+          "hand_anatomy": {
+            "type": "string"
+          },
+          "hand_interaction": {
+            "type": "string"
+          },
+          "face_quality": {
+            "type": "string"
+          },
+          "spatial_relation": {
+            "type": "string"
+          },
+          "pose_alignment": {
+            "type": "string"
+          },
+          "identity_preservation": {
+            "type": "string"
+          },
+          "background_preservation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hand_anatomy",
+          "hand_interaction",
+          "face_quality",
+          "spatial_relation",
+          "pose_alignment",
+          "identity_preservation",
+          "background_preservation"
+        ],
+        "additionalProperties": false
+      },
+      "preserve_constraints": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "criteria",
+      "preserve_constraints"
+    ],
+    "additionalProperties": false
+  },
+  "critique": {
+    "type": "object",
+    "properties": {
+      "regions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "region_id": {
+              "type": "string"
+            },
+            "person_id": {
+              "type": "string"
+            },
+            "body_part": {
+              "enum": [
+                "left_hand",
+                "right_hand",
+                "face",
+                "interaction",
+                "body",
+                "background"
+              ],
+              "type": "string"
+            },
+            "score": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "visibility": {
+              "enum": [
+                "visible",
+                "partial",
+                "occluded_normal",
+                "missing_abnormal",
+                "not_visible",
+                "low_resolution"
+              ],
+              "type": "string"
+            },
+            "evaluable": {
+              "type": "boolean"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bbox": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error_type": {
+              "enum": [
+                "none",
+                "unassessable",
+                "normal_occlusion",
+                "missing_abnormal",
+                "extra_finger",
+                "missing_finger",
+                "fused_fingers",
+                "joint_deformation",
+                "wrist_disconnect",
+                "contact",
+                "penetration",
+                "spatial_occlusion",
+                "face_structure",
+                "face_texture",
+                "pose",
+                "identity",
+                "clothing",
+                "background",
+                "other"
+              ],
+              "type": "string"
+            },
+            "visual_evidence": {
+              "type": "string"
+            },
+            "diagnosis": {
+              "type": "string"
+            },
+            "correction_prompt": {
+              "type": "string"
+            },
+            "preserve_constraints": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "region_id",
+            "person_id",
+            "body_part",
+            "score",
+            "visibility",
+            "evaluable",
+            "confidence",
+            "bbox",
+            "error_type",
+            "visual_evidence",
+            "diagnosis",
+            "correction_prompt",
+            "preserve_constraints"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 16
+      },
+      "overall": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+      },
+      "preservation": {
+        "type": "object",
+        "properties": {
+          "pose": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clothing": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "background": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pose",
+          "identity",
+          "clothing",
+          "background"
+        ],
+        "additionalProperties": false
+      },
+      "summary": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "regions",
+      "overall",
+      "preservation",
+      "summary"
+    ],
+    "additionalProperties": false
+  }
+}
