@@ -13,15 +13,12 @@
 ### 子文件夹
 
 - **`pei2i_20261008/`**: 该子目录下的专门功能模块或产物。
+- **`sr/`**: Kandinsky ImageSR 2.0 ×2 超分产物，3 张 architecture/agent/plugin 图（creativity=8，2026-12-09）。该试验对比 Bicubic 后未集成超分，结论见 `experiments/10.local-sr-preprocessing/README.md`。
+- **`q4km_hand_prompt_report/`**: q4km 手部描述驱动的 Qwen 提示词工程汇报，6 样本的目标姿态参考图与生成图、完整提示词、HTML/MD 版面。
 
 ### 文件概览
 
-- **文件总数**: 1 个文件
-- **文件类型统计**: .md: 1个
-
-| 文件名 | 说明 |
-|---|---|
-| `README.md` | 该模块下实现/记录文件 |
+- `README.md` — 本目录说明。子目录各自带 README 或说明文件。
 
 ## 3. 使用与关联说明
 

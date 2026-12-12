@@ -30,3 +30,42 @@
    - 离线特征提取与清洗脚本位于 [`scripts/data/`](../scripts/data/)（如 `prepare_qwen21_fixedpair_v5.py`, `assemble_qwen21_fixedpair_v5.py`）。
 2. **软链一致性保证**：
    - 换机器或环境重置时，仅需更新本目录指向 `/data/shangguanrz/` 的软链接，清单文件中的路径将自动无缝映射，禁止直接改写清单内的绝对路径。
+
+---
+
+## 三、小红书数据集规模（2026-12-08 审计）
+
+小红书配对分三层口径，**互不相等、不可混用**：原始采集全集 → 来源目录 `pairs-final` → 去重入库 `datasets/`。审计脚本 [`scripts/audit/audit_xhs_pair_scale.py`](../scripts/audit/audit_xhs_pair_scale.py)（只读，按 `pair_*`/`vpair_*` 目录计数，跨目录有重复）。
+
+### 3.1 入库数据集（去重、可直接训练）
+
+| 目录 | 定位 | 总配对数 | 图数（唯一帧） | 来源 notes/videos |
+|---|---|---:|---:|---:|
+| `xiaohongshu(single)` | 单人 SFT | 6,108 | 2,614 | 567 |
+| `xiaohongshu(single-rl)` | 单人 RL | 9,128 | 3,273 | 625 |
+| `xiaohongshu(two)` | 双人 SFT | 4,383 | 1,837 | 284 |
+| `xiaohongshu(two-rl)` | 双人 RL | 4,847 | 1,928 | 292 |
+| **合计** | — | **24,466** | **9,652** | **1,768** |
+
+- 两组 RL 均为对应 SFT 的超集：单人净增 3,020 对 / 659 图 / 58 notes/videos；双人净增 464 对 / 91 图 / 8 notes/videos。
+- 实体落点：`/data/shangguanrz/datasets/` 下 `xiaohongshu(single-rl)`、`xiaohongshu(two)`、`xiaohognshu(two-rl)`（目录名 `xiaohognshu` 为历史拼写，未改）；`xiaohongshu(single)` 已并入 `xiaohongshu(single-rl)`，不再单独落盘。
+
+### 3.2 原始采集全集（来源 `pairs-final` 目录，含跨目录重复）
+
+对 `author/1`–`7`、`raw-picures/pic-v4|v5`、`raw-vedio/vedios-v1|v2`、`two-man-data` 的所有 sft/rl 子目录逐目录计数；配对数为目录数（同一 pair 可能在不同来源重复出现），唯一图与来源笔记数按维度内去重。
+
+| 维度 | 来源 | 配对目录数 | 唯一图 | 来源 notes/videos |
+|---|---|---:|---:|---:|
+| 单人 SFT | 作者 1/2/4/5/6/7 + pic-v4/v5 + vedios-v1/v2 | 8,004 | 9,554 | 1,698 |
+| 单人 RL | 同上 rl 分支 | 14,826 | 14,883 | 2,095 |
+| 双人 SFT | 作者 1–7 + pic-v5 + two-man-data | 3,365 | 2,884 | 393 |
+| 双人 RL | 作者 1–7 + pic-v5 | 4,933 | 3,898 | 505 |
+| **合计** | — | **31,128** | **31,219** | **4,691** |
+
+未计入上表的独立来源：`oneman/pairs-final` 1,307 对 / 1,241 图 / 198 notes；`pic-v6/pairs` 1,877 图（2,499 对已于 12-08 并入 `two-rl`）；`pic-v7/pairs` 1,263 图（用户明确不处理）。RL 分支是全量并集、已含对应 SFT，不能与 SFT 相加当作唯一配对总数。
+
+### 3.3 两套口径为何差这么多
+
+- 3.1 的 24,466 对是**去重入库**后的规模；3.2 的 31,128 对是**原始目录计数**，同一图对在多个作者/版本/视频来源中重复出现，且 RL 分支重复计入了 SFT。
+- 远端各目录 `pairs/summary.json` 是第三个快照（截至 12-08：`single-rl` 10,882 对 / 7,238 帧 / 1,324 notes；`two-rl` 4,977 对 / 3,557 帧 / 310 notes，含 pic-v6 合并 2,499 对），与 3.1 的 9,128 / 4,847 口径不同。
+- 引用规模时必须写明是哪一层口径 + 快照日期；训练实际可用量以 3.1 为准。

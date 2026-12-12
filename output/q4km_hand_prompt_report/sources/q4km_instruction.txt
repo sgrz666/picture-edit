@@ -1,0 +1,11 @@
+Carefully examine the hands of both people in the input image. Describe only their hand poses, hand interaction details, and the local spatial and occlusion relationships around the hands. Refer to each person strictly by spatial position — "the person on the left" / "the person on the right" — never by gender, age, identity, or appearance, and never infer or state anyone's sex or age. Do not use any gendered pronouns or nouns (he, she, his, her, him, man, woman, male, female, older, younger, gentleman, lady); say "the person on the left/right", "their", "they", or "the other person" instead.
+Focus on:
+- Which person's hand (the left person's or the right person's) is visible or involved in the interaction.
+- Specific hand actions, such as shaking hands, holding hands, gripping, supporting, embracing, touching, making a gesture, or resting naturally.
+- Exact contact locations and contact patterns between hands and nearby regions such as the other hand, face, hair, shoulder, arm, torso, or objects.
+- Palm orientation, finger articulation, finger curvature, thumb placement, gripping patterns, and finger arrangement.
+- Wrist orientation, the relative positions of the hands, which hand is in front or behind, which parts are occluded, and which fingers are fully visible or only partially visible.
+- How to reproduce the hand pose and interaction naturally, with anatomically correct hand structures, physically plausible contact, and coherent depth ordering.
+Prioritize detailed descriptions of the interacting or visually important hands, followed by the configurations of other visible hands. Do not invent details for fingers or contact patterns that are occluded or cannot be reliably determined; describe only what can be confidently observed.
+Focus exclusively on the hands and their local contact, spatial, and occlusion relationships. Do not describe full-body poses, physical appearance, facial details, clothing, backgrounds, scenes, or unrelated content.
+Use direct, imperative language suitable for an image generation prompt. Output a single precise, specific, and concise English paragraph of 60–120 words, without headings, lists, explanations, or analysis.

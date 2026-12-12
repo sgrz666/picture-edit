@@ -13,6 +13,11 @@
 | `architecture/` | **系统架构设计图册**<br>包含端到端多流网络架构图、可编辑 Draw.io、PNG/PDF 与实现证据 | 全仓架构设计 | 矢量图与渲染图 |
 | `evaluation/` | **TikTok 与 Hi4D 评测指标库**<br>包含定标测绘、ROI 区域裁切与客观指标明细 | `scripts/eval/` | JSON 指标与对比切片 |
 | `legacy_demo_202609/` | **早期阶段性里程碑成果存档**<br>早期 MMDiT 适配器推理图板与演示包 | 早期成果 | 图片与说明 |
+| [`rl-rollouts-20261208/`](rl-rollouts-20261208/README.md) | **双人 V9.1.1 FaceID RL 前 7 次更新**<br>112 张（14 组 × 8）Guarded-GDPO 候选，逐组 identity/binding/hands/pose 均值与 advantage 区间 | `native-v911-xiaohongshu-dual-sft-rl-20261208-v1` | 总览 PNG + 7 张更新明细 PNG |
+| [`rl-rollouts-all-20261209/`](rl-rollouts-all-20261209/README.md) | **双人 V9.1.1 RL 全部出图（截至 update 69）**<br>69 次更新 × 16 张 = 1104 张候选，6 页总览 + 69 张更新面板 + 3 张固定 ODE 验证 | 同上，`rl-direct-v1/segment-001` | JPG 面板 + `stats.json` |
+| [`rl-latest-20261209/`](rl-latest-20261209/README.md) | **update 60–68 出图拼图**<br>9 次更新 × 16 张 = 144 张，含逐次指标表 | 同上 | PNG 总览 + 9 张明细 |
+| [`rl-review-20261209/`](rl-review-20261209/README.md) | **逐 rollout review 拼图**<br>138 张，覆盖 3 段到 update 130；上排 4 条件图 + 下排 8 候选 | 同上，3 个训练段 | JPG 拼图 |
+| [`rl-review-20261211/`](rl-review-20261211/README.md) | **小红书双人 RL 复盘（12-11 审计）**<br>有效链 130/600 步、2080 张候选；U100 综合分 0.74966，近初始化 0.74995 | 同上，U001–U130 | 13 张总览 + 130 张详图 + 10 张回滚 + 5 张 ODE 对照 |
 
 ---
 
