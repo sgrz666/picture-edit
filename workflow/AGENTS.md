@@ -58,9 +58,9 @@ python3 script/six_picture_create.py ../../runs/<run名> --check
 
 ## 3. 产物、缓存与评测
 
-- run 落 `runs/<name>/`；`stage.json` 记录输入/产物 SHA256，绝对路径不进指纹——**run 目录
-  可搬迁**（搬入批量子目录后按 stage.json 做 sha 对账即可；示例：`runs/tiktok/` 8 个 run
-  搬迁后 204/204 通过）。
+- run 落 `runs/<name>/`。按 `stage.json` 核对输入和产物 SHA256，绝对路径不进指纹。
+  历史记录中 `runs/tiktok/` 的 8 个 run 曾通过 204/204 项校验。该结果不授予搬迁权限。
+  图片和视频永不删移，其他文件的删除或移动按根规则先审计、dry-run、列清单并等确认。
 - 手工提示词一律走 `--prompt-file`（显式输入，不被 PE 覆盖）；对照实验的检测标准：副本产物
   与对照 SHA256 完全相同 = 实验变量没生效。
 - 评测闭环：`evaluate.py`（几何解释器，SMPLest-X 几何诊断）+ `evaluate2.py`（SDPose 解释器，
