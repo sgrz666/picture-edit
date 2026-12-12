@@ -16,8 +16,8 @@ from PIL import Image
 from ..native_v5.conditioning import verified
 from ..native_v62.training.io import file_sha
 from .spatial_reward import (
-    DEFAULT_MODE, FACE_PQ_PROMPT, FACE_SC_PROMPT, FUSION_MODES, HAND_CONTEXT_PROMPT, HAND_PQ_PROMPT,
-    INTERACTION_PQ_PROMPT, MIN_VLM_HAND_DIAGONAL, PQ_PROMPT, ROI_POLICY, SC_PROMPT, SCORE_VERSION,
+    DEFAULT_MODE, FACE_ID_HAND_MODE, FACE_PQ_PROMPT, FACE_SC_PROMPT, FUSION_MODES, HAND_CONTEXT_PROMPT, HAND_PQ_PROMPT,
+    INTERACTION_PQ_PROMPT, MIN_VLM_HAND_DIAGONAL, PQ_PROMPT, REGIONAL_MODES, ROI_POLICY, SC_PROMPT, SCORE_VERSION,
     STRUCTURE_PROMPT, UPSTREAM, checked_crop, parse_region_response, parse_response, region_score, spatial_score,
 )
 
@@ -32,8 +32,8 @@ def ordered_results(rows, count, mode, *, region_ids=()):
         candidate = row.get('id') if isinstance(row, dict) else None
         if type(candidate) is not int or not 0 <= candidate < count or candidate in by_id:
             raise ValueError('SpatialReward returned an invalid or duplicate candidate ID')
-        if mode == DEFAULT_MODE:
-            by_id[candidate] = {'id': candidate, **region_score(row.get('regions'), region_ids)}
+        if mode in REGIONAL_MODES:
+            by_id[candidate] = {'id': candidate, **region_score(row.get('regions'), region_ids, mode=mode)}
             if 'structure' in row:
                 by_id[candidate]['structure'] = row['structure']
         else:
@@ -52,8 +52,13 @@ def model_identity(model_path, mode=DEFAULT_MODE, *, structure_audit=False, dual
     required = {'config.json', 'model.safetensors.index.json', 'tokenizer.json', 'preprocessor_config.json'} | shards
     assets = {p.name for p in root.iterdir() if p.is_file() and p.suffix in ('.json', '.jinja', '.txt')}
     files = {name: file_sha(root / name) for name in sorted(required | assets)}
-    regional = mode == DEFAULT_MODE
-    prompts = (FACE_SC_PROMPT, FACE_PQ_PROMPT, HAND_PQ_PROMPT) if regional else (SC_PROMPT, PQ_PROMPT)
+    regional = mode in REGIONAL_MODES
+    if mode == FACE_ID_HAND_MODE:
+        prompts = (FACE_SC_PROMPT, HAND_PQ_PROMPT)
+    elif regional:
+        prompts = (FACE_SC_PROMPT, FACE_PQ_PROMPT, HAND_PQ_PROMPT)
+    else:
+        prompts = (SC_PROMPT, PQ_PROMPT)
     if dual_scale_hand:
         prompts += (HAND_CONTEXT_PROMPT,)
     if interaction_crop:
@@ -88,8 +93,8 @@ class SpatialWorker:
                  min_face_px=0., parse_retries=2):
         if min(batch_size, max_pixels, max_new_tokens, timeout) < 1 or parse_retries < 0:
             raise ValueError('SpatialReward worker limits must be positive')
-        if (structure_audit or dual_scale_hand or interaction_crop) and mode != DEFAULT_MODE:
-            raise ValueError('SpatialReward regional audits require face-hand mode')
+        if (structure_audit or dual_scale_hand or interaction_crop) and mode not in REGIONAL_MODES:
+            raise ValueError('SpatialReward regional audits require face-hand or face-id-hand mode')
         self.model = Path(model).resolve()
         self.python = str(Path(python or sys.executable).absolute())
         self.device, self.mode, self.references = device, mode, references
@@ -148,7 +153,7 @@ class SpatialWorker:
         return result
 
     def score_group(self, target, candidates):
-        regional = self.mode == DEFAULT_MODE
+        regional = self.mode in REGIONAL_MODES
         if regional and target.region_plan is None:
             raise ValueError('SpatialReward face-hand mode requires a fixed region plan')
         regions = sorted(target.region_plan['target_rois']) if regional else []
@@ -315,7 +320,8 @@ class _Model:
                 region = row[key] = {'crop': box}
                 if key in source:
                     jobs['sc'][1].append((region, [source[key], crop]))
-                    jobs['face'][1].append((region, [crop]))
+                    if self.args.mode != FACE_ID_HAND_MODE:
+                        jobs['face'][1].append((region, [crop]))
                 elif key.endswith(':interaction'):
                     jobs['interaction'][1].append((region, [crop]))
                 else:
@@ -340,7 +346,7 @@ class _Model:
 
     def score(self, request):
         self.last_parse_retries = 0
-        if self.args.mode == DEFAULT_MODE:
+        if self.args.mode in REGIONAL_MODES:
             return self._score_regions(request)
         refs = [_image(entry) for entry in request['references']]
         items = request['candidates']

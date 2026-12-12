@@ -1,0 +1,295 @@
+{
+  "schema": "native_v91_training_v1",
+  "stage": {
+    "stage_id": "S3_joint",
+    "phase": "S3",
+    "routes": [
+      {
+        "name": "joint",
+        "branch": "joint",
+        "weight": 1.0,
+        "source_ids": [],
+        "loss": {
+          "velocity": 1.0,
+          "face": 0.0,
+          "hand": 0.0,
+          "identity": 0.1,
+          "perceptual": 0.0,
+          "auxiliary_every": 4,
+          "auxiliary_sigma_max": 0.35,
+          "spatial_body": 0.0,
+          "spatial_joint": 0.0,
+          "spatial_hand": 0.0,
+          "spatial_max": 2.5
+        },
+        "controls": {},
+        "base_controls": {},
+        "poselink_strength": 1.0
+      }
+    ],
+    "budget_updates": 1500,
+    "accumulation": 4,
+    "max_attempts": null,
+    "optimizer": {
+      "preset": "protect_inherited",
+      "multiplier": 0.1,
+      "group_lrs": {},
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "clip_norm": 1.0,
+      "scheduler": "warmup_constant",
+      "warmup_updates": 40
+    },
+    "unfreeze_geometry": false,
+    "include_groups": [],
+    "exclude_groups": []
+  },
+  "sources": [
+    {
+      "source_id": "train",
+      "role": "train",
+      "manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/train.jsonl",
+        "sha256": "6d8019d9d3ae2961845d785418b78d0b767a4725094828bce608ecd76de95ea7"
+      },
+      "groups": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/train-groups.json",
+        "sha256": "9af00e1ef5218e1cfc94e8a5b640b8b3369c04a52ee57439f57a6d6b1a0e99ff"
+      },
+      "data_profile": "full_smplx",
+      "scene_kind": "dual",
+      "weight": 1.0,
+      "spatial_weights": null
+    },
+    {
+      "source_id": "validation",
+      "role": "validation",
+      "manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/validation.jsonl",
+        "sha256": "346f013a96368ebd8f7bec44128753c6694cf782d1d0cb9d575841be8a4e1abb"
+      },
+      "groups": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/validation-groups.json",
+        "sha256": "5cf267886be799afb8424f24bcbcb04108903e2c06203315e395e5401c862785"
+      },
+      "data_profile": "full_smplx",
+      "scene_kind": "dual",
+      "weight": null,
+      "spatial_weights": null
+    },
+    {
+      "source_id": "test",
+      "role": "test",
+      "manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/test.jsonl",
+        "sha256": "0ccf0f5a685f2114c01a3cc436ca9c5d1617b94d1d5307f6ac3dee9e8c035485"
+      },
+      "groups": {
+        "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/test-groups.json",
+        "sha256": "1f675a7f2e5040e9b1561fd5aac2a335e4b4b24f8cb694576e6e29b5c561dd9f"
+      },
+      "data_profile": "full_smplx",
+      "scene_kind": "dual",
+      "weight": null,
+      "spatial_weights": null
+    }
+  ],
+  "initialization": {
+    "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-faceid-init-20261206/native-v911-faceid-init.pt",
+    "sha256": "0dcd568952e10ca56388d576574190e77f41573bf34c9955210948d72ceed7c6"
+  },
+  "model_path": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+  "model_manifest": {
+    "path": "/data/shangguanrz/pic-edit-experiments/one/qwen21_full_native_v1/tiktok-fixedpair-v5_20261025_v1/source/qwen_model_files.json",
+    "sha256": "a8c34c15ce9632313dec2f1d96ff2629315d6a8d94b657b4539c196b2f6bcebb"
+  },
+  "cache_root": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production-parallel-v3/cache",
+  "cache_identity": {
+    "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/data/cache-index.json",
+    "sha256": "8cfad53eb9f386a122d0f66ea92302bda8f553e9cdfca824a1e613d76c790766"
+  },
+  "evaluators": {
+    "identity": {
+      "path": "/data/shangguanrz/pic-edit-models/repo-models/face_eval/identity_encoder.ts",
+      "sha256": "75a5b7c0f76f999c7d11a1575f71d3a9da8ff97ec6574d0288a866086598771e"
+    }
+  },
+  "output_root": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-rl-20261130-v1/output",
+  "gradient_report": {
+    "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production-parallel-v3/sft-prefetch-v2-bgfix-s2s3/S3-gradient.json",
+    "sha256": "c7a49e9e9e53f8b78e9a30e48b855a69b67629ab067187069532ae9fbf0cd60b"
+  },
+  "body_baseline_report": {
+    "path": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/xiaohongshu-dual-sft-20261127-v1/production-parallel-v3/sft-prefetch-v2-bgfix/S0-body-technical-gate.json",
+    "sha256": "43a9d93b78fc4f986c9159113d22826cb6a8753d997079ef80d44557d57fa0df"
+  },
+  "seed": 42,
+  "prompt": "Change the poses of the existing people. Preserve identities, clothing, faces, hands, and background.",
+  "save_every_updates": 100,
+  "probe_every_updates": 100,
+  "probe_samples": 12,
+  "num_workers": 0,
+  "micro_batch": 1,
+  "world_size": 1,
+  "eligibility_min_spatial_cells": 4,
+  "eligibility_feather_px": 8,
+  "experiment_mode": "standard",
+  "qwen_condition_profile": "dual_4ref",
+  "generation_every_updates": 0,
+  "generation_steps": 20,
+  "generation_seed": 42,
+  "continuous_stage_authorization": {
+    "source": "direct_user_message",
+    "text": "进行我们双人的最新架构的大规模训练吧,先训着吧,可以跟我对齐一下需求,我们显存算力十分充足,可以考虑最好的训练效果的🤔,先训sft吧/data/shangguanrz/datasets/xiaohongshu(two)"
+  },
+  "diagnostics": false,
+  "paper_loss": {
+    "person_fm": 0.0,
+    "contact_fm": 0.0,
+    "identity_contrastive": 0.0,
+    "temperature": 0.07
+  },
+  "antelope_dir": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2",
+  "faceid_cache_dir": null,
+  "contact_hand_strength": 0.25,
+  "faceid_strength": 1.0,
+  "control_config_v91": {
+    "schema": "native_v91_decoupled_control_v1",
+    "preset": "v91_default",
+    "pose_gain": 1.0,
+    "hand_gain": 1.0,
+    "face_id_gain": 1.0,
+    "interaction_gain": 1.0,
+    "schedules": [
+      [
+        "body",
+        {
+          "curve": "piecewise",
+          "start": 0.0,
+          "end": 1.0,
+          "first": 1.0,
+          "last": 0.2,
+          "knots": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.45,
+              1.0
+            ],
+            [
+              0.75,
+              0.55
+            ],
+            [
+              1.0,
+              0.2
+            ]
+          ]
+        }
+      ],
+      [
+        "poselink",
+        {
+          "curve": "piecewise",
+          "start": 0.0,
+          "end": 1.0,
+          "first": 1.0,
+          "last": 0.15,
+          "knots": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.4,
+              1.0
+            ],
+            [
+              0.7,
+              0.45
+            ],
+            [
+              1.0,
+              0.15
+            ]
+          ]
+        }
+      ],
+      [
+        "face_id",
+        {
+          "curve": "piecewise",
+          "start": 0.0,
+          "end": 1.0,
+          "first": 0.2,
+          "last": 0.8,
+          "knots": [
+            [
+              0.0,
+              0.2
+            ],
+            [
+              0.25,
+              0.6
+            ],
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.75,
+              1.0
+            ],
+            [
+              1.0,
+              0.8
+            ]
+          ]
+        }
+      ]
+    ],
+    "spatial": {
+      "enabled": false,
+      "beta_hand": {
+        "curve": "constant",
+        "start": 0.0,
+        "end": 1.0,
+        "first": 0.0,
+        "last": 0.0,
+        "knots": []
+      },
+      "beta_face": {
+        "curve": "constant",
+        "start": 0.0,
+        "end": 1.0,
+        "first": 0.0,
+        "last": 0.0,
+        "knots": []
+      },
+      "apply_to_body": true,
+      "apply_to_poselink": true,
+      "attenuate_interaction": false,
+      "min_pose_retention": 0.25,
+      "preserve_contact_floor": 0.5,
+      "mask_blur_kernel": 3
+    },
+    "residual_cap": {
+      "enabled": false,
+      "mode": "active_roi_rms",
+      "soft": false,
+      "caps": [],
+      "eps": 1e-06
+    },
+    "face_id_residual_cap": null,
+    "face_id_residual_cap_eps": 1e-06,
+    "face_id_cap_mode": "per_person_roi_rms"
+  },
+  "faceid_config": null,
+  "policy_profile": "joint-heads"
+}

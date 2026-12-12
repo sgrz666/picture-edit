@@ -18,6 +18,7 @@ from ...contact_hand_adapter.integration import (
 )
 from ...native_faceid.contracts import FaceIDCondition
 from ...native_faceid.diagnostics import current_faceid_diagnostics
+from ...native_faceid.layer_gate import is_layer_active
 from ...native_faceid.integration import (
     FaceIDBinding,
     FaceIDExecution,
@@ -286,6 +287,11 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                         masks=masks, valid_mask=e.valid_mask,
                         native_deltas=branch_deltas if branch_deltas else None,
                     )
+
+        # Ablation layer gate: keep diagnostics/delta bookkeeping intact but block
+        # the actual block-output write for inactive Qwen layers (default: all active).
+        if not is_layer_active(layer):
+            delta = hidden.new_zeros(hidden.shape)
 
         result = original.clone()
         result[:, e.target_mask] = _IdentitySafeAdd.apply(original[:, e.target_mask], delta.to(original.dtype))

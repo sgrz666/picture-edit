@@ -6,17 +6,35 @@ import math
 
 import torch
 
+from .backend_protocol import PreparedCondition
 from .objective import clipped_loss, transition
+from .policy_profiles import (
+    audit_frozen_parameters,
+    collect_gradient_telemetry,
+    collect_parameter_deltas,
+    snapshot_branch_weights,
+)
+
+SDE_PRESETS = {
+    'early': (1, 2, 3),
+    'distributed': (1, 4, 7),
+    'detail': (5, 6, 7),
+}
 
 
 def add_sde_arguments(parser):
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--sde-step', type=int, help='Zero-based fixed stochastic step')
     group.add_argument('--sde-cycle', type=int, nargs='+', help='Cycle through internal stochastic steps by rollout batch')
+    group.add_argument('--sde-preset', choices=tuple(SDE_PRESETS), help='Named SDE schedule preset (early/distributed/detail)')
 
 
 def configure_sde(parser, args, *, steps, default):
-    indices = args.sde_cycle or ([args.sde_step] if args.sde_step is not None else list(default))
+    preset = getattr(args, 'sde_preset', None)
+    if preset is not None:
+        indices = list(SDE_PRESETS[preset])
+    else:
+        indices = args.sde_cycle or ([args.sde_step] if args.sde_step is not None else list(default))
     if len(indices) != len(set(indices)) or any(not 0 < index < steps - 1 for index in indices):
         parser.error('SDE schedule must contain distinct internal denoising steps')
     return indices
@@ -56,19 +74,47 @@ class Replay:
     timestep: float
     sigma: float
     next_sigma: float
+    condition_fingerprint: str | None = None
+    control_config_fingerprint: str | None = None
+    person_binding: tuple | None = None
+    faceid_cache_identity: dict | None = None
+    hand_condition_identity: dict | None = None
+    sde_config: dict | None = None
+    sde_step: int | None = None
 
 
 class NativeRollout:
-    def __init__(self, backend, batch, pair, route, options, base_options, *, steps, sde_step, noise_level):
+    def __init__(self, backend, batch, pair=None, route=None, options=None, base_options=None, *,
+                 steps, sde_step, noise_level):
+        self.backend = backend
         self.pipe = backend.pipe
         self.runtime = backend.runtime
         self.device = backend.device
-        self.batch = {key: value for key, value in batch.items() if key not in ('tgt_image', 'training_supervision_v5')}
-        self.pair = {key: value for key, value in pair.items() if key != 'target_latent'}
-        self.controls = dict(options=options, base_options=base_options, poselink_strength=route.poselink_strength)
         self.steps, self.sde_step, self.noise_level = steps, sde_step, noise_level
+        if isinstance(batch, PreparedCondition):
+            self.condition = batch
+            self.pair = batch.pair
+            self.batch = batch.batch
+            self.controls = None
+        else:
+            self.condition = None
+            self.batch = {key: value for key, value in batch.items() if key not in ('tgt_image', 'training_supervision_v5')}
+            self.pair = {key: value for key, value in pair.items() if key != 'target_latent'}
+            self.controls = dict(options=options, base_options=base_options, poselink_strength=route.poselink_strength)
 
     def generate(self, seed, *, stochastic=False, observer=None, report=None):
+        if self.condition is not None:
+            return self.backend.generate(
+                self.condition,
+                seed=seed,
+                steps=self.steps,
+                stochastic=stochastic,
+                sde_step=self.sde_step,
+                noise_level=self.noise_level,
+                observer=observer,
+                report=report,
+            )
+
         from ..native_v62.generation import generate_native
 
         replay = []
@@ -82,7 +128,10 @@ class NativeRollout:
                                              noise_level=self.noise_level, generator=generator)
             if not old.isfinite().all():
                 raise RuntimeError('Non-finite rollout likelihood')
-            replay.append(Replay(state.detach(), action.detach(), old.detach(), float(t), sigma, next_sigma))
+            replay.append(Replay(state.detach(), action.detach(), old.detach(), float(t), sigma, next_sigma,
+                                 sde_step=int(i),
+                                 sde_config={'steps': int(self.steps), 'sde_step': int(i),
+                                             'noise_level': float(self.noise_level)}))
             return action
 
         image = generate_native(self.pipe, self.runtime, self.batch, self.pair, seed=seed, steps=self.steps,
@@ -93,6 +142,13 @@ class NativeRollout:
         return image, replay[0] if replay else None
 
     def predict(self, row):
+        if self.condition is not None:
+            if row.condition_fingerprint is not None and row.condition_fingerprint != self.condition.condition_fingerprint:
+                raise ValueError('Replay condition_fingerprint differs from bound PreparedCondition')
+            if row.control_config_fingerprint is not None and row.control_config_fingerprint != self.condition.control_config_fingerprint:
+                raise ValueError('Replay control_config_fingerprint differs from bound PreparedCondition')
+            return self.backend.predict_velocity(self.condition, row.state, row.timestep)
+
         from ..native_v62.generation import native_velocity
 
         with native_velocity(self.pipe, self.runtime, self.batch, self.pair, **self.controls) as predict:
@@ -166,9 +222,21 @@ def restrict_optimizer(optimizer, active):
     return optimizer
 
 
+def _branch_grad_norms(optimizer) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for group in optimizer.param_groups:
+        branch = group.get('branch') or group.get('name', 'default')
+        sq = sum(float(p.grad.detach().float().square().sum()) for p in group['params'] if p.grad is not None)
+        out[branch] = math.sqrt(sq)
+    return out
+
+
 def update_policy(optimizer, groups, active, frozen, *, reference_means=None, noise_level=.7,
                   clip=.001, beta=.001, max_grad=1., tolerance=1e-4, check_parity=True,
-                  region_fm=None, region_fm_weight=0., region_fm_max_grad_ratio=None):
+                  region_fm=None, region_fm_weight=0., region_fm_max_grad_ratio=None,
+                  branch_advantages=None, branch_weights=None,
+                  frozen_named_parameters=None, frozen_snapshot=None,
+                  track_branch_telemetry: bool = True):
     if beta and reference_means is None:
         raise ValueError('Nonzero KL beta requires the fixed SFT reference means')
     if region_fm_max_grad_ratio is not None and (not math.isfinite(region_fm_max_grad_ratio) or region_fm_max_grad_ratio <= 0):
@@ -187,25 +255,71 @@ def update_policy(optimizer, groups, active, frozen, *, reference_means=None, no
     token_buckets = {}
     optimizer.zero_grad(set_to_none=True)
     try:
-        for rows, adv, predict in groups:
-            for row, value in zip(rows, adv):
-                _, log_prob, mean, variance = transition(row.state, predict(row), row.sigma, row.next_sigma,
-                                                         noise_level=noise_level, action=row.action)
-                if check_parity:
-                    err = _parity_error(log_prob, row.old_log_prob, tolerance)
-                    metrics['max_ratio_error'] = max(metrics['max_ratio_error'], err)
-                reference = mean.detach() if reference_means is None else reference_means[id(row)]
-                loss, stats = clipped_loss(log_prob, row.old_log_prob, value.reshape(1).to(log_prob), mean,
-                                           reference, variance, clip=clip, beta=beta)
-                (loss / count).backward()
-                for key in ('policy_loss', 'kl', 'clip_fraction'):
-                    metrics[key] += stats[key] / count
-                metrics['ratio_min'] = min(metrics['ratio_min'], stats['ratio_min'])
-                metrics['ratio_max'] = max(metrics['ratio_max'], stats['ratio_max'])
-                bucket = token_buckets.setdefault(str(row.state.shape[-2]), {'transitions': 0, 'kl': 0., 'clip_fraction': 0.})
-                bucket['transitions'] += 1
-                bucket['kl'] += stats['kl']
-                bucket['clip_fraction'] += stats['clip_fraction']
+        if branch_advantages is not None:
+            # P2 experimental: isolate per-branch PPO loss gradients across distinct optimizer parameter groups.
+            accumulated_grads = {id(p): None for p in active}
+            group_branches = {
+                id(p): (group.get('branch') or group.get('name', 'default'))
+                for group in optimizer.param_groups
+                for p in group['params']
+            }
+            active_branches = sorted(set(group_branches.values()))
+            for b_name in active_branches:
+                b_adv_groups = branch_advantages.get(b_name)
+                if b_adv_groups is None:
+                    b_adv_groups = [adv for _, adv, _ in groups]
+                b_weight = 1.0 if not branch_weights else float(branch_weights.get(b_name, 1.0))
+                branch_params = [p for p in active if group_branches[id(p)] == b_name]
+                if not branch_params or b_weight <= 0.0:
+                    continue
+                optimizer.zero_grad(set_to_none=True)
+                for (rows, _, predict), b_adv in zip(groups, b_adv_groups, strict=True):
+                    for row, value in zip(rows, b_adv, strict=True):
+                        _, log_prob, mean, variance = transition(row.state, predict(row), row.sigma, row.next_sigma,
+                                                                 noise_level=noise_level, action=row.action)
+                        if check_parity:
+                            err = _parity_error(log_prob, row.old_log_prob, tolerance)
+                            metrics['max_ratio_error'] = max(metrics['max_ratio_error'], err)
+                        reference = mean.detach() if reference_means is None else reference_means[id(row)]
+                        loss, stats = clipped_loss(log_prob, row.old_log_prob, value.reshape(1).to(log_prob), mean,
+                                                   reference, variance, clip=clip, beta=beta)
+                        grads = torch.autograd.grad(b_weight * loss / count, branch_params, allow_unused=True)
+                        for p, g in zip(branch_params, grads, strict=True):
+                            if g is not None:
+                                prev = accumulated_grads[id(p)]
+                                accumulated_grads[id(p)] = g.detach().clone() if prev is None else (prev + g.detach())
+                        if b_name == active_branches[0]:
+                            for key in ('policy_loss', 'kl', 'clip_fraction'):
+                                metrics[key] += stats[key] / count
+                            metrics['ratio_min'] = min(metrics['ratio_min'], stats['ratio_min'])
+                            metrics['ratio_max'] = max(metrics['ratio_max'], stats['ratio_max'])
+                            bucket = token_buckets.setdefault(str(row.state.shape[-2]), {'transitions': 0, 'kl': 0., 'clip_fraction': 0.})
+                            bucket['transitions'] += 1
+                            bucket['kl'] += stats['kl']
+                            bucket['clip_fraction'] += stats['clip_fraction']
+            for p in active:
+                p.grad = accumulated_grads[id(p)]
+        else:
+            for rows, adv, predict in groups:
+                for row, value in zip(rows, adv):
+                    _, log_prob, mean, variance = transition(row.state, predict(row), row.sigma, row.next_sigma,
+                                                             noise_level=noise_level, action=row.action)
+                    if check_parity:
+                        err = _parity_error(log_prob, row.old_log_prob, tolerance)
+                        metrics['max_ratio_error'] = max(metrics['max_ratio_error'], err)
+                    reference = mean.detach() if reference_means is None else reference_means[id(row)]
+                    loss, stats = clipped_loss(log_prob, row.old_log_prob, value.reshape(1).to(log_prob), mean,
+                                               reference, variance, clip=clip, beta=beta)
+                    (loss / count).backward()
+                    for key in ('policy_loss', 'kl', 'clip_fraction'):
+                        metrics[key] += stats[key] / count
+                    metrics['ratio_min'] = min(metrics['ratio_min'], stats['ratio_min'])
+                    metrics['ratio_max'] = max(metrics['ratio_max'], stats['ratio_max'])
+                    bucket = token_buckets.setdefault(str(row.state.shape[-2]), {'transitions': 0, 'kl': 0., 'clip_fraction': 0.})
+                    bucket['transitions'] += 1
+                    bucket['kl'] += stats['kl']
+                    bucket['clip_fraction'] += stats['clip_fraction']
+
         for bucket in token_buckets.values():
             for key in ('kl', 'clip_fraction'):
                 bucket[key] /= bucket['transitions']
@@ -262,10 +376,20 @@ def update_policy(optimizer, groups, active, frozen, *, reference_means=None, no
             )
         if any(p.grad is not None or p._version != version for p, version in zip(frozen, frozen_versions)):
             raise RuntimeError('Frozen parameter mutated or received a gradient')
+        if frozen_named_parameters is not None and frozen_snapshot is not None:
+            metrics['frozen_audit'] = audit_frozen_parameters(frozen_named_parameters, frozen_snapshot)
+
+        pre_clip_by_branch = _branch_grad_norms(optimizer) if track_branch_telemetry else None
+        pre_weights = snapshot_branch_weights(optimizer) if track_branch_telemetry else None
         norm = float(torch.nn.utils.clip_grad_norm_(active, max_grad, error_if_nonfinite=True))
         if norm == 0:
             raise RuntimeError('Native policy received zero gradient from eligible rewards')
+        if track_branch_telemetry:
+            telemetry = collect_gradient_telemetry(optimizer, pre_clip_grads=pre_clip_by_branch)
+            metrics.update(telemetry)
         optimizer.step()
+        if track_branch_telemetry:
+            metrics['parameter_delta_by_branch'] = collect_parameter_deltas(optimizer, pre_weights)
         return {**metrics, 'grad_norm': norm}
     finally:
         optimizer.zero_grad(set_to_none=True)

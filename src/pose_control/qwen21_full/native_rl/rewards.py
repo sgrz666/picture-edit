@@ -9,6 +9,7 @@ from scipy.optimize import linear_sum_assignment
 SINGLE_WEIGHTS = {'pose': .45, 'identity': .40, 'background': .15}
 DUAL_WEIGHTS = {'pose': .27, 'identity': .23, 'binding': .18, 'layout': .13, 'contact': .09, 'background': .10}
 DUAL_UNLABELED = {'pose': 20, 'hands': 15, 'identity': 15, 'binding': 15, 'layout': 5, 'background': 5}
+V911_DUAL_RATIOS = {'pose': 20, 'hands': 15, 'identity': 20, 'binding': 10, 'layout': 5, 'background': 5}
 HANDS42_RATIOS = {
     'single': {'pose': 30, 'hands': 20, 'identity': 25, 'background': 15},
     'dual': {'pose': 20, 'hands': 15, 'identity': 20, 'binding': 15, 'layout': 8, 'contact': 7, 'background': 5},
@@ -20,24 +21,40 @@ PART_POINTS = ((0,), (5, 6, 11, 12), (5, 7), (7, 9), (9,), (6, 8), (8, 10),
 
 
 def reward_weights(scene, *, pose_only, background_weight=None, profile='legacy', spatial_weight=0.,
-                   appearance_weight=0., interaction_crop=False):
+                   appearance_weight=0., interaction_crop=False, custom_weights=None, contact_weight=None,
+                   person_count_weight=None):
     from .spatial_reward import with_spatial_weight
 
     if pose_only:
         return {'pose': 1.}
-    if profile == 'dual-unlabeled' and scene != 'dual':
-        raise ValueError('dual-unlabeled requires a dual Native profile')
-    if profile in ('hands42', 'dual-unlabeled'):
-        ratios = DUAL_UNLABELED if profile == 'dual-unlabeled' else HANDS42_RATIOS[scene]
+    if custom_weights is not None:
+        if not isinstance(custom_weights, dict) or not custom_weights or any(v < 0 for v in custom_weights.values()):
+            raise ValueError('Custom reward weights must be a nonempty mapping of nonnegative numbers')
+        total = float(sum(custom_weights.values()))
+        if total <= 0:
+            raise ValueError('Custom reward weights must sum to a positive value')
+        return {k: float(v) / total for k, v in custom_weights.items() if float(v) > 0}
+    if profile in ('dual-unlabeled', 'v911_dual') and scene != 'dual':
+        raise ValueError(f'{profile} requires a dual Native profile')
+    if profile in ('hands42', 'dual-unlabeled', 'v911_dual'):
+        if profile == 'v911_dual':
+            ratios = dict(V911_DUAL_RATIOS)
+            if contact_weight is not None and contact_weight > 0:
+                ratios['contact'] = float(contact_weight)
+        else:
+            ratios = DUAL_UNLABELED if profile == 'dual-unlabeled' else HANDS42_RATIOS[scene]
         total = sum(ratios.values())
         weights = {name: value / total for name, value in ratios.items()}
     else:
         weights = dict(SINGLE_WEIGHTS if scene == 'single' else DUAL_WEIGHTS)
-    if scene == 'dual':
+    if scene == 'dual' and profile != 'v911_dual':
         weights = {name: weight * .95 for name, weight in weights.items()}
         weights['person_count'] = .05
+    elif scene == 'dual' and person_count_weight:
+        weights = {name: weight * (1. - person_count_weight) for name, weight in weights.items()}
+        weights['person_count'] = float(person_count_weight)
     if background_weight is not None:
-        factor = (1 - background_weight) / (1 - weights.pop('background'))
+        factor = (1 - background_weight) / (1 - weights.pop('background', 0.))
         weights = {name: weight * factor for name, weight in weights.items()}
         if background_weight:
             weights['background'] = background_weight
@@ -308,6 +325,7 @@ def score_candidate(target, poses, identities, *, face_boxes=None, appearance_fe
                 details['identity_cross_gains'] = gains
                 details['identity_direct_cosines'] = direct
                 details['identity_cross_cosines'] = cross
+                details['identity_similarity_matrix'] = [[direct[0], cross[1]], [cross[0], direct[1]]]
                 details['source_identity_similarity'] = source_sim
                 details['generated_identity_similarity'] = gen_pair_sim
                 details['person_binding'] = slot_binding
@@ -495,7 +513,9 @@ class ImageRewardBank:
                 plan['skipped_hands'] = skipped_hands
             if skipped_faces:
                 plan['skipped_faces'] = skipped_faces
-            spatial = spatial_target(condition, self.spatial.references, slot_sources=source_indices, region_plan=plan)
+            spatial_mode = getattr(self.spatial, 'mode', 'face-hand')
+            spatial = spatial_target(condition, self.spatial.references, slot_sources=source_indices,
+                                     region_plan=plan, spatial_mode=spatial_mode)
         return RewardTarget(poses, faces, canvas.resized_hw, tuple(contacts), background, reason or 'aligned', spatial,
                             contact_status, contact_label_count, appearance_features, target_box_iou,
                             target_hand_proximity, len(detections)), canvas

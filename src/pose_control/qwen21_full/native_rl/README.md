@@ -140,3 +140,13 @@ NATIVE_RL_TEST_DEVICE=cuda "$PY" -m pytest -q tests/test_native_v62_rl.py tests/
 ```
 
 Qwen 集成测试使用小型真实 transformer 和 scheduler，验证 ODE、BF16 Replay、冻结参数和 KL。断点测试使用真实共享训练循环和小型合成策略，比对连续 10 步与第 5 步（Replay 组中间）暂停再恢复后的权重、AdamW、采样顺序和计数。真实任务的效果对照使用对应 SFT 基线及独立留出集。
+
+## Native V9.1.1 双人在线 RL（生产级重构）
+
+Native V9.1 / V9.1.1 通过统一 Backend 协议（`native_rl/backend_protocol.py` + `native_v91/training/backend.py` 的 `NativeBackendV91`）接入共享 `NativeRollout`、`Replay`、`Policy` 与 `Reference` 数学内核：
+
+- **统一入口**：`scripts/train/train_qwen21_native_rl.py` 与跨段自动化编排 `scripts/train/run_native_dual_rl_pipeline.py`（自动适配 `--arch` 为 `native_full_v91`，支持 V6.2 / V7 / V9.1 / V9.1.1）。
+- **三种条件模式**：完整支持 `single_2ref`、`dual_4ref` 与 `dual_source_5ref`；强制启用 `Body`、`PoseLink`、`Interaction`、`ContactHand` V3、`NativeFaceIDAdapter`（Identity-Only）、`DenoiseControlCoordinatorV91` 与 Unified Native Attention Capture，并剔除 `target_rgb`。
+- **分模块策略 Profile（`native_rl/policy_profiles.py` + `ParameterCatalogV91`）**：支持 `geometry-only`、`hand-only`、`faceid-only`、`local-only`、`joint-heads`（大规模默认）与 `joint-heads-gated`。初始建议学习率：`body`/`poselink`/`interaction` `5e-6`，`hand`/`faceid` `1e-5`，gate `1e-6`（SDE 预设：`early=(1,2,3)`、`distributed=(1,4,7)`、`detail=(5,6,7)`）。每次更新执行冻结权重审计并记录分模块梯度、更新幅度与 `kl`/`max_ratio_error`。
+- **Reward Profile 与 SpatialReward 模式（`face-id-hand`）**：`v911_dual` 配比为 `pose 20%`、`hands 15%`、`identity 20%`、`binding 10%`、`spatial_hand 15%`、`spatial_face 10%`、`layout 5%`、`background 5%`，独立 `person_count`/`identity_swap`/`identity_collapse` Cost 约束；SpatialReward-8B 在 `face-id-hand` 模式下仅评 Face ID SC 与 Hand 解剖/畸形 PQ。
+- **扩展回归验证**：运行 `tests/test_native_v91_rl_*.py` 与既有 V6.2/V7/V8/V9/V9.1/V9.1.1 套件（共 130 项）。正式大规模训练（E4）前须先产出并严格校验双人 FaceID SFT 已训练父 checkpoint（禁止直接用 `completed_updates=0` 的 init 权重启动正式长训）。
