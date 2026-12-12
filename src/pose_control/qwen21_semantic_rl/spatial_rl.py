@@ -12,6 +12,7 @@ import statistics
 from PIL import Image
 import torch
 
+from src.data.canvas_contract import CanvasSpec
 from src.pose_control.qwen21_full.frozen_bfs_lora import _tensor_digest
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
@@ -68,17 +69,21 @@ def _policy_version(transformer, base_sha, step):
 
 
 def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
-                candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None):
+                candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
+                target_canvas: CanvasSpec | None = None):
     """Sample, judge and credit one rollout group.
 
     ``candidate_prefix`` prefixes reported candidate IDs, ``foreground`` supplies segmented
-    Source A support, and ``sink`` receives the intermediate objects for a loop runner.
+    Source A support, ``target_canvas`` places the content of a padded output canvas, and
+    ``sink`` receives the intermediate objects for a loop runner.
     """
     hw = tuple(group["hw"])
     source = _asset(root, group["source"], "source", content_class(group))
     pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
     anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
-    target = build_reward_target(_read_image(source), group["target_people"], bank, hw=hw, foreground=foreground)
+    target = build_reward_target(
+        _read_image(source), group["target_people"], bank, hw=hw, foreground=foreground, target_canvas=target_canvas,
+    )
     support = None if target.background is None else target.background.support
     budget_before = client.ledger.summary() if client.ledger is not None else None
     rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric)

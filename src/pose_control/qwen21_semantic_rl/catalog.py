@@ -152,6 +152,7 @@ def build_catalog(
             "schema": _CANVAS_SCHEMA, "source": source_spec.metadata(), "target": spec.metadata(),
             "target_scale": spec.resized_hw[1] / target.image.width,
             "source_tokens": source_spec.token_count, "target_tokens": spec.token_count,
+            "target_fingerprint": spec.fingerprint(),
         },
         "provenance": provenance or {}, "groups": [group],
     }
@@ -165,9 +166,9 @@ def build_catalog(
         background = {"schema": _BACKGROUND_SCHEMA, "method": "segmented_source_a_support", "status": None,
                       "dilation_kernel_px": 33, "min_valid_support_fraction": 0.10, "source_index": 0}
         if len(masks) == 2:
-            output_canvas = native_pad(spec.canvas_hw)
+            # Map Source A onto the target content, not onto the padded canvas size.
             mapped, reason = background_protocol.prepare_source_background(
-                source_image, source_spec, output_canvas, _read_mask(output / "foreground_source.png"),
+                source_image, source_spec, spec, _read_mask(output / "foreground_source.png"),
                 _read_mask(output / "foreground_target.png"),
             )
             background["status"] = reason if mapped is None else "aligned"
@@ -175,7 +176,7 @@ def build_catalog(
                 np.save(output / "background_support.npy", mapped.support, allow_pickle=False)
                 background.update(
                     mapping=mapped.mapping, support_pixels=int(mapped.support.sum()),
-                    valid_pixels=int(output_canvas.valid_mask().sum().item()),
+                    valid_pixels=int(spec.valid_mask().sum().item()),
                     support={"path": "background_support.npy",
                              "sha256": sha256_bytes((output / "background_support.npy").read_bytes())},
                     mapped_source=_write_image(output, "background_source.png", Image.fromarray(mapped.pixels), upload_class),
@@ -199,6 +200,18 @@ def load_foreground(catalog_dir: Path, manifest: dict) -> dict[str, np.ndarray] 
     if not {"source", "target"} <= foreground.keys():
         return None
     return {role: _read_mask(_verified(catalog_dir, foreground[role])) for role in ("source", "target")}
+
+
+def load_target_canvas(manifest: dict) -> CanvasSpec | None:
+    """Rebuild the output content placement bound by a catalog; None for pad-only canvases."""
+    canvas = manifest.get("canvas") or {}
+    if not canvas.get("target"):
+        return None
+    spec = CanvasSpec.from_record(canvas["target"])
+    bound = canvas.get("target_fingerprint")
+    if tuple(spec.canvas_hw) != tuple(manifest["hw"]) or (bound is not None and spec.fingerprint() != bound):
+        raise ValueError("Catalog target canvas differs from its bound geometry")
+    return spec
 
 
 def load_background(catalog_dir: Path, manifest: dict) -> SourceBackground | None:

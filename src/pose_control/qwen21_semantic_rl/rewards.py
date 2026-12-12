@@ -9,7 +9,7 @@ from statistics import mean
 import numpy as np
 from PIL import Image
 
-from src.data.canvas_contract import native_pad
+from src.data.canvas_contract import CanvasSpec, native_pad
 from src.pose_control.qwen21_full.native_rl.background import prepare_source_background
 from src.pose_control.qwen21_full.native_rl.rewards import ImageRewardBank, RewardTarget, _head_box, score_candidate
 
@@ -82,13 +82,17 @@ def _foreground(poses, hw):
 
 def build_reward_target(
     source: Image.Image, target_people: list[dict], bank, *, hw: tuple[int, int],
-    foreground: dict[str, np.ndarray] | None = None,
+    foreground: dict[str, np.ndarray] | None = None, target_canvas: CanvasSpec | None = None,
 ) -> RewardTarget:
     """Bind global evaluation before rollouts using Source A and target SDPose geometry.
 
     ``foreground`` supplies instance-segmented ``source`` and ``target`` masks on their
     canvases. Without it the foreground is the union of the SDPose person boxes.
+    ``target_canvas`` carries the content placement of a padded output canvas; Source A is
+    then resized onto that content instead of the padded canvas size.
     """
+    if target_canvas is not None and tuple(target_canvas.canvas_hw) != tuple(hw):
+        raise ValueError("Target canvas does not match the scored output size")
     targets = tuple(_target_poses(target_people, hw))
     if not targets or any(int(pose.valid.sum()) < 4 for pose in targets):
         raise ValueError("Global constraints require a fixed qualifying Body17 target for each person")
@@ -106,8 +110,10 @@ def build_reward_target(
         masks = (_foreground(source_poses, own_hw), _foreground(targets, hw))
     else:
         masks = (foreground["source"], foreground["target"])
+    # Source A is placed on its own padded canvas before it is mapped onto the output content.
+    source_canvas = native_pad(own_hw)
     background, reason = prepare_source_background(
-        source, native_pad(own_hw), native_pad(hw), *masks,
+        source_canvas.image(source), source_canvas, target_canvas or native_pad(hw), *masks,
     )
     return RewardTarget(
         poses=targets, identities=identities, content_hw=hw,

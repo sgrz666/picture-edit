@@ -473,3 +473,85 @@ def test_loop_stops_when_the_judge_returns_no_valid_critique(tmp_path, monkeypat
     assert (tmp_path / "loop" / "round-01" / "failure-rollout.attempt-01.json").is_file()
     # A stopped loop leaves its record, so a rerun sees the failure instead of an unfinished run.
     assert json.loads((tmp_path / "loop" / "loop.json").read_text(encoding="utf-8"))["stopped"] is True
+
+
+def _frame(path, height, width, color):
+    Image.new("RGB", (width, height), color).save(path, format="PNG")
+    from src.pose_control.qwen21_semantic_rl.catalog import load_frame
+
+    return load_frame(path, sha256_bytes(path.read_bytes()), path.stem)
+
+
+def _fake_people(width, height):
+    people = []
+    for index in range(2):
+        left, top = width * (0.1 + 0.45 * index), height * 0.3
+        person = {"points": [[0.0, 0.0] for _ in range(134)], "scores": [0.0] * 134,
+                  "box_xyxy": [left, top, left + width * 0.3, height * 0.98]}
+        for slot, (dx, dy) in {0: (0.15, 0.05), 2: (0.25, 0.25), 5: (0.05, 0.25), 8: (0.22, 0.55), 11: (0.08, 0.55)}.items():
+            person["points"][slot], person["scores"][slot] = [left + width * dx, top + height * dy], 0.9
+        people.append(person)
+    return people
+
+
+def test_real_pair_catalog_maps_source_a_onto_a_padded_portrait_target(tmp_path):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from src.pose_control.qwen21_semantic_rl.catalog import (
+        build_catalog, load_background, load_foreground, load_target_canvas,
+    )
+    from src.pose_control.qwen21_semantic_rl.rewards import build_reward_target
+
+    cfg = SemanticRLConfig()
+    source = _frame(tmp_path / "source.png", 960, 720, (120, 130, 140))
+    target = _frame(tmp_path / "target.png", 960, 720, (200, 90, 60))
+
+    def detect(image):
+        return {"people": _fake_people(*image.size), "raw_detections": 2}
+
+    def segment(image, people):
+        mask = np.zeros((image.height, image.width), dtype=bool)
+        for person in people:
+            x1, y1, x2, y2 = (int(value) for value in person["box_xyxy"])
+            mask[y1:y2, x1:x2] = True
+        return mask, {"status": "ok"}
+
+    worker = SimpleNamespace(detect=detect, identity={"python": "fixture"})
+    segmenter = SimpleNamespace(segment=segment)
+    manifest = build_catalog(
+        tmp_path / "catalog", cfg=cfg, base_sha=cfg.base_manifest_sha256, group_id="fixture-pair", prompt=_PROMPT,
+        upload_class="real_pair_fixture", source=source, target=target, worker=worker, segmenter=segmenter,
+    )
+
+    # The portrait frame keeps its aspect on a 544x736 canvas with 1564 latent tokens.
+    assert manifest["hw"] == [736, 544] and manifest["canvas"]["target_tokens"] == 1564
+    assert manifest["canvas"]["target"]["resized_hw"] == [726, 544]
+    assert manifest["background"]["status"] == "aligned" and manifest["background"]["mapping"] == "content_resize"
+    assert 0.1 <= manifest["background"]["support_pixels"] / manifest["background"]["valid_pixels"] < 1
+    spec = load_target_canvas(manifest)
+    assert spec.canvas_hw == (736, 544) and spec.resized_hw == (726, 544)
+    assert spec.fingerprint() == manifest["canvas"]["target_fingerprint"]
+    manifest["hw"] = [544, 736]
+    with pytest.raises(ValueError, match="target canvas"):
+        load_target_canvas(manifest)
+    manifest["hw"] = [736, 544]
+
+    # Source A is resized onto the target content; the ten padded rows stay outside the scored support.
+    background = load_background(tmp_path / "catalog", manifest)
+    assert background.pixels.shape == (736, 544, 3) and background.support.shape == (736, 544)
+    assert not background.support[726:].any() and background.support[10, 10]
+    bank = SimpleNamespace(pose=SimpleNamespace(detect=detect), _faces=lambda image, boxes: (None,) * len(boxes))
+    bound = build_reward_target(
+        source.image, manifest["groups"][0]["target_people"], bank, hw=(736, 544),
+        foreground=load_foreground(tmp_path / "catalog", manifest), target_canvas=spec,
+    )
+    assert bound.background_status == "aligned"
+    assert bound.background.score(Image.fromarray(background.pixels))["background_reward"] == 1
+    with pytest.raises(ValueError, match="Target canvas"):
+        build_reward_target(source.image, manifest["groups"][0]["target_people"], bank, hw=(544, 736), target_canvas=spec)
+    # Without the canvas the padded size is taken as content, which this aspect cannot match.
+    square = build_reward_target(source.image, manifest["groups"][0]["target_people"], bank, hw=(736, 544),
+                                 foreground=load_foreground(tmp_path / "catalog", manifest))
+    assert square.background is None and square.background_status == "content_aspect_mismatch"

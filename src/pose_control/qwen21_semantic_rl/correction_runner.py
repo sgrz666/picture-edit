@@ -12,6 +12,7 @@ import statistics
 from PIL import Image, ImageDraw
 import torch
 
+from src.data.canvas_contract import CanvasSpec
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 
 from .config import SemanticRLConfig, assert_no_secrets, claim_directory, sha256_bytes
@@ -275,11 +276,13 @@ def run_corrections(
     cases: list[RepairCase] | None = None,
     comparators: tuple[str, ...] = ("A0", "A1", "A6"),
     foreground: dict | None = None,
+    target_canvas: CanvasSpec | None = None,
 ) -> dict:
     """Generate Teacher corrections.
 
     ``arms`` defaults to the A0–A6 ablation; ``cases`` supplies preselected repair cases instead
-    of the bucketed selection; ``foreground`` supplies segmented Source A support.
+    of the bucketed selection; ``foreground`` supplies segmented Source A support and
+    ``target_canvas`` the content placement of a padded output canvas.
     """
     from .correction_data import write_correction_data
     from .gates import evaluate_correction_gate, paired_teacher_evidence
@@ -356,7 +359,7 @@ def run_corrections(
             directory = output / "cases" / case.case_id
             directory.mkdir(parents=True, exist_ok=False)
             target = build_reward_target(_read_image(case.source), case.target_people, bank, hw=case.hw,
-                                         foreground=foreground)
+                                         foreground=foreground, target_canvas=target_canvas)
             before, refs_before = _independent(_read_image(case.failed), case.before_people, case, target, bank, cfg)
             support = None if target.background is None else target.background.support
             shuffled = _shuffled(case, cases, shuffle_rng)

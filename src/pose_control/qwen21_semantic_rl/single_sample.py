@@ -23,7 +23,7 @@ from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages
-from .catalog import load_foreground, write_round_catalog
+from .catalog import load_foreground, load_target_canvas, write_round_catalog
 from .checkpoint import LORA_FILENAME, load_checkpoint, save_checkpoint
 from .config import SemanticRLConfig, claim_directory, sha256_bytes, sha256_json
 from .correction import MASK_GUIDED_ARM, generate_correction
@@ -272,6 +272,7 @@ def run_rollout(
         batch, rewards = _make_group(
             pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=rollout_policy,
             number=round_index - 1, seed=seed, candidate_prefix=prefix, foreground=foreground, sink=sink,
+            target_canvas=load_target_canvas(manifest),
         )
 
     credit = json.loads((directory / "credit.json").read_text(encoding="utf-8"))
@@ -573,6 +574,7 @@ def run_round_correction(
         cfg, inputs=[inputs], output=output, device=device, sdpose_python=sdpose_python, teacher_weights=teacher,
         teacher_sha=digest, count=1, steps=steps, arms=CORRECTION_ARMS, cases=[case],
         comparators=CORRECTION_COMPARATORS, foreground=load_foreground(round_dir / "catalog", catalog),
+        target_canvas=load_target_canvas(catalog),
     )
     rows = [json.loads(line) for line in (output / "ablation.jsonl").read_text(encoding="utf-8").splitlines() if line]
     data = result["approved_dataset"]
@@ -644,6 +646,7 @@ def run_round_eval(
     return run_eval_arms(
         cfg, manifests=[root / "manifest.json"], group_ids=[group["group_id"]], arms=arms, output=output, device=device,
         sdpose_python=sdpose_python, seed=seed, steps=steps, foreground=load_foreground(root, manifest),
+        target_canvas=load_target_canvas(manifest),
     )
 
 
