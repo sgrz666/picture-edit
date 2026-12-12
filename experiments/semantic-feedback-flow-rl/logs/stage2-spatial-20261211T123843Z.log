@@ -1,0 +1,66 @@
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s][A
+Loading weights:   6%|▋         | 48/750 [00:00<00:01, 380.73it/s][A
+Loading weights:  12%|█▏        | 87/750 [00:00<00:02, 324.82it/s][A
+Loading weights:  16%|█▌        | 120/750 [00:00<00:02, 240.25it/s][A
+Loading weights:  19%|█▉        | 146/750 [00:00<00:02, 204.94it/s][A
+Loading weights:  22%|██▏       | 168/750 [00:00<00:03, 185.76it/s][A
+Loading weights:  25%|██▌       | 188/750 [00:00<00:03, 178.13it/s][A
+Loading weights:  28%|██▊       | 207/750 [00:01<00:03, 148.08it/s][A
+Loading weights:  31%|███       | 231/750 [00:01<00:03, 157.45it/s][A
+Loading weights:  33%|███▎      | 248/750 [00:01<00:03, 151.31it/s][A
+Loading weights:  35%|███▌      | 264/750 [00:01<00:03, 148.35it/s][A
+Loading weights:  37%|███▋      | 279/750 [00:01<00:03, 148.55it/s][A
+Loading weights:  40%|███▉      | 299/750 [00:01<00:02, 157.68it/s][A
+Loading weights:  42%|████▏     | 315/750 [00:01<00:02, 149.65it/s][A
+Loading weights:  44%|████▍     | 331/750 [00:01<00:02, 143.56it/s][A
+Loading weights:  46%|████▌     | 346/750 [00:02<00:03, 130.65it/s][A
+Loading weights:  49%|████▉     | 368/750 [00:02<00:02, 141.51it/s][A
+Loading weights:  51%|█████     | 383/750 [00:02<00:02, 140.75it/s][A
+Loading weights:  53%|█████▎    | 398/750 [00:02<00:02, 135.22it/s][A
+Loading weights:  57%|█████▋    | 424/750 [00:02<00:02, 160.55it/s][A
+Loading weights:  59%|█████▉    | 443/750 [00:02<00:01, 168.25it/s][A
+Loading weights:  64%|██████▍   | 480/750 [00:02<00:01, 223.04it/s][A
+Loading weights:  68%|██████▊   | 510/750 [00:02<00:00, 242.69it/s][A
+Loading weights:  71%|███████▏  | 535/750 [00:02<00:00, 231.68it/s][A
+Loading weights:  75%|███████▍  | 559/750 [00:03<00:00, 214.44it/s][A
+Loading weights:  78%|███████▊  | 582/750 [00:03<00:00, 215.47it/s][A
+Loading weights:  82%|████████▏ | 614/750 [00:03<00:00, 240.42it/s][A
+Loading weights:  88%|████████▊ | 659/750 [00:03<00:00, 295.53it/s][A
+Loading weights:  92%|█████████▏| 690/750 [00:03<00:00, 297.13it/s][A
+Loading weights:  97%|█████████▋| 728/750 [00:03<00:00, 319.89it/s][ALoading weights: 100%|██████████| 750/750 [00:03<00:00, 205.92it/s]
+Loading pipeline components...:  20%|██        | 1/5 [00:04<00:16,  4.15s/it]Loading pipeline components...:  60%|██████    | 3/5 [00:08<00:05,  2.60s/it]Loading pipeline components...:  80%|████████  | 4/5 [00:08<00:01,  1.92s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 147.80it/s]
+Loading pipeline components...: 100%|██████████| 5/5 [00:08<00:00,  1.79s/it]
+Verifying frozen Qwen tensors before spatial RL
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[2026-12-11 20:40:35,747] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-11 20:40:36,139] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/lib/python3.12/site-packages/mmcv/cnn/bricks/transformer.py:33: UserWarning: Fail to import ``MultiScaleDeformableAttention`` from ``mmcv.ops.multi_scale_deform_attn``, You should install ``mmcv`` rather than ``mmcv-lite`` if you need this module. 
+  warnings.warn('Fail to import ``MultiScaleDeformableAttention`` from '
+Loading weights:   0%|          | 0/372 [00:00<?, ?it/s]Loading weights: 100%|██████████| 372/372 [00:00<00:00, 11099.67it/s]
+Traceback (most recent call last):
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123843Z/scripts/train/train_semantic_feedback_rl.py", line 352, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123843Z/scripts/train/train_semantic_feedback_rl.py", line 348, in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123843Z/scripts/train/train_semantic_feedback_rl.py", line 262, in _cmd_spatial_rl
+    result = run_spatial_rl(
+             ^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123843Z/src/pose_control/qwen21_semantic_rl/spatial_rl.py", line 309, in run_spatial_rl
+    batch, scores = _make_group(
+                    ^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123843Z/src/pose_control/qwen21_semantic_rl/spatial_rl.py", line 123, in _make_group
+    render_advantage_heatmap(images, torch.einsum("brt,br->bt", masks, advantage), directory / "advantage.png")
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123843Z/src/pose_control/qwen21_semantic_rl/regions.py", line 252, in render_advantage_heatmap
+    raise ValueError("Advantage heatmap requires RGB candidate images")
+ValueError: Advantage heatmap requires RGB candidate images

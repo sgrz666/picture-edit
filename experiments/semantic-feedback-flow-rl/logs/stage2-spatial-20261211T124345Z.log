@@ -1,0 +1,24 @@
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  20%|██        | 1/5 [00:00<00:02,  1.86it/s]
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 750/750 [00:00<00:00, 10843.49it/s]
+Loading pipeline components...:  60%|██████    | 3/5 [00:00<00:00,  4.22it/s]Loading pipeline components...:  80%|████████  | 4/5 [00:00<00:00,  4.48it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 152.97it/s]
+Loading pipeline components...: 100%|██████████| 5/5 [00:01<00:00,  4.83it/s]
+Verifying frozen Qwen tensors before spatial RL
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[2026-12-11 20:45:23,082] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-11 20:45:23,474] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/lib/python3.12/site-packages/mmcv/cnn/bricks/transformer.py:33: UserWarning: Fail to import ``MultiScaleDeformableAttention`` from ``mmcv.ops.multi_scale_deform_attn``, You should install ``mmcv`` rather than ``mmcv-lite`` if you need this module. 
+  warnings.warn('Fail to import ``MultiScaleDeformableAttention`` from '
+Loading weights:   0%|          | 0/372 [00:00<?, ?it/s]Loading weights: 100%|██████████| 372/372 [00:00<00:00, 10813.06it/s]
+Collected single-004: 8/8 valid critiques, 4 active regions
+Collected dual-contact-002: 8/8 valid critiques, 9 active regions
+Update 1: grad norm 0.00167847, first replay deviation 0
+Update 2: grad norm 0.00141144, first replay deviation 0
+Saved 2 verified updates to /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage2-spatial-20261211T124345Z

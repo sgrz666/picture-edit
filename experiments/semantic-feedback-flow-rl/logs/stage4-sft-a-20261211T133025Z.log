@@ -1,0 +1,18 @@
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 750/750 [00:00<00:00, 11010.60it/s]
+Loading pipeline components...:  20%|██        | 1/5 [00:00<00:01,  3.52it/s]Loading pipeline components...:  40%|████      | 2/5 [00:01<00:01,  1.81it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 132.53it/s]
+Loading pipeline components...: 100%|██████████| 5/5 [00:01<00:00,  3.36it/s]Loading pipeline components...: 100%|██████████| 5/5 [00:01<00:00,  3.10it/s]
+Verifying frozen Qwen tensors before correction SFT
+Correction SFT step 1/5: loss 0.0824406, gradient 0.0158691
+Correction SFT step 2/5: loss 0.0673638, gradient 0.0678711
+Correction SFT step 3/5: loss 0.199912, gradient 0.0114746
+Correction SFT step 4/5: loss 0.265145, gradient 0.0110474
+Correction SFT step 5/5: loss 0.118765, gradient 0.0196533
+Saved Correction SFT checkpoint and reload inference to /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage4-sft-a-20261211T133025Z

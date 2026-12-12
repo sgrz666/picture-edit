@@ -1,0 +1,28 @@
+Judge single-001: 15/18 valid repetitions
+Traceback (most recent call last):
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T113702Z/scripts/train/train_semantic_feedback_rl.py", line 298, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T113702Z/scripts/train/train_semantic_feedback_rl.py", line 294, in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T113702Z/scripts/train/train_semantic_feedback_rl.py", line 231, in _cmd_judge_test
+    result = run_study(
+             ^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T113702Z/src/pose_control/qwen21_semantic_rl/judge_study.py", line 208, in run_study
+    results = client.evaluate_many([
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T113702Z/src/pose_control/qwen21_semantic_rl/judge/client.py", line 127, in evaluate_many
+    return list(executor.map(lambda job: job(), jobs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+KeyboardInterrupt

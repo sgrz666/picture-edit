@@ -1,0 +1,172 @@
+{
+  "model_path": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+  "base_sha256_file": "/data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256",
+  "base_manifest_sha256": "12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139",
+  "models_root": "/data/shangguanrz/pic-edit-models/repo-models",
+  "output_root": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl",
+  "train_lora": true,
+  "enable_native_adapter": false,
+  "judge_backend": "deepseek",
+  "enable_dynamic_rubric": true,
+  "enable_spatial_rl": true,
+  "enable_semantic_correction": true,
+  "enable_correction_sft": true,
+  "enable_velocity_distillation": false,
+  "enable_on_policy_distillation": false,
+  "enable_temporal_credit": false,
+  "rollout_group_size": 8,
+  "max_correction_rounds": 1,
+  "enable_reference_kl": true,
+  "seed": 42,
+  "lora": {
+    "rank": 32,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_modules": [
+      "attn.to_q",
+      "attn.to_k",
+      "attn.to_v",
+      "attn.to_out.0",
+      "img_mlp.proj",
+      "img_mlp.gate_layer",
+      "img_mlp.out"
+    ],
+    "include_text_stream": false,
+    "init_from": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage5-joint-20261211T135911Z/checkpoint-000003/pytorch_lora_weights.safetensors",
+    "init_sha256": "fc81eeb118d2124f21290c7e1e89133ea7278b47a4e4f60a365174e9568217f0",
+    "adapter_name": "semantic_rl"
+  },
+  "rl": {
+    "lr": 1e-05,
+    "weight_decay": 0.0,
+    "group_size": 8,
+    "groups_per_update": 2,
+    "steps": 10,
+    "eval_steps": 20,
+    "sde_steps": [
+      1,
+      2,
+      3
+    ],
+    "sde_mode": "cycle",
+    "noise_level": 0.7,
+    "clip": 0.001,
+    "beta_kl": 0.001,
+    "replay_epochs": 2,
+    "max_grad": 1.0,
+    "precision": "bf16",
+    "resolution": 512,
+    "gradient_checkpointing": true,
+    "save_every": 5,
+    "replay_tolerance": 0.0001,
+    "region_objective": "region_proxy",
+    "lambda_region": 1.0,
+    "lambda_global": 0.5,
+    "global_weights": {
+      "pose": 0.36,
+      "identity": 0.32,
+      "background": 0.12,
+      "overall": 0.15,
+      "person_count": 0.05
+    },
+    "spatialflow_beta": 0.7,
+    "spatialflow_tau": 0.01,
+    "spatialflow_alpha_max": 0.5,
+    "spatialflow_warmup_steps": 500,
+    "save_all_step_latents": false
+  },
+  "judge": {
+    "backend": "deepseek",
+    "model": "deepseek-flash",
+    "model_revision": "DeepSeek-V4.1-Flash-1017",
+    "base_url": "https://api.deepseek.com",
+    "local_model_path": null,
+    "input_mode": 3,
+    "concurrency": 4,
+    "rpm": 60,
+    "timeout_s": 120.0,
+    "connect_timeout_s": null,
+    "max_retries": 5,
+    "schema_retries": 2,
+    "temperature": 0.0,
+    "max_tokens": 6144,
+    "logprobs": true,
+    "top_logprobs": 5,
+    "reasoning_effort": "low",
+    "use_json_schema": true,
+    "input_cny_per_million": null,
+    "cached_input_cny_per_million": null,
+    "output_cny_per_million": null,
+    "crop_margin": 0.25,
+    "cache_root": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache",
+    "allowed_upload_classes": [
+      "synthetic_qwen_t2i",
+      "pose_skeleton_render"
+    ],
+    "budget": {
+      "max_total_tokens": 30000000,
+      "max_cost_cny": 150.0
+    },
+    "on_invalid_policy": "skip_region"
+  },
+  "region": {
+    "min_valid": 4,
+    "std_floor": 0.05,
+    "min_confidence": 0.5,
+    "dilate": 0.15,
+    "soft_sigma_px": 8.0,
+    "min_hand_joints": 8,
+    "min_hand_diagonal_px": 24.0,
+    "min_face_joints": 3,
+    "interaction_proximity_ratio": 0.08,
+    "bbox_iou_threshold": 0.1,
+    "bbox_prior_expand": 1.5
+  },
+  "correction": {
+    "mode": "image_conditioned",
+    "max_rounds": 1,
+    "min_target_score_gain": 0.75,
+    "max_overall_drop": 0.25,
+    "min_confidence": 0.6,
+    "max_pose_oks_drop": 0.03,
+    "max_id_cos_drop": 0.03,
+    "max_bg_drop": 0.03
+  },
+  "sft": {
+    "mode": "feedback_free",
+    "weighting": "region_balanced_v1",
+    "lr": 1e-05,
+    "weight_decay": 0.0,
+    "max_grad": 1.0,
+    "region_weights": {
+      "global": 0.1,
+      "hands": 0.35,
+      "face": 0.2,
+      "body": 0.25,
+      "background": 0.1
+    }
+  },
+  "distill": {
+    "mode": "offline",
+    "error_alpha": 2.0,
+    "require_teacher_evidence": true,
+    "teacher_update_mode": "frozen",
+    "ema_decay": 0.999,
+    "periodic_update_steps": 50,
+    "lr": 1e-05,
+    "max_grad": 1.0
+  },
+  "joint": {
+    "schedule": "alternating",
+    "cycle": [
+      "rl",
+      "sft",
+      "distill"
+    ],
+    "lambda_rl": 1.0,
+    "lambda_distill": 0.5,
+    "lambda_sft": 0.25,
+    "beta_kl": 0.001,
+    "max_aux_grad_ratio": 2.0
+  }
+}

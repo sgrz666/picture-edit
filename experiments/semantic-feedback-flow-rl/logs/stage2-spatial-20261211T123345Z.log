@@ -1,0 +1,72 @@
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.39s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.43it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.24it/s]
+Loading pipeline components...:  20%|██        | 1/5 [00:01<00:06,  1.72s/it]Loading pipeline components...:  40%|████      | 2/5 [00:06<00:10,  3.66s/it]Loading pipeline components...:  80%|████████  | 4/5 [00:07<00:01,  1.57s/it]
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s][A
+Loading weights:   2%|▏         | 17/750 [00:00<00:04, 166.13it/s][A
+Loading weights:   5%|▍         | 36/750 [00:00<00:04, 171.54it/s][A
+Loading weights:   7%|▋         | 55/750 [00:00<00:04, 162.08it/s][A
+Loading weights:  10%|▉         | 72/750 [00:00<00:04, 158.19it/s][A
+Loading weights:  12%|█▏        | 88/750 [00:00<00:04, 145.49it/s][A
+Loading weights:  14%|█▎        | 103/750 [00:00<00:04, 131.12it/s][A
+Loading weights:  17%|█▋        | 124/750 [00:00<00:04, 145.48it/s][A
+Loading weights:  19%|█▉        | 141/750 [00:00<00:04, 146.92it/s][A
+Loading weights:  21%|██        | 156/750 [00:01<00:04, 139.64it/s][A
+Loading weights:  23%|██▎       | 173/750 [00:01<00:03, 147.82it/s][A
+Loading weights:  25%|██▌       | 188/750 [00:01<00:04, 112.83it/s][A
+Loading weights:  27%|██▋       | 201/750 [00:01<00:04, 111.41it/s][A
+Loading weights:  28%|██▊       | 213/750 [00:01<00:05, 105.39it/s][A
+Loading weights:  30%|███       | 225/750 [00:01<00:06, 82.09it/s] [A
+Loading weights:  32%|███▏      | 240/750 [00:01<00:05, 95.65it/s][A
+Loading weights:  34%|███▍      | 255/750 [00:02<00:04, 103.87it/s][A
+Loading weights:  37%|███▋      | 275/750 [00:02<00:04, 111.33it/s][A
+Loading weights:  39%|███▉      | 296/750 [00:02<00:03, 130.87it/s][A
+Loading weights:  41%|████▏     | 310/750 [00:02<00:03, 132.68it/s][A
+Loading weights:  43%|████▎     | 324/750 [00:02<00:03, 130.37it/s][A
+Loading weights:  45%|████▌     | 341/750 [00:02<00:03, 132.11it/s][A
+Loading weights:  48%|████▊     | 361/750 [00:02<00:02, 142.38it/s][A
+Loading weights:  50%|█████     | 376/750 [00:02<00:02, 139.23it/s][A
+Loading weights:  52%|█████▏    | 391/750 [00:03<00:02, 140.59it/s][A
+Loading weights:  56%|█████▌    | 419/750 [00:03<00:01, 173.44it/s][A
+Loading weights:  60%|█████▉    | 448/750 [00:03<00:01, 194.07it/s][A
+Loading weights:  65%|██████▌   | 490/750 [00:03<00:01, 234.06it/s][A
+Loading weights:  71%|███████   | 531/750 [00:03<00:00, 278.06it/s][A
+Loading weights:  75%|███████▍  | 560/750 [00:03<00:00, 273.76it/s][A
+Loading weights:  79%|███████▉  | 594/750 [00:03<00:00, 289.36it/s][A
+Loading weights:  84%|████████▎ | 627/750 [00:03<00:00, 291.01it/s][A
+Loading weights:  88%|████████▊ | 662/750 [00:03<00:00, 300.79it/s][A
+Loading weights:  92%|█████████▏| 693/750 [00:04<00:00, 277.16it/s][A
+Loading weights:  98%|█████████▊| 733/750 [00:04<00:00, 299.81it/s][ALoading weights: 100%|██████████| 750/750 [00:04<00:00, 177.57it/s]
+Loading pipeline components...: 100%|██████████| 5/5 [00:12<00:00,  2.52s/it]Loading pipeline components...: 100%|██████████| 5/5 [00:12<00:00,  2.41s/it]
+Verifying frozen Qwen tensors before spatial RL
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[2026-12-11 20:37:10,023] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-11 20:37:10,946] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/lib/python3.12/site-packages/mmcv/cnn/bricks/transformer.py:33: UserWarning: Fail to import ``MultiScaleDeformableAttention`` from ``mmcv.ops.multi_scale_deform_attn``, You should install ``mmcv`` rather than ``mmcv-lite`` if you need this module. 
+  warnings.warn('Fail to import ``MultiScaleDeformableAttention`` from '
+Loading weights:   0%|          | 0/372 [00:00<?, ?it/s]Loading weights:  15%|█▍        | 54/372 [00:00<00:00, 392.76it/s]Loading weights:  25%|██▌       | 94/372 [00:00<00:00, 304.10it/s]Loading weights:  35%|███▌      | 131/372 [00:00<00:00, 307.68it/s]Loading weights:  44%|████▍     | 163/372 [00:00<00:00, 282.12it/s]Loading weights:  52%|█████▏    | 195/372 [00:00<00:00, 283.68it/s]Loading weights:  60%|██████    | 224/372 [00:00<00:00, 256.91it/s]Loading weights:  67%|██████▋   | 250/372 [00:00<00:00, 256.45it/s]Loading weights:  75%|███████▌  | 280/372 [00:01<00:00, 263.57it/s]Loading weights:  83%|████████▎ | 309/372 [00:01<00:00, 268.98it/s]Loading weights:  91%|█████████ | 337/372 [00:01<00:00, 251.67it/s]Loading weights: 100%|██████████| 372/372 [00:01<00:00, 279.27it/s]
+Traceback (most recent call last):
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123345Z/scripts/train/train_semantic_feedback_rl.py", line 352, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123345Z/scripts/train/train_semantic_feedback_rl.py", line 348, in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123345Z/scripts/train/train_semantic_feedback_rl.py", line 262, in _cmd_spatial_rl
+    result = run_spatial_rl(
+             ^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123345Z/src/pose_control/qwen21_semantic_rl/spatial_rl.py", line 308, in run_spatial_rl
+    batch, scores = _make_group(
+                    ^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T123345Z/src/pose_control/qwen21_semantic_rl/spatial_rl.py", line 88, in _make_group
+    assets.append(ImageAsset("generated", candidate_dir / "image.png", source.upload_class, record["image"]["sha256"]))
+                  ^^^^^^^^^^
+NameError: name 'ImageAsset' is not defined

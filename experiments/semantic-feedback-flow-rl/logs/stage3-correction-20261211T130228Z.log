@@ -1,0 +1,38 @@
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  20%|██        | 1/5 [00:00<00:02,  1.48it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.28it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.93it/s]
+Loading pipeline components...:  40%|████      | 2/5 [00:01<00:01,  1.65it/s]Loading pipeline components...:  80%|████████  | 4/5 [00:05<00:01,  1.63s/it]
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s][A
+Loading weights:   1%|▏         | 11/750 [00:00<00:09, 75.84it/s][A
+Loading weights:   8%|▊         | 58/750 [00:00<00:02, 244.30it/s][A
+Loading weights:  26%|██▌       | 193/750 [00:00<00:00, 674.56it/s][A
+Loading weights:  78%|███████▊  | 588/750 [00:00<00:00, 1842.41it/s][ALoading weights: 100%|██████████| 750/750 [00:00<00:00, 1274.75it/s]
+Loading pipeline components...: 100%|██████████| 5/5 [00:06<00:00,  1.41s/it]Loading pipeline components...: 100%|██████████| 5/5 [00:06<00:00,  1.32s/it]
+/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/torch/cuda/__init__.py:829: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+[2026-12-11 21:03:28,880] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-11 21:03:29,561] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/lib/python3.12/site-packages/mmcv/cnn/bricks/transformer.py:33: UserWarning: Fail to import ``MultiScaleDeformableAttention`` from ``mmcv.ops.multi_scale_deform_attn``, You should install ``mmcv`` rather than ``mmcv-lite`` if you need this module. 
+  warnings.warn('Fail to import ``MultiScaleDeformableAttention`` from '
+Loading weights:   0%|          | 0/372 [00:00<?, ?it/s]Loading weights: 100%|██████████| 372/372 [00:00<00:00, 10576.24it/s]
+Generated correction case 1/16
+Generated correction case 2/16
+Generated correction case 3/16
+Generated correction case 4/16
+Generated correction case 5/16
+Generated correction case 6/16
+Generated correction case 7/16
+Generated correction case 8/16
+Generated correction case 9/16
+Generated correction case 10/16
+Generated correction case 11/16
+Generated correction case 12/16
+Generated correction case 13/16
+Generated correction case 14/16
+Generated correction case 15/16
+Generated correction case 16/16
+Saved 16 Teacher cases and 0 quality-gated samples to /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage3-correction-20261211T130228Z

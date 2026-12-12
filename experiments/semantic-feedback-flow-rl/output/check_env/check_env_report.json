@@ -1,0 +1,130 @@
+{
+  "torch": "2.8.0+cu128",
+  "diffusers": "0.41.0.dev0",
+  "peft": "0.20.0",
+  "cuda_available": true,
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA RTX 6000D",
+      "free_gib": 75.25,
+      "total_gib": 83.05
+    },
+    {
+      "index": 1,
+      "name": "NVIDIA RTX 6000D",
+      "free_gib": 49.03,
+      "total_gib": 83.05
+    },
+    {
+      "index": 2,
+      "name": "NVIDIA RTX 6000D",
+      "free_gib": 39.16,
+      "total_gib": 83.05
+    }
+  ],
+  "config_signature": "0a8bcc672eb1c7846ea23604dfc017ad5faf0f3bba30ba711bd5959fa0fba299",
+  "base_manifest": {
+    "verified": true,
+    "files_expected": 24,
+    "files_checked": 24,
+    "missing": [],
+    "mismatches": [],
+    "manifest_sha256": "12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139"
+  },
+  "transformer_class": "QwenImage21Transformer2DModel",
+  "scheduler_class": "FlowMatchEulerDiscreteScheduler",
+  "vae_scale_factor": 16,
+  "linear_inventory": {
+    "total_linear_layers": 232,
+    "patterns": {
+      "img_in": {
+        "count": 1,
+        "example": "img_in (4096, 64)"
+      },
+      "modulation.1": {
+        "count": 1,
+        "example": "modulation.1 (16384, 4096)"
+      },
+      "norm_out.linear": {
+        "count": 1,
+        "example": "norm_out.linear (4096, 4096)"
+      },
+      "proj_out": {
+        "count": 1,
+        "example": "proj_out (64, 4096)"
+      },
+      "time_text_embed.timestep_embedder.linear_1": {
+        "count": 1,
+        "example": "time_text_embed.timestep_embedder.linear_1 (4096, 256)"
+      },
+      "time_text_embed.timestep_embedder.linear_2": {
+        "count": 1,
+        "example": "time_text_embed.timestep_embedder.linear_2 (4096, 4096)"
+      },
+      "transformer_blocks.*.attn.to_k": {
+        "count": 32,
+        "example": "transformer_blocks.0.attn.to_k (4096, 4096)"
+      },
+      "transformer_blocks.*.attn.to_out.0": {
+        "count": 32,
+        "example": "transformer_blocks.0.attn.to_out.0 (4096, 4096)"
+      },
+      "transformer_blocks.*.attn.to_q": {
+        "count": 32,
+        "example": "transformer_blocks.0.attn.to_q (4096, 4096)"
+      },
+      "transformer_blocks.*.attn.to_v": {
+        "count": 32,
+        "example": "transformer_blocks.0.attn.to_v (4096, 4096)"
+      },
+      "transformer_blocks.*.img_mlp.gate_layer": {
+        "count": 32,
+        "example": "transformer_blocks.0.img_mlp.gate_layer (12288, 4096)"
+      },
+      "transformer_blocks.*.img_mlp.out": {
+        "count": 32,
+        "example": "transformer_blocks.0.img_mlp.out (4096, 12288)"
+      },
+      "transformer_blocks.*.img_mlp.proj": {
+        "count": 32,
+        "example": "transformer_blocks.0.img_mlp.proj (12288, 4096)"
+      },
+      "txt_in.in_layer": {
+        "count": 1,
+        "example": "txt_in.in_layer (4096, 4096)"
+      },
+      "txt_in.out_layer": {
+        "count": 1,
+        "example": "txt_in.out_layer (4096, 4096)"
+      }
+    }
+  },
+  "lora_injection": {
+    "adapter_name": "semantic_rl",
+    "rank": 32,
+    "alpha": 32,
+    "dropout": 0.0,
+    "target_module_count": 224,
+    "target_modules_sample": [
+      "transformer_blocks.0.attn.to_q",
+      "transformer_blocks.0.attn.to_k",
+      "transformer_blocks.0.attn.to_v",
+      "transformer_blocks.0.attn.to_out.0",
+      "transformer_blocks.0.img_mlp.proj",
+      "transformer_blocks.0.img_mlp.out",
+      "transformer_blocks.0.img_mlp.gate_layer",
+      "transformer_blocks.1.attn.to_q",
+      "transformer_blocks.1.attn.to_k",
+      "transformer_blocks.1.attn.to_v"
+    ],
+    "trainable_tensors": 448,
+    "trainable_parameters": 83886080,
+    "frozen_tensors": 297,
+    "init_from": null,
+    "init_sha256": null,
+    "override_reason": null,
+    "lora_digest": "52910b4149041bcb45858d9043906dcc25cbb53a6eb62d710f6a2c0f03ee1d5c"
+  },
+  "pack_latents_row_major_ok": true
+}

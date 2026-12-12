@@ -1,0 +1,469 @@
+{
+  "group_id": "dual-010",
+  "scene": "dual",
+  "hw": [
+    512,
+    512
+  ],
+  "manifest_sha256": "d1669970208bbbded1413654fa2c2cb4b4fbeb209faeabb3e73e96be3fd53ba6",
+  "original_prompt": "Adjust both people in image 1 to match the upper-body and hand poses in image 2. Match them from left to right, preserving each person's face, hair, clothes and the original background.",
+  "source": {
+    "path": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage1-data-20261211T112821Z/sources/dual-source-003.png",
+    "sha256": "3442afb9fd5515d3a6bf556408874ed427ac6089e4fcad1ec9fd53d5afee2804"
+  },
+  "pose": {
+    "path": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage1-data-20261211T112821Z/sources/dual-source-009-pose.png",
+    "sha256": "9e17fb3f16ac3d9c2a052ab404498bd2ea82d89a81e176c122aeb094b30c2dcf"
+  },
+  "arms": {
+    "student": {
+      "image": {
+        "path": "groups/dual-010/student.png",
+        "sha256": "7be90c3a6700f93e2d6c5789e4dfb227291ec2f5c054cfad5eba4421c2763d8c",
+        "upload_class": "synthetic_qwen_t2i"
+      },
+      "metrics": {
+        "pose_oks": 0.9212031607758129,
+        "pose_pck_002": 0.7692307692307692,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.8088436841964719,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": null,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "background_support_insufficient",
+        "background_l1": null,
+        "background_mse": null,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "reference_regions": {
+        "p1:left_hand": {
+          "expected_visible": true,
+          "bbox_1000": [
+            333,
+            398,
+            458,
+            557
+          ],
+          "pose_oks": 0.9937860456080608,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {
+            "visible_hand_joints": 21,
+            "scored_fingers": 0,
+            "anatomy_flags": [
+              "hand_too_small_to_judge"
+            ],
+            "palm_px": 45.69,
+            "hand_plausibility_status": "hand_too_small_to_judge"
+          }
+        },
+        "p1:right_hand": {
+          "expected_visible": true,
+          "bbox_1000": [
+            8,
+            394,
+            132,
+            553
+          ],
+          "pose_oks": 0.9937860456080608,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {
+            "visible_hand_joints": 21,
+            "scored_fingers": 0,
+            "anatomy_flags": [
+              "hand_too_small_to_judge"
+            ],
+            "palm_px": 47.6,
+            "hand_plausibility_status": "hand_too_small_to_judge"
+          }
+        },
+        "p1:face": {
+          "expected_visible": true,
+          "bbox_1000": [
+            163,
+            148,
+            309,
+            291
+          ],
+          "pose_oks": 0.9937860456080608,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {}
+        },
+        "p1:body": {
+          "expected_visible": true,
+          "bbox_1000": [
+            0,
+            22,
+            484,
+            999
+          ],
+          "pose_oks": 0.9937860456080608,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {}
+        },
+        "p2:left_hand": {
+          "expected_visible": true,
+          "bbox_1000": [
+            828,
+            410,
+            984,
+            773
+          ],
+          "pose_oks": 0.8821200689430639,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {
+            "visible_hand_joints": 21,
+            "scored_fingers": 0,
+            "anatomy_flags": [
+              "hand_too_small_to_judge"
+            ],
+            "palm_px": 9.26,
+            "hand_plausibility_status": "hand_too_small_to_judge"
+          }
+        },
+        "p2:right_hand": {
+          "expected_visible": true,
+          "bbox_1000": [
+            504,
+            409,
+            686,
+            777
+          ],
+          "pose_oks": 0.8821200689430639,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {
+            "visible_hand_joints": 21,
+            "scored_fingers": 0,
+            "anatomy_flags": [
+              "hand_too_small_to_judge"
+            ],
+            "palm_px": 2.42,
+            "hand_plausibility_status": "hand_too_small_to_judge"
+          }
+        },
+        "p2:face": {
+          "expected_visible": true,
+          "bbox_1000": [
+            678,
+            175,
+            812,
+            311
+          ],
+          "pose_oks": 0.8821200689430639,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {}
+        },
+        "p2:body": {
+          "expected_visible": true,
+          "bbox_1000": [
+            481,
+            78,
+            1000,
+            998
+          ],
+          "pose_oks": 0.8821200689430639,
+          "hand_plausibility": null,
+          "matched": true,
+          "detectable": true,
+          "status": "detected",
+          "diagnostic": {}
+        },
+        "scene:background": {
+          "expected_visible": true,
+          "bbox_1000": null,
+          "pose_oks": null,
+          "hand_plausibility": null,
+          "matched": false,
+          "detectable": false,
+          "status": "not_applicable",
+          "diagnostic": {}
+        }
+      },
+      "fairness": {
+        "condition_sha256": "5ac1531ed90b87bb63eb1398fc48643d118522a263892d59d56aff4655509bab",
+        "initial_noise_sha256": "0d222c23660351445f91d2ca62f91d8b93be0f693fde9e82f79d448d35a886f9",
+        "sampler": "official_kv_euler",
+        "schedule": {
+          "scheduler": "FlowMatchEulerDiscreteScheduler",
+          "scheduler_config": {
+            "num_train_timesteps": 1000,
+            "shift": 1.0,
+            "use_dynamic_shifting": true,
+            "base_shift": 0.5,
+            "max_shift": 0.9,
+            "base_image_seq_len": 256,
+            "max_image_seq_len": 8192,
+            "invert_sigmas": false,
+            "shift_terminal": 0.02,
+            "use_karras_sigmas": false,
+            "use_exponential_sigmas": false,
+            "use_beta_sigmas": false,
+            "time_shift_type": "exponential",
+            "stochastic_sampling": false,
+            "_class_name": "FlowMatchEulerDiscreteScheduler",
+            "_diffusers_version": "0.37.0.dev0"
+          },
+          "timesteps": [
+            1000.0,
+            968.1665649414062,
+            934.94970703125,
+            900.2571411132812,
+            863.98828125,
+            826.0333251953125,
+            786.2717895507812,
+            744.5716552734375,
+            700.7874145507812,
+            654.759033203125,
+            606.3092041015625,
+            555.2418823242188,
+            501.3390808105469,
+            444.3576965332031,
+            384.0264587402344,
+            320.0408935546875,
+            252.05862426757812,
+            179.6931610107422,
+            102.50640106201172,
+            19.999980926513672
+          ],
+          "sigmas": [
+            1.0,
+            0.9681665897369385,
+            0.9349496960639954,
+            0.9002571702003479,
+            0.8639882802963257,
+            0.826033353805542,
+            0.7862718105316162,
+            0.7445716261863708,
+            0.7007874250411987,
+            0.6547590494155884,
+            0.606309175491333,
+            0.5552418828010559,
+            0.5013390779495239,
+            0.444357693195343,
+            0.3840264678001404,
+            0.32004088163375854,
+            0.25205862522125244,
+            0.17969316244125366,
+            0.10250639915466309,
+            0.019999980926513672,
+            0.0
+          ],
+          "requested_sigmas": [
+            1.0,
+            0.95,
+            0.9,
+            0.85,
+            0.8,
+            0.75,
+            0.7,
+            0.65,
+            0.6,
+            0.55,
+            0.5,
+            0.45,
+            0.4,
+            0.35,
+            0.3,
+            0.25,
+            0.2,
+            0.15,
+            0.1,
+            0.05
+          ],
+          "true_cfg_scale": 1.0,
+          "use_kv_cache": true
+        }
+      },
+      "sampler": {
+        "schema": "semantic_correction_generation_v1",
+        "mode": "prompt_only",
+        "seed": 7345,
+        "steps": 20,
+        "policy_version": "758bf9b23c9551b13b0c6de9acd8569c29c46a84851d1c53ea68a11829f261cf",
+        "base_manifest_sha256": "12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139",
+        "condition_sha256": "5ac1531ed90b87bb63eb1398fc48643d118522a263892d59d56aff4655509bab",
+        "condition": {
+          "condition_sha256": "5ac1531ed90b87bb63eb1398fc48643d118522a263892d59d56aff4655509bab",
+          "base_manifest_sha256": "12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139",
+          "target_hw": [
+            512,
+            512
+          ],
+          "prompt": "Adjust both people in image 1 to match the upper-body and hand poses in image 2. Match them from left to right, preserving each person's face, hair, clothes and the original background.",
+          "dtype": "torch.bfloat16",
+          "references": [
+            {
+              "role": "source",
+              "path": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage1-data-20261211T112821Z/sources/dual-source-003.png",
+              "sha256": "3442afb9fd5515d3a6bf556408874ed427ac6089e4fcad1ec9fd53d5afee2804",
+              "token_hw": [
+                32,
+                32
+              ]
+            },
+            {
+              "role": "pose",
+              "path": "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/stage1-data-20261211T112821Z/sources/dual-source-009-pose.png",
+              "sha256": "9e17fb3f16ac3d9c2a052ab404498bd2ea82d89a81e176c122aeb094b30c2dcf",
+              "token_hw": [
+                32,
+                32
+              ]
+            }
+          ]
+        },
+        "reference_roles": [
+          "source",
+          "pose"
+        ],
+        "vision_slot_spans": [
+          [
+            8,
+            264
+          ],
+          [
+            270,
+            526
+          ]
+        ],
+        "initial_noise_sha256": "0d222c23660351445f91d2ca62f91d8b93be0f693fde9e82f79d448d35a886f9",
+        "sampler": "official_kv_euler",
+        "use_kv_cache": true,
+        "error_mask": null,
+        "schedule": {
+          "scheduler": "FlowMatchEulerDiscreteScheduler",
+          "scheduler_config": {
+            "num_train_timesteps": 1000,
+            "shift": 1.0,
+            "use_dynamic_shifting": true,
+            "base_shift": 0.5,
+            "max_shift": 0.9,
+            "base_image_seq_len": 256,
+            "max_image_seq_len": 8192,
+            "invert_sigmas": false,
+            "shift_terminal": 0.02,
+            "use_karras_sigmas": false,
+            "use_exponential_sigmas": false,
+            "use_beta_sigmas": false,
+            "time_shift_type": "exponential",
+            "stochastic_sampling": false,
+            "_class_name": "FlowMatchEulerDiscreteScheduler",
+            "_diffusers_version": "0.37.0.dev0"
+          },
+          "timesteps": [
+            1000.0,
+            968.1665649414062,
+            934.94970703125,
+            900.2571411132812,
+            863.98828125,
+            826.0333251953125,
+            786.2717895507812,
+            744.5716552734375,
+            700.7874145507812,
+            654.759033203125,
+            606.3092041015625,
+            555.2418823242188,
+            501.3390808105469,
+            444.3576965332031,
+            384.0264587402344,
+            320.0408935546875,
+            252.05862426757812,
+            179.6931610107422,
+            102.50640106201172,
+            19.999980926513672
+          ],
+          "sigmas": [
+            1.0,
+            0.9681665897369385,
+            0.9349496960639954,
+            0.9002571702003479,
+            0.8639882802963257,
+            0.826033353805542,
+            0.7862718105316162,
+            0.7445716261863708,
+            0.7007874250411987,
+            0.6547590494155884,
+            0.606309175491333,
+            0.5552418828010559,
+            0.5013390779495239,
+            0.444357693195343,
+            0.3840264678001404,
+            0.32004088163375854,
+            0.25205862522125244,
+            0.17969316244125366,
+            0.10250639915466309,
+            0.019999980926513672,
+            0.0
+          ],
+          "requested_sigmas": [
+            1.0,
+            0.95,
+            0.9,
+            0.85,
+            0.8,
+            0.75,
+            0.7,
+            0.65,
+            0.6,
+            0.55,
+            0.5,
+            0.45,
+            0.4,
+            0.35,
+            0.3,
+            0.25,
+            0.2,
+            0.15,
+            0.1,
+            0.05
+          ],
+          "true_cfg_scale": 1.0,
+          "use_kv_cache": true
+        },
+        "rgb_sha256": "0b7c6379ce75f206e7dfdbd6cc93242002d93e03eef04388a3f9518123d21ec5"
+      }
+    }
+  },
+  "background": {
+    "method": "conservative_person_boxes",
+    "reason": "segmentation_checkpoint_unavailable",
+    "status": "background_support_insufficient",
+    "background_support_sha256": null,
+    "support_pixels": null
+  },
+  "preview": {
+    "path": "groups/dual-010/preview.png",
+    "sha256": "bb625599b403196629f387a038736790edd622e31d4ce68511a15d4eb8038b01",
+    "upload_class": "synthetic_qwen_t2i"
+  }
+}

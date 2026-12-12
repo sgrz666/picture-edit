@@ -1,0 +1,80 @@
+Judge DeepSeek-V4.1-Flash-1017: max_tokens=6144, concurrency=8, rpm=60
+Judge single-001: 18/18 valid repetitions
+Judge single-002: 18/18 valid repetitions
+Judge single-003: 18/18 valid repetitions
+Judge single-004: 18/18 valid repetitions
+Judge single-005: 18/18 valid repetitions
+Judge single-006: 18/18 valid repetitions
+Judge single-007: 18/18 valid repetitions
+Judge single-008: 18/18 valid repetitions
+Judge single-009: 18/18 valid repetitions
+Judge single-010: 18/18 valid repetitions
+Judge single-011: 18/18 valid repetitions
+Judge single-012: 18/18 valid repetitions
+Judge dual-001: 18/18 valid repetitions
+Judge dual-002: 16/18 valid repetitions
+Judge dual-003: 13/18 valid repetitions
+Traceback (most recent call last):
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/scripts/train/train_semantic_feedback_rl.py", line 302, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/scripts/train/train_semantic_feedback_rl.py", line 298, in main
+    return int(args.func(args))
+               ^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/scripts/train/train_semantic_feedback_rl.py", line 234, in _cmd_judge_test
+    result = run_study(
+             ^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge_study.py", line 203, in run_study
+    rubric = _within_budget(lambda: generate_rubric(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge_study.py", line 147, in _within_budget
+    return job()
+           ^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge_study.py", line 203, in <lambda>
+    rubric = _within_budget(lambda: generate_rubric(
+                                    ^^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge/rubric.py", line 59, in generate_rubric
+    result = client.evaluate(
+             ^^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge/client.py", line 177, in evaluate
+    return self._request(
+           ^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge/client.py", line 203, in _request
+    reply = self.backend.complete(prompt=prompt, images=images, schema_name=name, schema=schema)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge/backends.py", line 265, in complete
+    response = self._post(payload)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/code/bb331c65-20261211T114305Z/src/pose_control/qwen21_semantic_rl/judge/backends.py", line 219, in _post
+    return session.post(
+           ^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/requests/sessions.py", line 637, in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/requests/sessions.py", line 746, in send
+    r.content
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/requests/models.py", line 902, in content
+    self._content = b"".join(self.iter_content(CONTENT_CHUNK_SIZE)) or b""
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/requests/models.py", line 820, in generate
+    yield from self.raw.stream(chunk_size, decode_content=True)
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/urllib3/response.py", line 1063, in stream
+    yield from self.read_chunked(amt, decode_content=decode_content)
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/urllib3/response.py", line 1219, in read_chunked
+    self._update_chunk_length()
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/site-packages/urllib3/response.py", line 1138, in _update_chunk_length
+    line = self._fp.fp.readline()  # type: ignore[union-attr]
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/ssl.py", line 1251, in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shangguanrz/nihaochen/envs/qwen21/lib/python3.12/ssl.py", line 1103, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
