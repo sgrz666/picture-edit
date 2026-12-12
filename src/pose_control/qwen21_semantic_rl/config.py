@@ -125,9 +125,7 @@ class JudgeConfigSpec:
     output_cny_per_million: float | None = None
     crop_margin: float = 0.25
     cache_root: str = "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache"
-    allowed_upload_classes: list[str] = field(
-        default_factory=lambda: ["synthetic_qwen_t2i", "pose_skeleton_render"]
-    )
+    allowed_upload_classes: list[str] | None = None
     budget: JudgeBudgetSpec = field(default_factory=JudgeBudgetSpec)
     on_invalid_policy: str = "skip_region"  # skip_region | skip_group | retry_error
 

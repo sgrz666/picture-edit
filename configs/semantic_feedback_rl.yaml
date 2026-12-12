@@ -94,9 +94,8 @@ judge:
   use_json_schema: true
   crop_margin: 0.25
   cache_root: /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache
-  allowed_upload_classes:
-    - synthetic_qwen_t2i
-    - pose_skeleton_render
+  # 外部 Judge 上送类别白名单。null 不限制类别，真人 RGB、合成图和骨架图均可上送；填写列表后仅放行列出的类别
+  allowed_upload_classes: null
   budget:
     max_total_tokens: 30000000
     max_cost_cny: 150.0

@@ -1,6 +1,6 @@
 # Semantic Feedback-guided Flow RL —— 研究内容与方案总览
 
-> 最后更新：2026-12-11。实机结果与复测命令见 [闭环记录](../../experiments/semantic-feedback-flow-rl/report/smoke_report.md)。
+> 最后更新：2026-12-12。实机结果与复测命令见 [闭环记录](../../experiments/semantic-feedback-flow-rl/report/smoke_report.md)。
 
 ## 1. 研究目的
 
@@ -19,14 +19,14 @@
 | [`paper_review.md`](paper_review.md) | 10 篇核心论文与 11 个外部开源仓库的逐项调研交付（含 Commit SHA、License、路径核验、公式与源码对应、成本估算） |
 | [`code_mapping.md`](code_mapping.md) | 现有仓库（`native_rl`、`native_v62`、`evaluation`、`qwen21-hand-prior-lora`）↔ Flow-Factory / Edit-R1 / ReflectionFlow / SpatialFlow-GRPO 模块对照表与复用清单 |
 | [`mathematical_derivation.md`](mathematical_derivation.md) | Flow-SDE token 级转移概率、区域级代理目标与全图 PPO 的数学区别、SpatialFlow-GRPO 公式对照、GDPO/PE-OPSD/DiffusionOPSD/DiffusionNFT 推导 |
-| [`implementation_plan.md`](implementation_plan.md) | 新包 `src/pose_control/qwen21_semantic_rl/` 的架构设计、数据安全与合规策略、DeepSeek API 实测规格与分阶段验收标准 |
+| [`implementation_plan.md`](implementation_plan.md) | 新包 `src/pose_control/qwen21_semantic_rl/` 的架构设计、密钥与预算规则、DeepSeek API 实测规格与分阶段验收标准 |
 | [`ablation_plan.md`](ablation_plan.md) | E0–E11 全链路对照、A0–A6 语义反馈有效性消融、B0–B4 RL 信用分配消融与 C0–C5 内化蒸馏消融设计 |
 | [`judge_prompts.md`](judge_prompts.md) | 当前版本的双语 Rubric 和 Critique 原文 |
 
 ## 3. 关键设计原则与实测前提（2026-12-11）
 
 - **DeepSeek 视觉能力核实**：经 `GET /models` 与 `POST /chat/completions` 实测，`deepseek-flash`（`DeepSeek-V4.1-Flash`）支持 `text + image` 多模态输入、`response_format={"type": "json_schema", "json_schema": {"strict": True, ...}}`、单请求 6+ 张图及 `logprobs=True, top_logprobs=3`；`deepseek-v4-pro` 仅支持文本。注意 `reasoning_tokens` 计入 `max_tokens` 配额，结构化长 JSON 输出须预留足够 `max_tokens`。
-- **数据隐私与上传边界**：默认严格禁止上传任何第三方真人 RGB（小红书、B 站、Hi4D、InterHand RGB 等），第一阶段验证仅使用 `synthetic_qwen_t2i` 合成虚构人物图像及 `pose_skeleton_render` 骨架渲染图，并在客户端 `judge/auth.py` 强制执行白名单拦截。
+- **数据上传**：外部 Judge 不限制上送图像类别。小红书、B 站、Hi4D、InterHand 等真人 RGB 与合成图、骨架渲染图均可上送。2026-12-12 应用户要求取消原真人 RGB 禁令，客户端不再内置白名单。
 - **工程隔离与红线遵守**：所有新代码置于 `src/pose_control/qwen21_semantic_rl/` 与 `scripts/train/train_semantic_feedback_rl.py`，不修改 `native_rl` / `native_v62` / `native_v91`；骨架评估严格统一复用 `src/evaluation/sdpose.py`（SDPose-Wholebody + YOLO11x，阈值 0.30）；不向 `qwen21` 环境安装额外包。
 
 ## 4. 与实验进展的联动

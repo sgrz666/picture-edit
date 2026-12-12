@@ -1,4 +1,4 @@
-"""Judge transports for prompts and already authorized image bytes."""
+"""Judge transports for prompts and prepared image bytes."""
 from __future__ import annotations
 
 import base64

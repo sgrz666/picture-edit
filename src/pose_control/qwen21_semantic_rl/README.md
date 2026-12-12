@@ -24,7 +24,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 在服务器使用 Qwen21 环境，DeepSeek 凭证依次从 `DEEPSEEK_API_KEY`、`DEEPSEEK_API_KEY_FILE` 和 `~/.secrets/deepseek_api_key` 读取。付费进程共享配置的 `judge.cache_root`，预算账本 `budget.sqlite3` 跨重试和重启累计。账本使用 DeepSeek 公布的高峰费率估算费用上界。默认上限为 3000 万 tokens 及 ¥150。[官方费率](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)
 
-外部 Judge 接受绑定 SHA256 的虚构生成图和姿态图。每组根据原图、目标姿态和指令锁定 Rubric 后，再按同一规则评价各候选。结果记录 `rubric_sha`、请求状态、用量、时延及各区域的分数来源。JSON 无效、图像校验失败或上传授权不足时标记 `invalid`，训练数据须跳过该结果。
+外部 Judge 接受绑定 SHA256 的图像，不限制上送类别，真人 RGB、合成图和骨架图均可。每组根据原图、目标姿态和指令锁定 Rubric 后，再按同一规则评价各候选。结果记录 `rubric_sha`、请求状态、用量、时延及各区域的分数来源。JSON 无效、图像校验失败或不在该次运行的 `judge.allowed_upload_classes` 列表内时标记 `invalid`，训练数据须跳过该结果。
 
 [Judge 双语模板](../../../research/semantic-feedback-flow-rl/judge_prompts.md) 与 [JSON Schema](../../../configs/semantic_feedback_rl_judge_schema.json) 定义提示词和结构约束。分数的 token 概率质量达到 90% 且成功对齐到该区域数字时采用概率期望分，其余有效评分使用离散值。遮挡等不可评分区域的分值为 `null`。
 

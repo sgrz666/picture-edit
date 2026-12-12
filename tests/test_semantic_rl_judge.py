@@ -68,7 +68,7 @@ def test_exported_schema_matches_the_transport_contract():
     assert exported == {"rubric": RUBRIC_SCHEMA, "critique": CRITIQUE_SCHEMA}
 
 
-def test_allowlist_refuses_unapproved_upload_before_transport(tmp_path):
+def test_explicit_allowlist_refuses_unlisted_upload_before_transport(tmp_path):
     from src.pose_control.qwen21_semantic_rl.config import JudgeConfigSpec
     from src.pose_control.qwen21_semantic_rl.judge.auth import ImageAsset
     from src.pose_control.qwen21_semantic_rl.judge.client import JudgeClient
@@ -76,13 +76,38 @@ def test_allowlist_refuses_unapproved_upload_before_transport(tmp_path):
 
     backend = FixtureBackend([])
     backend.paid = True
-    cfg = JudgeConfigSpec(cache_root=str(tmp_path / "cache"), allowed_upload_classes=["hi4d"])
+    cfg = JudgeConfigSpec(cache_root=str(tmp_path / "cache"), allowed_upload_classes=["synthetic_qwen_t2i"])
     client = JudgeClient(cfg, backend, ledger=object())
     denied = ImageAsset("generated", tmp_path / "absent.png", "hi4d", "f" * 64)
     result = client.evaluate("fixture", [denied], schema_name="critique", schema=CRITIQUE_SCHEMA,
                              validator=validate_critique)
     assert result.status == "invalid" and result.error == "upload_not_authorized"
     assert result.data is None and not backend.calls
+
+
+def test_external_judge_has_no_builtin_real_person_upload_ban(tmp_path):
+    from src.pose_control.qwen21_semantic_rl.config import JudgeConfigSpec
+    from src.pose_control.qwen21_semantic_rl.judge.auth import ImageAsset
+    from src.pose_control.qwen21_semantic_rl.judge.client import JudgeClient
+    from src.pose_control.qwen21_semantic_rl.judge.schema import CRITIQUE_SCHEMA, validate_critique
+
+    class Ledger:
+        def reserve(self, **kwargs):
+            return kwargs
+
+        def finish(self, reservation, **kwargs):
+            return {"cost_cny_upper_bound": 0.0, "usage": kwargs.get("usage") or {}}
+
+    backend = FixtureBackend([json.dumps(_critique())])
+    backend.paid = True
+    path = tmp_path / "xhs.png"
+    Image.new("RGB", (80, 64), "blue").save(path)
+    real_person = ImageAsset.from_file("generated", path, "xhs_person_pair")
+    client = JudgeClient(JudgeConfigSpec(cache_root=str(tmp_path / "cache")), backend, ledger=Ledger())
+    result = client.evaluate("fixture", [real_person], schema_name="critique", schema=CRITIQUE_SCHEMA,
+                             validator=validate_critique)
+    assert result.status == "ok", result.error
+    assert len(backend.calls) == 1
 
 
 def test_crop_uses_full_image_coordinates_and_strips_embedded_metadata(tmp_path):

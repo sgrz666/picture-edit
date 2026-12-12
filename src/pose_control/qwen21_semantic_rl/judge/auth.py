@@ -1,4 +1,4 @@
-"""Authorize immutable image assets before transport or cache lookup."""
+"""Bind immutable image assets to their SHA256 before transport or cache lookup."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,9 +11,6 @@ from PIL import Image
 
 from ..config import sha256_bytes
 from .schema import validate_box
-
-
-DEFAULT_UPLOAD_CLASSES = frozenset({"synthetic_qwen_t2i", "pose_skeleton_render"})
 
 
 class ImageRejected(ValueError):
@@ -57,13 +54,13 @@ def bbox_to_pixels(box: Sequence[int], width: int, height: int) -> tuple[int, in
 def prepare_images(
     inputs: Sequence[ImageAsset | Crop],
     *,
-    allowed_classes: Sequence[str],
+    allowed_classes: Sequence[str] | None,
     external: bool,
 ) -> tuple[PreparedImage, ...]:
+    """`allowed_classes=None` lets external transports receive every upload class."""
     assets = [x.image if isinstance(x, Crop) else x for x in inputs]
-    if external:
-        allowed = DEFAULT_UPLOAD_CLASSES.intersection(allowed_classes)
-        if any(asset.upload_class not in allowed for asset in assets):
+    if external and allowed_classes is not None:
+        if any(asset.upload_class not in allowed_classes for asset in assets):
             raise ImageRejected("upload_not_authorized")
     decoded = {}
     prepared = []
