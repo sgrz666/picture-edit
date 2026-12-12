@@ -32,7 +32,7 @@ def regression_limits(args):
         'worst_person_hands': getattr(args, 'worst_hands_drop', .03),
         'appearance': getattr(args, 'appearance_drop', .02),
     }
-    if getattr(args, 'spatial_model', None) is not None:
+    if getattr(args, 'spatial_model', None) is not None or getattr(args, 'reward_profile', None) == 'v911_dual':
         limits.update(background=args.background_drop, binding=args.binding_drop)
     return limits
 

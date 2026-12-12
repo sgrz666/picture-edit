@@ -17,6 +17,7 @@ from ..contact_hand_adapter.integration import (
 from ..contact_hand_adapter.prior import prior_attention_delta
 from .contracts import FaceIDCondition, PreparedFaceIDMemory
 from .diagnostics import current_faceid_diagnostics
+from .layer_gate import is_layer_active
 from .runtime import NativeFaceIDAdapter
 
 
@@ -132,7 +133,10 @@ def _end_unified_attention(
     out = native
 
     # --- Branch 1: Contact Hand V3 (+ optional Hand Prior) ---
+    # Ablation layer gate: inactive Qwen layers skip injection entirely (default: all active).
     h_exec = None if hand_execution is None else hand_execution.get()
+    if h_exec is not None and not is_layer_active(qwen_layer):
+        h_exec = None
     if h_exec is not None:
         if capture.prior_roi is not None:
             if len(capture.prior_projected) != 3:
@@ -172,6 +176,8 @@ def _end_unified_attention(
 
     # --- Branch 2: Native FaceID Attention (parallel, reads same pre-RoPE norm_q Query, never sees Hand residual) ---
     f_exec = None if faceid_execution is None else faceid_execution.get()
+    if f_exec is not None and not is_layer_active(qwen_layer):
+        f_exec = None
     if f_exec is not None and capture.faceid_positions is not None:
         if capture.faceid_query is None:
             raise RuntimeError('Qwen attention processor did not call its native query normalization for FaceID')

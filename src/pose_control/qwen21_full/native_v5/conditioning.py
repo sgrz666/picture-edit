@@ -16,10 +16,11 @@ SCHEMA = 'native_v5_qwen_condition_v2'
 CACHE_SCHEMA = 'native_v5_frozen_cache_index_v2'
 ROLES = {
     'single_2ref': ('source', 'target_pose'),
+    'single_3ref_face': ('source', 'source_face', 'target_pose'),
     'dual_4ref': ('source', 'combined_pose', 'person_0_pose', 'person_1_pose'),
     'dual_source_5ref': ('source_a', 'source_b', 'person_0_pose', 'person_1_pose', 'combined_pose'),
 }
-SOURCE_ROLES = ('source', 'source_a', 'source_b')
+SOURCE_ROLES = ('source', 'source_a', 'source_b', 'source_face')
 
 
 def text_sha(text):

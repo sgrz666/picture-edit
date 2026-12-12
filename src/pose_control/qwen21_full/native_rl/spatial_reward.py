@@ -15,7 +15,10 @@ from ..native_v5.conditioning import ROLES, SOURCE_ROLES, verified
 UPSTREAM = '0222484b6a30f865525e8dc3a90acf24654e096a'
 SCORE_VERSION = 'spatialreward_native_face_hand_v2'
 DEFAULT_MODE = 'face-hand'
-FUSION_MODES = (DEFAULT_MODE, 'visual-linear', 'official', 'complementary')
+FACE_ID_HAND_MODE = 'face-id-hand'
+REGIONAL_MODES = (DEFAULT_MODE, FACE_ID_HAND_MODE)
+LEGACY_FUSION_MODES = ('visual-linear', 'official', 'complementary')
+FUSION_MODES = (*REGIONAL_MODES, *LEGACY_FUSION_MODES)
 DEFAULT_WEIGHT = .25
 PROVISIONAL_STD_FLOOR = .005
 SC_PROMPT = (
@@ -86,7 +89,7 @@ def add_spatial_arguments(parser):
     parser.add_argument('--spatial-python', type=Path, help='Interpreter for the isolated SpatialReward process')
     parser.add_argument('--spatial-device', default='cpu')
     parser.add_argument('--spatial-references', choices=('rgb',), default='rgb')
-    parser.add_argument('--spatial-mode', choices=(DEFAULT_MODE,), default=DEFAULT_MODE)
+    parser.add_argument('--spatial-mode', choices=REGIONAL_MODES, default=DEFAULT_MODE)
     parser.add_argument('--spatial-weight', type=float, help='Default when enabled: .25. Use 0 for scoring only')
     parser.add_argument('--spatial-std-floor', type=float, help='SpatialReward Guarded-GDPO floor (provisional default: .005)')
     parser.add_argument('--spatial-batch-size', type=int, default=2)
@@ -176,15 +179,15 @@ def with_spatial_weight(weights, weight, *, interaction_crop=False):
             **{name: weight * fraction for name, (_, fraction) in spec.items()}}
 
 
-def visual_components(report, *, interaction_crop=False):
-    spec = visual_reward_spec(interaction_crop=interaction_crop or report.get('interaction_quality') is not None)
+def visual_components(report, *, interaction_crop=False, reward_interaction=True):
+    spec = visual_reward_spec(interaction_crop=(interaction_crop or report.get('interaction_quality') is not None) and reward_interaction)
     return {name: report[field] for name, (field, _) in spec.items() if report.get(field) is not None}
 
 
-def spatial_floors(floor, *, interaction_crop=False):
+def spatial_floors(floor, *, interaction_crop=False, reward_interaction=True):
     if floor is None:
         return None
-    spec = visual_reward_spec(interaction_crop=interaction_crop)
+    spec = visual_reward_spec(interaction_crop=interaction_crop and reward_interaction)
     return {name: floor for name in spec}
 
 
@@ -337,7 +340,7 @@ def checked_crop(box, bounds):
     return list(box)
 
 
-def spatial_target(condition, reference_mode, *, slot_sources=None, region_plan=None):
+def spatial_target(condition, reference_mode, *, slot_sources=None, region_plan=None, spatial_mode=DEFAULT_MODE):
     profile = condition.get('profile')
     images = condition.get('images', ())
     if (profile not in ROLES or tuple(entry.get('role') for entry in images) != ROLES[profile]
@@ -429,6 +432,8 @@ def spatial_target(condition, reference_mode, *, slot_sources=None, region_plan=
         plan['skipped_hands'] = region_plan['skipped_hands']
     if region_plan.get('skipped_faces'):
         plan['skipped_faces'] = region_plan['skipped_faces']
+    if spatial_mode == FACE_ID_HAND_MODE:
+        instruction = FACE_SC_PROMPT + chr(10) + HAND_PQ_PROMPT
     return SpatialTarget(roles, tuple(references), instruction, candidate_canvas, plan, face_references)
 
 
@@ -489,7 +494,7 @@ def spatial_score(semantic, quality, mode):
     naturalness, artifacts = _two_scores(quality)
     sc = (.6 * follow + .4 * consistency) / 25.
     pq = (.5 * naturalness + .5 * artifacts) / 25.
-    if mode not in FUSION_MODES[1:]:
+    if mode not in LEGACY_FUSION_MODES:
         raise ValueError('Unknown SpatialReward fusion mode')
     if mode == 'visual-linear':
         reward = (.4 * consistency + .3 * naturalness + .3 * artifacts) / 25.
@@ -527,7 +532,7 @@ def _stream_status(streams):
     return 'partial_unassessable', unassessable
 
 
-def region_score(rows, region_ids):
+def region_score(rows, region_ids, *, mode=DEFAULT_MODE):
     from ..region_rewards import person_balance
 
     if not isinstance(rows, dict) or set(rows) != set(region_ids):
@@ -541,24 +546,35 @@ def region_score(rows, region_ids):
             score = 0.
             regions[key] = {'status': 'missing_detection', 'score': score}
         else:
-            pq = row['pq']
-            score = _region_value(pq)
-            streams = {'pq': pq}
-            if face:
+            if face and mode == FACE_ID_HAND_MODE:
                 sc = row['sc']
-                streams['sc'] = sc
-                # Each unassessable stream contributes 0 while preserving valid signal from the other stream.
-                score = .5 * (_region_value(sc) + score)
-                if 'severe' in (sc.get('severity'), pq.get('severity')):
+                streams = {'sc': sc}
+                score = _region_value(sc)
+                if sc.get('severity') == 'severe':
                     score = min(score, .12)
-            elif not is_interaction and 'context_pq' in row:
-                ctx = row['context_pq']
-                streams['context_pq'] = ctx
-                score = .7 * score + .3 * _region_value(ctx)
-                if 'severe' in (pq.get('severity'), ctx.get('severity')):
-                    score = min(score, .12)
+            else:
+                pq = row['pq']
+                score = _region_value(pq)
+                streams = {'pq': pq}
+                if face:
+                    sc = row['sc']
+                    streams['sc'] = sc
+                    # Each unassessable stream contributes 0 while preserving valid signal from the other stream.
+                    score = .5 * (_region_value(sc) + score)
+                    if 'severe' in (sc.get('severity'), pq.get('severity')):
+                        score = min(score, .12)
+                elif not is_interaction and 'context_pq' in row:
+                    ctx = row['context_pq']
+                    streams['context_pq'] = ctx
+                    score = .7 * score + .3 * _region_value(ctx)
+                    if 'severe' in (pq.get('severity'), ctx.get('severity')):
+                        score = min(score, .12)
             status, unassessable_streams = _stream_status(streams)
             entry = {**row, 'status': status, 'score': score}
+            if 'sc' in streams and streams['sc'].get('assessable'):
+                entry['sc_score'] = _region_value(streams['sc'])
+            if 'pq' in streams and streams['pq'].get('assessable'):
+                entry['pq_score'] = _region_value(streams['pq'])
             if unassessable_streams:
                 entry['unassessable_streams'] = unassessable_streams
             regions[key] = entry

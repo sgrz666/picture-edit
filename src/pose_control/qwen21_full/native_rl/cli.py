@@ -43,8 +43,36 @@ def _arguments(argv):
     parser.add_argument('--pose-python', type=Path, help='SDPose interpreter (default: the project SDPose environment)')
     parser.add_argument('--background-index', type=Path, help='Optional SHA-bound Source mask evidence indexed by source and pair')
     parser.add_argument('--background-weight', type=float, help='Background fraction before applying SpatialReward')
-    parser.add_argument('--reward-profile', choices=('legacy', 'hands42', 'dual-unlabeled'),
-                        help='Default: hands42 with SpatialReward, legacy otherwise')
+    parser.add_argument('--reward-profile', choices=('legacy', 'hands42', 'dual-unlabeled', 'v911_dual'),
+                        help='Default: hands42 with SpatialReward (v911_dual for V9.1.1 dual), legacy otherwise')
+    parser.add_argument('--reward-weights-json', type=str,
+                        help='Optional JSON string or path overriding reward weights without hardcoding')
+    parser.add_argument('--contact-weight', type=float, help='Optional Contact reward weight in v911_dual')
+    parser.add_argument('--person-count-reward-weight', type=float,
+                        help='Optional person_count reward weight in v911_dual (default 0; handled via cost)')
+    parser.add_argument('--spatial-interaction-reward', action='store_true',
+                        help='Include spatial_interaction in GDPO reward weights (default False; diagnostic-only)')
+    parser.add_argument('--policy-profile', choices=('geometry-only', 'hand-only', 'faceid-only',
+                                                     'local-only', 'joint-heads', 'joint-heads-gated'),
+                        help='V9.1/V9.1.1 trainable branch profile (default: joint-heads)')
+    parser.add_argument('--train-semantic-gate', action='store_true',
+                        help='Allow FaceID semantic_gate to train in faceid-only/local-only/joint-heads-gated')
+    parser.add_argument('--train-hand-gate', action='store_true',
+                        help='Allow Contact Hand gate to train in joint-heads-gated')
+    parser.add_argument('--branch-lrs', type=str,
+                        help='Optional JSON string/path or comma-separated branch=lr overrides')
+    parser.add_argument('--antelope-dir', type=Path, help='Override AntelopeV2 directory for V9.1 FaceID')
+    parser.add_argument('--faceid-cache-dir', type=Path, help='Override FaceID V2 feature cache directory')
+    parser.add_argument('--contact-hand-strength', type=float, help='Override Contact Hand V3 strength for V9.1')
+    parser.add_argument('--faceid-strength', type=float, help='Override Native FaceID strength for V9.1')
+    parser.add_argument('--v91-preset', type=str, help='Override V9.1 coordinator preset')
+    parser.add_argument('--v91-control-json', type=Path, help='Override V9.1 ControlConfigV91 from JSON')
+    parser.add_argument('--allow-init-sft', action='store_true',
+                        help='Allow untrained V9.1/V9.1.1 FaceID init checkpoint (e.g., for geometry-only/hand-only smoke)')
+    parser.add_argument('--diagnostics', action='store_true',
+                        help='Capture DiagnosticsV9 + FaceIDDiagnostics during rollout')
+    parser.add_argument('--branch-advantage-mode', choices=('shared', 'decoupled'), default='shared',
+                        help='P2 experimental per-branch advantage decoupling (default: shared)')
     add_spatial_arguments(parser)
     parser.add_argument('--group-size', type=int, default=8)
     parser.add_argument('--groups-per-update', type=int, default=4)
@@ -75,7 +103,7 @@ def _arguments(argv):
                         help='Number of vetted RegionFM pairs averaged per RL update (micro-accumulated)')
     parser.add_argument('--region-fm-max-grad-ratio', type=float,
                         help='Optional upper bound on RegionFM/RL gradient norm ratio rho')
-    parser.add_argument('--lr', type=float, default=1e-5)
+    parser.add_argument('--lr', type=float, default=None)
     parser.add_argument('--clip', type=float, default=.001)
     parser.add_argument('--beta', type=float, default=.001)
     parser.add_argument('--replay-epochs', type=int, default=2)
@@ -102,6 +130,11 @@ def _arguments(argv):
     add_regression_arguments(parser)
     parser.add_argument('--keep-replay', action='store_true')
     args = parser.parse_args(argv)
+    args.lr_explicit = args.lr is not None
+    if args.lr is None:
+        args.lr = 1e-5
+    args.reward_profile_explicit = args.reward_profile is not None
+    args.spatial_mode_explicit = '--spatial-mode' in (argv if argv is not None else sys.argv[1:])
     args.sde_indices = configure_sde(parser, args, steps=args.steps, default=(3,))
     args.sde_step = args.sde_indices[0]
     if (args.group_size < 2 or args.eval_steps < 1 or
@@ -150,8 +183,10 @@ def _arguments(argv):
             or (args.kl_stop_patience is not None and args.max_replay_kl is None)):
         parser.error('Invalid replay KL or clipping stability guard')
     args.reward_profile = args.reward_profile or ('hands42' if args.spatial_model is not None else 'legacy')
-    if args.pose_only and (args.spatial_model is not None or args.appearance_model is not None or args.reward_profile != 'legacy'):
+    if args.pose_only and (args.spatial_model is not None or args.appearance_model is not None or args.reward_profile not in ('legacy', 'v911_dual')):
         parser.error('--pose-only cannot be combined with SpatialReward, Appearance or the hands42 profile')
+    if args.reward_profile == 'v911_dual' and args.spatial_model is not None and not args.spatial_mode_explicit:
+        args.spatial_mode = 'face-id-hand'
     if adaface_arguments(parser, args) and args.pose_only:
         parser.error('AdaFace training requires a non-pose-only run')
     if (args.action == 'resume') != (args.checkpoint is not None):
@@ -167,16 +202,48 @@ def _arguments(argv):
     return args
 
 
+def _parse_reward_weights_arg(raw_arg):
+    if not raw_arg:
+        return None
+    p = Path(raw_arg)
+    text = p.read_text(encoding='utf8') if p.is_file() else raw_arg
+    parsed = json.loads(text)
+    if not isinstance(parsed, dict):
+        raise ValueError('--reward-weights-json must decode to a JSON object')
+    return {str(k): float(v) for k, v in parsed.items()}
+
+
+def _parse_branch_lrs_arg(raw_arg):
+    if not raw_arg:
+        return None
+    p = Path(raw_arg)
+    if p.is_file():
+        return {str(k): float(v) for k, v in json.loads(p.read_text(encoding='utf8')).items()}
+    stripped = raw_arg.strip()
+    if stripped.startswith('{'):
+        return {str(k): float(v) for k, v in json.loads(stripped).items()}
+    out = {}
+    for item in stripped.split(','):
+        item = item.strip()
+        if not item:
+            continue
+        k, v = item.split('=', 1)
+        out[k.strip()] = float(v.strip())
+    return out
+
+
 def _settings(args):
     from ..native_v62.training.config import LossSpec, TrainingConfig
     from ..native_v7.training import TrainingConfigV7
     from ..native_v7.losses import PaperLossConfig
+    from ..native_v91.contracts import ControlConfigV91
+    from ..native_v91.training.config import TrainingConfigV91
 
     raw = json.loads(args.config.read_text(encoding='utf8'))
-    configs = {kind.expected_schema: kind for kind in (TrainingConfig, TrainingConfigV7)}
+    configs = {kind.expected_schema: kind for kind in (TrainingConfig, TrainingConfigV7, TrainingConfigV91)}
     schema = raw.get('schema', TrainingConfig.expected_schema)
     if schema not in configs:
-        raise ValueError('RL requires a Native V6.2 or V7 training configuration')
+        raise ValueError('RL requires a Native V6.2, V7, or V9.1 training configuration')
     config = configs[schema].from_dict(raw)
     routes = [r for r in config.stage.routes if args.route is None or r.name == args.route]
     if len(routes) != 1:
@@ -184,6 +251,24 @@ def _settings(args):
     route = replace(routes[0], loss=LossSpec())
     rl_overrides = dict(paper_loss=PaperLossConfig(person_fm=0., contact_fm=0., identity_contrastive=0.),
                         preservation=None, preservation_index=None) if isinstance(config, TrainingConfigV7) else {}
+    if isinstance(config, TrainingConfigV91):
+        if getattr(args, 'antelope_dir', None) is not None:
+            rl_overrides['antelope_dir'] = str(args.antelope_dir.resolve())
+        if getattr(args, 'faceid_cache_dir', None) is not None:
+            rl_overrides['faceid_cache_dir'] = str(args.faceid_cache_dir.resolve())
+        if getattr(args, 'contact_hand_strength', None) is not None:
+            rl_overrides['contact_hand_strength'] = float(args.contact_hand_strength)
+        if getattr(args, 'faceid_strength', None) is not None:
+            rl_overrides['faceid_strength'] = float(args.faceid_strength)
+        if getattr(args, 'v91_control_json', None) is not None:
+            raw_ctrl = json.loads(args.v91_control_json.read_text(encoding='utf8'))
+            rl_overrides['control_config_v91'] = ControlConfigV91.from_dict(raw_ctrl.get('control_config_v91', raw_ctrl))
+        elif getattr(args, 'v91_preset', None) is not None:
+            rl_overrides['control_config_v91'] = ControlConfigV91.from_preset(args.v91_preset)
+        if getattr(args, 'policy_profile', None) is not None:
+            rl_overrides['policy_profile'] = args.policy_profile
+        if getattr(args, 'diagnostics', False):
+            rl_overrides['diagnostics'] = True
     config = replace(config, stage=replace(config.stage, routes=(route,)), evaluators=None, **rl_overrides)
     if args.action in ('train', 'resume') and config.experiment_mode != 'standard':
         raise ValueError('Online updates require held-out validation from disjoint videos/sequences')
@@ -198,7 +283,10 @@ def _backend_for(config):
     from ..native_v62.training.backend import NativeBackend
     from ..native_v62.training.data import DataPlan
     from ..native_v7.training import DataPlanV7, NativeBackendV7, TrainingConfigV7
+    from ..native_v91.training import DataPlanV91, NativeBackendV91, TrainingConfigV91
 
+    if isinstance(config, TrainingConfigV91):
+        return DataPlanV91, NativeBackendV91, 'native_full_v91'
     if isinstance(config, TrainingConfigV7):
         return DataPlanV7, NativeBackendV7, 'native_full_v7'
     return DataPlan, NativeBackend, 'native_full_v62'
@@ -427,9 +515,13 @@ def _cross_split_audit(targets, train_rows, val_rows, provenance, *, strict_rgb)
 
 
 def _generator(backend, route, key, args):
+    from .backend_protocol import NativeRLBackendProtocol
     from ..native_v62.training.data import route_options
     from .runner import NativeRollout
 
+    if isinstance(backend, NativeRLBackendProtocol):
+        condition = backend.prepare_condition(*key, route)
+        return NativeRollout(backend, condition, steps=args.steps, sde_step=args.sde_step, noise_level=args.noise_level)
     sample, batch, pair = backend.pair(*key)
     options, base = route_options(route, sample['native_scene_kind'])
     rollout = NativeRollout(backend, batch, pair, route, options, base,
@@ -500,6 +592,9 @@ def _evaluate(backend, data, route, bank, targets, keys, args, directory):
     directory.mkdir()
     rows = []
     eval_args = argparse.Namespace(**{**vars(args), 'steps': args.eval_steps})
+    reward_interaction = getattr(args, 'spatial_interaction_reward', False) or (
+        getattr(backend, 'runtime', None) is not None and getattr(backend.runtime, 'control_config', None) is None
+    )
     for i, key in enumerate(keys):
         rollout = _generator(backend, route, key, eval_args)
         condition, _ = data.conditions[key]
@@ -513,7 +608,7 @@ def _evaluate(backend, data, route, bank, targets, keys, args, directory):
         asset = {'path': str(path.resolve()), 'sha256': file_sha(path)}
         row = {'source': key[0], 'pair_id': data.datasets[key[0]].rows[key[1]]['pair_id'],
                'seed': seed, 'steps': args.eval_steps, 'image': asset, 'condition': condition, 'reward': reward, **detail}
-        _add_spatial(bank, targets[key][0], [asset], [row], directory, key)
+        _add_spatial(bank, targets[key][0], [asset], [row], directory, key, reward_interaction=reward_interaction)
         rows.append(row)
     return _summarize(rows), rows
 
@@ -522,7 +617,7 @@ def _score(metrics, weights):
     return sum(w * metrics[k] for k, w in weights.items() if k in metrics) / sum(w for k, w in weights.items() if k in metrics)
 
 
-def _add_spatial(bank, target, paths, candidates, directory, key):
+def _add_spatial(bank, target, paths, candidates, directory, key, *, reward_interaction=True):
     spatial = getattr(bank, 'spatial', None)
     if spatial is None:
         return
@@ -544,7 +639,8 @@ def _add_spatial(bank, target, paths, candidates, directory, key):
         rows = spatial.score_group(target.spatial, files)
         interaction = getattr(spatial, 'interaction_crop', False)
         for candidate, result in zip(candidates, rows, strict=True):
-            candidate['reward'].update(visual_components(result, interaction_crop=interaction))
+            candidate['reward'].update(visual_components(result, interaction_crop=interaction,
+                                                         reward_interaction=reward_interaction))
             candidate['spatial'] = {**result, 'prompt_sha256': target.spatial.prompt_sha256}
     except Exception as exc:
         write_json(directory / 'evaluation-failed.json', {'status': 'evaluator_error', 'evaluator': 'spatialreward',
@@ -556,13 +652,34 @@ def _regressions(metrics, baseline, args):
     return regressions(metrics, baseline, regression_limits(args), upper_limits=upper_regression_limits(args))
 
 
+class _CombinedV91Observer:
+    def __init__(self, v9_obs, fid_obs):
+        self.v9_obs = v9_obs
+        self.fid_obs = fid_obs
+
+    def capture(self):
+        from ..native_v91.training.backend import _combined_diagnostics
+        return _combined_diagnostics(self.v9_obs, self.fid_obs)
+
+    def report(self):
+        return {
+            'v9_diagnostics': self.v9_obs.report(),
+            'faceid_diagnostics': self.fid_obs.report(),
+        }
+
+
 def _collect_batch(backend, data, route, bank, targets, keys, args, selector, weights, directory):
     import torch
+    from ...native_faceid.diagnostics import FaceIDDiagnostics
     from ..native_v62.observation import DiagnosticsV62
     from ..native_v62.training.io import write_json
+    from ..native_v9.diagnostics import DiagnosticsV9
+    from .backend_protocol import NativeRLBackendProtocol
     from .objective import advantages, apply_absolute_costs
     from .spatial_reward import spatial_floors
 
+    is_v91 = isinstance(backend, NativeRLBackendProtocol)
+    reward_interaction = getattr(args, 'spatial_interaction_reward', False) or (not is_v91)
     started = time.monotonic()
     reward_seconds = 0.
     replay_groups, reward_groups, details, native_stats = [], [], [], []
@@ -571,7 +688,10 @@ def _collect_batch(backend, data, route, bank, targets, keys, args, selector, we
         replay, scores, candidates, paths = [], [], [], []
         for j in range(args.group_size):
             seed = selector.randrange(2**63)
-            observer = DiagnosticsV62() if backend.config.diagnostics and j == 0 else None
+            if backend.config.diagnostics and j == 0:
+                observer = _CombinedV91Observer(DiagnosticsV9(), FaceIDDiagnostics()) if is_v91 else DiagnosticsV62()
+            else:
+                observer = None
             report = {} if observer is not None else None
             image, row = rollout.generate(seed, stochastic=True, observer=observer, report=report)
             if observer is not None:
@@ -592,7 +712,7 @@ def _collect_batch(backend, data, route, bank, targets, keys, args, selector, we
             candidates.append({'seed': seed, 'old_log_prob': float(row.old_log_prob), 'sigma': row.sigma,
                                'next_sigma': row.next_sigma, 'reward': reward, **detail})
         reward_started = time.monotonic()
-        _add_spatial(bank, targets[key][0], paths, candidates, directory, key)
+        _add_spatial(bank, targets[key][0], paths, candidates, directory, key, reward_interaction=reward_interaction)
         reward_seconds += time.monotonic() - reward_started
         if any(score.keys() != scores[0].keys() for score in scores):
             raise ValueError('Reward eligibility changed within a Native Rollout group')
@@ -606,7 +726,8 @@ def _collect_batch(backend, data, route, bank, targets, keys, args, selector, we
     diagnostics = {}
     interaction_crop = getattr(args, 'spatial_interaction_crop', False)
     adv, stats = advantages(reward_groups, weights, mode=args.aggregation, std_floor=args.std_floor,
-                            std_floors=spatial_floors(args.spatial_std_floor, interaction_crop=interaction_crop),
+                            std_floors=spatial_floors(args.spatial_std_floor, interaction_crop=interaction_crop,
+                                                      reward_interaction=reward_interaction),
                             diagnostics=diagnostics)
     count_weight = getattr(args, 'count_cost_weight', args.constraint_weight)
     swap_weight = getattr(args, 'swap_cost_weight', args.constraint_weight)
@@ -717,13 +838,16 @@ def _run(args, resources):
     from ..native_v62.training.data import route_options
     from ..native_v62.training.io import file_sha, verify, write_json
     from .checkpointing import load_checkpoint, restore_checkpoint, save_checkpoint
+    from .policy_profiles import snapshot_frozen_parameters
     from .pose_worker import SDPoseWorker
+    from .spatial_reward import FACE_ID_HAND_MODE
     from .spatial_worker import SpatialWorker
     from .background import BACKGROUND_METRIC, BACKGROUND_SCALE
     from .rewards import ImageRewardBank, evaluator_assets
     from .regularization import bind_region_fm, region_fm_batch_keys, region_fm_pair_loss
     from .runner import FrozenReference, RunCounters, audit_replay, fixed_reference_means, rollout_sde_step, update_policy
     from ..region_rewards import HAND_REWARD
+    from ..native_v91.training import git_commit_hash, load_v91_sft_checkpoint
 
     config, route = _settings(args)
     training = args.action in ('train', 'resume')
@@ -731,6 +855,13 @@ def _run(args, resources):
     resumed, resume_ref = (load_checkpoint({'path': str(args.checkpoint.resolve()), 'sha256': None})
                            if args.action == 'resume' else (None, None))
     data_type, backend_type, architecture = _backend_for(config)
+    scene = 'single' if config.qwen_condition_profile == 'single_2ref' else 'dual'
+    if architecture == 'native_full_v91':
+        if not getattr(args, 'reward_profile_explicit', False) and not args.pose_only:
+            args.reward_profile = 'v911_dual' if scene == 'dual' else 'hands42'
+        if args.spatial_model is not None and not getattr(args, 'spatial_mode_explicit', False):
+            args.spatial_mode = FACE_ID_HAND_MODE
+
     data = data_type(config)
     train_rows = [r for r in data.records if r['eligible'] and r['role'] == 'train']
     val_rows = [r for r in data.records if r['eligible'] and r['role'] == 'validation']
@@ -738,30 +869,39 @@ def _run(args, resources):
         val_rows = [r for r in data.records if r['eligible'] and r['role'] == 'observation']
     if not train_rows or not val_rows:
         raise ValueError('Native RL requires eligible training and evaluation conditions')
-    scene = 'single' if config.qwen_condition_profile == 'single_2ref' else 'dual'
     has_dual_cost = bool(getattr(args, 'count_cost_weight', args.constraint_weight)
                          or getattr(args, 'swap_cost_weight', args.constraint_weight))
-    if scene != 'dual' and (has_dual_cost or args.reward_profile == 'dual-unlabeled'
+    if scene != 'dual' and (has_dual_cost or args.reward_profile in ('dual-unlabeled', 'v911_dual')
                             or getattr(args, 'spatial_interaction_crop', False)):
-        raise ValueError('Dual constraints, interaction crop and dual-unlabeled rewards require a dual condition profile')
+        raise ValueError('Dual constraints, interaction crop and dual rewards require a dual condition profile')
     fm_keys, fm_ref = [], None
     if args.region_fm_manifest is not None:
-        if architecture != 'native_full_v7' or config.experiment_mode != 'standard':
-            raise ValueError('RegionFM is an experimental Native V7 standard-training option')
+        if architecture not in ('native_full_v7', 'native_full_v91') or config.experiment_mode != 'standard':
+            raise ValueError('RegionFM is an experimental Native V7/V9.1 standard-training option')
         fm_keys, fm_ref = bind_region_fm(args.region_fm_manifest, data, train_rows)
-    if training:
-        saved, initialization, _ = load_committed(config.initialization, schema=config.schema)
+    if architecture == 'native_full_v91':
+        eff_profile = getattr(args, 'policy_profile', None) or getattr(config, 'policy_profile', 'joint-heads')
+        require_sft = bool(
+            training and not getattr(args, 'allow_init_sft', False)
+            and eff_profile not in ('geometry-only', 'hand-only')
+        )
+        saved, initialization, lineage = load_v91_sft_checkpoint(
+            config.initialization, config_schema=config.schema, require_sft_trained=require_sft,
+        )
     else:
-        initialization = verify(config.initialization)
-        saved = torch.load(initialization['path'], map_location='cpu', weights_only=True, mmap=True)
-    if saved.get('architecture') != architecture or 'native_rl_state' in saved:
-        raise ValueError(f'The KL reference must be an original {architecture} SFT checkpoint')
-    state = saved.get('training_state', {})
-    stage = state.get('config', {}).get('stage', {})
-    lineage = {'stage': stage.get('stage_id'), 'stage_updates': state.get('stage_update'),
-               'global_updates': state.get('global_update'), 'parent': state.get('parent'), 'stage_origin': state.get('stage_origin')}
-    if training and not state.get('stage_update', 0):
-        raise ValueError('The committed SFT stage must have successful updates')
+        if training:
+            saved, initialization, _ = load_committed(config.initialization, schema=config.schema)
+        else:
+            initialization = verify(config.initialization)
+            saved = torch.load(initialization['path'], map_location='cpu', weights_only=True, mmap=True)
+        if saved.get('architecture') != architecture or 'native_rl_state' in saved:
+            raise ValueError(f'The KL reference must be an original {architecture} SFT checkpoint')
+        state = saved.get('training_state', {})
+        stage = state.get('config', {}).get('stage', {})
+        lineage = {'stage': stage.get('stage_id'), 'stage_updates': state.get('stage_update'),
+                   'global_updates': state.get('global_update'), 'parent': state.get('parent'), 'stage_origin': state.get('stage_origin')}
+        if training and not state.get('stage_update', 0):
+            raise ValueError('The committed SFT stage must have successful updates')
     _emit({'architecture': architecture, 'initialization': initialization, 'lineage': lineage}, stream=sys.stderr)
     evaluator_hashes = {str(path): file_sha(path) for path in evaluator_assets(args.models)}
     training_identity = None
@@ -813,12 +953,21 @@ def _run(args, resources):
     stratum_counts = Counter(_target_stratum(targets[k][0]) for k in train_keys)
     skipped_summary = _skipped_summary(skipped, {'train': len(train_rows), 'validation': len(val_rows)})
     interaction_crop = getattr(args, 'spatial_interaction_crop', False)
+    reward_interaction = getattr(args, 'spatial_interaction_reward', False) or (architecture != 'native_full_v91')
     appearance_weight = getattr(args, 'appearance_weight', 0.)
+    custom_weights = _parse_reward_weights_arg(getattr(args, 'reward_weights_json', None))
+    contact_weight = getattr(args, 'contact_weight', None)
+    person_count_rw = getattr(args, 'person_count_reward_weight', None)
     selection_weights = _reward_weights(scene, pose_only=args.pose_only, background_weight=args.background_weight,
-                                        profile=args.reward_profile, appearance_weight=appearance_weight)
+                                        profile=args.reward_profile, appearance_weight=appearance_weight,
+                                        custom_weights=custom_weights, contact_weight=contact_weight,
+                                        person_count_weight=person_count_rw)
     weights = _reward_weights(scene, pose_only=args.pose_only, background_weight=args.background_weight,
                               profile=args.reward_profile, spatial_weight=args.spatial_weight,
-                              appearance_weight=appearance_weight, interaction_crop=interaction_crop)
+                              appearance_weight=appearance_weight,
+                              interaction_crop=(interaction_crop and reward_interaction),
+                              custom_weights=custom_weights, contact_weight=contact_weight,
+                              person_count_weight=person_count_rw)
     metadata = {'architecture': architecture, 'initialization': initialization, 'sft_lineage': lineage,
                 'pose_backend': 'sdpose', 'pose_worker': worker.identity,
                 'identity_backends': {'rollout': 'adaface_kprpe' if training_identity is not None else 'glintr100',
@@ -838,12 +987,13 @@ def _run(args, resources):
                 'eligibility_coverage': {'train': train_coverage, 'validation': val_coverage},
                 'train_strata': dict(stratum_counts), 'cross_split_audit': split_audit,
                 'skipped_summary': skipped_summary,
-                'evaluation_kind': config.experiment_mode, 'skipped_targets': skipped, 'route': route.name,
+                'evaluation_kind': config.experiment_mode, 'skipped_targets': skipped,
+                'route': getattr(route, 'name', None) or f'profile:{getattr(args, "policy_profile", None) or getattr(config, "policy_profile", "joint-heads")}',
                 'eligible': [{'source': k[0], 'index': k[1], 'id_people': sum(x is not None for x in targets[k][0].identities),
                               'contacts': len(targets[k][0].contacts), 'background': targets[k][0].background_status,
                               'stratum': _target_stratum(targets[k][0]),
-                              **({'contact_status': targets[k][0].contact_status,
-                                  'contact_label_count': targets[k][0].contact_label_count} if scene == 'dual' else {}),
+                              **({'contact_status': getattr(targets[k][0], 'contact_status', 'no_contact_evidence'),
+                                  'contact_label_count': getattr(targets[k][0], 'contact_label_count', 0)} if scene == 'dual' else {}),
                               **({'spatial': targets[k][0].spatial.record()} if spatial else {}),
                               **provenance[k]} for k in train_keys + val_keys]}
     if args.action == 'check-data':
@@ -858,39 +1008,66 @@ def _run(args, resources):
     backend.runtime.eval()
     backend.pipe.transformer.eval()
     options, base = route_options(route, scene)
-    groups = set()
-    if options.body_strength > 0:
-        groups.add('native_body')
-    if route.poselink_strength > 0:
-        groups.add('poselink_heads')
-    if scene == 'dual' and options.interaction and options.interaction_strength > 0 and base.interaction:
-        groups.add('interaction_heads')
-    active_names = {row.name for row in backend.catalog.rows if row.role == 'head' and row.runtime_group in groups}
-    if not active_names:
-        raise ValueError('Native parameter catalog has no eligible heads')
-    active = []
-    for name, p in backend.catalog.parameters.items():
-        selected = training and name in active_names
-        p.requires_grad_(selected)
-        if selected:
-            active.append(p)
-    active_ids = {id(p) for p in active}
-    parameters = dict.fromkeys([*backend.catalog.parameters.values(), *backend.pipe.transformer.parameters()])
-    frozen = [p for p in parameters if id(p) not in active_ids]
-    backend.catalog.assert_flags(active_names if active else set())
+    profile_spec = None
+    if architecture == 'native_full_v91':
+        policy_profile = getattr(args, 'policy_profile', None) or getattr(config, 'policy_profile', 'joint-heads')
+        branch_lrs = _parse_branch_lrs_arg(getattr(args, 'branch_lrs', None))
+        lr_override = args.lr if getattr(args, 'lr_explicit', False) else None
+        interaction_eligible = bool(scene == 'dual' and options.interaction and options.interaction_strength > 0 and base.interaction)
+        profile_spec, active_names, active, frozen, optimizer = backend.configure_trainable_parameters(
+            policy_profile,
+            scene=scene,
+            training=training,
+            interaction_eligible=interaction_eligible,
+            train_semantic_gate=getattr(args, 'train_semantic_gate', False),
+            train_hand_gate=getattr(args, 'train_hand_gate', False),
+            branch_lrs=branch_lrs,
+            lr_override=lr_override,
+        )
+        parameter_summary = backend.catalog.branch_summary()
+    else:
+        groups = set()
+        if options.body_strength > 0:
+            groups.add('native_body')
+        if route.poselink_strength > 0:
+            groups.add('poselink_heads')
+        if scene == 'dual' and options.interaction and options.interaction_strength > 0 and base.interaction:
+            groups.add('interaction_heads')
+        active_names = {row.name for row in backend.catalog.rows if row.role == 'head' and row.runtime_group in groups}
+        if not active_names:
+            raise ValueError('Native parameter catalog has no eligible heads')
+        active = []
+        for name, p in backend.catalog.parameters.items():
+            selected = training and name in active_names
+            p.requires_grad_(selected)
+            if selected:
+                active.append(p)
+        active_ids = {id(p) for p in active}
+        parameters = dict.fromkeys([*backend.catalog.parameters.values(), *backend.pipe.transformer.parameters()])
+        frozen = [p for p in parameters if id(p) not in active_ids]
+        backend.catalog.assert_flags(active_names if active else set())
+        optimizer = torch.optim.AdamW(active, lr=args.lr, weight_decay=0.) if active else None
+        parameter_summary = None
+    frozen_snapshot = snapshot_frozen_parameters(backend.pipe.transformer.named_parameters()) if training else None
     settings = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
+    code_commit = git_commit_hash()
     identity = {**metadata, 'config_sha256': config.signature(), 'backend': backend.identity,
                 'active_names': [name for name in backend.catalog.parameters if name in active_names],
+                'policy_profile': None if profile_spec is None else profile_spec.name,
+                'code_commit': code_commit,
+                'sde_indices': list(args.sde_indices),
                 'training_environment': environment(),
                 'algorithm': {k: v for k, v in settings.items() if k not in
                               ('action', 'config', 'output', 'checkpoint', 'stop_after_updates', 'keep_replay',
                                'min_free_gib')}}
     metadata.update({'schema': 'native_rl_run_v3', 'identity': backend.identity,
+                     'policy_profile': None if profile_spec is None else profile_spec.name,
+                     'parameter_summary': parameter_summary,
+                     'code_commit': code_commit,
                      'active_names': sorted(active_names) if active else [], 'resume_identity': identity,
                      'resume_from': resume_ref, 'settings': settings})
     write_json(output / 'run.json', metadata)
     selector = random.Random(config.seed)
-    optimizer = torch.optim.AdamW(active, lr=args.lr, weight_decay=0.) if active else None
     reference = FrozenReference(active)
     counters = RunCounters()
     pending = None
@@ -1025,7 +1202,9 @@ def _run(args, resources):
                 }
             stats = update_policy(optimizer, groups, active, frozen, reference_means=means,
                                   noise_level=args.noise_level, clip=args.clip, beta=args.beta,
-                                  tolerance=args.parity_tolerance, check_parity=(epoch == 0), **fm)
+                                  tolerance=args.parity_tolerance, check_parity=(epoch == 0),
+                                  frozen_named_parameters=backend.pipe.transformer.named_parameters() if frozen_snapshot is not None else None,
+                                  frozen_snapshot=frozen_snapshot, **fm)
             replay_seconds += time.monotonic() - started
             counters.updated(sum(len(rows) for rows, _, _ in groups))
             update = counters.optimizer_updates

@@ -174,7 +174,7 @@ class TransformerMixin:
             ids=tuple(native_reference_canvas_ids)
             if (len(ids)!=len(roles) or any(not isinstance(v,str) or not v for v in ids)
                     or any(v!=native_full_control.pose.canvas_ids[0] for v,r in zip(ids,roles)
-                           if r not in ('source','source_a','source_b'))):
+                           if r not in ('source','source_a','source_b','source_face'))):
                 raise ValueError('V6.2 Pose reference Canvas differs from prepared geometry Canvas')
             layout=build_pose_layout(self,bound.arguments['img_mask'],bound.arguments['img_shapes'],roles)
             if not torch.equal(layout.target_mask.to(body.target_mask.device),body.target_mask):
