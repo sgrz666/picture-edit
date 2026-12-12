@@ -4,6 +4,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
@@ -11,7 +12,7 @@ from threading import Event, Lock
 import time
 from typing import Callable, Sequence
 
-from ..config import JudgeConfigSpec, assert_no_secrets, sha256_json
+from ..config import JudgeConfigSpec, _KEY_PATTERN, assert_no_secrets, sha256_bytes, sha256_json
 from .auth import Crop, ImageAsset, ImageRejected, prepare_images
 from .backends import BackendError, JudgeBackend, make_backend
 from .budget import BudgetExceeded, BudgetLedger
@@ -107,6 +108,7 @@ class JudgeClient:
         self._latches = tuple(Lock() for _ in range(64))
         self._budget_stopped = Event()
         self._provider_balance_exhausted = Event()
+        self.receipt_root = None if cfg.receipt_root is None else Path(cfg.receipt_root)
 
     def _cache_connection(self):
         return sqlite3.connect(self.cache_path, timeout=20)
@@ -177,9 +179,42 @@ class JudgeClient:
             call_images = tuple((p.label, p.png) for p in prepared)
             return self._request(
                 prompt, call_images, schema_name, schema, validator, score_logprobs, rubric_sha, key, started,
+                mode=mode, repeat_index=repeat_index, prompt_version=prompt_version,
             )
 
-    def _request(self, prompt, images, name, schema, validator, score_logprobs, rubric_sha, key, started):
+    def _write_receipt(self, key, *, attempt, prompt, images, name, raw, error, rubric_sha, mode, repeat_index,
+                       prompt_version) -> None:
+        """Archive one paid HTTP exchange under its cache key; requests are identified by image SHA only."""
+        if self.receipt_root is None or raw is None:
+            return
+        record = {
+            "schema": "semantic_judge_receipt_v1", "cache_key": key, "attempt": attempt,
+            "written_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "request": {
+                "backend": self.cfg.backend, "base_url": self.cfg.base_url, "model": self.backend.model,
+                "revision": self.backend.revision, "schema_name": name, "mode": mode, "repeat_index": repeat_index,
+                "rubric_sha": rubric_sha, "prompt_version": prompt_version, "prompt": prompt,
+                "temperature": self.cfg.temperature, "max_tokens": self.cfg.max_tokens,
+                "logprobs": self.cfg.logprobs, "top_logprobs": self.cfg.top_logprobs,
+                "reasoning_effort": self.cfg.reasoning_effort,
+                "images": [{"label": label, "sha256": sha256_bytes(png)} for label, png in images],
+            },
+            "error": error, "response": raw,
+        }
+        try:
+            assert_no_secrets(record, context="judge receipt")
+        except ValueError:
+            # A provider error body can echo a credential; keep the receipt with that text redacted.
+            record["response"] = {**raw, "text": _KEY_PATTERN.sub("sk-REDACTED", raw["text"])}
+            record["error"] = error or "redacted_secret_in_response"
+            assert_no_secrets(record, context="judge receipt")
+        path = self.receipt_root / key[:2] / f"{key}-a{attempt:02d}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+
+    def _request(self, prompt, images, name, schema, validator, score_logprobs, rubric_sha, key, started, *,
+                 mode, repeat_index, prompt_version):
         transport_retries, schema_retries, attempts = 0, 0, 0
         usage_total: dict[str, int] = {}
         cost = 0.0
@@ -201,6 +236,7 @@ class JudgeClient:
             if self._budget_stopped.is_set():
                 raise BudgetExceeded("Judge budget stopped")
             reservation = None
+            raw = None
             try:
                 if self.ledger is not None:
                     reservation = self.ledger.reserve(
@@ -211,7 +247,7 @@ class JudgeClient:
                 try:
                     reply = self.backend.complete(prompt=prompt, images=images, schema_name=name, schema=schema)
                 except BackendError as exc:
-                    usage, may_bill = exc.usage, exc.may_have_billed
+                    usage, may_bill, raw = exc.usage, exc.may_have_billed, getattr(exc, "raw", None)
                     error = exc.code
                     if error == "http_402":
                         self._provider_balance_exhausted.set()
@@ -220,7 +256,7 @@ class JudgeClient:
                     elif exc.retryable:
                         retry_kind = "transport"
                 else:
-                    usage, may_bill = reply.usage, True
+                    usage, may_bill, raw = reply.usage, True, getattr(reply, "raw", None)
                     try:
                         assert_no_secrets(reply.text, context="provider response")
                     except ValueError:
@@ -242,6 +278,10 @@ class JudgeClient:
                     cost += metering["cost_cny_upper_bound"]
                     for k, v in (metering.get("usage") or {}).items():
                         usage_total[k] = usage_total.get(k, 0) + v
+                self._write_receipt(
+                    key, attempt=attempts, prompt=prompt, images=images, name=name, raw=raw, error=error,
+                    rubric_sha=rubric_sha, mode=mode, repeat_index=repeat_index, prompt_version=prompt_version,
+                )
             except BudgetExceeded:
                 self._budget_stopped.set()
                 raise

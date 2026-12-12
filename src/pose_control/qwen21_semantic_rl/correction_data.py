@@ -18,7 +18,7 @@ from .config import assert_no_secrets, sha256_bytes, sha256_json
 
 SCHEMA = "semantic_correction_v1"
 COMMIT_SCHEMA = "semantic_correction_data_commit_v1"
-ARMS = frozenset(f"A{i}" for i in range(7))
+ARMS = frozenset(f"A{i}" for i in range(8))
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]*")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _IMAGE_ROLES = ("source", "pose", "failed", "corrected")
@@ -125,7 +125,7 @@ def _row_lines(rows: list[dict]) -> list[bytes]:
         if not _identifier(row["case_id"]) or not _identifier(row["target_region_id"]):
             raise ValueError("Invalid correction case_id or target_region_id")
         if not isinstance(row["arm"], str) or row["arm"] not in ARMS:
-            raise ValueError("Correction arm must be A0 through A6")
+            raise ValueError("Correction arm must be A0 through A7")
         key = row["case_id"], row["arm"]
         if key in seen:
             raise ValueError("Duplicate correction case_id and arm")

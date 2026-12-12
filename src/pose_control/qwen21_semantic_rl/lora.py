@@ -233,6 +233,31 @@ def lora_parameters_digest(transformer: nn.Module) -> str:
     )
 
 
+def load_lora_weights(
+    transformer: nn.Module, path: str | Path, *, sha256: str, adapter_name: str = "semantic_rl",
+) -> dict[str, Any]:
+    """Swap the tensors of one PEFT adapter in place after file and tensor digests match."""
+    from safetensors.torch import load as load_safetensors
+
+    from .checkpoint import LORA_FILENAME, _check_tensors, _lora_inventory
+
+    location = Path(path).resolve(strict=True)
+    if location.is_dir():
+        location = location / LORA_FILENAME
+    if _file_sha256(location) != sha256:
+        raise ValueError(f"LoRA SHA256 differs: {location}")
+    exported = load_safetensors(location.read_bytes())
+    live, wires = _lora_inventory(transformer, adapter_name)
+    _check_tensors(exported, {wires[name]: parameter for name, parameter in live.items()}, kind="LoRA")
+    digest = _tensor_digest(zip(live, (exported[wires[name]] for name in live), strict=True))
+    with torch.no_grad():
+        for name, parameter in live.items():
+            parameter.copy_(exported[wires[name]])
+    if lora_parameters_digest(transformer) != digest:
+        raise RuntimeError("In-place LoRA load failed its parameter digest check")
+    return {"path": str(location), "sha256": sha256, "lora_digest": digest, "tensor_count": len(live)}
+
+
 def verify_freeze_integrity(transformer: nn.Module, *, expected_lora_count: int | None = None) -> dict[str, Any]:
     """Assert only LoRA parameters are trainable and return a report."""
     report = _freeze_report(transformer)

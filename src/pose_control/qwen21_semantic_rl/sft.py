@@ -15,7 +15,7 @@ from src.pose_control.qwen21_full.frozen_bfs_lora import _file_sha256
 
 from .checkpoint import LORA_FILENAME, load_checkpoint, save_checkpoint
 from .conditioning import Condition, encode_condition, encode_image, predict_velocity
-from .config import SFTConfigSpec, SemanticRLConfig, sha256_bytes, sha256_json
+from .config import SFTConfigSpec, SemanticRLConfig, claim_directory, sha256_bytes, sha256_json
 from .correction_data import SCHEMA, _aligned, _asset_bytes, _commit_path, _mask_tensor, load_correction_data
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
 from .runtime import load_pipeline
@@ -204,7 +204,7 @@ def run_correction_sft(cfg: SemanticRLConfig, *, dataset: Path, output: Path, de
     dataset_record = {"path": str(dataset), "sha256": dataset_sha, "rows": len(rows),
                       "commit_path": str(marker_path), "commit_file_sha256": marker_sha}
 
-    output.mkdir(parents=True, exist_ok=False)
+    claim_directory(output)
     _write_json(output / "config.json", cfg.to_dict())
     cuda = torch.device(device).type == "cuda"
     if cuda:

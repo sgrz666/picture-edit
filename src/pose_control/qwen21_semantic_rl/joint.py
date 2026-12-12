@@ -24,7 +24,7 @@ from .distill import (_lock_evidence, _require_enabled, distill_training_loss, l
                       prepare_distill_example, prepare_distill_point)
 from .judge.backends import MockJudge
 from .judge.client import JudgeClient
-from .judge_study import _asset, _fixture_response
+from .judge_study import _asset, _fixture_response, content_class
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
 from .rewards import load_reward_bank
 from .runtime import load_pipeline
@@ -197,7 +197,7 @@ def _prepare_corpus(dataset, evidence, teacher_weights, teacher_sha, cfg, *, use
 
 def _reference_batch(pipe, cfg, group, root, *, base_sha, policy, number, seed) -> SpatialBatch:
     """Sample fixed-support KL transitions without acquiring Judge or reward evidence."""
-    source = _asset(root, group["source"], "source", "synthetic_qwen_t2i")
+    source = _asset(root, group["source"], "source", content_class(group))
     pose = _asset(root, group["pose"], "pose guide", "pose_skeleton_render")
     condition = encode_condition(pipe, group["prompt"], {"source": source.path, "pose": pose.path},
                                  target_hw=tuple(group["hw"]), base_sha256=base_sha)

@@ -14,13 +14,16 @@ import torch
 
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 
-from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes
+from .config import SemanticRLConfig, assert_no_secrets, claim_directory, sha256_bytes
+from .correction import MASK_GUIDED_ARM, TEACHER_ARMS, ablation_prompt, generate_correction, mask_guided_prompt
+from .correction_data import write_correction_data
+from .gates import evaluate_correction_gate, paired_teacher_evidence
 from .judge.auth import ImageAsset
 from .judge.client import JudgeClient
 from .judge.critique import critique_image
 from .judge.rubric import RubricLock
 from .judge.schema import RegionSpec
-from .judge_study import _asset, load_study_manifest
+from .judge_study import POSE_UPLOAD_CLASS, _asset, content_class, load_study_manifest
 from .regions import build_spatial_credit
 from .rewards import build_reward_target, load_reward_bank, score_global_rewards
 from .runtime import load_pipeline
@@ -89,13 +92,12 @@ def _bad_region(critiques: list[dict], min_confidence: float):
     return min(options, key=lambda pair: (_REPAIR_PARTS.index(pair[0]["body_part"]) < 2, pair[0]["score"]))
 
 
-def select_repair_cases(
+def enumerate_repair_cases(
     cfg: SemanticRLConfig, inputs: list[tuple[Path, Path, Path]], *,
-    count: int, seed: int, exclude_groups: set[str], case_id: str | None = None,
-) -> list[RepairCase]:
-    """Select candidates with a repeated, confidently localized defect."""
-    buckets = defaultdict(list)
-    seen = set()
+    exclude_groups: set[str], case_id: str | None = None,
+) -> list[tuple[RepairCase, list[dict]]]:
+    """Every candidate with a repeated, confidently localized defect, paired with its receipts."""
+    found, seen = [], set()
     for manifest, judgments, rubric_file in inputs:
         catalog = load_study_manifest(manifest, cfg)
         locks = _rubrics(rubric_file)
@@ -108,8 +110,8 @@ def select_repair_cases(
             group_id = group["group_id"]
             if group_id in exclude_groups or group_id not in locks:
                 continue
-            source = _asset(root, group["source"], "source", "synthetic_qwen_t2i")
-            pose = _asset(root, group["pose"], "pose guide", "pose_skeleton_render")
+            source = _asset(root, group["source"], "source", content_class(group))
+            pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
             lock = locks[group_id]
             if (source.sha256, pose.sha256) != lock.reference_shas or group["prompt"] != lock.original_prompt:
                 raise ValueError("Judge lock differs from the loaded repair condition")
@@ -128,11 +130,22 @@ def select_repair_cases(
                 if bad is None:
                     continue
                 region, prior = bad
-                failed = _asset(root, candidate["image"], "failed image", "synthetic_qwen_t2i")
-                part = region["body_part"] if region["body_part"] in ("face", "interaction") else "hand"
+                failed = _asset(root, candidate["image"], "failed image", source.upload_class)
                 case = RepairCase(cid, group["scene"], group_id, source, pose, failed, lock,
                                   group["target_people"], candidate["people"], prior, region, hw)
-                buckets[group["scene"], part].append(case)
+                found.append((case, judged))
+    return found
+
+
+def select_repair_cases(
+    cfg: SemanticRLConfig, inputs: list[tuple[Path, Path, Path]], *,
+    count: int, seed: int, exclude_groups: set[str], case_id: str | None = None,
+) -> list[RepairCase]:
+    """Select candidates with a repeated, confidently localized defect."""
+    buckets = defaultdict(list)
+    for case, _ in enumerate_repair_cases(cfg, inputs, exclude_groups=exclude_groups, case_id=case_id):
+        part = case.region["body_part"] if case.region["body_part"] in ("face", "interaction") else "hand"
+        buckets[case.scene, part].append(case)
 
     rng = random.Random(seed)
     for bucket in buckets.values():
@@ -223,8 +236,8 @@ def _dataset_row(case, candidate, gate, after, references, support, cfg, teacher
 
 def _comparison(cases, records, path):
     by_case = {(row["case_id"], row["arm"]): row for row in records}
-    # Present the failed sample and the registered baseline and semantic arms.
-    arms = [arm for arm in ("A0", "A4", "A5") if any(row["arm"] == arm for row in records)]
+    # Present the failed sample next to every generated arm.
+    arms = list(dict.fromkeys(row["arm"] for row in records))
     edge, row_height = 224, 254
     board = Image.new("RGB", ((len(arms) + 1) * edge, row_height * len(cases)), "#eceff1")
     draw = ImageDraw.Draw(board)
@@ -258,18 +271,30 @@ def run_corrections(
     exclude_groups: set[str] | None = None,
     single_mode: str | None = None,
     case_id: str | None = None,
+    arms: tuple[str, ...] | None = None,
+    cases: list[RepairCase] | None = None,
+    comparators: tuple[str, ...] = ("A0", "A1", "A6"),
+    foreground: dict | None = None,
 ) -> dict:
-    from .correction import ablation_prompt, generate_correction
+    """Generate Teacher corrections.
+
+    ``arms`` defaults to the A0–A6 ablation; ``cases`` supplies preselected repair cases instead
+    of the bucketed selection; ``foreground`` supplies segmented Source A support.
+    """
     from .correction_data import write_correction_data
     from .gates import evaluate_correction_gate, paired_teacher_evidence
 
-    if not cfg.enable_semantic_correction or cfg.correction.max_rounds != 1 or count < 1 or steps < 1:
-        raise ValueError("Correction requires one round and positive case and step counts")
+    selected = ARMS if single_mode is None else ("A4" if single_mode == "prompt_only" else "A5",)
+    arms = tuple(selected if arms is None else arms)
+    if (not cfg.enable_semantic_correction or cfg.correction.max_rounds != 1 or count < 1 or steps < 1
+            or not arms or len(set(arms)) != len(arms) or any(arm not in (*ARMS, MASK_GUIDED_ARM) for arm in arms)
+            or (single_mode is not None and len(arms) != 1)):
+        raise ValueError("Correction requires one round and known, distinct arms with positive case and step counts")
     cfg.lora.init_from, cfg.lora.init_sha256 = str(teacher_weights.resolve(strict=True)), teacher_sha
-    cases = select_repair_cases(cfg, inputs, count=count, seed=cfg.seed,
-                                exclude_groups=exclude_groups or set(), case_id=case_id)
-    arms = ARMS if single_mode is None else ("A4" if single_mode == "prompt_only" else "A5",)
-    output.mkdir(parents=True, exist_ok=False)
+    if cases is None:
+        cases = select_repair_cases(cfg, inputs, count=count, seed=cfg.seed,
+                                    exclude_groups=exclude_groups or set(), case_id=case_id)
+    claim_directory(output)
     _write_json(output / "config.json", cfg.to_dict())
     _write_json(output / "selected_cases.json", {"cases": [
         {"case_id": case.case_id, "group_id": case.group_id, "scene": case.scene, "region_id": case.region["region_id"],
@@ -303,7 +328,7 @@ def run_corrections(
                     case.before, judged.data, region_id=case.region["region_id"],
                     independent_before=candidate["before"], independent_after=candidate["after"], cfg=cfg.correction,
                 )
-                if arm in ("A4", "A5") and gate["passed"]:
+                if arm in TEACHER_ARMS and gate["passed"]:
                     approved_row = _dataset_row(
                         case, candidate, gate, judged.data, candidate["references"], candidate["support"],
                         cfg, teacher_sha, policy,
@@ -330,14 +355,18 @@ def run_corrections(
         for index, case in enumerate(cases):
             directory = output / "cases" / case.case_id
             directory.mkdir(parents=True, exist_ok=False)
-            target = build_reward_target(_read_image(case.source), case.target_people, bank, hw=case.hw)
+            target = build_reward_target(_read_image(case.source), case.target_people, bank, hw=case.hw,
+                                         foreground=foreground)
             before, refs_before = _independent(_read_image(case.failed), case.before_people, case, target, bank, cfg)
             support = None if target.background is None else target.background.support
             shuffled = _shuffled(case, cases, shuffle_rng)
             seed = cfg.seed + 10000 + index
             for arm in arms:
-                mode, prompt = ablation_prompt(arm, case.rubric.original_prompt, case.region,
-                                                None if shuffled is None else shuffled.region)
+                if arm == MASK_GUIDED_ARM:
+                    mode, prompt = "mask_guided", mask_guided_prompt(case.rubric.original_prompt, case.region)
+                else:
+                    mode, prompt = ablation_prompt(arm, case.rubric.original_prompt, case.region,
+                                                   None if shuffled is None else shuffled.region)
                 mode = single_mode or mode
                 mask = None
                 if mode == "mask_guided":
@@ -373,7 +402,7 @@ def run_corrections(
             collect(future)
 
     data = write_correction_data(output / "corrections.jsonl", dataset)
-    evidence = paired_teacher_evidence(records) if single_mode is None else {
+    evidence = paired_teacher_evidence(records, comparators=comparators) if single_mode is None else {
         "stable": False, "reason": "paired_controls_absent",
     }
     evidence.update(

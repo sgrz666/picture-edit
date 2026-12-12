@@ -10,6 +10,7 @@ import torch
 
 from src.pose_control.qwen21_full.native_rl.rewards import RewardTarget
 from src.pose_control.qwen21_semantic_rl.config import SemanticRLConfig, sha256_bytes, sha256_json
+from src.pose_control.qwen21_semantic_rl.lora import lora_parameters_digest
 
 
 _HW = (64, 64)
@@ -60,7 +61,10 @@ def _catalog(tmp_path, cfg, *, driver_geometry=False):
 def _evaluation_runtime(monkeypatch):
     from src.pose_control.qwen21_semantic_rl import evaluation
 
-    events = SimpleNamespace(loads=[], generations=[], scored=[], worker_calls=[], noise_changes=False)
+    events = SimpleNamespace(loads=[], swaps=[], colors={}, generations=[], scored=[], worker_calls=[], noise_changes=False)
+
+    def _adapter():
+        return torch.nn.ModuleDict({"semantic_rl": torch.nn.Linear(1, 1, bias=False)})
 
     class Worker:
         def __init__(self, executable, *, device):
@@ -78,14 +82,30 @@ def _evaluation_runtime(monkeypatch):
 
     def load(cfg, device, *, train_lora):
         events.loads.append((cfg.lora.init_from, cfg.lora.init_sha256, train_lora))
-        color = (108, 108, 108) if len(events.loads) == 1 else (220, 220, 220)
-        report = {"init_sha256": cfg.lora.init_sha256} if train_lora else None
-        return (SimpleNamespace(transformer=torch.nn.Linear(1, 1), color=color), cfg.base_manifest_sha256,
-                f"policy-{len(events.loads)}", report)
+        # A real injection names its adapter tensors, which the arm digest then fingerprints.
+        transformer = torch.nn.Module()
+        transformer.color = (108, 108, 108) if len(events.loads) == 1 else (220, 220, 220)
+        report = None
+        if train_lora:
+            transformer.block = torch.nn.Module()
+            transformer.block.lora_A, transformer.block.lora_B = _adapter(), _adapter()
+            report = {"init_sha256": cfg.lora.init_sha256, "lora_digest": lora_parameters_digest(transformer)}
+        return SimpleNamespace(transformer=transformer), cfg.base_manifest_sha256, f"policy-{len(events.loads)}", report
+
+    def swap(transformer, path, *, sha256, adapter_name):
+        from src.pose_control.qwen21_semantic_rl.lora import lora_parameters_digest
+
+        events.swaps.append((Path(path).name, sha256, adapter_name))
+        with torch.no_grad():
+            for adapter in (transformer.block.lora_A, transformer.block.lora_B):
+                adapter["semantic_rl"].weight.add_(1.0)
+        transformer.color = events.colors.get(Path(path).name, (160, 160, 160))
+        digest = lora_parameters_digest(transformer)
+        return {"path": str(path), "sha256": sha256, "lora_digest": digest, "tensor_count": 2}
 
     def generate(pipe, **kwargs):
         events.generations.append(kwargs)
-        image = Image.new("RGB", kwargs["hw"][::-1], pipe.color)
+        image = Image.new("RGB", kwargs["hw"][::-1], pipe.transformer.color)
         refs = [{"role": role, "path": str(kwargs[role].resolve()), "sha256": sha256_bytes(kwargs[role].read_bytes())}
                 for role in ("source", "pose")]
         condition = {"prompt": kwargs["prompt"], "references": refs, "target_hw": list(kwargs["hw"]),
@@ -114,11 +134,12 @@ def _evaluation_runtime(monkeypatch):
 
     monkeypatch.setattr(evaluation, "SDPoseWorker", Worker)
     monkeypatch.setattr(evaluation, "load_pipeline", load)
+    monkeypatch.setattr(evaluation, "load_lora_weights", swap)
     monkeypatch.setattr(evaluation, "generate_correction", generate)
     monkeypatch.setattr(evaluation, "load_reward_bank", lambda root, worker: (
         SimpleNamespace(pose=worker), {"pose_backend": "sdpose", "estimator": "fixture"}
     ))
-    monkeypatch.setattr(evaluation, "build_reward_target", lambda source, people, bank, *, hw: RewardTarget(
+    monkeypatch.setattr(evaluation, "build_reward_target", lambda source, people, bank, *, hw, foreground=None: RewardTarget(
         (), (), hw, background_status="foreground_support_missing"
     ))
     monkeypatch.setattr(evaluation, "score_global_rewards", score)
@@ -273,3 +294,62 @@ def test_segmented_eval_uses_driver_for_geometry_only(tmp_path, _evaluation_runt
     assert tuple(target.background.pixels[0, 0]) == (45, 4, 3)
     assert report["groups"][0]["background"]["status"] == "aligned"
     assert report["groups"][0]["background"]["method"] == "segmented_source_a_support"
+
+
+def test_eval_arms_share_one_pipeline_and_pair_each_arm_against_the_first(tmp_path, _evaluation_runtime):
+    from src.pose_control.qwen21_semantic_rl.evaluation import run_eval_arms
+
+    cfg = SemanticRLConfig(models_root=str(tmp_path / "models"))
+    manifest = _catalog(tmp_path, cfg)
+    initial, initial_sha = _pinned(tmp_path, "initial.safetensors")
+    trained, trained_sha = _pinned(tmp_path, "rl.safetensors")
+    _evaluation_runtime.colors = {"initial.safetensors": (108, 108, 108), "rl.safetensors": (220, 220, 220)}
+
+    report = run_eval_arms(cfg, **_args(tmp_path, manifest), arms=[
+        ("initial", initial, initial_sha), ("rl", trained, trained_sha),
+    ])
+
+    # The first LoRA arm opens the pipeline; the second only swaps its adapter tensors.
+    assert len(_evaluation_runtime.loads) == 1
+    assert _evaluation_runtime.swaps == [("rl.safetensors", trained_sha, cfg.lora.adapter_name)]
+    assert [request["seed"] for request in _evaluation_runtime.generations] == [501, 501]
+    assert report["reference_arm"] == "initial"
+    assert list(report["policies"]) == ["initial", "rl"] == list(report["groups"][0]["arms"])
+    assert report["policies"]["initial"]["loading"]["mode"] == "pipeline_load"
+    assert report["policies"]["rl"]["loading"]["mode"] == "in_place"
+    assert report["policies"]["rl"]["policy_version"] != report["policies"]["initial"]["policy_version"]
+    assert report["policies"]["rl"]["lora"]["sha256"] == trained_sha
+    assert report["summary"]["initial"]["pose_oks"]["mean"] == pytest.approx(0.6)
+    assert report["summary"]["rl_minus_initial"]["pose_oks"]["mean"] == pytest.approx(0.25)
+    assert report["summary"]["rl_minus_initial"]["pose_oks"]["measured_groups"] == 1
+    group = report["groups"][0]
+    assert group["arms"]["initial"]["fairness"] == group["arms"]["rl"]["fairness"]
+    with Image.open(tmp_path / "run" / group["preview"]["path"]) as preview:
+        assert preview.width > 3 * 250
+    assert not (tmp_path / "run" / "eval.md").exists()
+    with pytest.raises(FileExistsError):
+        run_eval_arms(cfg, **_args(tmp_path, manifest), arms=[("initial", initial, initial_sha)])
+
+
+def test_eval_arms_opens_a_base_arm_once_and_pairs_every_lora_arm_against_the_first(tmp_path, _evaluation_runtime):
+    from src.pose_control.qwen21_semantic_rl.evaluation import run_eval_arms
+
+    cfg = SemanticRLConfig(models_root=str(tmp_path / "models"))
+    manifest = _catalog(tmp_path, cfg)
+    trained, trained_sha = _pinned(tmp_path, "rl.safetensors")
+    with pytest.raises(ValueError, match="base arm"):
+        run_eval_arms(cfg, **_args(tmp_path, manifest), arms=[
+            ("base", None, None), ("rl", trained, trained_sha), ("again", None, None),
+        ])
+    assert not _evaluation_runtime.loads and not _evaluation_runtime.swaps
+
+    # The frozen base is rendered with its own pipeline wherever it is listed.
+    report = run_eval_arms(cfg, **_args(tmp_path, manifest), arms=[("rl", trained, trained_sha), ("base", None, None)])
+    assert [load[2] for load in _evaluation_runtime.loads] == [False, True]
+    assert list(report["policies"]) == ["rl", "base"] == list(report["groups"][0]["arms"])
+    assert report["policies"]["base"]["lora"] is None
+    assert report["policies"]["rl"]["loading"]["mode"] == "pipeline_load"
+    assert not _evaluation_runtime.swaps
+    assert report["reference_arm"] == "rl"
+    assert report["summary"]["base_minus_rl"]["pose_oks"]["mean"] == pytest.approx(-0.25)
+    assert "rl_minus_rl" not in report["summary"]

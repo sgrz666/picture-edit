@@ -83,6 +83,8 @@ class JudgeReply:
     logprobs: Sequence[dict] = field(default_factory=tuple, repr=False)
     usage: dict[str, int] = field(default_factory=dict)
     model: str = ""
+    # Exact HTTP status and reply text of a paid transport, kept for run receipts.
+    raw: dict | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "logprobs", _safe_logprobs(self.logprobs))
@@ -92,13 +94,14 @@ class JudgeReply:
 class BackendError(RuntimeError):
     def __init__(
         self, code: str, *, retryable: bool = False, may_have_billed: bool = True,
-        usage: dict | None = None,
+        usage: dict | None = None, raw: dict | None = None,
     ):
         super().__init__(code)
         self.code = code
         self.retryable = retryable
         self.may_have_billed = may_have_billed
         self.usage = _safe_usage(usage) if usage is not None else None
+        self.raw = raw
 
 
 class JudgeBackend(Protocol):
@@ -263,14 +266,16 @@ class _ChatBackend:
         if self._reasoning_effort is not None:
             payload["reasoning_effort"] = self._reasoning_effort
         response = self._post(payload)
-        try:
-            body = response.json()
-        except ValueError:
-            body = None
-        return _chat_reply(response.status_code, body, model=self.model)
+        return _chat_reply(response, model=self.model)
 
 
-def _chat_reply(status: int, body: Any, *, model: str) -> JudgeReply:
+def _chat_reply(response: Response, *, model: str) -> JudgeReply:
+    status = response.status_code
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    raw = {"status_code": status, "text": response.text}
     body = body if isinstance(body, dict) else {}
     usage = _safe_usage(body.get("usage"))
     if not 200 <= status < 300:
@@ -278,25 +283,25 @@ def _chat_reply(status: int, body: Any, *, model: str) -> JudgeReply:
             f"http_{status}",
             retryable=status in (408, 409, 425, 429) or status >= 500,
             may_have_billed=bool(usage) or status == 408 or status >= 500,
-            usage=usage or None,
+            usage=usage or None, raw=raw,
         )
     choices = body.get("choices")
     if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        raise BackendError("invalid_response", retryable=True, usage=usage or None)
+        raise BackendError("invalid_response", retryable=True, usage=usage or None, raw=raw)
     choice = choices[0]
     finish_reason = choice.get("finish_reason")
     if finish_reason == "length":
-        raise BackendError("response_truncated", usage=usage or None)
+        raise BackendError("response_truncated", usage=usage or None, raw=raw)
     if finish_reason in ("insufficient_system_resource", "aborted"):
-        raise BackendError("response_interrupted", retryable=True, usage=usage or None)
+        raise BackendError("response_interrupted", retryable=True, usage=usage or None, raw=raw)
     message = choice.get("message")
     if not isinstance(message, dict):
-        raise BackendError("invalid_response", retryable=True, usage=usage or None)
+        raise BackendError("invalid_response", retryable=True, usage=usage or None, raw=raw)
     if finish_reason == "content_filter" or message.get("refusal"):
-        raise BackendError("response_refused", usage=usage or None)
+        raise BackendError("response_refused", usage=usage or None, raw=raw)
     text = message.get("content")
     if not isinstance(text, str) or not text.strip():
-        raise BackendError("empty_response", retryable=True, usage=usage or None)
+        raise BackendError("empty_response", retryable=True, usage=usage or None, raw=raw)
     logprobs = choice.get("logprobs")
     response_model = body.get("model")
     return JudgeReply(
@@ -304,6 +309,7 @@ def _chat_reply(status: int, body: Any, *, model: str) -> JudgeReply:
         logprobs=logprobs.get("content") if isinstance(logprobs, dict) else (),
         usage=usage,
         model=response_model if isinstance(response_model, str) and response_model else model,
+        raw=raw,
     )
 
 

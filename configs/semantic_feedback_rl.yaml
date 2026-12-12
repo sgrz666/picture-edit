@@ -21,6 +21,8 @@ rollout_group_size: 8
 max_correction_rounds: 1
 enable_reference_kl: true
 seed: 42
+# 无反馈固定 seed 评测所用的种子；rollout 与纠错不使用它
+eval_seed: null
 
 lora:
   rank: 32
@@ -96,6 +98,11 @@ judge:
   cache_root: /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache
   # 外部 Judge 上送类别白名单。null 不限制类别，真人 RGB、合成图和骨架图均可上送；填写列表后仅放行列出的类别
   allowed_upload_classes: null
+  # 付费 HTTP 原始回执目录（null 不落盘）；对明确低质量候选重复评价 repeat_count 次
+  receipt_root: null
+  repeat_count: 1
+  repeat_max_score: 2
+  repeat_max_candidates: 4
   budget:
     max_total_tokens: 30000000
     max_cost_cny: 150.0

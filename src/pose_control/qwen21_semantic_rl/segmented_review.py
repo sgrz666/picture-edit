@@ -20,7 +20,7 @@ from .correction_data import write_correction_data
 from .correction_runner import ARMS, RepairCase, _asset_record, _dataset_row, select_repair_cases
 from .gates import evaluate_correction_gate, paired_teacher_evidence
 from .judge.auth import ImageAsset
-from .judge_study import _asset, load_study_manifest
+from .judge_study import _asset, content_class, load_study_manifest
 from .spatial_rl import _read_image, _write_json
 from .study_pose import match_candidate
 
@@ -157,7 +157,7 @@ def _catalog_geometry(cfg, inputs, cases: list[RepairCase]) -> dict:
             if source_sha == driver_sha or len(source_targets) != 1 or len(driver_sources) != 1:
                 raise ValueError("Stage 1 catalog must bind distinct Source A geometry and an unambiguous target driver")
             want = driver_sources[0]
-            driver = _asset(root, want["source"], "target foreground only", "synthetic_qwen_t2i")
+            driver = _asset(root, want["source"], "target foreground only", content_class(want))
             selected[group_id] = {
                 "source_sha": source_sha, "pose_sha": group["pose"]["sha256"],
                 "source_people": source_targets[0]["target_people"], "target_people": group["target_people"],

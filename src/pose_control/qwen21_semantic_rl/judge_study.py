@@ -1,4 +1,4 @@
-"""Run the Stage 1 repeatability study against an immutable synthetic catalog."""
+"""Run the Stage 1 repeatability study against an immutable image catalog."""
 from __future__ import annotations
 
 import csv
@@ -16,9 +16,20 @@ from .judge.prompts import PROMPT_VERSION
 from .judge.rubric import RubricLock, generate_rubric
 
 
+POSE_UPLOAD_CLASS = "pose_skeleton_render"
+
+
+def content_class(group: dict) -> str:
+    """The class a catalog declares for a group's source, inherited by its generated images."""
+    value = group["source"]["upload_class"]
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("A catalog source needs an upload class")
+    return value
+
+
 def _asset(root: Path, record: dict, label: str, upload_class: str) -> ImageAsset:
     if record["upload_class"] != upload_class:
-        raise ValueError("Study asset upload class differs from the synthetic protocol")
+        raise ValueError("Study asset upload class differs from the locked catalog")
     raw = Path(record["path"])
     path = (root / raw).resolve()
     if raw.is_absolute() or not path.is_relative_to(root):
@@ -33,8 +44,11 @@ def _verified_bytes(asset: ImageAsset) -> bytes:
     return data
 
 
-def load_study_manifest(path: Path, cfg: SemanticRLConfig) -> dict:
-    """Validate every file before authorizing any paid request in a study."""
+def load_study_manifest(path: Path, cfg: SemanticRLConfig, *, require_candidates: bool = True) -> dict:
+    """Validate every file before authorizing any paid request in a study.
+
+    On-policy rollout catalogs carry no candidates yet and pass ``require_candidates=False``.
+    """
     from io import BytesIO
     from PIL import Image
 
@@ -45,7 +59,7 @@ def load_study_manifest(path: Path, cfg: SemanticRLConfig) -> dict:
         raise ValueError("Study manifest SHA256 differs")
     if (manifest["schema"] != "semantic_judge_stage1_v1" or manifest["pose_backend"] != "sdpose"
             or manifest["base_manifest_sha256"] != cfg.base_manifest_sha256):
-        raise ValueError("Expected a synthetic Stage 1 catalog bound to the Qwen base and SDPose")
+        raise ValueError("Expected a Stage 1 catalog bound to the Qwen base and SDPose")
     h, w = manifest["hw"]
     if h < 32 or w < 32 or h % 32 or w % 32:
         raise ValueError("Expected a 32-pixel-aligned canvas")
@@ -57,30 +71,32 @@ def load_study_manifest(path: Path, cfg: SemanticRLConfig) -> dict:
         if not group_id or group_id in group_ids or scene not in ("single", "dual") or not group["prompt"].strip():
             raise ValueError("Invalid or duplicate study group")
         group_ids.add(group_id)
-        if len(group["target_people"]) != (1 if scene == "single" else 2) or not group["candidates"]:
+        if (len(group["target_people"]) != (1 if scene == "single" else 2)
+                or (require_candidates and not group["candidates"])):
             raise ValueError("Study group has no candidates or an incorrect target count")
-        assets = [
-            _asset(root, group["source"], "source", "synthetic_qwen_t2i"),
-            _asset(root, group["pose"], "pose guide", "pose_skeleton_render"),
-        ]
+        content = content_class(group)
+        source = _asset(root, group["source"], "source", content)
+        # Source A may keep its own rectangular canvas; the pose guide and candidates sit on the target canvas.
+        assets = [(source, False), (_asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS), True)]
         for candidate in group["candidates"]:
             candidate_id = candidate["candidate_id"]
             if not candidate_id or candidate_id in candidate_ids:
                 raise ValueError("A candidate ID is missing or duplicated")
             candidate_ids.add(candidate_id)
-            image = _asset(root, candidate["image"], "generated", "synthetic_qwen_t2i")
-            observation = (assets[0].sha256, assets[1].sha256, group["prompt"], image.sha256)
+            image = _asset(root, candidate["image"], "generated", content)
+            observation = (source.sha256, assets[0][0].sha256, group["prompt"], image.sha256)
             if observation in evaluated_images:
                 raise ValueError("Duplicate candidate image under the same condition")
             evaluated_images.add(observation)
-            assets.append(image)
-        for asset in assets:
+            assets.append((image, True))
+        for asset, exact in assets:
             if (asset.path, asset.sha256) in verified_assets:
                 continue
             data = _verified_bytes(asset)
             with Image.open(BytesIO(data)) as image:
-                if image.format != "PNG" or image.size != (w, h):
-                    raise ValueError("Study assets must be PNGs on the locked canvas")
+                aligned = image.format == "PNG" and min(image.size) >= 32 and not any(side % 32 for side in image.size)
+                if not aligned or (exact and image.size != (w, h)):
+                    raise ValueError("Study assets must be PNGs on a 32-pixel canvas, with pose and candidates on the target canvas")
             verified_assets.add((asset.path, asset.sha256))
     return {**manifest, "manifest_sha256": expected}
 
@@ -168,12 +184,12 @@ def run_study(
     root, hw = manifest_path.resolve().parent, tuple(manifest["hw"])
     plans = []
     for group in manifest["groups"]:
-        source = _asset(root, group["source"], "source", "synthetic_qwen_t2i")
-        pose = _asset(root, group["pose"], "pose guide", "pose_skeleton_render")
+        source = _asset(root, group["source"], "source", content_class(group))
+        pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
         anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
         items = []
         for candidate in group["candidates"]:
-            img = _asset(root, candidate["image"], "generated", "synthetic_qwen_t2i")
+            img = _asset(root, candidate["image"], "generated", source.upload_class)
             refs = match_candidate(group["target_people"], candidate["people"], anchors, hw=hw, cfg=cfg.region)
             items.append((candidate, img, refs))
         plans.append((group, source, pose, anchors, items))

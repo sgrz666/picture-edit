@@ -20,6 +20,15 @@ _GENERIC_QUALITY = (
     "clean boundaries and natural detail. Preserve the requested edit and composition."
 )
 
+# Experimental arm: A4's full semantic feedback plus a token mask that pins the rest of Y0.
+MASK_GUIDED_ARM = "A7"
+TEACHER_ARMS = ("A4", "A5", MASK_GUIDED_ARM)
+
+
+def mask_guided_prompt(original_prompt: str, region: dict) -> str:
+    """Full semantic feedback, as in A4, for the mask-guided correction."""
+    return ablation_prompt("A4", original_prompt, region)[1]
+
 
 def _target_name(region: dict) -> str:
     person_id, part = region.get("person_id"), region.get("body_part")

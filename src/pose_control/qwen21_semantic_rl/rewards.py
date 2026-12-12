@@ -80,8 +80,15 @@ def _foreground(poses, hw):
     return mask
 
 
-def build_reward_target(source: Image.Image, target_people: list[dict], bank, *, hw: tuple[int, int]) -> RewardTarget:
-    """Bind global evaluation before rollouts using Source A and target SDPose geometry."""
+def build_reward_target(
+    source: Image.Image, target_people: list[dict], bank, *, hw: tuple[int, int],
+    foreground: dict[str, np.ndarray] | None = None,
+) -> RewardTarget:
+    """Bind global evaluation before rollouts using Source A and target SDPose geometry.
+
+    ``foreground`` supplies instance-segmented ``source`` and ``target`` masks on their
+    canvases. Without it the foreground is the union of the SDPose person boxes.
+    """
     targets = tuple(_target_poses(target_people, hw))
     if not targets or any(int(pose.valid.sum()) < 4 for pose in targets):
         raise ValueError("Global constraints require a fixed qualifying Body17 target for each person")
@@ -95,8 +102,12 @@ def build_reward_target(source: Image.Image, target_people: list[dict], bank, *,
         source_poses = ()
         identities = (None,) * len(targets)
 
+    if foreground is None:
+        masks = (_foreground(source_poses, own_hw), _foreground(targets, hw))
+    else:
+        masks = (foreground["source"], foreground["target"])
     background, reason = prepare_source_background(
-        source, native_pad(own_hw), native_pad(hw), _foreground(source_poses, own_hw), _foreground(targets, hw),
+        source, native_pad(own_hw), native_pad(hw), *masks,
     )
     return RewardTarget(
         poses=targets, identities=identities, content_hw=hw,

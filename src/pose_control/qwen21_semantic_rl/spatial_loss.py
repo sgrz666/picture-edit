@@ -65,13 +65,15 @@ def spatial_policy_loss(
     *,
     cfg: RLConfigSpec,
     update_index: int = 0,
+    diagnostics: dict | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return separate scalar regional and global PPO losses for target tokens.
 
     Inputs are ``[B,T]`` current and replay log-densities, ``[B,R,T]`` masks,
     ``[B,R]`` regional advantages, and ``[B]`` auxiliary advantages. Zero
     masks remove ineligible regions. The caller applies loss coefficients.
-    Only ``new_tokens`` participates in the gradient graph.
+    Only ``new_tokens`` participates in the gradient graph. ``diagnostics``
+    receives detached per-region ratios, losses and eligibility for reporting.
     """
     if new_tokens.ndim != 2 or not new_tokens.numel() or old_tokens.shape != new_tokens.shape:
         raise ValueError("Expected identical nonempty target token log-density tensors [B, T]")
@@ -103,12 +105,20 @@ def spatial_policy_loss(
         per_region = _clipped_policy(region_ratios, advantages, cfg.clip)
         region_loss = _divide_nonempty((per_region * present).sum(dim=-1), present.sum(dim=-1)).mean()
     elif cfg.region_objective == "spatialflow_paper":
+        present = areas > 0
+        per_region = _clipped_policy(region_ratios, advantages, cfg.clip)
         region_loss = _paper_region_loss(region_ratios, areas, masks, advantages, global_adv, cfg, update_index)
     else:
         raise ValueError(f"Unknown region objective: {cfg.region_objective}")
 
     global_ratio = delta.mean(dim=-1).clamp(-20, 20).exp()
-    return region_loss, _clipped_policy(global_ratio, global_adv, cfg.clip).mean()
+    global_terms = _clipped_policy(global_ratio, global_adv, cfg.clip)
+    if diagnostics is not None:
+        diagnostics.update(
+            region_ratios=region_ratios.detach(), region_losses=(per_region * present).detach(),
+            region_present=present.detach(), global_losses=global_terms.detach(),
+        )
+    return region_loss, global_terms.mean()
 
 
 def gaussian_reference_kl(

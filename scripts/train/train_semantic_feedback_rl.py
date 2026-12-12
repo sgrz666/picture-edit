@@ -350,6 +350,52 @@ def _cmd_joint(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_build_real_catalog(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
+    from src.pose_control.qwen21_semantic_rl.catalog import build_catalog, load_frame
+    from src.pose_control.qwen21_semantic_rl.runtime import verify_base_manifest
+    from src.pose_control.qwen21_semantic_rl.source_foreground import PersonForegroundSegmenter
+
+    cfg = load_config(args.config)
+    verified = verify_base_manifest(Path(cfg.model_path), Path(cfg.base_sha256_file), cfg.base_manifest_sha256)
+    if not verified["verified"]:
+        raise SystemExit(f"Qwen base verification failed: {verified}")
+    selection = json.loads(args.selection.read_text(encoding="utf-8"))
+    segmenter = None
+    if not args.no_segment:
+        segmenter = PersonForegroundSegmenter(args.segment_model, args.segment_sha, device=args.device)
+    with SDPoseWorker(args.sdpose_python, device=args.device) as worker:
+        manifest = build_catalog(
+            args.output, cfg=cfg, base_sha=cfg.base_manifest_sha256, group_id=selection["sample_id"],
+            prompt=selection["prompt"], upload_class=selection["upload_class"],
+            source=load_frame(selection["source"]["path"], selection["source"]["sha256"], selection["source"]["frame_id"]),
+            target=load_frame(selection["target"]["path"], selection["target"]["sha256"], selection["target"]["frame_id"]),
+            worker=worker, segmenter=segmenter, max_tokens=args.max_tokens, provenance=selection.get("provenance"),
+        )
+    print(json.dumps({
+        "manifest_sha256": manifest["manifest_sha256"], "canvas": manifest["canvas"],
+        "background": (manifest.get("background") or {}).get("status"),
+        "target_people": len(manifest["groups"][0]["target_people"]),
+    }, ensure_ascii=False), flush=True)
+    return 0
+
+
+def _cmd_single_sample(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.single_sample import run_loop
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    cfg.validate()
+    result = run_loop(
+        cfg, catalog=args.catalog, output=args.output, rounds=args.rounds, device=args.device,
+        sdpose_python=args.sdpose_python, init_weights=Path(cfg.lora.init_from) if cfg.lora.init_from else None,
+        init_sha=cfg.lora.init_sha256, correction_steps=args.correction_steps, sft_steps=args.sft_steps,
+        distill_steps=args.distill_steps,
+    )
+    print(f"Saved {len(result['rounds'])} closed-loop rounds to {args.output}; stopped={result['stopped']}", flush=True)
+    return 1 if result["stopped"] else 0
+
+
 def _cmd_eval(args: argparse.Namespace) -> int:
     from src.pose_control.qwen21_semantic_rl.evaluation import run_eval
 
@@ -601,6 +647,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--steps", type=int, default=20)
     p_eval.add_argument("--seed", type=int)
     p_eval.set_defaults(func=_cmd_eval)
+
+    p_real = sub.add_parser("build-real-catalog", help="Lock a real Source/Target pair as a Stage 1 catalog")
+    p_real.add_argument("--selection", required=True, type=Path,
+                        help="JSON with sample_id, prompt, upload_class, source and target {path, sha256, frame_id}")
+    p_real.add_argument("--output", required=True, type=Path)
+    p_real.add_argument("--device", default="cuda:0")
+    p_real.add_argument("--sdpose-python", type=Path, required=True)
+    p_real.add_argument("--max-tokens", type=int, default=1600)
+    p_real.add_argument("--segment-model", type=Path, default=Path(
+        "/data/shangguanrz/models/home-models/ultralytics/yolo11x-seg.pt",
+    ))
+    p_real.add_argument("--segment-sha", default="4e53a5f5fd3ee2ae3361c62169c6bb3ed4ae251dd0e57606e230955aa52d919c")
+    p_real.add_argument("--no-segment", action="store_true")
+    p_real.set_defaults(func=_cmd_build_real_catalog)
+
+    p_loop = sub.add_parser("single-sample", help="Repeat the single-condition Semantic RL closed loop")
+    p_loop.add_argument("--catalog", required=True, type=Path, help="Directory of the locked condition catalog")
+    p_loop.add_argument("--output", required=True, type=Path)
+    p_loop.add_argument("--rounds", type=int, default=3)
+    p_loop.add_argument("--device", default="cuda:0")
+    p_loop.add_argument("--sdpose-python", type=Path, required=True)
+    p_loop.add_argument("--init-lora", type=Path)
+    p_loop.add_argument("--init-sha")
+    p_loop.add_argument("--correction-steps", type=int, default=20)
+    p_loop.add_argument("--sft-steps", type=int, default=5)
+    p_loop.add_argument("--distill-steps", type=int, default=3)
+    p_loop.set_defaults(func=_cmd_single_sample)
 
     p_submit = sub.add_parser("queue-submit", help="Enqueue one allowed task")
     p_submit.add_argument("--queue", type=Path, required=True)

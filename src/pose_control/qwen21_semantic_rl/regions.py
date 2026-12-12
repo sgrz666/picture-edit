@@ -29,6 +29,8 @@ class SpatialCredit:
     scores: torch.Tensor
     masks: torch.Tensor
     reasons: dict[str, str]
+    # Soft [R, H, W] region support on the RGB canvas before token pooling.
+    pixels: np.ndarray | None = None
 
 
 def _token_grid(hw: tuple[int, int]) -> tuple[int, int]:
@@ -210,7 +212,79 @@ def build_spatial_credit(
         masks = masks / masks.sum(0).clamp_min(1)
     else:
         masks = torch.zeros((0, math.prod(grid)), dtype=torch.float32, device="cpu")
-    return SpatialCredit(region_ids, scores, masks, reasons)
+    return SpatialCredit(region_ids, scores, masks, reasons, pixels)
+
+
+_REGION_COLORS = (
+    (230, 57, 70), (29, 53, 87), (42, 157, 143), (231, 111, 81), (106, 76, 147), (0, 121, 140),
+    (188, 71, 73), (58, 125, 68), (255, 176, 0), (120, 81, 45), (0, 0, 0),
+)
+
+
+def render_region_masks(
+    image: Image.Image, credit: SpatialCredit, *, references: dict, critique: dict | None, path: Path,
+    token_masks: torch.Tensor | None = None,
+) -> Path:
+    """Save one candidate's DeepSeek boxes, RGB masks and latent token masks side by side.
+
+    Solid boxes are DeepSeek's localization and thin white boxes the SDPose candidate prior.
+    The token panel shows, per latent token, the region with the largest mask weight.
+    ``token_masks`` defaults to the credit's own masks; pass the eligibility-gated masks to
+    render what training actually uses.
+    """
+    if credit.pixels is None:
+        raise ValueError("Rendering region masks needs the pixel masks from build_spatial_credit")
+    width, height = image.size
+    count = len(credit.region_ids)
+    if not count or count > len(_REGION_COLORS) or credit.pixels.shape != (count, height, width):
+        raise ValueError("Region masks do not match the candidate canvas and palette")
+    colors = np.asarray(_REGION_COLORS[:count], dtype=np.float32)
+
+    judged = {} if critique is None else {row["region_id"]: row for row in critique["regions"]}
+    boxes = Image.new("RGB", image.size)
+    boxes.paste(image)
+    draw = ImageDraw.Draw(boxes)
+
+    def rectangle(bounds, color, line_width):
+        draw.rectangle(tuple(value * size / 1000 for value, size in zip(bounds, (width, height, width, height))),
+                       outline=color, width=line_width)
+
+    for index, region_id in enumerate(credit.region_ids):
+        prior = (references.get(region_id) or {}).get("bbox_1000")
+        if prior is not None and region_id != "scene:background":
+            rectangle(prior, (255, 255, 255), 1)
+    overlay = np.asarray(image, dtype=np.float32).copy()
+    for index, region_id in enumerate(credit.region_ids):
+        weight = credit.pixels[index][..., None]
+        overlay = overlay * (1 - 0.6 * weight) + colors[index] * (0.6 * weight)
+        row = judged.get(region_id)
+        if row is not None and row.get("bbox") is not None:
+            rectangle(row["bbox"], tuple(int(c) for c in colors[index]), 3)
+    tokens = (credit.masks if token_masks is None else token_masks).reshape(
+        count, height // _TOKEN_PX, width // _TOKEN_PX,
+    )
+    total = tokens.sum(dim=0)
+    owner = tokens.argmax(dim=0)
+    strength = (tokens.max(dim=0).values / total.clamp_min(1e-6)).clamp(0, 1)
+    token_rgb = np.where(
+        (total > 0)[..., None], colors[owner.numpy()] * (0.25 + 0.75 * strength.numpy()[..., None]), 245.0,
+    )
+
+    panels = [boxes, Image.fromarray(np.rint(overlay).astype(np.uint8)),
+              Image.fromarray(token_rgb.astype(np.uint8)).resize(image.size, Image.Resampling.NEAREST)]
+    legend = ImageDraw.Draw(panels[2])
+    for index, region_id in enumerate(credit.region_ids):
+        legend.text((4, 4 + 12 * index), region_id, fill=tuple(int(c) for c in colors[index]))
+    board = Image.new("RGB", (3 * width + 8, height), "#eef1f4")
+    for column, panel in enumerate(panels):
+        board.paste(panel, (column * (width + 4), 0))
+    path = Path(path)
+    if path.exists():
+        raise FileExistsError(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        board.save(stream, format="PNG")
+    return path
 
 
 def _preview_overlay(

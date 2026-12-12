@@ -26,6 +26,8 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 外部 Judge 接受绑定 SHA256 的图像，不限制上送类别，真人 RGB、合成图和骨架图均可。每组根据原图、目标姿态和指令锁定 Rubric 后，再按同一规则评价各候选。结果记录 `rubric_sha`、请求状态、用量、时延及各区域的分数来源。JSON 无效、图像校验失败或不在该次运行的 `judge.allowed_upload_classes` 列表内时标记 `invalid`，训练数据须跳过该结果。
 
+设置 `judge.receipt_root` 后，每次付费 HTTP 交换的请求（图像只记 SHA256）和原始响应写入 `<receipt_root>/<key 前两位>/<key>-a<第几次>.json`。`judge.repeat_count` 大于 1 时，首轮评分中手、脸或交互区域整数分不高于 `judge.repeat_max_score` 的候选最多取 `judge.repeat_max_candidates` 张，各追加评分到该次数。每张候选在 `credit.json` 中记录 `critique_repeats` 和 `defect_stability`，后者标明各缺陷区域是否在每次有效评分中都不高于该阈值。
+
 [Judge 双语模板](../../../research/semantic-feedback-flow-rl/judge_prompts.md) 与 [JSON Schema](../../../configs/semantic_feedback_rl_judge_schema.json) 定义提示词和结构约束。分数的 token 概率质量达到 90% 且成功对齐到该区域数字时采用概率期望分，其余有效评分使用离散值。遮挡等不可评分区域的分值为 `null`。
 
 ## 合成集校准
@@ -63,7 +65,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 `correct` 对满足坏例选择条件的候选做一次纠错，可用 `--case-id` 指定候选。模式包括 `prompt_only`、`image_conditioned` 和实验性的 `mask_guided`。使用 `--teacher-lora` 和 `--teacher-sha` 锁定 Teacher，`--input` 依次接收合成清单、候选 Critique 和冻结 Rubric。
 
-`correction-ablation` 对每个坏例生成 A0–A6 各一张，固定同一 seed 和步数。检查 `ablation.jsonl` 的逐臂分数和门禁、`correction_comparison.png` 的对照图、`teacher_evidence.json` 的配对结论。质量门和 Y1 空间 mask 均通过的语义样本写入 `corrections.jsonl`，并生成可校验的提交记录。
+`correction-ablation` 对每个坏例生成 A0–A6 各一张，固定同一 seed 和步数。A7 是实验性的 Mask 引导：使用与 A4 相同的完整语义反馈，再用 Y0 目标区域的 token mask 固定其余 token。检查 `ablation.jsonl` 的逐臂分数和门禁、`correction_comparison.png` 的对照图、`teacher_evidence.json` 的配对结论。质量门和 Y1 空间 mask 均通过的 A4、A5、A7 样本写入 `corrections.jsonl`，并生成可校验的提交记录。
 
 `segmented-review` 读取消融运行和上述输入三元组。它用已锁定的实例分割模型为两侧前景划定支持区，重新计算 Source A 背景门，并在新目录保留逐项证据。
 
@@ -78,6 +80,32 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 `distill` 读取同一份合格纠错数据，使用 `--init-lora` 和 `--init-sha` 锁定 Student，用 `--teacher-lora`、`--teacher-sha` 和 `--teacher-evidence` 锁定 Teacher 与对照证据。`--mode offline` 从加噪 Y1 选状态，`--mode on_policy` 从当前 Student 新采样的轨迹选状态。两路用相同的 latent、时间步和调度参数比较速度预测。
 
 正式蒸馏使用有效配对证据，并由配置显式启用。小规模机制验证使用 `--mechanism-smoke`，其运行记录包含所用条件、轨迹来源、梯度与实际 Checkpoint。
+
+每组 rollout 的候选目录另存 `masks.png` 与 `masks.pt`：前者并列 DeepSeek 框与 SDPose 先验框、RGB 软掩膜、每个 latent token 的归属区域，后者保存量化的像素掩膜和 token 掩膜。`credit.json` 另记逐候选的区域优势。`update_spatial_policy` 传入 `diagnostics` 列表时，逐转移记录各区域的比值与损失。
+
+## 真实配对样本与单样本闭环
+
+`build-real-catalog --selection <selection.json> --output <目录> --sdpose-python <SDPose 环境>` 把一对真实帧锁定为一个条件。`selection.json` 写明 `sample_id`、`prompt`、`upload_class`，以及 `source` 和 `target` 的路径、SHA256 与帧编号。
+
+- `source.png`：Source A 的原像素加 32 像素补边，可使用独立的矩形画布。
+- `target.png`：目标帧按统一比例缩放到不超过 `--max-tokens` 个 latent token 的画布，并保持 Source A 的长宽比，使 Source A 的背景能映射到输出画布。
+- `pose.png`：目标帧上两张 SDPose 人体渲染出的骨架，与目标画布同尺寸。
+- 前景与背景：清单同时保存两侧的实例分割前景和 Source A 背景支持区；两帧须各检出两名合格人体。
+
+`single-sample --catalog <条件目录> --output <目录> --rounds 3 [--init-lora <LoRA> --init-sha <SHA256>]` 在这一个条件上重复闭环。`eval_seed` 须在配置中显式给出，且不与任何 rollout 或纠错 seed 重合。每轮的阶段与产物如下。
+
+| 阶段 | 内容 | 主要产物 |
+|---|---|---|
+| `rollout.attempt-NN` | 保存轮初策略的 `checkpoint-000000`；用 `eval_seed` 出一张无反馈图；G 张 on-policy rollout、DeepSeek 评分与低分区重复评分；RGB 与 token 区域 mask、优势热力图；有活跃区域时做一次 Spatial Flow-GRPO 更新 | `rollouts/`、`fixed/before.png`、`fixed/after_rl.png`、`replay_diagnostics.json`、`rollout.json` |
+| `manifest.json` 等 | 桥接：核对每张 rollout 图的 SHA256、策略版本与条件一致后，写出带候选的条件清单、`judgments.jsonl` 和 `rubrics.jsonl` | `rollout.attempt-NN/bridge.json` |
+| `correction.attempt-NN` | Y0 取缺陷在重复评分中最稳定的候选；生成 A0、A1、A4、A5、A7 各一张并过质量门 | `ablation.jsonl`、`corrections.jsonl`、`teacher_evidence.json` |
+| `sft.attempt-NN` | 有合格修正时，从本轮 RL 权重做无反馈 SFT | Checkpoint |
+| `distill.attempt-NN` | 以 RL 为 Teacher、RL+SFT 为 Student 做速度蒸馏；证据不稳定时只作机制测试 | Checkpoint |
+| `eval.attempt-NN` | 用 `eval_seed` 和 20 步依次渲染冻结基座、初始 LoRA、轮初策略、RL、RL+SFT、RL+SFT+蒸馏 | `eval.json`、`groups/<条件组>/` |
+
+`rollout.json` 记录逐区域的候选数、均值、标准差、优势、损失与比值，各区域单独产生的 LoRA 梯度范数，每次转移的 Reference KL，更新的梯度范数、权重变化（按 attention 与图像 MLP 分组）和 Checkpoint SHA256。
+
+阶段完成后写入 `<阶段>.stage.json`，重复运行同一命令会跳过已完成阶段。失败的阶段保留原目录并另开新编号，不覆盖已有产物。下一轮从最后一个通过门禁的策略开始：蒸馏有效时用蒸馏权重，否则用 SFT 权重；没有合格修正时用 RL 权重；没有活跃区域时沿用轮初策略。Judge 没有返回任何有效评分时整轮停止，并写入 `failure-rollout.attempt-NN.json`。
 
 ## 联合训练、队列和留出集
 

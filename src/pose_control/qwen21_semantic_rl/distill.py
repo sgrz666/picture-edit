@@ -16,7 +16,7 @@ from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .checkpoint import LORA_FILENAME, _check_tensors, _lora_inventory, load_checkpoint, save_checkpoint
 from .conditioning import Condition, encode_condition, predict_velocity
-from .config import DistillConfigSpec, SemanticRLConfig, assert_no_secrets, sha256_bytes
+from .config import DistillConfigSpec, SemanticRLConfig, assert_no_secrets, claim_directory, sha256_bytes
 from .correction_data import _commit_path, load_correction_data
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
 from .runtime import load_pipeline
@@ -244,7 +244,7 @@ def run_distill(
     evidence_record = {"path": str(evidence), "sha256": evidence_sha, "stable": evidence_value["stable"],
                        "binding_report_sha256": binding_sha if evidence_value.get("dataset_sha256") is None else None}
 
-    output.mkdir(parents=True, exist_ok=False)
+    claim_directory(output)
     _write_json(output / "config.json", cfg.to_dict())
     cuda = torch.device(device).type == "cuda"
     if cuda:

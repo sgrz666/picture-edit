@@ -39,6 +39,17 @@ def sha256_json(obj: Any) -> str:
     return sha256_bytes(encoded)
 
 
+def claim_directory(path: str | Path) -> Path:
+    """Create a run directory, or accept an empty one that a stage runner reserved in advance."""
+    path = Path(path)
+    if path.exists():
+        if not path.is_dir() or any(path.iterdir()):
+            raise FileExistsError(f"Refusing to write into a used directory: {path}")
+        return path
+    path.mkdir(parents=True)
+    return path
+
+
 @dataclass
 class LoRAConfigSpec:
     rank: int = 32
@@ -126,6 +137,11 @@ class JudgeConfigSpec:
     crop_margin: float = 0.25
     cache_root: str = "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache"
     allowed_upload_classes: list[str] | None = None
+    # Paid HTTP receipts go under receipt_root; repeats re-score candidates with a clearly low region score.
+    receipt_root: str | None = None
+    repeat_count: int = 1
+    repeat_max_score: int = 2
+    repeat_max_candidates: int = 4
     budget: JudgeBudgetSpec = field(default_factory=JudgeBudgetSpec)
     on_invalid_policy: str = "skip_region"  # skip_region | skip_group | retry_error
 
@@ -219,6 +235,8 @@ class SemanticRLConfig:
     max_correction_rounds: int = 1
     enable_reference_kl: bool = True
     seed: int = 42
+    # Fixed seed of feedback-free evaluation renders; rollouts and corrections never use it.
+    eval_seed: int | None = None
     lora: LoRAConfigSpec = field(default_factory=LoRAConfigSpec)
     rl: RLConfigSpec = field(default_factory=RLConfigSpec)
     judge: JudgeConfigSpec = field(default_factory=JudgeConfigSpec)
@@ -311,6 +329,7 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         max_correction_rounds=int(raw.get("max_correction_rounds", 1)),
         enable_reference_kl=bool(raw.get("enable_reference_kl", True)),
         seed=int(raw.get("seed", 42)),
+        eval_seed=None if raw.get("eval_seed") is None else int(raw["eval_seed"]),
         lora=_merge_dataclass(LoRAConfigSpec, raw.get("lora")),
         rl=_merge_dataclass(RLConfigSpec, raw.get("rl")),
         judge=_merge_dataclass(JudgeConfigSpec, raw.get("judge")),

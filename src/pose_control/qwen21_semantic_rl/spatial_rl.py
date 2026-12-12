@@ -7,6 +7,7 @@ from io import BytesIO
 import json
 import math
 from pathlib import Path
+import statistics
 
 from PIL import Image
 import torch
@@ -23,9 +24,9 @@ from .judge.auth import ImageAsset
 from .judge.client import JudgeClient, JudgeResult
 from .judge.critique import critique_image
 from .judge.rubric import RubricLock, generate_rubric
-from .judge_study import _asset, _verified_bytes, load_study_manifest
+from .judge_study import POSE_UPLOAD_CLASS, _asset, _verified_bytes, content_class, load_study_manifest
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
-from .regions import build_spatial_credit, render_advantage_heatmap
+from .regions import build_spatial_credit, render_advantage_heatmap, render_region_masks
 from .rewards import build_reward_target, load_reward_bank, score_global_rewards
 from .runtime import load_pipeline
 from .sampler import Rollout, choose_sde_steps, decode_latent, replay_transition, sample_candidate, save_rollout
@@ -66,12 +67,18 @@ def _policy_version(transformer, base_sha, step):
     return sha256_json({"base_manifest_sha256": base_sha, "lora": lora_parameters_digest(transformer), "step": step})
 
 
-def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed):
+def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
+                candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None):
+    """Sample, judge and credit one rollout group.
+
+    ``candidate_prefix`` prefixes reported candidate IDs, ``foreground`` supplies segmented
+    Source A support, and ``sink`` receives the intermediate objects for a loop runner.
+    """
     hw = tuple(group["hw"])
-    source = _asset(root, group["source"], "source", "synthetic_qwen_t2i")
-    pose = _asset(root, group["pose"], "pose guide", "pose_skeleton_render")
+    source = _asset(root, group["source"], "source", content_class(group))
+    pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
     anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
-    target = build_reward_target(_read_image(source), group["target_people"], bank, hw=hw)
+    target = build_reward_target(_read_image(source), group["target_people"], bank, hw=hw, foreground=foreground)
     support = None if target.background is None else target.background.support
     budget_before = client.ledger.summary() if client.ledger is not None else None
     rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric)
@@ -105,9 +112,11 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         critiques = client.evaluate_many([
             lambda asset=asset: critique_image(client, rubric, asset, source=source, pose=pose) for asset in assets
         ])
+        repeats = _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg)
     else:
         _write_json(directory / "rubric.json", rubric.record())
         critiques = [JudgeResult("invalid", None, "rubric_invalid", None)] * len(images)
+        repeats = [[result] for result in critiques]
 
     credits, global_rewards, details = [], [], []
     for index, (image, detection, critique) in enumerate(zip(images, detections, critiques, strict=True)):
@@ -118,10 +127,22 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         values, detail = score_global_rewards(image, people, target, bank, judge_data=structured)
         credits.append(credit)
         global_rewards.append(values)
+        render_region_masks(
+            image, credit, references=references, critique=structured, path=directory / f"{index:04d}" / "masks.png",
+        )
+        with (directory / f"{index:04d}" / "masks.pt").open("xb") as stream:
+            torch.save({
+                "region_ids": list(credit.region_ids), "quantization": 255,
+                "pixel_masks": torch.from_numpy((credit.pixels * 255).round()).to(torch.uint8),
+                "token_masks": credit.masks.clone(),
+            }, stream)
         details.append({
-            "candidate": f"{index:04d}", "critique": critique.record(), "pose_detections": detection,
+            "candidate": f"{index:04d}", "candidate_id": f"{candidate_prefix}{index:04d}",
+            "critique": critique.record(), "critique_repeats": [row.record() for row in repeats[index][1:]],
+            "defect_stability": _defect_stability(repeats[index], cfg), "pose_detections": detection,
             "reference_regions": references, "global_rewards": values, "global_details": detail,
             "region_eligibility": credit.reasons,
+            "masks": {"path": f"{index:04d}/masks.png", "tensors": f"{index:04d}/masks.pt"},
         })
 
     scores = torch.stack([credit.scores for credit in credits])
@@ -131,11 +152,16 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     masks = masks * active.view(1, -1, 1)
     with (directory / "credit.pt").open("xb") as stream:
         torch.save({"scores": scores, "masks": masks}, stream)
+    with (directory / "advantage.pt").open("xb") as stream:
+        torch.save({"region_ids": list(credits[0].region_ids), "scores": scores, "masks": masks,
+                    "advantage": advantage, "region_statistics": stats}, stream)
     _write_json(directory / "credit.json", {
         "schema": "semantic_rl_credit_v1", "group_id": group["group_id"], "hw": list(hw),
         "region_ids": list(credits[0].region_ids), "region_statistics": stats,
+        "upload_class": source.upload_class, "sde_steps": list(sde_steps), "steps": cfg.rl.steps,
         "condition_sha256": condition.condition_sha256, "policy_version": policy,
         "config_signature": cfg.signature(), "candidates": details,
+        "advantage": advantage.tolist(),
         "credit_sha256": sha256_bytes((directory / "credit.pt").read_bytes()),
         "judge_budget_before": budget_before,
         "judge_budget_after": client.ledger.summary() if client.ledger is not None else None,
@@ -143,7 +169,66 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     render_advantage_heatmap(images, torch.einsum("brt,br->bt", masks, advantage), directory / "advantage.png")
     print(f"Collected {group['group_id']}: {sum(c.status == 'ok' for c in critiques)}/{len(critiques)} valid critiques, "
           f"{int(active.sum())} active regions", flush=True)
+    if sink is not None:
+        sink.update(rubric=rubric, condition=condition, source=source, pose=pose, anchors=anchors, images=images,
+                    assets=assets, detections=detections, references=references, credits=credits, critiques=critiques,
+                    repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage)
     return SpatialBatch(condition, rollouts, masks, advantage), global_rewards
+
+
+_REPEAT_PARTS = ("left_hand", "right_hand", "face", "interaction")
+
+
+def _low_quality_regions(data: dict | None, cfg: SemanticRLConfig) -> list[dict]:
+    """Hand, face and interaction regions whose integer score marks a clear defect."""
+    if data is None:
+        return []
+    return [
+        row for row in data["regions"]
+        if row["body_part"] in _REPEAT_PARTS and row["evaluable"] and row["score"] is not None
+        and row["score"] <= cfg.judge.repeat_max_score
+    ]
+
+
+def _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg) -> list[list[JudgeResult]]:
+    """Re-score the candidates with the clearest defects after every first-pass critique."""
+    count = cfg.judge.repeat_count
+    if count < 2:
+        return [[result] for result in critiques]
+    flagged = []
+    for index, result in enumerate(critiques):
+        regions = _low_quality_regions(result.data if result.status == "ok" else None, cfg)
+        if regions:
+            flagged.append((min(row["score"] for row in regions), -len(regions), index))
+    requests, owners, results = [], [], {}
+    for _, _, index in sorted(flagged)[:max(0, cfg.judge.repeat_max_candidates)]:
+        results[index] = [critiques[index]]
+        for repeat in range(1, count):
+            requests.append(lambda asset=assets[index], repeat=repeat: critique_image(
+                client, rubric, asset, source=source, pose=pose, repeat_index=repeat,
+            ))
+            owners.append(index)
+    for index, result in zip(owners, client.evaluate_many(requests), strict=True):
+        results[index].append(result)
+    return [results.get(index, [result]) for index, result in enumerate(critiques)]
+
+
+def _defect_stability(results: list[JudgeResult], cfg) -> dict:
+    """Track every first-pass defect region across the independent repeats of one candidate."""
+    valid = [result.data for result in results if result.status == "ok"]
+    regions = {}
+    for row in _low_quality_regions(valid[0] if valid else None, cfg):
+        seen = [next((r for r in data["regions"] if r["region_id"] == row["region_id"]), None) for data in valid]
+        scores = [None if r is None or not r["evaluable"] else r["score"] for r in seen]
+        errors = [None if r is None else r["error_type"] for r in seen]
+        numeric = [score for score in scores if score is not None]
+        regions[row["region_id"]] = {
+            "body_part": row["body_part"], "scores": scores, "error_types": errors,
+            "score_std": statistics.pstdev(numeric) if numeric else None,
+            "persistent": bool(numeric) and len(numeric) == len(valid) and max(numeric) <= cfg.judge.repeat_max_score,
+            "same_error_type": len(set(errors)) == 1,
+        }
+    return {"attempts": len(results), "valid_repeats": len(valid), "regions": regions}
 
 
 def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig) -> dict:
@@ -164,7 +249,8 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
             meta["condition_sha256"], meta["policy_version"],
         ):
             raise ValueError("Saved candidate provenance differs from the group credit")
-        image = ImageAsset("candidate", directory / "image.png", "synthetic_qwen_t2i", info["image"]["sha256"])
+        image = ImageAsset("candidate", directory / "image.png", meta.get("upload_class", "synthetic_qwen_t2i"),
+                           info["image"]["sha256"])
         images.append(_read_image(image))
     render_advantage_heatmap(images, torch.einsum("brt,br->bt", tensors["masks"], advantage), output)
     return stats
@@ -196,9 +282,13 @@ def prepare_replay(transformer, batches: list[SpatialBatch], policy: str, *, cfg
 def iter_spatial_transition_losses(
     transformer, batches: list[SpatialBatch], *, cfg: SemanticRLConfig,
     rollout_policy: str, update_index: int, first_epoch: bool = False,
+    diagnostics: list[dict] | None = None,
 ) -> Iterator[SpatialTransitionLoss]:
-    """Yield one live Student graph for each locked stochastic action."""
-    for batch in batches:
+    """Yield one live Student graph for each locked stochastic action.
+
+    ``diagnostics`` collects detached per-region ratios and losses for every transition.
+    """
+    for batch_index, batch in enumerate(batches):
         device = batch.condition.prompt_embeds.device
         if batch.global_advantage is None:
             raise ValueError("The rollout batch needs its fixed global advantages")
@@ -216,18 +306,28 @@ def iter_spatial_transition_losses(
                     error = token_replay_parity_error(logp, old_logp)
                     if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
                         raise RuntimeError(f"Differentiable first replay drifted for seed {rollout.seed}: {error}")
+                terms = {}
                 region, global_loss = spatial_policy_loss(
                     logp, old_logp, masks, regional, global_value,
-                    cfg=cfg.rl, update_index=update_index,
+                    cfg=cfg.rl, update_index=update_index, diagnostics=terms,
                 )
                 kl = (gaussian_reference_kl(mean, batch.references[i][j].to(device), variance)
                       if batch.references else mean.new_zeros(()))
+                if diagnostics is not None:
+                    diagnostics.append({
+                        "batch": batch_index, "candidate": i, "step_index": row.step_index,
+                        "region_ratios": terms["region_ratios"][0].tolist(),
+                        "region_losses": terms["region_losses"][0].tolist(),
+                        "region_present": terms["region_present"][0].tolist(),
+                        "global_loss": float(terms["global_losses"][0]), "reference_kl": float(kl),
+                    })
                 yield SpatialTransitionLoss(region, global_loss, kl, error)
 
 
 def update_spatial_policy(
     transformer, optimizer, batches: list[SpatialBatch], *, cfg: SemanticRLConfig,
     active: list[torch.nn.Parameter], rollout_policy: str, update_index: int, first_epoch: bool = False,
+    diagnostics: list[dict] | None = None,
 ) -> dict:
     """Replay a single policy cohort with one graph in memory at a time."""
     transitions = sum(len(rollout.replay) for batch in batches for rollout in batch.rollouts)
@@ -238,6 +338,7 @@ def update_spatial_policy(
     ratio_error = None
     for terms in iter_spatial_transition_losses(
         transformer, batches, cfg=cfg, rollout_policy=rollout_policy, update_index=update_index, first_epoch=first_epoch,
+        diagnostics=diagnostics,
     ):
         if terms.first_replay_deviation is not None:
             ratio_error = max(ratio_error or 0.0, terms.first_replay_deviation)
@@ -266,7 +367,8 @@ def _frozen_digest(pipe):
 def _selected_groups(manifests, group_ids, cfg):
     groups = {}
     for manifest in manifests:
-        catalog = load_study_manifest(manifest, cfg)
+        # Candidates are sampled on policy, so a rollout catalog does not need to list any.
+        catalog = load_study_manifest(manifest, cfg, require_candidates=False)
         for group in catalog["groups"]:
             group_id = group["group_id"]
             if Path(group_id).name != group_id or group_id in (".", "..") or "\\" in group_id:

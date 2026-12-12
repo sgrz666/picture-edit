@@ -15,10 +15,11 @@ from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.rewards import RewardTarget
 
 from .checkpoint import COMMIT_FILENAME, SCHEMA as CHECKPOINT_SCHEMA, _is_sha256
-from .config import SemanticRLConfig, sha256_bytes, sha256_json
+from .config import SemanticRLConfig, claim_directory, sha256_bytes, sha256_json
 from .correction import generate_correction
 from .judge.auth import ImageAsset
-from .judge_study import _asset
+from .judge_study import _asset, POSE_UPLOAD_CLASS, content_class
+from .lora import load_lora_weights, lora_parameters_digest, select_trainable_and_frozen
 from .rewards import build_reward_target, load_reward_bank, score_global_rewards
 from .runtime import load_pipeline
 from .segmented_review import _catalog_geometry, _segment_background
@@ -95,8 +96,8 @@ def _cases(cfg: SemanticRLConfig, manifests: list[Path], group_ids: list[str]) -
     return [
         _Case(
             group["group_id"], group["scene"], tuple(group["hw"]), group["prompt"], catalog_sha,
-            _asset(root, group["source"], "source", "synthetic_qwen_t2i"),
-            _asset(root, group["pose"], "pose", "pose_skeleton_render"), group["target_people"],
+            _asset(root, group["source"], "source", content_class(group)),
+            _asset(root, group["pose"], "pose", POSE_UPLOAD_CLASS), group["target_people"],
         )
         for group, root, catalog_sha in _selected_groups(manifests, group_ids, cfg)
     ]
@@ -202,44 +203,223 @@ def _measure(image: Image.Image, case: _Case, target: RewardTarget, bank, cfg: S
     }, references
 
 
-@torch.no_grad()
-def _run_arm(cfg, arm, lora, cases, targets, bank, by_group, *, output, device, seed, steps) -> dict:
+def _open_arm(cfg, lora, *, device, pipe=None):
+    """Return ``(pipe, base_sha, policy, loading)`` carrying one arm's weights.
+
+    ``pipe`` reuses a live LoRA pipeline by swapping the adapter tensors in place.
+    """
     pinned = lora is not None
     arm_cfg = replace(cfg, train_lora=pinned, lora=replace(
         cfg.lora, init_from=lora["path"] if pinned else None, init_sha256=lora["sha256"] if pinned else None,
     ))
-    pipe, base_sha, policy, initialization = load_pipeline(arm_cfg, device, train_lora=pinned)
-    try:
-        if (base_sha != cfg.base_manifest_sha256 or not policy
-                or (pinned and (initialization or {}).get("init_sha256") != lora["sha256"])
-                or (not pinned and initialization is not None)):
-            raise ValueError(f"Loaded evaluation policy does not match the {arm} pin")
-        pipe.transformer.eval().requires_grad_(False)
-        for case in cases:
-            image, trace = generate_correction(
-                pipe, source=case.source.path, pose=case.pose.path, failed=None, interaction=None,
-                prompt=case.prompt, mode="prompt_only", seed=seed, steps=steps, hw=case.hw,
-                base_sha256=base_sha, policy_version=policy,
-            )
-            fairness = _verified_trace(trace, image, case, seed=seed, steps=steps, policy=policy, base_sha=base_sha)
-            group_arms = by_group[case.group_id]["arms"]
-            baseline = group_arms.get("baseline")
-            if baseline is not None and baseline["fairness"] != fairness:
-                raise ValueError(f"Baseline and Student condition, noise or schedule differs for {case.group_id}")
-            metrics, references = _measure(image, case, targets[case.group_id], bank, cfg)
-            asset = _write_image(output, f"groups/{case.group_id}/{arm}.png", image, "synthetic_qwen_t2i")
-            group_arms[arm] = {
-                "image": asset, "metrics": metrics, "reference_regions": references, "fairness": fairness, "sampler": trace,
-            }
-            print(f"Evaluated {case.group_id} with {arm}", flush=True)
-        return {
-            "lora": lora, "base_manifest_sha256": base_sha, "policy_version": policy,
-            "precision": cfg.rl.precision, "initialization": initialization,
+    if pipe is None:
+        pipe, base_sha, policy, report = load_pipeline(arm_cfg, device, train_lora=pinned)
+        loading = {"mode": "pipeline_load", "report": report}
+    else:
+        select_trainable_and_frozen(pipe.transformer)
+        report = load_lora_weights(
+            pipe.transformer, lora["path"], sha256=lora["sha256"], adapter_name=cfg.lora.adapter_name,
+        )
+        base_sha, loading = cfg.base_manifest_sha256, {"mode": "in_place", "report": report}
+    digest = lora_parameters_digest(pipe.transformer) if pinned else None
+    locked = (lora.get("checkpoint") or {}).get("lora_digest") if pinned else None
+    if (base_sha != cfg.base_manifest_sha256 or (pinned and digest != report["lora_digest"])
+            or (locked is not None and locked != digest) or (not pinned and report is not None)):
+        raise ValueError("Loaded evaluation policy does not match the LoRA pin")
+    if loading["mode"] == "in_place":
+        dtype = torch.bfloat16 if cfg.rl.precision == "bf16" else torch.float32
+        policy = sha256_json({"base_manifest_sha256": base_sha, "dtype": str(dtype), "lora": digest})
+    pipe.transformer.eval().requires_grad_(False)
+    return pipe, base_sha, policy, loading
+
+
+@torch.no_grad()
+def _score_arm(cfg, arm, lora, cases, targets, bank, by_group, *, pipe, base_sha, policy, loading, output, seed, steps) -> dict:
+    """Render one opened policy on every case and score it with the shared evaluators."""
+    for case in cases:
+        image, trace = generate_correction(
+            pipe, source=case.source.path, pose=case.pose.path, failed=None, interaction=None,
+            prompt=case.prompt, mode="prompt_only", seed=seed, steps=steps, hw=case.hw,
+            base_sha256=base_sha, policy_version=policy,
+        )
+        fairness = _verified_trace(trace, image, case, seed=seed, steps=steps, policy=policy, base_sha=base_sha)
+        group_arms = by_group[case.group_id]["arms"]
+        # Every arm of a condition shares the first arm's condition, initial noise and schedule.
+        peer = next(iter(group_arms.values()), None)
+        if peer is not None and peer["fairness"] != fairness:
+            raise ValueError(f"Arm {arm} differs from an earlier arm in condition, noise or schedule for {case.group_id}")
+        metrics, references = _measure(image, case, targets[case.group_id], bank, cfg)
+        asset = _write_image(output, f"groups/{case.group_id}/{arm}.png", image, case.source.upload_class)
+        group_arms[arm] = {
+            "image": asset, "metrics": metrics, "reference_regions": references, "fairness": fairness, "sampler": trace,
         }
+        print(f"Evaluated {case.group_id} with {arm}", flush=True)
+    return {
+        "lora": lora, "base_manifest_sha256": base_sha, "policy_version": policy,
+        "precision": cfg.rl.precision, "initialization": loading["report"], "loading": loading,
+    }
+
+
+def _run_arm(cfg, arm, lora, cases, targets, bank, by_group, *, output, device, seed, steps) -> dict:
+    pipe, base_sha, policy, loading = _open_arm(cfg, lora, device=device)
+    try:
+        return _score_arm(
+            cfg, arm, lora, cases, targets, bank, by_group, pipe=pipe, base_sha=base_sha, policy=policy,
+            loading=loading, output=output, seed=seed, steps=steps,
+        )
     finally:
         del pipe
         if torch.device(device).type == "cuda":
             torch.cuda.empty_cache()
+
+
+def run_eval_arms(
+    cfg: SemanticRLConfig, *, manifests: list[Path], group_ids: list[str], arms: list[tuple[str, Path | None, str | None]],
+    output: Path, device: str, sdpose_python: Path, seed: int, steps: int = 20, foreground: dict | None = None,
+) -> dict:
+    """Render several LoRA states on locked conditions with one seed, schedule and evaluator set.
+
+    ``arms`` is an ordered list of ``(name, weights or None, SHA256 or None)``; ``None`` is the frozen
+    base. LoRA arms share one pipeline and swap their adapter tensors in place. ``foreground``
+    supplies segmented Source A support from a real-pair catalog. The first arm is the reference
+    of every paired difference, and every later arm must match its noise and schedule.
+    """
+    from .catalog import load_foreground
+
+    names = [arm[0] for arm in arms]
+    if (cfg.enable_native_adapter or not arms or len(set(names)) != len(names)
+            or any(not name or (path is None) != (sha is None)
+                   or (path is not None and not _is_sha256(sha)) for name, path, sha in arms)):
+        raise ValueError("Evaluation arms need distinct names with pinned SHA256s")
+    if type(seed) is not int or not 0 <= seed < 2**64 or type(steps) is not int or steps < 1:
+        raise ValueError("Evaluation needs an unsigned seed and a positive step count")
+    output = Path(output).resolve()
+    manifests = [Path(path).resolve(strict=True) for path in manifests]
+    pinned = {
+        name: _pinned_lora(path, sha, arm=name, base_sha=cfg.base_manifest_sha256)
+        for name, path, sha in arms
+    }
+    if sum(lora is None for lora in pinned.values()) > 1:
+        raise ValueError("At most one frozen base arm can be evaluated")
+    catalog_files = [{"path": str(path), "sha256": _file_sha256(path)} for path in manifests]
+    cases = _cases(cfg, manifests, group_ids)
+    if any(_file_sha256(Path(entry["path"])) != entry["sha256"] for entry in catalog_files):
+        raise ValueError("A holdout catalog changed during evaluation preflight")
+    claim_directory(output)
+    _write_json(output / "config.json", cfg.to_dict())
+    group_results = {
+        case.group_id: {
+            "group_id": case.group_id, "scene": case.scene, "hw": list(case.hw),
+            "manifest_sha256": case.manifest_sha256, "original_prompt": case.prompt,
+            "source": {"path": str(case.source.path), "sha256": case.source.sha256},
+            "pose": {"path": str(case.pose.path), "sha256": case.pose.sha256}, "arms": {},
+        }
+        for case in cases
+    }
+    with SDPoseWorker(sdpose_python, device=device) as worker:
+        bank, evaluator = load_reward_bank(cfg.models_root, worker)
+        if foreground is None and len(manifests) == 1:
+            # A real-pair catalog binds segmented Source A support; other catalogs use person boxes.
+            catalog = json.loads(manifests[0].read_bytes())
+            foreground = load_foreground(manifests[0].parent, catalog)
+        targets, backgrounds = {}, {}
+        for case in cases:
+            targets[case.group_id] = build_reward_target(
+                _read_image(case.source), case.target_people, bank, hw=case.hw, foreground=foreground,
+            )
+            target = targets[case.group_id]
+            support = target.background.support if target.background is not None else None
+            backgrounds[case.group_id] = {
+                "method": "segmented_source_a_support" if foreground is not None else "conservative_person_boxes",
+                "status": target.background_status, "support_pixels": None if support is None else int(support.sum()),
+            }
+        reference, policies, pipe = names[0], {}, None
+
+        def render(arm, lora, live):
+            opened, base_sha, policy, loading = _open_arm(cfg, lora, device=device, pipe=live)
+            policies[arm] = _score_arm(
+                cfg, arm, lora, cases, targets, bank, group_results, pipe=opened, base_sha=base_sha, policy=policy,
+                loading=loading, output=output, seed=seed, steps=steps,
+            )
+            return opened
+
+        try:
+            # The base arm owns a pipeline of its own; the LoRA arms then share one and swap in place.
+            for arm, lora in pinned.items():
+                if lora is None:
+                    # Its result is kept in ``policies``; the owned pipeline is released right away.
+                    render(arm, lora, None)
+                    if torch.device(device).type == "cuda":
+                        torch.cuda.empty_cache()
+            for arm, lora in pinned.items():
+                if lora is not None:
+                    pipe = render(arm, lora, pipe)
+        finally:
+            del pipe
+            if torch.device(device).type == "cuda":
+                torch.cuda.empty_cache()
+    for case in cases:
+        group = group_results[case.group_id]
+        # Arms are reported in the order they were requested, whichever pipeline rendered them first.
+        group["arms"] = {name: group["arms"][name] for name in names}
+        group.update(background=backgrounds[case.group_id], preview=_preview_arms(case, group, output))
+        _write_json(output / "groups" / case.group_id / "metrics.json", group)
+    groups = list(group_results.values())
+    report = {
+        "schema": "semantic_rl_eval_arms_v1", "evaluation_mode": "feedback_free", "reference_roles": ["source", "pose"],
+        "judge_applied": False, "seed": seed, "steps": steps, "config_sha256": cfg.signature(),
+        "base_manifest_sha256": cfg.base_manifest_sha256, "manifests": catalog_files, "reference_arm": reference,
+        "policies": {name: policies[name] for name in names}, "evaluator": evaluator, "groups": groups,
+        "summary": _arms_summary(groups, names, reference),
+    }
+    _write_json(output / "eval.json", report)
+    return report
+
+
+def _preview_arms(case: _Case, group: dict, output: Path) -> dict:
+    """Place Source A, the pose guide and every arm of one condition on a single strip."""
+    images = [("Source A", _read_image(case.source)), ("Target pose", _read_image(case.pose))]
+    for arm, row in group["arms"].items():
+        path = output / row["image"]["path"]
+        image = _read_image(ImageAsset(arm, path, row["image"]["upload_class"], row["image"]["sha256"]))
+        images.append((arm, image))
+    width = 250
+    height = min(320, max(100, round(width * case.hw[0] / case.hw[1])))
+    gap = 10
+    preview = Image.new("RGB", (len(images) * (width + gap) + gap, height + 43), "#eef1f4")
+    draw = ImageDraw.Draw(preview)
+    font = ImageFont.load_default(size=17)
+    for i, (label, image) in enumerate(images):
+        x = gap + i * (width + gap)
+        card = ImageOps.contain(image, (width, height), Image.Resampling.LANCZOS)
+        draw.text((x, 9), label, font=font, fill="#25313d")
+        preview.paste(card, (x + (width - card.width) // 2, 34 + (height - card.height) // 2))
+    return _write_image(output, f"groups/{case.group_id}/preview.png", preview, case.source.upload_class)
+
+
+def _arms_summary(groups: list[dict], arms: list[str], reference: str) -> dict:
+    """Mean of each metric per arm and paired differences against the reference arm."""
+
+    def measure(values):
+        numbers = [value for value in values if value is not None]
+        return {"mean": statistics.fmean(numbers) if numbers else None, "measured_groups": len(numbers)}
+
+    summary = {
+        arm: {name: measure(group["arms"][arm]["metrics"][name] for group in groups) for name in _METRICS}
+        for arm in arms
+    }
+    for arm in arms:
+        if arm != reference:
+            summary[f"{arm}_minus_{reference}"] = {
+                name: measure(
+                    arm_row["metrics"][name] - base_row["metrics"][name]
+                    for group in groups
+                    for arm_row, base_row in [(group["arms"][arm], group["arms"][reference])]
+                    if arm_row["metrics"][name] is not None and base_row["metrics"][name] is not None
+                )
+                for name in _METRICS
+            }
+    return summary
 
 
 def _preview(case: _Case, group: dict, output: Path) -> dict:
@@ -259,7 +439,7 @@ def _preview(case: _Case, group: dict, output: Path) -> dict:
         card = ImageOps.contain(image, (width, height), Image.Resampling.LANCZOS)
         draw.text((x, 9), label, font=font, fill="#25313d")
         preview.paste(card, (x + (width - card.width) // 2, 34 + (height - card.height) // 2))
-    return _write_image(output, f"groups/{case.group_id}/preview.png", preview, "synthetic_qwen_t2i")
+    return _write_image(output, f"groups/{case.group_id}/preview.png", preview, case.source.upload_class)
 
 
 def _summary(groups: list[dict], arms: list[str]) -> dict:
@@ -340,7 +520,7 @@ def run_eval(
     segmenter, bindings, fallback = _segmentation_plan(cfg, manifests, cases, device)
     if any(_file_sha256(Path(entry["path"])) != entry["sha256"] for entry in catalog_files):
         raise ValueError("A holdout catalog changed during evaluation preflight")
-    output.mkdir(parents=True, exist_ok=False)
+    claim_directory(output)
     _write_json(output / "config.json", cfg.to_dict())
     group_results = {
         case.group_id: {
