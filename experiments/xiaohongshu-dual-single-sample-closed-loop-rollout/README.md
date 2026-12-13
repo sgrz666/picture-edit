@@ -2,6 +2,25 @@
 
 用小红书 RL 档双人样本 `xhs_two_rl_vpair_1351_692ecf82` 跑一轮，检查 Qwen3-VL 能否区分 8 张候选，再把 DeepSeek Flash 的评分放到相同的几何门槛下比较。单个样本无法测出泛化效果或判定哪个模型更准确。
 
+## SpatialFlow-GRPO 同分回放
+
+[检测框与区域优势](output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/spatial-20261213T131139.html) 保留原来的双模型评语。选择种子后可以切换检测、送评裁剪、目标对照和热图。点表格行查看单区证据、坐标及统计。原始人框包含未匹配的检测，例如种子 46 检出 3 框，只有 2 框与目标人物匹配。SDPose-Wholebody + YOLO11x 的匹配框用于定位。旧版 VLM 框只供对照，严格版没有多腿缺陷的精确框。原始评分页在本地另存为 `review-before-spatial.html`。
+
+8 张图的 DeepSeek 严格总分均为 1。同一人同一部位的原始局部分数除以 4，按组标准化，至少 4 个有效观测且标准差大于 0.05。脸手漏检记零并用目标框，不可判记零，双手接触证据缺失则跳过。只将严格局部分 ≤ 1 的正优势归零，保留负优势。身体结构只做筛查。本批 6 个脸手区域各有 8 个奖励值，交互有 6 个。种子 43 的左侧人物左手优势 +1.877，右侧人物两只手漏检，优势 −2.121 和 −1.508。即使局部得正，也不代表整图合格。
+
+按仓内 [SpatialFlow-GRPO 实现](../../src/pose_control/qwen21_semantic_rl/spatial_loss.py) 做单独消融。原训练为 `region_proxy`。本次采用 `spatialflow_paper`，β 0.7、τ 0.01，全局优势和全局、KL 损失系数均为零。概率比为 1 时，把所有局部优势置零，或沿用 500 步预热的第 0 步，策略项对 token 对数概率的梯度均为零。关闭预热并设区域混合系数为 1 后，该梯度范数为 0.050375。热图按 34 × 46 网格展示负梯度方向。掩码重叠处会混合，局部正优势归零不代表重叠 token 的总梯度为零。
+
+用最初采样的 Stage 5 Joint 权重 `fc81eeb1…` 回放 8 × 3 条真实转移，最大概率比偏差为 0，448 个 LoRA 张量梯度非零，总范数 0.002336。未创建优化器，参数摘要未变。该诊断验证梯度通路，未验证更新后的出图质量，也未修改线上奖励或训练默认值。所有区域也同分时应跳过该组的奖励更新，不能靠放大零方差制造优势。
+
+服务器从下文工作目录进入 `output/round-01/strict-20261213T121155/spatial-20261213T131139/`。结果在 `gradient.json` 和 `spatial.json`，测试日志为 `verify.log`（303 项通过）。在 GPU 2 可用且余量至少 70 GiB 时可用以下命令复现，仅输出新的诊断文件。
+
+```bash
+PYTHONPATH=. CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 \
+  ~/nihaochen/envs/qwen21/bin/python scripts/replay_strict_spatial.py .. gradient-repeat.json
+```
+
+从本地仓库根目录重建页面时设置 `PYTHONPATH=.`，将已验证的 `gradient.json` 放在严格复评目录下一个新的子目录，运行 `python "$exp/scripts/spatial_inspector.py" $strict $newdir`。其中 `$strict` 是 `$round/strict-20261213T121155`，`$newdir` 是该子目录的完整路径。生成的 HTML 文件以子目录名命名，保留旧页面和评语。
+
 ## 严格复评 dual-anatomy-v2
 
 [新版逐图对照](output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review.html) 依次显示旧分、新版原分、严格分。点击分数看证据，展开每张图下方的裁剪区看模型输入。每张候选独立检查 4 次，先看全身与全宽下半身，再分别检查两张脸、四只手与双手接触，最后用 A 和姿态图检查保持性。两端相同的 32 组检查包含 112 份图像输入，清单 SHA256 为 `71fd5f850e9c0d5d9cdde9278b1f24c75073f1b2cbdb400e2dddeb8c6c8814eb`。同一张图会在不同检查中重复出现。

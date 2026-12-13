@@ -1,0 +1,214 @@
+<section id="spatial" lang="zh-CN">
+<style>
+#spatial{--ink:#152e33;--sea:#006c60;--muted:#4f6567;--line:#d4dfdc;--alert:#aa3e22;color:var(--ink);margin-bottom:48px;line-height:1.5}
+#spatial *{box-sizing:border-box}
+#spatial .lab{display:flex;align-items:center;justify-content:space-between;font:600 12px/1.6 system-ui;letter-spacing:.08em;border-top:3px solid var(--sea);padding:14px 0 6px}
+#spatial h1{font-size:clamp(24px,3vw,34px);margin:.25em 0;letter-spacing:-.025em}
+#spatial p{margin:6px 0;color:var(--muted);font-size:14px}
+#spatial button,#spatial select{font:inherit;color:inherit;cursor:pointer;line-height:1.4}
+#spatial button{background:transparent;border:1px solid var(--line);border-radius:5px;padding:6px 10px}
+#spatial button:hover{border-color:var(--sea)}
+#spatial button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+#spatial :focus-visible{outline:3px solid #cf712b;outline-offset:3px}
+#spatial .seedbar{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:18px 0 14px}
+#spatial .seedbar button{font-size:14px;font-weight:650;padding:7px 0;display:flex;justify-content:center;align-items:center;gap:9px}
+#spatial .seedbar img{width:32px;height:36px;object-fit:cover;object-position:50% 95%;border-radius:2px}
+#spatial .scene{display:grid;grid-template-columns:minmax(330px,43%) minmax(0,1fr);gap:clamp(18px,3vw,42px)}
+#spatial .photo{position:relative;aspect-ratio:544/736;background:#e5eeef;overflow:hidden}
+#spatial .photo img,#spatial svg{position:absolute;width:100%;height:100%;inset:0}
+#spatial svg{pointer-events:none}
+#spatial .status{position:absolute;left:11px;top:10px;background:#10272de3;color:#fff;border-radius:4px;padding:5px 10px;font:600 13px/1.55 system-ui}
+#spatial .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+#spatial .toggles{margin:9px 0 0;gap:5px 11px}
+#spatial label{cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+#spatial input{accent-color:var(--sea);margin:0;width:15px;height:15px}
+#spatial .key{border-radius:2px;border:2px solid var(--key);width:11px;height:11px;display:inline-block;box-shadow:0 0 0 1px #506561}
+#spatial .mode{margin-bottom:13px}
+#spatial .mode button{padding:7px 10px}
+#spatial .head{display:flex;gap:12px;justify-content:space-between;align-items:center}
+#spatial .head strong{font-size:18px}
+#spatial .head a{font-size:13px}
+#spatial .metric{margin-top:8px;width:100%;font-size:14px;background:#fff}
+#spatial .metric td,#spatial .metric th{padding:8px 6px;font-size:inherit;text-align:right;vertical-align:middle}
+#spatial .metric tr>*:first-child{text-align:left;padding-left:9px}
+#spatial .metric th{font-size:12px;background:#edf2ef;white-space:nowrap}
+#spatial .metric button{border:0;text-align:left;font-weight:600;padding:3px 0;width:100%;display:block}
+#spatial .metric tr[data-i]{cursor:pointer}
+#spatial .metric tbody tr:hover,#spatial .selected{background:#dff1eb}
+#spatial .pos{color:#006e55;font-weight:700}
+#spatial .neg{color:#ab361a;font-weight:700}
+#spatial .readout{border-left:3px solid var(--sea);padding:9px 13px;margin:12px 0;background:#eaf1ee;font-size:14px;min-height:90px;overflow-wrap:anywhere}
+#spatial .readout p{font-size:13px;margin:4px 0}
+#spatial .readout code{font:13px/1.6 Consolas,monospace}
+#spatial .hint{font-size:12.5px;line-height:1.65}
+#spatial details{max-width:100%;font-size:14px;border-bottom:1px solid var(--line);padding:10px 0}
+#spatial summary{font-weight:600}
+#spatial .control{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0 6px}
+#spatial .control div{padding:14px 10px 14px 0}
+#spatial .control span{display:block;color:var(--muted);font-size:13px}
+#spatial .control strong{font-size:22px;font-variant-numeric:tabular-nums}
+#spatial .control div:last-child strong{color:var(--sea)}
+#spatial #boxlist td,#spatial #boxlist th{font-size:13px;padding:5px}
+#spatial .selbox{font-size:13px;max-width:100%;padding:6px;background:#fff;border:1px solid #bdccc7;border-radius:4px}
+@media(max-width:920px){#spatial .scene{grid-template-columns:1fr}#spatial .column{width:min(100%,490px);margin:auto}#spatial .seedbar button{gap:4px}#spatial .seedbar img{display:none}#spatial .metric{font-size:13px}}
+@media(max-width:525px){#spatial .seedbar{gap:4px}#spatial .metric td,#spatial .metric th{font-size:12px;padding:6px 3px}#spatial .metric tr>*:first-child{padding-left:4px}#spatial .control strong{font-size:16px}#spatial .mode{gap:4px}#spatial .mode button{padding:6px}#spatial .lab{letter-spacing:0}}
+</style>
+<div class="lab"><span>SPATIALFLOW-GRPO　/　离线回放</span><a href="#scores">查看双模型评分 ↓</a></div>
+<h1>整图同分，哪些区域还有学习信号？</h1>
+<p>8 张候选的严格分都是 1 / 4。将整图优势置零，单独比较同一人物、同一部位的 DeepSeek 原分。点击下方种子切换候选。</p>
+<div class="seedbar" id="samples" role="group" aria-label="候选种子"></div>
+<div class="scene">
+<div class="column">
+<div class="photo"><img id="sample-image" alt=""><svg id="boxes" viewBox="0 0 544 736" aria-hidden="true"></svg><span class="status" id="figure-status"></span></div>
+<div class="bar toggles" id="layers">
+<label><input type="checkbox" value="body" checked><i class="key" style="--key:#29eedc"></i>人物</label>
+<label><input type="checkbox" value="face" checked><i class="key" style="--key:#ffea43"></i>脸</label>
+<label><input type="checkbox" value="hand" checked><i class="key" style="--key:#ff833e"></i>手</label>
+<label><input type="checkbox" value="interaction" checked><i class="key" style="--key:#ff8bde"></i>接触</label>
+<label><input type="checkbox" value="raw">原始人框</label>
+</div>
+<p class="hint" id="legend"></p>
+</div>
+<div>
+<div class="bar mode" id="modes" role="group" aria-label="图层模式">
+<button data-m="det">检测框</button><button data-m="crop">送评裁剪</button><button data-m="target">目标对照</button><button data-m="heat">梯度热图</button>
+</div>
+<div class="head"><strong id="subhead"></strong><a id="read-scores">逐项评语 ↓</a></div>
+<table class="metric"><thead><tr><th>区域</th><th>原分</th><th>严格分</th><th>奖励</th><th>优势 A</th><th>有效数</th></tr></thead><tbody id="region-rows"></tbody></table>
+<div class="readout" id="readout" aria-live="polite"></div>
+<div class="bar"><button id="reset-region">显示全部</button><a id="full" target="_blank" rel="noopener">打开原图 ↗</a>
+<select id="oldmode" class="selbox" aria-label="叠加旧版模型返回的定位框"><option value="">不叠加旧版定位</option><option value="deepseek">旧版 DeepSeek 框</option><option value="qwen">旧版 Qwen 框</option></select></div>
+<p class="hint">点表格行聚焦单一区域。正值鼓励，负值抑制，0 表示没有独立优势。标 * 的正优势已因严重缺陷归零。画面左右区分人物，左右手按人物自身标注。</p>
+<details><summary>检测框坐标和缺失项 · 左上 / 右下 px</summary><div id="boxlist"></div></details>
+<details><summary>结构检查与框的来源</summary><div id="diagnosis"></div>
+<p>实线为生成图中匹配的 SDPose-Wholebody + YOLO11x 区域。原始人框包含未匹配的检测。目标、裁剪和旧版 VLM 框均有独立图层。严格版只给出缺陷文字与分类，没有定位多余腿的精确框。</p></details>
+</div></div>
+<div class="control">
+<div><span>仅严格总分 · 优势</span><strong>0</strong></div>
+<div><span>有效区域 · 脸手与交互</span><strong id="active-count"></strong></div>
+<div><span>区域回放 · LoRA 梯度范数</span><strong id="lora-norm"></strong></div>
+</div>
+<details><summary>为什么整图同分也能产生梯度？查看回放参数和边界</summary>
+<p>每一列单独在组内计算 A = (奖励 − 区域均值) / 区域标准差。奖励为区域原分除以 4。至少 4 个样本且标准差大于 0.05 才启用。目标合格的脸手漏检时按 0 计并回到目标框，无法判断也按 0 记；交互缺少证据则跳过。严格分 ≤ 1 的区域不分配正优势。人体结构仅用于筛查，不把整个人框当成缺陷区域。</p>
+<p>使用 34 × 46 的目标 token 网格，区域掩码按面积加权，重叠处混合。热图是概率比为 1 时降低损失的局部方向 −∂L/∂log p，不是更新后的像素差。共享参数及重叠掩码仍会影响邻近区域。</p>
+<p id="experiment"></p>
+<p>本页是单组历史数据的诊断。没有执行优化器更新，不代表出图质量已改善。原训练使用 region_proxy，本次改用仓内 spatialflow_paper 做对照，保留原始模型与缓存。<a href="https://arxiv.org/abs/2606.26872" target="_blank" rel="noopener">SpatialFlow-GRPO 论文 ↗</a></p></details>
+<noscript>请用支持 JavaScript 的浏览器查看检测框。下方评分表也可以直接阅读。</noscript>
+</section>
+<script type="application/json" id="spatial-data">__SPATIAL_PAYLOAD__</script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), D = JSON.parse($('spatial-data').textContent);
+ const labels = ['左侧 · 左手','左侧 · 右手','左侧 · 脸','右侧 · 左手','右侧 · 右手','右侧 · 脸','双手接触'];
+ const colors = {body:'#29eedc',face:'#ffea43',hand:'#ff833e',interaction:'#ff8bde'};
+ const key = j => j===6?'interaction':j%3===2?'face':'hand';
+ const picture = i => '../rollout.attempt-01/rollouts/000'+i+'/image.png';
+ const fmt = v => v==null?'—':v, xy = box => box ? box.map(Math.round).join(', ') : '未检出';
+ const tag = (name,text) => {const node=document.createElement(name);node.textContent=text;return node};
+ let index=0, mode='det', focus=-1;
+ const max=Math.max(...D.cases.flatMap(c=>c.tokens.map(pair=>Math.abs(pair[1]))));
+ const ns='http://www.w3.org/2000/svg';
+ function shape(name,attrs,text){
+   const node=document.createElementNS(ns,name);
+   for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+   if(text)node.textContent=text;
+   $('boxes').append(node)
+ }
+ function box(b,color,caption='',dash='',wide=false){
+   if(!b)return;
+   const [x,y,x2,y2]=b;
+   const r={x,y,width:x2-x,height:y2-y,fill:'none','stroke-dasharray':dash};
+   shape('rect',{...r,stroke:'#071923','stroke-opacity':.82,'stroke-width':wide?5:3.5});
+   shape('rect',{...r,stroke:color,'stroke-width':wide?3:1.9});
+   if(caption){
+     const w=caption.length*14+12,left=Math.min(Math.max(0,x),544-w),top=Math.max(1,y-23);
+     shape('rect',{x:left,y:top,width:w,height:22,fill:color,rx:2});
+     shape('text',{x:left+5,y:top+16,fill:'#0f2024','font-size':14,'font-weight':700},caption)
+   }
+ }
+ function layers(){
+   const c=D.cases[index], isOn=s=>document.querySelector('#layers input[value="'+s+'"]').checked;
+   $('boxes').replaceChildren();
+   const legacy=$('oldmode').value;
+   if(mode==='heat'){
+     for(const [i,v] of c.tokens)shape('rect',{x:i%34*16,y:Math.floor(i/34)*16,width:16,height:16,
+       fill:v>0?'#00e7bc':'#ff4216',opacity:.22+.72*Math.sqrt(Math.abs(v)/max),stroke:'#152e33','stroke-width':.5});
+   }
+   if(isOn('raw'))c.people.forEach((b,j)=>box(b,'#f6f8ff','D'+(j+1),'4 4'));
+   if(focus<0 && mode==='det' && isOn('body'))c.bodies.forEach((b,j)=>box(b,colors.body,'P'+(j+1)));
+   if(focus<0 && mode==='crop' && isOn('body'))box(c.lower,colors.body,'下半身','10 6');
+   if(focus<0 && mode==='heat' && isOn('body'))c.bodies.forEach((b,j)=>box(b,colors.body,'P'+(j+1),'5 6'));
+   c.regions.forEach((r,j)=>{
+     const k=key(j); if(focus>=0?focus!==j:!isOn(k))return;
+     if(mode==='crop')box(r.crop,colors[k],focus===j?'送评裁剪':'','9 4');
+     else if(mode!=='heat'||focus===j){
+       if(mode==='target'||r.reason==='miss_target_zero')box(r.target,'#fff',focus===j?'目标':'','4 3');
+       if(r.box)box(r.box,colors[k],focus===j && mode==='det'?'检测':'',k==='interaction'&&focus<0?'3 3':'',focus===j);
+     }
+   });
+   if(legacy)for(const [name,b] of Object.entries(c.old[legacy])){
+     if(focus>=0?name!==D.names[focus]:!isOn(name.split(':')[1].includes('hand')?'hand':name.split(':')[1]))continue;
+     box(b,'#a8b4ff','','8 3 2 3');
+   }
+   $('legend').textContent=({det:'实线显示匹配区域。接触框与手框可重合，白色虚线标记漏检时的目标框。',
+     target:'白色虚线为目标，彩色实线为实际匹配。仅对脸、手与交互做对照。',
+     crop:'虚线框为实际送评的上下文。选择表格行可单独查看该区域。',
+     heat:'绿色为鼓励，橙红为抑制。热图始终显示所有区域混合后的方向，点行可叠加单框。'})[mode]+
+     (legacy?' 淡紫色点划线为旧版模型自报范围。':'')+(isOn('raw')?' 白框 D 为原始人框。':'');
+ }
+ function render(){
+   const c=D.cases[index],path=picture(index);
+   $('sample-image').src=path;$('sample-image').alt='种子 '+c.seed+' 的生成图';$('full').href=path;
+   $('figure-status').textContent='种子 '+c.seed+'　·　原始人框 '+c.people.length+'　·　匹配 '+c.bodies.filter(Boolean).length;
+   $('subhead').textContent='种子 '+c.seed+'　/　DeepSeek';
+   $('read-scores').href='#s'+c.seed;
+   [...$('samples').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+   [...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));
+   $('region-rows').replaceChildren();
+   c.regions.forEach((r,j)=>{
+     const tr=tag('tr','');tr.dataset.i=j;
+     const td=tag('td',''),button=tag('button',labels[j]);td.append(button);tr.append(td);
+     button.setAttribute('aria-pressed',String(j===focus));if(j===focus)tr.className='selected';
+     const a=r.advantage,s=r.reward===null?'—':(a>0?'+':'')+a.toFixed(2)+(r.blocked?'*':'');
+     [fmt(r.raw),fmt(r.strict),r.reward==null?'—':r.reward.toFixed(2),s,D.stats.valid_counts[j]+'/8'].forEach((v,k)=>{
+       const cell=tag('td',v);if(k===3)cell.className=a>0?'pos':a<0?'neg':'';tr.append(cell)
+     });
+     tr.onclick=()=>{focus=focus===j?-1:j;render();$('region-rows').children[j].querySelector('button').focus({preventScroll:true})};
+     $('region-rows').append(tr)
+   });
+   const r=c.regions[focus],out=$('readout');out.replaceChildren();
+   const reasons={miss_target_zero:'候选漏检 · 目标位置计零',unassessable_zero:'局部不可判 · 计零',no_contact_evidence:'缺少交互证据 · 跳过',detected:'已匹配'};
+   if(r){
+     out.append(tag('strong',labels[focus]+'　'+reasons[r.reason]),tag('p',r.evidence),
+       tag('code','检测 ['+xy(r.box)+']　目标 ['+xy(r.target)+']'),tag('p','组内均值 '+D.stats.mean[focus].toFixed(3)+'　标准差 '+D.stats.std[focus].toFixed(3)));
+   }else{
+     out.append(tag('strong',c.flags.length?'结构检查 · 需复核':'结构检查 · 未报严重肢体异常'),
+      tag('p',c.bodyEvidence[1]),tag('p','本图 '+c.regions.filter(x=>x.advantage>0).length+' 个正优势，'+c.regions.filter(x=>x.advantage<0).length+' 个负优势。'));
+   }
+   const list=tag('table','');
+   function entry(...vs){const tr=tag('tr','');for(const v of vs)tr.append(tag('td',v));list.append(tr)}
+   entry('范围','检测框','送评框');
+   c.people.forEach((b,j)=>entry('原始 D'+(j+1),xy(b),'—'));
+   c.bodies.forEach((b,j)=>entry('匹配 P'+(j+1),xy(b),'全图'));
+   c.regions.forEach((item,j)=>entry(labels[j],xy(item.box),xy(item.crop)));
+   $('boxlist').replaceChildren(list);
+   $('diagnosis').replaceChildren(...c.bodyEvidence.map((v,j)=>tag('p','P'+(j+1)+'　'+v)),tag('small',c.flags.join(' · ')));
+   layers()
+ }
+ D.cases.forEach((c,i)=>{
+   const b=tag('button',''),thumb=tag('img','');thumb.src=picture(i);thumb.alt='';
+   b.append(thumb,document.createTextNode(c.seed));b.setAttribute('aria-label','种子 '+c.seed);
+   b.onclick=()=>{index=i;history.replaceState(null,'','#bbox-'+c.seed);render()};$('samples').append(b);
+ });
+ $('modes').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;render()}};
+ $('layers').onchange=()=>{focus=-1;render()};$('oldmode').onchange=layers;
+ $('reset-region').onclick=()=>{focus=-1;render()};
+ $('active-count').textContent=D.stats.active_regions.filter(Boolean).length+' / '+D.names.length;
+ $('lora-norm').textContent=D.controls.lora_norm.toPrecision(4);
+ $('experiment').textContent='平分对照和默认 500 步预热的第 0 步，区域梯度均为 0。本次关闭预热，区域混合权重为 1，β = 0.7、τ = 0.01，全局和 KL 系数为 0。回放 '+D.controls.transitions+' 条真实转移，最大概率比偏差 '+D.controls.parity+'。仅反向传播，LoRA 权重未改动。';
+ function jump(){const i=D.cases.findIndex(c=>location.hash==='#bbox-'+c.seed);if(i>=0){index=i;focus=-1;render();$('spatial').scrollIntoView()}}
+ window.addEventListener('hashchange',jump);
+ document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash&&a.hash.startsWith('#bbox-'))jump()});
+ render();jump();
+})();
+</script>
