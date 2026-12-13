@@ -13,6 +13,22 @@ _PROMPT = "Adjust both people in image 1 to match the upper-body and hand poses 
 _ROLLOUT_SCHEMA = "semantic_rl_single_sample_rollout_v1"
 
 
+def test_fixed_image_verifies_decoded_pixels_and_records_png_hash(tmp_path):
+    from src.pose_control.qwen21_semantic_rl.single_sample import _save_fixed
+
+    image = Image.new("RGB", (17, 13), (80, 90, 100))
+    trace = dict(rgb_sha256=sha256_bytes(image.tobytes()), condition_sha256="a" * 64,
+                 initial_noise_sha256="b" * 64, sampler="ode", seed=42, steps=20)
+    path = tmp_path / "fixed" / "before.png"
+    record = _save_fixed(path, image, trace, "start")
+    assert record["image"]["sha256"] == sha256_bytes(path.read_bytes())
+    assert json.loads((path.parent / record["trace"]).read_text()) == trace
+    image.putpixel((0, 0), (0, 0, 0))
+    with pytest.raises(ValueError, match="sampler trace"):
+        _save_fixed(path.parent / "after.png", image, trace, "after")
+    assert not (path.parent / "after.trace.json").exists()
+
+
 def _person(left):
     points = [[0.0, 0.0] for _ in range(134)]
     scores = [0.0] * 134

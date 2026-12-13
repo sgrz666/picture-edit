@@ -114,8 +114,9 @@ def _save_fixed(path: Path, image: Image.Image, trace: dict, policy: str) -> dic
     with path.open("xb") as stream:
         image.save(stream, format="PNG")
     digest = sha256_bytes(path.read_bytes())
-    if digest != trace["rgb_sha256"]:
-        raise ValueError("Saved fixed-seed image differs from its sampler trace")
+    with Image.open(path) as saved:
+        if saved.size != image.size or sha256_bytes(saved.convert("RGB").tobytes()) != trace["rgb_sha256"]:
+            raise ValueError("Saved fixed-seed image differs from its sampler trace")
     _write_json(path.with_name(path.stem + ".trace.json"), trace)
     return {
         "image": {"path": path.name, "sha256": digest}, "trace": path.stem + ".trace.json", "policy_version": policy,
