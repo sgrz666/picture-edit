@@ -2,6 +2,12 @@
 
 这条实验线使用 Qwen-Image-2.1 原生多图条件。默认训练目标为 DiT LoRA，实验从 `configs/semantic_feedback_rl.yaml` 读取基座 manifest SHA、LoRA 配置、精度和采样参数。运行入口为 `scripts/train/train_semantic_feedback_rl.py`。
 
+## 双人结构与局部质量复评
+
+[`judge/strict.py`](judge/strict.py) 提供 `dual-anatomy-v2` 离线协议。结构检查只看候选和全宽下半身，脸、手与接触使用目标框和候选 SDPose 检测框的并集，保持性检查另用源图 A 和姿态图。四次输出都通过校验后才汇总。原始分、基于错误类别的限分、无法评估项分别记录。严重缺陷的最高整图分为 1，适合筛查，不直接用作 RL 排序奖励。原训练入口仍使用已锁定的评分协议。
+
+同图复评、输入核验和结果查看见[单样本双人闭环实验](../../../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/README.md)。
+
 ## 多图 Rollout
 
 在服务器 `qwen21` 环境中运行。Source 可以使用独立的矩形画布。Pose 须与目标画布同尺寸。各输入边长须为 32 的倍数。Pose 条件图用项目的 `scripts/data/generate_sdpose_skeletons.py` 生成。

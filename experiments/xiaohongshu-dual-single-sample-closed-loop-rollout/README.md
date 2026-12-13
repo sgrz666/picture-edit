@@ -2,6 +2,26 @@
 
 用小红书 RL 档双人样本 `xhs_two_rl_vpair_1351_692ecf82` 跑一轮，检查 Qwen3-VL 能否区分 8 张候选，再把 DeepSeek Flash 的评分放到相同的几何门槛下比较。单个样本无法测出泛化效果或判定哪个模型更准确。
 
+## 严格复评 dual-anatomy-v2
+
+[新版逐图对照](output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review.html) 依次显示旧分、新版原分、严格分。点击分数看证据，展开每张图下方的裁剪区看模型输入。每张候选独立检查 4 次，先看全身与全宽下半身，再分别检查两张脸、四只手与双手接触，最后用 A 和姿态图检查保持性。两端相同的 32 组检查包含 112 份图像输入，清单 SHA256 为 `71fd5f850e9c0d5d9cdde9278b1f24c75073f1b2cbdb400e2dddeb8c6c8814eb`。同一张图会在不同检查中重复出现。
+
+| 复评结果 | 本地 Qwen3-VL | DeepSeek Flash |
+|---|---:|---:|
+| 多腿或多脚检出，按图 | 0/6 | 6/6 |
+| 两张对照图的腿部误报 | 0/2 | 0/2 |
+| 脸部严重低分，原判 → 限分后 | 0 → 0，16 张可判 | 0 → 4，14 张可判 |
+| 手部严重低分，原判 → 限分后 | 0 → 0，32 只可判 | 8 → 22，31 只可判 |
+| 交互严重低分，原判 → 限分后 | 0 → 0，8 张可判 | 4 → 6，8 张可判 |
+
+腿部参照来自上一轮的目检名单，模型看不到名单。6 张异常图均被 DeepSeek 标出，但 42 有肢体归属偏差，46 还报告了可疑的额外手臂。Qwen 在 47 报缺臂，未计作腿部命中。更换检查方式后，Qwen 从 32 只手全报融合变为全打 4 分。DeepSeek 报 19 只手指融合、3 只手糊成块、2 只模糊、7 只无错误、1 只不确定。脸部有 4 处口牙异常，另有 2 张脸因分辨率缺少评分。这些是模型诊断，尚无独立脸手人工标注。
+
+新版只做离线筛查。严重结构、手指融合、掌指糊成块、眼口变形等最高 1 分，明确的一般错误最高 2 分，正常遮挡或证据不足单列。两端严格整图分都退化为全 1 分，不用于 RL 排序。原训练签名、线上奖励与 checkpoint 未改动。两端的 32 份结果均已复核；DeepSeek 有 3 份回答从原始回执去除 Markdown 外层后通过相同校验。首次输出上限 6144 tokens，截断后只对未完成项改用 16384。49 次请求含重试，共 275080 tokens，按项目账本费用上界 1.609308 元。没有核对实际账单。
+
+离线检查使用下文 PowerShell 变量 `$exp`、`$round` 和 `PYTHONPATH`。在本地运行 `python "$exp/scripts/strict_rejudge.py" $round "$round/strict-20261213T121155"` 可验证图片和输入哈希。生成报告的命令为 `python "$exp/scripts/strict_report.py" "$round/strict-20261213T121155"`，仅适用于尚未生成报告的副本。结果保存在同级的 `comparison.json` 以及两个模型目录各自的 `verified.json`。
+
+从服务器工作目录使用 `PYTHONPATH=strict-20261213T121155 ~/nihaochen/envs/qwen21/bin/python strict-20261213T121155/delivery/scripts/strict_rejudge.py output/round-01 新目录 --backend qwen` 复跑本地模型，运行前只暴露一张有足够余量的 GPU。仅在授权范围内显式选用 `--backend deepseek` 才会调用外部接口，密钥由环境变量或隐藏输入提供。重跑用新目录并重新确认预算。原始快照保留首次运行和格式重试日志，最终以 `verified.json` 为准。
+
 ## 查看结果
 
 服务器工作目录为 `/data/shangguanrz/pic-edit-experiments/RL/单样本双人闭环rollout/runs/qwen-compare-20261213T110606`。本地对应 `output/qwen-compare-20261213T110606/round-01/`，下文相对路径以这一轮为起点。双击 [评分对照页](output/qwen-compare-20261213T110606/round-01/comparison/review.html) 查看 8 张候选，点开区域名查看双方的判断依据。完整图片、回执和模型权重不进 Git。
@@ -51,4 +71,4 @@ python "$exp/scripts/compare_judges.py" $round
 python "$exp/scripts/compare_judges.py" $round --report
 ```
 
-只有 `--live` 会外发本批指定素材，已有批次结果时拒绝重发。DeepSeek 使用官方 `deepseek-flash`，密钥由进程环境或隐藏输入提供。12 次请求含 3 次截断及 1 次结构校验失败后的重试，最终 8 份有效。119701 tokens，项目账本按峰价估计上界 0.563835 元，预算 12 元，未核对实际账单。服务器原始 `input/config.yaml` 和 `scripts/run_closed_loop.sh` 仍含旧目录名，不能作为此次实验的入口。
+旧版 `compare_judges.py` 只有 `--live` 会外发本批指定素材，已有批次结果时拒绝重发。DeepSeek 使用官方 `deepseek-flash`，密钥由进程环境或隐藏输入提供。12 次请求含 3 次截断及 1 次结构校验失败后的重试，最终 8 份有效。119701 tokens，项目账本按峰价估计上界 0.563835 元，预算 12 元，未核对实际账单。服务器原始 `input/config.yaml` 和 `scripts/run_closed_loop.sh` 仍含旧目录名，不能作为此次实验的入口。
