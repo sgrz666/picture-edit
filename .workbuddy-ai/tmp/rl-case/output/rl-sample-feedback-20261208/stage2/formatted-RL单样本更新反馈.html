@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>一次 Guarded-GDPO 更新的过程反馈</title>
+<style>
+:root {
+  --fs-h1: 20pt;
+  --fs-h2: 15pt;
+  --fs-h3: 13pt;
+  --fs-body: 12pt;
+  --fs-small: 9pt;
+  --fs-caption: 9pt;
+  --fs-cover-title: 30pt;
+  --fs-cover-sub: 15pt;
+  --fs-cover-meta: 11pt;
+  --ff-heading: "微软雅黑", "Microsoft YaHei", sans-serif;
+  --ff-body: "微软雅黑", "Microsoft YaHei", sans-serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.6;
+  --lh-heading: 1.3;
+  --fw-bold: 600;
+  --fw-normal: 400;
+
+  --color-primary: #1565C0;
+  --color-secondary: #0288D1;
+  --color-accent: #00897B;
+  --color-text: #212121;
+  --color-muted: #616161;
+  --color-heading: #1A237E;
+  --color-border: #E0E0E0;
+  --color-surface: #F5F7FA;
+  --color-callout-bg: #EEF4FB;
+
+  --spacing-paragraph: 0.75em;
+  --spacing-section: 2.5em;
+  --spacing-block: 1.2em;
+  --page-content-width: 16cm;
+}
+
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  color: var(--color-text);
+}
+
+@page {
+  margin: 2.5cm 2.5cm 2.0cm 2.5cm;
+  @bottom-center { content: counter(page); }
+}
+@page cover { @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+
+p.body {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 var(--spacing-paragraph) 0;
+}
+
+h1.ch {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+  text-align: left;
+  text-indent: 0;
+  margin: var(--spacing-section) 0 var(--spacing-block) 0;
+}
+
+h2.sec {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: left;
+  text-indent: 0;
+  margin: var(--spacing-block) 0 0.6em 0;
+}
+
+table.t {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  color: var(--color-text);
+  margin: 0.4em 0 var(--spacing-block) 0;
+}
+table.t caption {
+  caption-side: top;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-caption);
+  color: var(--color-muted);
+  text-align: left;
+  padding: 0 0 4px 0;
+}
+table.t th {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 5px 4px;
+  font-weight: var(--fw-bold);
+  text-align: center;
+  line-height: 1.3;
+}
+table.t td {
+  border: 1px solid var(--color-border);
+  padding: 5px 4px;
+  text-align: center;
+  line-height: 1.35;
+}
+table.t td.l { text-align: left; }
+table.t td.mono { font-family: var(--ff-mono); }
+
+p.caption {
+  font-family: var(--ff-body);
+  font-size: var(--fs-caption);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 4px 0 var(--spacing-block) 0;
+}
+p.fig { text-align: center; text-indent: 0; margin: var(--spacing-block) 0 0 0; }
+p.fig img { max-width: 100%; }
+
+p.key {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+  text-indent: 0;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-callout-bg);
+  padding: 8px 10px;
+  margin: 0 0 var(--spacing-block) 0;
+}
+
+p.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+  text-align: center;
+  text-indent: 0;
+  margin: 5.0cm 0 0.4cm 0;
+}
+p.cover-sub {
+  font-family: var(--ff-body);
+  font-size: var(--fs-cover-sub);
+  line-height: var(--lh-heading);
+  color: var(--color-primary);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 2.4cm 0;
+}
+p.cover-meta {
+  font-family: var(--ff-body);
+  font-size: var(--fs-cover-meta);
+  line-height: 1.9;
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 0;
+}
+
+p.toc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+  text-align: left;
+  text-indent: 0;
+  margin: 1.2cm 0 0.8em 0;
+}
+nav.doc-toc ol.toc-list { list-style: none; padding-left: 0; margin: 0; }
+nav.doc-toc ol.toc-list ol { list-style: none; padding-left: 1.6em; margin: 0.2em 0; }
+nav.doc-toc li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: 2.0;
+  color: var(--color-text);
+  text-align: left;
+}
+nav.doc-toc a { color: var(--color-text); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">一次 Guarded-GDPO 更新的过程反馈</p>
+  <p class="cover-sub">双人 V9.1.1 FaceID RL · segment-001 第 1 次更新 · 样本 pair_118_31_6a5484fa</p>
+  <p class="cover-meta">实验：native-v911-xiaohongshu-dual-sft-rl-20261208-v1 / rl-direct-v1</p>
+  <p class="cover-meta">初始化权重：native-v911-dual-faceid-warm.pt（f27f356d…857363）</p>
+  <p class="cover-meta">数据时间：2026-12-08 23:36—23:42（服务器本地时间）</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">摘要</a></li>
+    <li><a href="#section-2">一、观测对象与数据来源</a></li>
+    <li><a href="#section-3">二、输入侧：一条双人样本长什么样</a></li>
+    <li><a href="#section-4">三、一组八张：奖励如何分解</a></li>
+    <li><a href="#section-5">四、分差从哪里来</a>
+      <ol>
+        <li><a href="#section-5-1">（一）权重不等于影响力</a></li>
+        <li><a href="#section-5-2">（二）最好的一张：#6</a></li>
+        <li><a href="#section-5-3">（三）最差的一张：#5</a></li>
+        <li><a href="#section-5-4">（四）单项最优不等于总分最优</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-6">五、从奖励到一次参数更新</a></li>
+    <li><a href="#section-7">六、三个可执行的观察</a></li>
+    <li><a href="#section-8">附录 数据出处</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 class="ch" id="section-1">摘要</h1>
+
+<table class="executive-summary" style="width:100%;border-collapse:collapse;margin:0 0 var(--spacing-block) 0">
+  <tbody>
+  <tr>
+    <td style="background:var(--color-surface);border:1px solid var(--color-border);padding:12px 14px">
+      <p class="body">本文拆解双人 V9.1.1 FaceID RL 训练的第 1 次参数更新。观测样本为 pair_118_31_6a5484fa，同一条件采样 8 张，逐项打分后按组内白化加权得到 advantage，最好与最差相差 2.88 个组内标准差，最终换来 3.4×10⁻⁴ 至 1.1×10⁻³ 量级的相对参数位移。</p>
+      <p class="body">三条结论：identity 项在这批样本上几乎不区分（组内标准差 0.036，极差 0.101），spatial_hand 因八张全零被降权至 0，真正决定胜负的是 hands 与 binding；16 个人脸区域中只有 1 个通过可评估性检查，人脸保真是当前权重最明显的短板；Guarded 约束把第一步锁在 KL 7.9×10⁻⁸，属有意为之。</p>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<h1 class="ch" id="section-2">一、观测对象与数据来源</h1>
+
+<p class="body">这条更新是整个 600 步训练的第一步，位置在 segment-001/rollout-000001，产出时间 2026-12-08 23:36 至 23:42（服务器本地时间）。选它作为观测点，是因为第一步最干净：策略刚离开 SFT 权重，奖励信号还没有被后续更新改变，能直接看清"打分—归一化—梯度"这条链在单组样本上的实际表现。</p>
+
+<table class="t">
+  <caption>表 1　本次观测的基本信息</caption>
+  <thead>
+    <tr><th style="width:26%">项目</th><th>值</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="l">实验根目录</td><td class="l mono">native-v911-xiaohongshu-dual-sft-rl-20261208-v1/rl-direct-v1</td></tr>
+    <tr><td class="l">阶段 / 段</td><td class="l">training / segment-001</td></tr>
+    <tr><td class="l">更新序号</td><td class="l">第 1 次（共 600 次），optimizer_updates = 1</td></tr>
+    <tr><td class="l">采样样本</td><td class="l">pair_118_31_6a5484fa（train 集，1074 条之一）</td></tr>
+    <tr><td class="l">组规模</td><td class="l">2 组 × 8 张 = 16 张；本文只看第 0 组</td></tr>
+    <tr><td class="l">初始化权重</td><td class="l">initialization/native-v911-dual-faceid-warm.pt，SHA256 f27f356d…857363</td></tr>
+    <tr><td class="l">单步耗时</td><td class="l">rollout 300.4 s + reward 102.8 s + replay 120.3 s ≈ 8.7 min</td></tr>
+    <tr><td class="l">显存峰值</td><td class="l">20.5 GiB（policy 在 cuda:1，reward 在 cuda:2）</td></tr>
+  </tbody>
+</table>
+
+<h1 class="ch" id="section-3">二、输入侧：一条双人样本长什么样</h1>
+
+<p class="body">条件文件 production/conditions/pair_118_31_6a5484fa.json（SHA256 7f2441b5…a36690）定义了一张 384×480 的画布，有效区 372×480，token 网格 30×24。输入共四张图：源图、共享姿态图、以及两个人各自的身份姿态参考。提示词是固定模板，不做自由发挥：</p>
+
+<p class="body">提示词原文如下，四个占位符分别对应源图、共享姿态、左人物姿态、右人物姿态：</p>
+
+<p class="body" style="font-family:var(--ff-mono);font-size:var(--fs-small);text-indent:2em">Edit the two people in image1 to match the shared pose in image2. Use image3 for the person on the left in image1 and image4 for the person on the right in image1. Preserve each person's identity, clothing and the background of image1.</p>
+
+<p class="fig"><img src="D:/codeplus/pictureedit/.workbuddy-ai/tmp/rl-case/fig_inputs.png" alt="四路输入" width="600"></p>
+<p class="caption">图 1　一条样本的四路输入：源图（两个女生，黑色长裙与白色长裙）、共享姿态、人物 0 与人物 1 的姿态参考</p>
+
+<p class="body">源图是两个人贴身的自拍，姿态目标是抬手过头，背景为竹帘与绿植。这个组合对模型不算友好：两个人脸在 384 宽的画布里各占约 80 像素，手部互相靠近且与对方身体交叠，既是 identity 的难点，也是 hands 与 binding 的难点。</p>
+
+<h1 class="ch" id="section-4">三、一组八张：奖励如何分解</h1>
+
+<p class="body">同一条件采样 8 次（SDE 采样，sigma 0.928，8 张的 old_log_prob 绝对值都在 1.0676 附近，彼此差异不足 0.005），奖励按 8 个分项独立打分，结果如下。</p>
+
+<table class="t">
+  <caption>表 2　同一条件 8 张的逐项奖励、加权总分与 advantage</caption>
+  <thead>
+    <tr>
+      <th>#</th><th>identity</th><th>binding</th><th>pose</th><th>hands</th>
+      <th>layout</th><th>background</th><th>spatial_face</th><th>加权总分</th><th>advantage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td>0.611</td><td>0.498</td><td>0.931</td><td>0.221</td><td>0.996</td><td>0.388</td><td>0.077</td><td>0.4703</td><td>+0.714</td></tr>
+    <tr><td>1</td><td>0.617</td><td>0.779</td><td>0.890</td><td>0.180</td><td>0.749</td><td>0.266</td><td>0.077</td><td>0.4700</td><td>+0.359</td></tr>
+    <tr><td>2</td><td>0.637</td><td>0.712</td><td>0.800</td><td>0.139</td><td>0.995</td><td>0.360</td><td>0.154</td><td>0.4652</td><td>+0.481</td></tr>
+    <tr><td>3</td><td>0.536</td><td>0.667</td><td>0.794</td><td>0.123</td><td>1.000</td><td>0.220</td><td>0.077</td><td>0.4251</td><td>−1.016</td></tr>
+    <tr><td>4</td><td>0.584</td><td>0.428</td><td>0.881</td><td>0.229</td><td>0.999</td><td>0.451</td><td>0.220</td><td>0.4650</td><td>+0.641</td></tr>
+    <tr><td>5</td><td>0.559</td><td>0.424</td><td>0.714</td><td>0.128</td><td>0.977</td><td>0.194</td><td>0.077</td><td>0.3874</td><td>−1.492</td></tr>
+    <tr><td>6</td><td>0.628</td><td>0.671</td><td>0.915</td><td>0.297</td><td>0.973</td><td>0.362</td><td>0.126</td><td>0.5032</td><td>+1.385</td></tr>
+    <tr><td>7</td><td>0.548</td><td>0.347</td><td>0.934</td><td>0.055</td><td>0.991</td><td>0.239</td><td>0.000</td><td>0.4052</td><td>−1.071</td></tr>
+  </tbody>
+</table>
+
+<p class="body">表 2 的 advantage 不是加权总分的直接 z 分数。复算可以还原它的构造：先把每个分项在组内做白化（减均值、除标准差，标准差设下限），再乘有效权重求和，最后把整组结果再标准化到标准差约为 1。按这个口径复算，8 个值依次为 +0.718、+0.408、+0.485、−1.033、+0.605、−1.527、+1.449、−1.103，与记录的 +0.714、+0.359、+0.481、−1.016、+0.641、−1.492、+1.385、−1.071 同号同序，残差来自逐候选的适用性掩码（例如 background 只在部分候选上生效）。</p>
+
+<p class="fig"><img src="D:/codeplus/pictureedit/.workbuddy-ai/tmp/rl-case/fig_grid.png" alt="八张 rollout" width="600"></p>
+<p class="caption">图 2　同一条件下的 8 张 rollout，红框为 advantage 为正、蓝框为负，标注为 identity / binding / hands / pose 四项</p>
+
+<p class="body">八张图的共同点是布局几乎不犯错：layout 全部落在 0.973 以上，人物数量全部正确（person_count 1.000），没有出现缺人、多人或大幅裁切。差异集中在三处：手部、衣服与人的对应关系、以及人脸。</p>
+
+<h1 class="ch" id="section-5">四、分差从哪里来</h1>
+
+<h2 class="sec" id="section-5-1">（一）权重不等于影响力</h2>
+
+<p class="body">配置里的权重与这组样本上的实际影响力并不一致。下表把两者并列：</p>
+
+<table class="t">
+  <caption>表 3　配置权重、有效权重与组内离散度</caption>
+  <thead>
+    <tr><th style="width:20%">分项</th><th>配置权重</th><th>有效权重</th><th>组内均值</th><th>组内标准差</th><th>组内极差</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="l">identity</td><td>0.20</td><td>0.205</td><td>0.590</td><td>0.036</td><td>0.101</td></tr>
+    <tr><td class="l">pose</td><td>0.20</td><td>0.205</td><td>0.857</td><td>0.074</td><td>0.220</td></tr>
+    <tr><td class="l">hands</td><td>0.15</td><td>0.154</td><td>0.171</td><td>0.071</td><td>0.242</td></tr>
+    <tr><td class="l">spatial_hand</td><td>0.15</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+    <tr><td class="l">binding</td><td>0.10</td><td>0.103</td><td>0.566</td><td>0.150</td><td>0.432</td></tr>
+    <tr><td class="l">spatial_face</td><td>0.10</td><td>0.103</td><td>0.101</td><td>0.061</td><td>0.220</td></tr>
+    <tr><td class="l">layout</td><td>0.05</td><td>0.051</td><td>0.960</td><td>0.080</td><td>0.251</td></tr>
+    <tr><td class="l">background</td><td>0.05</td><td>0.025</td><td>0.310</td><td>0.086</td><td>0.257</td></tr>
+  </tbody>
+</table>
+
+<p class="body">两处值得注意。第一，spatial_hand 八张全为 0，标准差为 0，被标记为低方差并直接把有效权重压到 0 —— 这一项在本次更新里完全没有产生梯度。第二，identity 权重最高（0.205），但组内极差只有 0.101、标准差 0.036，白化之后它对 advantage 的贡献被放大得很有限；而 binding 的极差是它的 4.3 倍，hands 是 2.4 倍。换言之，这一组的胜负主要由"衣服有没有穿对人""手画得对不对"决定，而不是"脸像不像"。</p>
+
+<h2 class="sec" id="section-5-2">（二）最好的一张：#6</h2>
+
+<p class="body">第 6 张拿到 +1.385，是组内最高分，也是唯一被推到 1.3 以上的样本。它的三项关键分都靠前：pose 0.915（关节 PCK 0.721，两人 joint_recall 0.962）、hands 0.297（gesture 0.165 / placement 0.456，均为组内最高）、binding 0.671（人物 0 为 0.508、人物 1 为 0.975）。背景保真也最好之一，source_background_l1 为 0.051。</p>
+
+<p class="body">它的缺陷同样清楚：人物 0 的 identity 只有 0.550，直接余弦 0.100；人物 0 的人脸区域被 SpatialReward-8B 判为"严重畸变、不可评估"（The entire face region is affected by severe distortion and artifacts），person 0 的右手区域同样不可评估。也就是说，这张图赢在姿态与手部结构，脸并没有赢。</p>
+
+<h2 class="sec" id="section-5-3">（三）最差的一张：#5</h2>
+
+<p class="body">第 5 张 −1.492，几乎每项都在尾部：pose 0.714（人物 0 只有 0.619，左手 PCK 0.024）、binding 0.424（人物 0 只有 0.215）、background 0.194（source_background_l1 0.082，为组内最高，竹帘与绿植被糊成一片）、hands 0.128。视觉上也能对上：白裙被渲染成米黄色长袍，人物 0 的左手与手臂结构糊在一起，右手被判定"过于模糊无法评估"。</p>
+
+<p class="fig"><img src="D:/codeplus/pictureedit/.workbuddy-ai/tmp/rl-case/fig_pair.png" alt="最优与最差对比" width="600"></p>
+<p class="caption">图 3　组内最优 #6（adv +1.385）与最差 #5（adv −1.492）并置：差距不在"像不像人"，而在手部结构与衣物归属</p>
+
+<h2 class="sec" id="section-5-4">（四）单项最优不等于总分最优</h2>
+
+<p class="body">第 1 张提供了一个有用的反例：它的 binding 0.779 是全组最高，人物 1 的 binding 达到 0.908，但 layout 只有 0.749（全组唯一低于 0.9 的一张），人物被放大到接近裁切，hands 只有 0.180。结果是 advantage 仅 +0.359，排在第 5 位。这正是多目标加权的意义：奖励不会因为某一项突出就给出高分，它会惩罚顾此失彼。</p>
+
+<h1 class="ch" id="section-6">五、从奖励到一次参数更新</h1>
+
+<p class="body">8 张图、16 条 transition（两个 latent token 桶各 8 条：720 与 1728）进入 replay，产生一次 optimizer step。诊断数据如下。</p>
+
+<table class="t">
+  <caption>表 4　本次更新的优化与守卫诊断</caption>
+  <thead>
+    <tr><th style="width:24%">指标</th><th style="width:34%">数值</th><th>含义</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="l">policy loss</td><td class="l mono">7.9×10⁻⁸</td><td class="l">首步几乎为零，符合"策略未偏离"的预期</td></tr>
+    <tr><td class="l">KL</td><td class="l mono">7.9×10⁻⁸</td><td class="l">新旧策略分布差异可忽略</td></tr>
+    <tr><td class="l">ratio min / max</td><td class="l mono">0.9999975 / 1.0000017</td><td class="l">重要性采样比几乎精确为 1</td></tr>
+    <tr><td class="l">clip fraction</td><td class="l mono">0.0</td><td class="l">没有任何 transition 触发裁剪</td></tr>
+    <tr><td class="l">grad norm</td><td class="l mono">1.34×10⁻³</td><td class="l">全局梯度很小</td></tr>
+    <tr><td class="l">分支梯度</td><td class="l mono">body 1.17e-3 / poselink 5.65e-4 / interaction 2.52e-4 / faceid 2.04e-4 / hand 4.02e-5</td><td class="l">手部分支梯度最小</td></tr>
+    <tr><td class="l">学习率</td><td class="l mono">body 5e-6 / faceid 1e-5 / hand 1e-5 / interaction 5e-6 / poselink 5e-6</td><td class="l">按分支分别设置</td></tr>
+    <tr><td class="l">相对参数位移</td><td class="l mono">poselink 1.13e-3 / interaction 8.58e-4 / hand 4.78e-4 / body 3.43e-4 / faceid 3.35e-4</td><td class="l">最大位移在姿态连接层</td></tr>
+    <tr><td class="l">冻结审计</td><td class="l mono">700 个张量，0 漂移，0 梯度泄漏</td><td class="l">冻结部分未被污染</td></tr>
+    <tr><td class="l">可训练参数</td><td class="l mono">body 12.58 M / faceid 4.19 M / hand 4.39 M / interaction 12.58 M / poselink 25.21 M</td><td class="l">合计约 58.96 M</td></tr>
+  </tbody>
+</table>
+
+<p class="body">把这些数字连起来读：一组 8 张里最好与最差相差 2.88 个标准差，奖励层面是明确的；但映射到参数上，只有 10⁻⁴ 量级的相对位移，KL 停留在 10⁻⁸。这是 Guarded-GDPO 的 Guarded 部分在起作用——裁剪阈值 0.001、KL 上限 0.05、最小可用磁盘 50 GiB 等约束把第一步压得很保守。第一步不动，是设计意图，不是故障。</p>
+
+<h1 class="ch" id="section-7">六、三个可执行的观察</h1>
+
+<p class="body">第一，人脸项在本次更新中几乎失效。16 个人脸区域里只有 1 个通过可评估性检查，其余全部被判"严重畸变、不可评估"，spatial_face 被压在 0.0 至 0.22。这意味着配置里 0.10 的人脸空间权重，实际只在 1/16 的区域上生效；identity 项虽然拿到 0.59 的均值，但组内几乎不区分。人脸保真是这批 warm SFT 权重最明显的短板，也是后续 RL 最可能卡住的地方。</p>
+
+<p class="body">第二，spatial_hand 直接归零。八张全 0，低方差降权后有效权重为 0，手部空间奖励这次没有贡献任何梯度。若连续多组如此，等于配置里 0.15 的权重长期空转，需要回头检查手部区域的判定阈值（spatial_min_hand_px 36 像素）在这批 384×480 的画布上是否过严。</p>
+
+<p class="body">第三，当前的主要学习信号来自 hands 与 binding，而这两项恰好是最难的部分。hands 均值 0.171、binding 均值 0.566，都处在低位且方差大；layout 与 person_count 已经饱和（0.96 / 1.00），继续在这两项上采样收益很低。这对后续调权重是个提示：与其加大已经饱和的项，不如把预算压到 hands 与 binding 上。</p>
+
+<p class="body">作为对照，段首 SFT 基线的固定 ODE 验证给出 identity 0.6256、worst_person_identity 0.5968、binding 0.8004、pose 0.9730。本组 8 张的 identity 均值 0.590、binding 均值 0.566 都低于该基线，差异主要来自采样方式：基线用固定 ODE 单张确定性出图，rollout 用 SDE 随机采样，后者方差更大。因此本组数字适合做组内相对比较，不适合直接与 ODE 基线做绝对比较；真正的趋势要看第 25 步起的固定 ODE 验证。</p>
+
+<h1 class="ch" id="section-8">附录 数据出处</h1>
+
+<table class="t">
+  <caption>表 5　本文引用的原始文件</caption>
+  <thead>
+    <tr><th style="width:44%">文件</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="l mono">output/segment-001/rollout-000001/rollout.json</td><td class="l">8 张的逐项奖励、advantage、逐人 identity/binding/pose、spatial 区域判定</td></tr>
+    <tr><td class="l mono">output/segment-001/rollout-000001/replay.json</td><td class="l">本次更新的梯度、KL、裁剪、参数位移与冻结审计</td></tr>
+    <tr><td class="l mono">output/segment-001/rollout-000001/00-00.png … 00-07.png</td><td class="l">8 张原始产物</td></tr>
+    <tr><td class="l mono">production/conditions/pair_118_31_6a5484fa.json</td><td class="l">条件定义与提示词（SHA256 7f2441b5…a36690）</td></tr>
+    <tr><td class="l mono">output/segment-001/ode-sft.json</td><td class="l">段首 SFT 基线（25 张固定 ODE 验证）</td></tr>
+  </tbody>
+</table>
+
+<p class="body">本文所有数值均取自上述文件，未做二次估算；加权总分按有效权重复算，与记录值一致到小数点后四位。</p>
+
+</section>
+
+</body>
+</html>

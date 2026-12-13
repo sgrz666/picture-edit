@@ -1,0 +1,20 @@
+docs(reports): publish RL rollout boards, SR outputs and dataset audit
+
+Add the remaining generated-image reports the user asked to preserve:
+- reports/rl-rollouts-20261208 + rl-rollouts-all-20261209 + rl-latest-20261209:
+  1104+ rollout boards for dual V9.1.1 FaceID RL (updates 1-69), with
+  per-update advantage/identity/hands/pose metrics and ODE validation
+- reports/rl-review-20261209 + rl-review-20261211: 138 per-rollout review
+  sheets and the U001-U130 retro (2080 candidates, U100 score 0.74966)
+- output/sr: 3 Kandinsky ImageSR 2.0 x2 outputs (trial only, not integrated)
+- output/q4km_hand_prompt_report: 6-sample q4km hand-description prompt
+  study with reference/generated images and HTML/MD report
+- research/champ_detail_quality_20261025/input: 48 detail-quality inputs
+- two docx reports, datasets README XHS scale audit (24466 pairs),
+  audit_xhs_pair_scale.py, and memory logs 12-08/09/11
+
+Update reports/README.md and output/README.md with navigation entries.
+
+Excluded per user choice: _pic_v6_review (189M) and _xhs_pair_review (481M)
+dataset-curation thumbnail libraries, .workbuddy-ai/tmp scratch, server's
+160 uncommitted deletions and 7 known stale duplicate copies.

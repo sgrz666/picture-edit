@@ -1,0 +1,12 @@
+feat(native-v911): publish dual-path RL training, conditioning and tests
+
+Push the server's uncommitted V9.1.1 dual-path reinforcement-learning work:
+- native_rl runner/cli/rewards/spatial reward/worker/validation updates
+- backend protocol, policy profiles and V9.1.1 MoE layer gate
+- native_v5/v6/v62/v91 conditioning and integration refinements
+- dual-RL training pipeline and single-XHS FaceID data prep/eval scripts
+- V9.1.1 training package and RL backend/checkpoint/replay/resume tests
+- native_v911_dual_rl config and deliverables doc
+
+Excluded: 160 pre-existing worktree deletions (experiment PNGs/READMEs/JSON)
+and known stale root/package duplicate copies, per project deletion policy.

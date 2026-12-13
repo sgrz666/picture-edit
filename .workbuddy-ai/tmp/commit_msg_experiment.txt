@@ -1,0 +1,20 @@
+docs(semantic-feedback-flow-rl): publish stage5 eval and review site
+
+Merge origin/main (V9.1.1 dual-RL commit d797123e) into local main,
+resolving four patch-identical source_face conflicts (both sides had
+the same single_3ref_face change; no logic lost).
+
+Add the newer server-side results to experiments/semantic-feedback-flow-rl:
+- heldout_eval_e0 and heldout_eval_joint: 2-condition seed-7345 eval with
+  metrics, eval.md and preview/student images
+- report/review: 37-image review site across all five stages
+- output/check_env: check_env_report and final-check-env (manifest SHA
+  12075ae6..., 24 files verified)
+- logs: 19 stage logs from the 2026-12-11 run
+
+Update README with the new /data path under RL/, stage5 numbers and the
+negative result: joint training did not beat baseline on Body17 OKS,
+glintr100 cosine or Source A background over 2 conditions.
+
+Excluded: 4.1G of checkpoints/tarballs/judge-cache on /data and all
+160 pre-existing worktree deletions on the server.
