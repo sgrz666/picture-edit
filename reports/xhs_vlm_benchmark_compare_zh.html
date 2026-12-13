@@ -493,7 +493,15 @@ body.mode-en .en-details { display: none; }
           <td><strong>~9.4 h（bs=4 约 3.3 h）</strong></td>
         </tr>
         <tr>
-          <td><span class="dot" style="background:#7c3aed"></span><strong>Qwen3-VL-8B (BF16)</strong><div class="td-sub">Qwen-Image-2.1 text_encoder，bs=4</div></td>
+          <td><span class="dot" style="background:#9333ea"></span><strong>Qwen3-VL-8B 官方版 (Q8_0)</strong> <span class="mini-badge">🆕 新测官方</span><div class="td-sub">HF 官方 Qwen3-VL-8B-Instruct-GGUF (Q8_0+F16 mmproj, 1024)</div></td>
+          <td><span class="score-pill sc-warn">3.00 / 5.0</span></td>
+          <td>2 / 8</td>
+          <td>2.69 s/图 (p1)</td>
+          <td>8/8 全部达标（84–106 词）</td>
+          <td><strong>~3.6 h</strong></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:#7c3aed"></span><strong>Qwen3-VL-8B (2.1 text_encoder)</strong><div class="td-sub">Qwen-Image-2.1/text_encoder BF16，bs=4</div></td>
           <td><span class="score-pill sc-warn">2.81 / 5.0</span></td>
           <td>2 / 8</td>
           <td>2.27 s/图 (bs=4)</td>
@@ -523,10 +531,11 @@ body.mode-en .en-details { display: none; }
   <nav class="toolbar">
     <div class="tb-row">
       <span class="tb-lbl">快捷视图：</span>
+      <button class="preset-btn" onclick="applyPreset('q4vs8b', this)">Q4 优化版 vs Qwen3-VL-8B 官方版</button>
       <button class="preset-btn active" onclick="applyPreset('five', this)">5 大模型对比（默认）</button>
-      <button class="preset-btn" onclick="applyPreset('top2', this)">Top 2 强强对比（Q4优化 vs MiniCPM）</button>
-      <button class="preset-btn" onclick="applyPreset('q4only', this)">仅看 Q4_K_M 三种模式</button>
-      <button class="preset-btn" onclick="applyPreset('all', this)">显示全部 7 组</button>
+      <button class="preset-btn" onclick="applyPreset('top2', this)">Top 2（Q4优化 vs MiniCPM）</button>
+      <button class="preset-btn" onclick="applyPreset('q4only', this)">Q4_K_M 三模式</button>
+      <button class="preset-btn" onclick="applyPreset('all', this)">显示全部 8 组</button>
       <span class="tb-lbl" style="margin-left:14px;">显示语言：</span>
       <button class="lang-btn active" onclick="setLang('zh', this)">中文译文（英文可展开）</button>
       <button class="lang-btn" onclick="setLang('bilingual', this)">中英并排</button>
@@ -534,7 +543,7 @@ body.mode-en .en-details { display: none; }
     </div>
     <div class="tb-row">
       <span class="tb-lbl">勾选模型：</span>
-      <label class="m-pill" style="--mc:#1565c0"><input type="checkbox" class="model-toggle" value="q4_opt" checked><span>Q4_K_M 优化版</span></label><label class="m-pill" style="--mc:#0284c7"><input type="checkbox" class="model-toggle" value="q4_nothink" ><span>Q4_K_M 关思考基础版</span></label><label class="m-pill" style="--mc:#6366f1"><input type="checkbox" class="model-toggle" value="q4_b256" ><span>Q4_K_M budget256（首段）</span></label><label class="m-pill" style="--mc:#0f766e"><input type="checkbox" class="model-toggle" value="minicpm" checked><span>MiniCPM-o-4.5 (BF16)</span></label><label class="m-pill" style="--mc:#7c3aed"><input type="checkbox" class="model-toggle" value="qwen3_8b" checked><span>Qwen3-VL-8B (BF16)</span></label><label class="m-pill" style="--mc:#b45309"><input type="checkbox" class="model-toggle" value="qwen25_7b" checked><span>Qwen2.5-VL-7B (BF16)</span></label><label class="m-pill" style="--mc:#dc2626"><input type="checkbox" class="model-toggle" value="qwen3_4b" checked><span>Qwen3-VL-4B-Q8 (18964)</span></label>
+      <label class="m-pill" style="--mc:#1565c0"><input type="checkbox" class="model-toggle" value="q4_opt" checked><span>Q4_K_M 优化版</span></label><label class="m-pill" style="--mc:#0284c7"><input type="checkbox" class="model-toggle" value="q4_nothink" ><span>Q4_K_M 关思考基础版</span></label><label class="m-pill" style="--mc:#6366f1"><input type="checkbox" class="model-toggle" value="q4_b256" ><span>Q4_K_M budget256（首段）</span></label><label class="m-pill" style="--mc:#0f766e"><input type="checkbox" class="model-toggle" value="minicpm" checked><span>MiniCPM-o-4.5 (BF16)</span></label><label class="m-pill" style="--mc:#9333ea"><input type="checkbox" class="model-toggle" value="qwen3_8b_official" checked><span>Qwen3-VL-8B 官方版 (Q8_0)</span></label><label class="m-pill" style="--mc:#7c3aed"><input type="checkbox" class="model-toggle" value="qwen3_8b" ><span>Qwen3-VL-8B (2.1 text_encoder)</span></label><label class="m-pill" style="--mc:#b45309"><input type="checkbox" class="model-toggle" value="qwen25_7b" checked><span>Qwen2.5-VL-7B (BF16)</span></label><label class="m-pill" style="--mc:#dc2626"><input type="checkbox" class="model-toggle" value="qwen3_4b" checked><span>Qwen3-VL-4B-Q8 (18964)</span></label>
     </div>
     <div class="jump-row">
       <span class="tb-lbl">快速跳转：</span>
@@ -634,9 +643,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left raises their right hand in a saluting gesture, palm facing forward, fingers slightly curved. Their left hand clasps the right hand of the person on the right. The person on the right&#x27;s left hand rests near their head, fingers lightly touching their hair. Both hands are clearly visible, with natural finger articulation and palm orientation. The clasped hands show a gentle grip, with fingers interlocking slightly. The right hand of the person on the right is partially obscured by their body but appears relaxed. Ensure anatomically correct hand structures and physically plausible contact.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-high">5.0 / 5</span>
+                <span class="m-meta">3.43s · 106 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人抬起右手做敬礼手势，掌心朝前，手指笔直并拢，拇指沿侧边放置；其左手在手腕中段位置握住另一人的右手。右侧的人抬起左手轻触头发，手指微弯、拇指靠近太阳穴、掌心朝外倾斜；其右手被左侧人的左手握住，手指在腕部交错、拇指可见。双手位于胸部高度，左侧人抬起的手略靠前于右侧人抬起的手，形成层次纵深感。</div>
+              <div class="cmt-block">✅ 4/4 左右手与牵手均准确、106 词格式干净；仅牵手高度写偏高（实为腰髋高度而非胸部）。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left raises their right hand in a salute gesture, palm facing forward, fingers straight and aligned, thumb resting along the side; their left hand clasps the other person’s right hand at mid-wrist level. The person on the right raises their left hand to touch their hair, fingers slightly curled, thumb resting near the temple, palm angled outward; their right hand is clasped by the left person’s left hand, fingers interlocked at the wrist, thumbs visible. Both hands are positioned at chest height, with the left person’s raised hand slightly in front of the right person’s raised hand, creating a layered depth effect.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（106 words）</summary>
+                <pre>The person on the left raises their right hand in a salute gesture, palm facing forward, fingers straight and aligned, thumb resting along the side; their left hand clasps the other person’s right hand at mid-wrist level. The person on the right raises their left hand to touch their hair, fingers slightly curled, thumb resting near the temple, palm angled outward; their right hand is clasped by the left person’s left hand, fingers interlocked at the wrist, thumbs visible. Both hands are positioned at chest height, with the left person’s raised hand slightly in front of the right person’s raised hand, creating a layered depth effect.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-high">5.0 / 5</span>
                 <span class="m-meta">2.39s · 102 词 · 性别词 0</span>
               </div>
@@ -778,9 +804,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left extends their right arm outward with an open palm facing forward, while their left hand is partially obscured by their body. The person on the right raises their left arm with an open palm also facing forward. Their right hand is held by the person on the left&#x27;s left hand, fingers interlocked, with the right hand slightly lower and partially behind the left hand. The left hand of the person on the right is slightly bent at the wrist, with fingers spread naturally. The right hand of the person on the left shows a relaxed grip, with the thumb positioned alongside the fingers. Ensure anatomical accuracy in finger curvature and palm orientation for both hands.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-warn">2.5 / 5</span>
+                <span class="m-meta">2.64s · 84 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人将右手向外伸展，掌心张开、手指微张、手腕向上倾斜。右侧的人用左手镜像呼应这一姿态，同样掌心张开、手指分开、手腕角度相似。两人的右手在大腿中段高度相握，手指交错，拇指搭在外侧。左侧人的左手部分被躯干遮挡。双手手指弯曲自然、握持放松，无明显紧绷感。</div>
+              <div class="cmt-block">❌ 与本地 text_encoder 如出一辙的自相矛盾：前句说左人右手向外伸展，后句又说“两人的右手在大腿中段相握”、左人左手藏在躯干后。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left extends their right hand outward with palm open and fingers slightly spread, wrist angled upward. The person on the right mirrors this pose with their left hand, also palm open and fingers spread, wrist similarly angled. Their right hands are clasped together at mid-thigh level, fingers interlaced, thumbs resting on the outer sides. The left person’s left hand is partially obscured by their torso. Both hands show natural finger curvature and relaxed grip, with no visible tension or strain.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（84 words）</summary>
+                <pre>The person on the left extends their right hand outward with palm open and fingers slightly spread, wrist angled upward. The person on the right mirrors this pose with their left hand, also palm open and fingers spread, wrist similarly angled. Their right hands are clasped together at mid-thigh level, fingers interlaced, thumbs resting on the outer sides. The left person’s left hand is partially obscured by their torso. Both hands show natural finger curvature and relaxed grip, with no visible tension or strain.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-warn">2.5 / 5</span>
                 <span class="m-meta">2.39s · 105 词 · 性别词 0</span>
               </div>
@@ -922,9 +965,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the right extends their right arm upward, their hand grasping the raised hand of the person on the left. The person on the left&#x27;s right hand is held above their head by the other person&#x27;s hand, with fingers interlocked or lightly touching. The right hand of the person on the right is positioned above the other person&#x27;s hand, with fingers slightly curved and thumb visible. The left hand of the person on the left is not clearly visible but appears relaxed at their side. Ensure natural hand curvature, correct finger articulation, and realistic contact between the hands, with the right hand of the person on the right slightly in front and above the other person&#x27;s hand.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-bad">2.0 / 5</span>
+                <span class="m-meta">3.35s · 101 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人抬起右手，掌心朝上，在肩部以上高度握住另一人抬起的左手。两人手指松散交扣，拇指搭在对方掌心外缘。另一人的左手腕微弯，手指向上弯曲，掌心朝内面向举起的手。双手腕竖直对齐，左手手指部分遮挡右手拇指。右手的食指和中指伸展，无名指和小指微向内卷。左手手指完全可见，拇指收在食指后方。</div>
+              <div class="cmt-block">❌ 头顶交叉两手左右全反（写成左人右手握右人左手，实为左人左手握右人右手），且完全漏掉左人下垂微握拳与右人胸前袖口藏手。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left raises their right hand, palm facing upward, gripping the other person’s raised left hand above shoulder height. Their fingers interlock loosely, thumbs resting on the opposite palm’s outer edge. The other person’s left wrist is slightly bent, fingers curved upward, palm facing inward toward the raised hand. Both wrists are aligned vertically, with the left hand’s fingers partially occluding the right hand’s thumb. The right hand’s index and middle fingers are extended, while the ring and pinky fingers curl slightly inward. The left hand’s fingers are fully visible, with the thumb tucked behind the index finger.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（101 words）</summary>
+                <pre>The person on the left raises their right hand, palm facing upward, gripping the other person’s raised left hand above shoulder height. Their fingers interlock loosely, thumbs resting on the opposite palm’s outer edge. The other person’s left wrist is slightly bent, fingers curved upward, palm facing inward toward the raised hand. Both wrists are aligned vertically, with the left hand’s fingers partially occluding the right hand’s thumb. The right hand’s index and middle fingers are extended, while the ring and pinky fingers curl slightly inward. The left hand’s fingers are fully visible, with the thumb tucked behind the index finger.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-bad">1.5 / 5</span>
                 <span class="m-meta">2.39s · 96 词 · 性别词 0</span>
               </div>
@@ -1066,9 +1126,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left has their right hand raised near their forehead in a saluting gesture, palm facing inward, fingers slightly curved. The person on the right has their left hand raised, fingers gently touching their hair, palm partially visible. Their right hand grasps the strap of a red bag held between them. The left hand of the person on the left is not clearly visible. The right hand of the person on the right is partially obscured by the bag strap and the other person&#x27;s arm. Ensure natural finger articulation and anatomical correctness in the saluting and hair-touching poses.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-warn">2.5 / 5</span>
+                <span class="m-meta">2.82s · 96 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人抬起右手做敬礼手势，掌心朝前、手指笔直并拢、拇指贴侧；其左手握住红色托特包的提手，手指卷绕在包带上。右侧的人抬起左手轻触太阳穴附近头发，手指微弯、掌心朝内；其右手与另一人的左手相握，手指交错、拇指可见，手腕在胸部高度对齐，两手对称放置，包带停在两手之间。</div>
+              <div class="cmt-block">❌ 同样掉入 90° 侧身陷阱，四只解剖学左右手全部写反（且把低垂合握的腰髋高度错写成“胸部高度”）。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left raises their right hand in a saluting gesture, palm facing forward, fingers straight and aligned, thumb resting along the side; their left hand holds a red tote bag by its handles, fingers curled around the straps. The person on the right raises their left hand to touch their hair near the temple, fingers slightly curved, palm facing inward; their right hand is clasped with the left hand of the other person, fingers interlaced, thumbs visible, wrists aligned at chest height, both hands positioned symmetrically, with the bag’s strap resting between them.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（96 words）</summary>
+                <pre>The person on the left raises their right hand in a saluting gesture, palm facing forward, fingers straight and aligned, thumb resting along the side; their left hand holds a red tote bag by its handles, fingers curled around the straps. The person on the right raises their left hand to touch their hair near the temple, fingers slightly curved, palm facing inward; their right hand is clasped with the left hand of the other person, fingers interlaced, thumbs visible, wrists aligned at chest height, both hands positioned symmetrically, with the bag’s strap resting between them.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-warn">2.5 / 5</span>
                 <span class="m-meta">2.39s · 93 词 · 性别词 0</span>
               </div>
@@ -1210,9 +1287,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left extends their right arm outward, palm facing slightly upward, fingers relaxed and spread. Their left hand is not visible. The person on the right has their left arm raised high, palm open and facing forward, fingers extended and slightly curved. Their right hand is partially obscured by their body and the other person&#x27;s arm, but appears to be near the left person&#x27;s waist or hip area. Ensure natural finger articulation and realistic palm orientation for both hands, with clear depth ordering showing the right person&#x27;s raised hand in front of the left person&#x27;s extended arm.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-warn">2.5 / 5</span>
+                <span class="m-meta">2.16s · 89 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人将双臂向外伸展，掌心朝前、手指微张、手腕向上倾斜；其右手部分被另一人抬起的手臂遮挡。右侧的人将双臂高举，掌心张开、手指大张、手腕向后弯曲；其左手位于右手上方、略微重叠，右手拇指可见于左手腕附近。双手完全可见，彼此没有接触，两只手均未抓握或触碰对方身体或物品。</div>
+              <div class="cmt-block">🟠 比本地 text_encoder 好一些（不再编造搭肩，明确写了无接触），但仍把两人同步“右下+左上”斜伸错看成“左人双臂外展 + 右人双臂高举”。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left extends both arms outward with palms facing forward, fingers slightly spread, wrists angled upward; their right hand is partially obscured by the other person’s raised arm. The person on the right raises both arms high with open palms, fingers splayed, wrists bent backward; their left hand is positioned above the right, slightly overlapping, with the right hand’s thumb visible near the left wrist. Both hands are fully visible, with no contact between them, and neither hand grips or touches the other’s body or objects.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（89 words）</summary>
+                <pre>The person on the left extends both arms outward with palms facing forward, fingers slightly spread, wrists angled upward; their right hand is partially obscured by the other person’s raised arm. The person on the right raises both arms high with open palms, fingers splayed, wrists bent backward; their left hand is positioned above the right, slightly overlapping, with the right hand’s thumb visible near the left wrist. Both hands are fully visible, with no contact between them, and neither hand grips or touches the other’s body or objects.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-bad">1.5 / 5</span>
                 <span class="m-meta">1.8s · 105 词 · 性别词 0</span>
               </div>
@@ -1354,9 +1448,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left forms a heart shape with both hands above their head, fingers slightly curved and thumbs touching near the top. The person on the right mirrors this heart shape with both hands, fingers similarly curved and thumbs meeting at the apex. Their hands are elevated, with no direct contact between the two individuals&#x27; hands. The person on the left&#x27;s hands are fully visible, while the person on the right&#x27;s hands are partially obscured by their raised arm but still clearly forming the heart shape. Ensure anatomically correct finger articulation and natural palm orientation for both poses.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-high">5.0 / 5</span>
+                <span class="m-meta">2.24s · 95 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人将双手举过头顶，用手指比出心形，掌心朝内、拇指在心形顶部附近相触。其右手略微重叠左手腕区域。右侧的人镜像呈现该手势，双手同样在头顶上方比出心形，掌心朝内、手指弯曲、拇指相触。其左手略在右手后方，部分遮挡右手腕。双手均完全可见，手指自然分明，手腕向上伸展，未抓握或触碰其他身体部位。</div>
+              <div class="cmt-block">✅ 5/5 满分！准确识别两人各自头顶独立比心、彼此无接触，95 词干净规整。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left raises both hands above head level, forming a heart shape with their fingers, palms facing inward, thumbs touching near the top of the heart. Their right hand slightly overlaps the left hand’s wrist area. The person on the right mirrors this gesture, their hands also forming a heart shape above head level, palms inward, fingers curved, thumbs touching. Their left hand is slightly behind the right hand, partially occluding the right wrist. Both hands are fully visible, fingers articulated naturally, wrists extended upward, no gripping or touching other body parts.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（95 words）</summary>
+                <pre>The person on the left raises both hands above head level, forming a heart shape with their fingers, palms facing inward, thumbs touching near the top of the heart. Their right hand slightly overlaps the left hand’s wrist area. The person on the right mirrors this gesture, their hands also forming a heart shape above head level, palms inward, fingers curved, thumbs touching. Their left hand is slightly behind the right hand, partially occluding the right wrist. Both hands are fully visible, fingers articulated naturally, wrists extended upward, no gripping or touching other body parts.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-high">5.0 / 5</span>
                 <span class="m-meta">1.8s · 91 词 · 性别词 0</span>
               </div>
@@ -1498,9 +1609,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left extends their right hand forward, palm slightly open, fingers gently curved, grasping the other person&#x27;s left hand. The other person&#x27;s left hand is visible, fingers interlocked with the first person&#x27;s right hand, thumb resting naturally against the side of the grasping hand. The right hand of the person on the right is partially visible, holding a small black object, with fingers slightly curled around it. The grasping hands are positioned centrally, with the left hand of the first person slightly overlapping the right hand of the second person, creating a clear point of contact. Ensure anatomically correct finger articulation and natural wrist angles for a realistic interaction.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-bad">2.0 / 5</span>
+                <span class="m-meta">2.62s · 87 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人用右手握住另一人的手，手指交错、拇指微向内卷、掌心略朝上。右侧的人回应相握，用左手以相似的手指对齐与掌心朝向握住对方的手。两人手腕大致同高，双手位于行进迈步之间，手指完全可见且自然弯曲。没有其他手部或物体遮挡接触点。握持轻柔而稳固，手指平行对齐，拇指搭在对方手背上。</div>
+              <div class="cmt-block">❌ 牵手左右手写反（写成左人右手握右人左手），且完全漏掉两人外侧手以及右人左手拎着的黑色小手提包。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left holds the other person’s hand with their right hand, fingers interlaced and thumbs slightly curled inward, palm facing slightly upward. The person on the right reciprocates, their left hand gripping the other’s with similar finger alignment and palm orientation. Their wrists are at roughly the same height, hands positioned mid-stride, fingers fully visible and naturally curved. No other hands or objects obscure the contact. The grip is gentle yet secure, fingers aligned parallel, thumbs resting against the back of the other’s hand.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（87 words）</summary>
+                <pre>The person on the left holds the other person’s hand with their right hand, fingers interlaced and thumbs slightly curled inward, palm facing slightly upward. The person on the right reciprocates, their left hand gripping the other’s with similar finger alignment and palm orientation. Their wrists are at roughly the same height, hands positioned mid-stride, fingers fully visible and naturally curved. No other hands or objects obscure the contact. The grip is gentle yet secure, fingers aligned parallel, thumbs resting against the back of the other’s hand.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-bad">2.0 / 5</span>
                 <span class="m-meta">1.8s · 97 词 · 性别词 0</span>
               </div>
@@ -1642,9 +1770,26 @@ body.mode-en .en-details { display: none; }
                 <pre>The person on the left has their right hand slightly extended with fingers relaxed and partially visible, while their left hand is mostly obscured by their clothing. The person on the right has both hands loosely at their sides, with fingers slightly curled and palms facing inward. There is no direct hand-to-hand contact between the two individuals. The person on the left&#x27;s right hand shows natural finger articulation and a neutral palm orientation, with the wrist slightly angled. The person on the right&#x27;s hands are positioned lower, with some fingers partially hidden by the fabric of their shirt. Ensure anatomically correct finger curvature and avoid implying contact where none exists.</pre>
               </details>
             </article>
-            <article class="m-card" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+            <article class="m-card" data-model="qwen3_8b_official" style="--mc:#9333ea;--mbg:#faf5ff">
               <div class="m-head">
-                <span class="m-tag">Qwen3-VL-8B (BF16)</span>
+                <span class="m-tag">Qwen3-VL-8B 官方版 (Q8_0)</span>
+                <span class="score-pill sc-warn">2.5 / 5</span>
+                <span class="m-meta">2.16s · 87 词 · 性别词 0</span>
+              </div>
+              <div class="zh-block">左侧的人右手略微伸展，手指放松微卷、掌心朝内、手腕微向下倾；其左手部分被腰部遮挡。右侧的人双手均张开，掌心略朝外、手指放松微张、手腕中立；其右手相对左手略靠前，两手之间无接触。任何手均未触碰对方或身体部位、物品。所有手指均可见，弯曲自然且拇指位置合理。</div>
+              <div class="cmt-block">❌ 虽写对无接触，但把左人可见/藏背后的手左右写反，且漏掉右人右手藏于身后（误称右人“双手均张开、所有手指均可见”）。</div>
+              <div class="en-inline">
+                <div class="en-label">English Original</div>
+                <pre>The person on the left has their right hand slightly extended with fingers loosely curled, palm facing inward, wrist angled slightly downward; their left hand is partially obscured by their waist. The person on the right has both hands open, palms facing slightly outward, fingers relaxed and spread, wrists neutral; their right hand is positioned slightly forward relative to the left, with no contact between hands. Neither hand touches the other, nor any body part or object. All fingers are visible, with natural curvature and thumb placement.</pre>
+              </div>
+              <details class="en-details">
+                <summary>展开英文原文（87 words）</summary>
+                <pre>The person on the left has their right hand slightly extended with fingers loosely curled, palm facing inward, wrist angled slightly downward; their left hand is partially obscured by their waist. The person on the right has both hands open, palms facing slightly outward, fingers relaxed and spread, wrists neutral; their right hand is positioned slightly forward relative to the left, with no contact between hands. Neither hand touches the other, nor any body part or object. All fingers are visible, with natural curvature and thumb placement.</pre>
+              </details>
+            </article>
+            <article class="m-card is-hidden" data-model="qwen3_8b" style="--mc:#7c3aed;--mbg:#f5f3ff">
+              <div class="m-head">
+                <span class="m-tag">Qwen3-VL-8B (2.1 text_encoder)</span>
                 <span class="score-pill sc-warn">2.5 / 5</span>
                 <span class="m-meta">1.8s · 79 词 · 性别词 0</span>
               </div>
@@ -1704,10 +1849,11 @@ body.mode-en .en-details { display: none; }
 
 <script>
 const PRESETS = {
-  five: ['q4_opt', 'minicpm', 'qwen3_8b', 'qwen25_7b', 'qwen3_4b'],
+  q4vs8b: ['q4_opt', 'qwen3_8b_official'],
+  five: ['q4_opt', 'minicpm', 'qwen3_8b_official', 'qwen25_7b', 'qwen3_4b'],
   top2: ['q4_opt', 'minicpm'],
   q4only: ['q4_opt', 'q4_nothink', 'q4_b256'],
-  all: ['q4_opt', 'q4_nothink', 'q4_b256', 'minicpm', 'qwen3_8b', 'qwen25_7b', 'qwen3_4b']
+  all: ['q4_opt', 'q4_nothink', 'q4_b256', 'minicpm', 'qwen3_8b_official', 'qwen3_8b', 'qwen25_7b', 'qwen3_4b']
 };
 
 function syncCards() {
