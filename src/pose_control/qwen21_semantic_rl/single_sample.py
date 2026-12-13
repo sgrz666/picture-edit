@@ -32,6 +32,7 @@ from .distill import run_distill
 from .judge.client import JudgeClient
 from .judge_study import POSE_UPLOAD_CLASS, _asset, content_class, load_study_manifest
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
+from .output_image import rollout_canvas_asset, save_generated
 from .rewards import load_reward_bank
 from .runtime import load_pipeline
 from .sft import run_correction_sft
@@ -109,17 +110,13 @@ def render_fixed(
     return image.convert("RGB"), trace
 
 
-def _save_fixed(path: Path, image: Image.Image, trace: dict, policy: str) -> dict:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("xb") as stream:
-        image.save(stream, format="PNG")
-    digest = sha256_bytes(path.read_bytes())
-    with Image.open(path) as saved:
-        if saved.size != image.size or sha256_bytes(saved.convert("RGB").tobytes()) != trace["rgb_sha256"]:
-            raise ValueError("Saved fixed-seed image differs from its sampler trace")
+def _save_fixed(path: Path, image: Image.Image, trace: dict, policy: str, *, target_canvas=None) -> dict:
+    if sha256_bytes(image.convert("RGB").tobytes()) != trace["rgb_sha256"]:
+        raise ValueError("Saved fixed-seed image differs from its sampler trace")
+    saved = save_generated(path, image, target_canvas)
     _write_json(path.with_name(path.stem + ".trace.json"), trace)
     return {
-        "image": {"path": path.name, "sha256": digest}, "trace": path.stem + ".trace.json", "policy_version": policy,
+        **saved, "trace": path.stem + ".trace.json", "policy_version": policy,
         "condition_sha256": trace["condition_sha256"], "initial_noise_sha256": trace["initial_noise_sha256"],
         "sampler": trace["sampler"], "seed": trace["seed"], "steps": trace["steps"],
     }
@@ -264,7 +261,9 @@ def run_rollout(
     before_image, before_trace = render_fixed(
         pipe, root, group, hw, seed=cfg.eval_seed, steps=cfg.rl.eval_steps, base_sha=base_sha, policy=rollout_policy,
     )
-    fixed_before = _save_fixed(output / "fixed" / "before.png", before_image, before_trace, rollout_policy)
+    target_canvas = load_target_canvas(manifest)
+    fixed_before = _save_fixed(output / "fixed" / "before.png", before_image, before_trace, rollout_policy,
+                               target_canvas=target_canvas)
 
     with SDPoseWorker(sdpose_python, device=device) as worker:
         bank, evaluator = load_reward_bank(cfg.models_root, worker)
@@ -273,7 +272,7 @@ def run_rollout(
         batch, rewards = _make_group(
             pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=rollout_policy,
             number=round_index - 1, seed=seed, candidate_prefix=prefix, foreground=foreground, sink=sink,
-            target_canvas=load_target_canvas(manifest), source_canvas=load_source_canvas(manifest),
+            target_canvas=target_canvas, source_canvas=load_source_canvas(manifest),
         )
 
     credit = json.loads((directory / "credit.json").read_text(encoding="utf-8"))
@@ -332,7 +331,8 @@ def run_rollout(
         after_image, after_trace = render_fixed(
             pipe, root, group, hw, seed=cfg.eval_seed, steps=cfg.rl.eval_steps, base_sha=base_sha, policy=rl_policy,
         )
-        fixed_after = _save_fixed(output / "fixed" / "after_rl.png", after_image, after_trace, rl_policy)
+        fixed_after = _save_fixed(output / "fixed" / "after_rl.png", after_image, after_trace, rl_policy,
+                                  target_canvas=target_canvas)
     final_digest = lora_parameters_digest(transformer)
 
     for row in diagnostics:
@@ -444,12 +444,14 @@ def write_bridge(cfg: SemanticRLConfig, *, round_dir: Path, rollout_dir: Path, r
     for index, row in enumerate(meta["candidates"]):
         candidate_id = f"r{round_index:02d}-{index:04d}"
         info = json.loads((directory / f"{index:04d}" / "rollout.json").read_text(encoding="utf-8"))
-        image = relative / f"{index:04d}" / "image.png"
+        asset = rollout_canvas_asset(info)
+        image = relative / f"{index:04d}" / asset["path"]
         image_sha = sha256_bytes((round_dir / image).read_bytes())
         results = [row["critique"], *row["critique_repeats"]]
         checks[candidate_id] = {
             "candidate_id": row["candidate_id"] == candidate_id,
-            "image_sha256": image_sha == info["image"]["sha256"],
+            "export_sha256": sha256_bytes((round_dir / image.parent / "image.png").read_bytes()) == info["image"]["sha256"],
+            "image_sha256": image_sha == asset["sha256"],
             "policy_version": info["policy_version"] == meta["policy_version"],
             "condition_sha256": info["condition"]["condition_sha256"] == meta["condition_sha256"],
             "rubric_sha256": all(result["rubric_sha"] == rubric_sha for result in results),

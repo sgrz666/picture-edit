@@ -27,6 +27,7 @@ from .judge.critique import critique_image
 from .judge.rubric import RubricLock, generate_rubric
 from .judge_study import POSE_UPLOAD_CLASS, _asset, _verified_bytes, content_class, load_study_manifest
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
+from .output_image import rollout_canvas_asset
 from .regions import build_spatial_credit, render_advantage_heatmap, render_region_masks
 from .rewards import build_reward_target, load_reward_bank, score_global_rewards
 from .runtime import load_pipeline
@@ -78,6 +79,10 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     ``sink`` receives the intermediate objects for a loop runner.
     """
     hw = tuple(group["hw"])
+    if group.get("canvas"):
+        from .catalog import load_source_canvas, load_target_canvas
+        target_canvas = target_canvas or load_target_canvas(group)
+        source_canvas = source_canvas or load_source_canvas(group)
     source = _asset(root, group["source"], "source", content_class(group))
     pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
     anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
@@ -107,8 +112,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         )
         image = decode_latent(pipe, rollout.final_latent, hw).convert("RGB")
         candidate_dir = directory / f"{index:04d}"
-        record = save_rollout(candidate_dir, image, rollout, condition)
-        assets.append(ImageAsset("generated", candidate_dir / "image.png", source.upload_class, record["image"]["sha256"]))
+        record = save_rollout(candidate_dir, image, rollout, condition, target_canvas=target_canvas)
+        asset = rollout_canvas_asset(record)
+        assets.append(ImageAsset("generated", candidate_dir / asset["path"], source.upload_class, asset["sha256"]))
         images.append(image)
         detections.append(bank.pose.detect(image))
         rollouts.append(rollout)
@@ -255,8 +261,9 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
             meta["condition_sha256"], meta["policy_version"],
         ):
             raise ValueError("Saved candidate provenance differs from the group credit")
-        image = ImageAsset("candidate", directory / "image.png", meta.get("upload_class", "synthetic_qwen_t2i"),
-                           info["image"]["sha256"])
+        asset = rollout_canvas_asset(info)
+        image = ImageAsset("candidate", directory / asset["path"], meta.get("upload_class", "synthetic_qwen_t2i"),
+                           asset["sha256"])
         images.append(_read_image(image))
     render_advantage_heatmap(images, torch.einsum("brt,br->bt", tensors["masks"], advantage), output)
     return stats
@@ -381,7 +388,8 @@ def _selected_groups(manifests, group_ids, cfg):
                 raise ValueError("Invalid run directory for a condition group")
             if group_id in groups:
                 raise ValueError("Duplicate condition group across catalogs")
-            groups[group_id] = ({**group, "hw": catalog["hw"]}, manifest.resolve().parent, catalog["manifest_sha256"])
+            groups[group_id] = ({**group, "hw": catalog["hw"], "canvas": catalog.get("canvas")},
+                                manifest.resolve().parent, catalog["manifest_sha256"])
     if not group_ids or any(group_id not in groups for group_id in group_ids) or len(set(group_ids)) != len(group_ids):
         raise ValueError("Select distinct group IDs from the locked input manifests")
     return [groups[group_id] for group_id in group_ids]

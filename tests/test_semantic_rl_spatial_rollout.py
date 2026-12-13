@@ -35,11 +35,11 @@ def test_spatial_rollout_scores_generated_files_under_one_rubric(tmp_path, monke
     monkeypatch.setattr(spatial_rl, "sample_candidate", lambda *_a, seed, **_k: SimpleNamespace(final_latent=seed))
     monkeypatch.setattr(spatial_rl, "decode_latent", lambda _pipe, seed, _hw: Image.new("RGBA", (64, 64), (seed, 80, 100, 255)))
 
-    def save_candidate(directory, image, _rollout, _condition):
+    def save_candidate(directory, image, _rollout, _condition, *, target_canvas):
         directory.mkdir()
         file = directory / "image.png"
         image.save(file)
-        return {"image": {"sha256": sha256_bytes(file.read_bytes())}}
+        return {"image": {"path": file.name, "sha256": sha256_bytes(file.read_bytes())}}
 
     monkeypatch.setattr(spatial_rl, "save_rollout", save_candidate)
     client = JudgeClient(cfg.judge, MockJudge(_fixture_response))

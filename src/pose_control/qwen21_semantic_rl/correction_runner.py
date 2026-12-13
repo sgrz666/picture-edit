@@ -15,16 +15,16 @@ import torch
 from src.data.canvas_contract import CanvasSpec
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 
+from .catalog import load_source_canvas, load_target_canvas
 from .config import SemanticRLConfig, assert_no_secrets, claim_directory, sha256_bytes
 from .correction import CORRECTION_NAMES, MASK_GUIDED_ARM, TEACHER_ARMS, ablation_prompt, generate_correction, mask_guided_prompt
-from .correction_data import write_correction_data
-from .gates import evaluate_correction_gate, paired_teacher_evidence
 from .judge.auth import ImageAsset
 from .judge.client import JudgeClient
 from .judge.critique import critique_image
 from .judge.rubric import RubricLock
 from .judge.schema import RegionSpec
 from .judge_study import POSE_UPLOAD_CLASS, _asset, content_class, load_study_manifest
+from .output_image import save_generated
 from .regions import build_spatial_credit
 from .rewards import build_reward_target, load_reward_bank, score_global_rewards
 from .runtime import load_pipeline
@@ -50,6 +50,8 @@ class RepairCase:
     before: dict
     region: dict
     hw: tuple[int, int]
+    target_canvas: CanvasSpec | None = None
+    source_canvas: CanvasSpec | None = None
 
 
 def _jsonl(path: Path) -> list[dict]:
@@ -133,7 +135,8 @@ def enumerate_repair_cases(
                 region, prior = bad
                 failed = _asset(root, candidate["image"], "failed image", source.upload_class)
                 case = RepairCase(cid, group["scene"], group_id, source, pose, failed, lock,
-                                  group["target_people"], candidate["people"], prior, region, hw)
+                                  group["target_people"], candidate["people"], prior, region, hw,
+                                  load_target_canvas(catalog), load_source_canvas(catalog))
                 found.append((case, judged))
     return found
 
@@ -368,6 +371,7 @@ def run_corrections(
                 "prompt": candidate["prompt"], "shuffled_case": candidate["shuffled_case"],
                 "source": _asset_record(case.source), "pose": _asset_record(case.pose),
                 "failed": _asset_record(case.failed), "generated": _asset_record(candidate["image"]),
+                "export": candidate["export"],
                 "sampler": candidate["sampler"], "critique_before": case.before, "judge_after": judged.record(),
                 "independent_before": candidate["before"], "independent_after": candidate["after"],
                 "gate": gate, "training_eligible": approved_row is not None,
@@ -381,7 +385,8 @@ def run_corrections(
             directory = output / "cases" / case.case_id
             directory.mkdir(parents=True, exist_ok=False)
             target = build_reward_target(_read_image(case.source), case.target_people, bank, hw=case.hw,
-                                         foreground=foreground, target_canvas=target_canvas, source_canvas=source_canvas)
+                                         foreground=foreground, target_canvas=case.target_canvas or target_canvas,
+                                         source_canvas=case.source_canvas or source_canvas)
             before, refs_before = _independent(_read_image(case.failed), case.before_people, case, target, bank, cfg)
             support = None if target.background is None else target.background.support
             shuffled = _shuffled(case, cases, shuffle_rng)
@@ -408,14 +413,15 @@ def run_corrections(
                 )
                 arm_dir = directory / arm
                 arm_dir.mkdir()
-                path = arm_dir / "corrected.png"
-                with path.open("xb") as image_file:
-                    frame.convert("RGB").save(image_file, format="PNG")
-                generated = ImageAsset("generated", path, case.source.upload_class, sha256_bytes(path.read_bytes()))
+                saved = save_generated(arm_dir / "corrected.png", frame, case.target_canvas or target_canvas,
+                                       root=output, upload_class=case.source.upload_class)
+                aligned = saved.get("canvas_image", saved["image"])
+                generated = ImageAsset("generated", output / aligned["path"], case.source.upload_class, aligned["sha256"])
                 future = executor.submit(critique_image, client, case.rubric, generated, source=case.source, pose=case.pose)
                 after, references = _independent(frame, worker.detect(frame)["people"], case, target, bank, cfg)
                 pending[future] = {
                     "case": case, "arm": arm, "mode": mode, "prompt": prompt, "image": generated,
+                    "export": saved,
                     "before": before, "after": after, "references": references, "support": support, "sampler": sampler,
                     "shuffled_case": shuffled.case_id if arm == "A6" and shuffled is not None else None,
                 }

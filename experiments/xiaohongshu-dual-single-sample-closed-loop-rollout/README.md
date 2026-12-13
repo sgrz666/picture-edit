@@ -2,6 +2,16 @@
 
 用小红书 RL 档双人样本 `xhs_two_rl_vpair_1351_692ecf82` 跑一轮，检查 Qwen3-VL 能否区分 8 张候选，再把 DeepSeek Flash 的评分放到相同的几何门槛下比较。单个样本无法测出泛化效果或判定哪个模型更准确。
 
+## 原图尺寸回归
+
+[720 × 960 原尺寸结果](output/native-size-20261213T155500/results/groups/xhs_two_rl_vpair_1351_692ecf82/native.png) · [评估记录](output/native-size-20261213T155500/results/eval.json)
+
+从同一视频的两张 720 × 960 帧重新构建条件。默认生成内容为源图尺寸，内部画布为 736 × 960（2760 个目标 token），导出时去除右边 16 列。原实验 1600 个目标 token 的预算只允许 544 × 726 的内容。旧清单、旧评审与旧坐标保留原样，不能混用两个尺寸的骨架、框、掩码和轨迹。
+
+服务器目录 `/data/shangguanrz/pic-edit-experiments/RL/单样本双人闭环rollout/runs/native-size-20261213T155500`，新条件在 `catalog/manifest.json`。使用双人 Spatial RL 第 1 步 LoRA（SHA256 `607fefe85c78c449003be78f06ec941859e1d4177b835954d9ec28fec51fad0d`）、原始提示词、种子 10042、20 步。实机验证最终 PNG 与内部有效区域逐像素一致。检出 2 人，姿态 OKS 0.9925，身份余弦 0.3073，背景奖励 0.6155。手部合理性可测数 0/4，未验证质量提升。没有执行训练。
+
+新建实验在 `build-real-catalog` 时省略 `--max-tokens`，再把新条件目录传给 `single-sample --catalog`。用旧清单会沿用已锁定的画布。独立生成时可以直接将新目录里的 `source.png` 和 `pose.png` 传给 `rollout`，不填写高度和宽度。详见[画布与导出规则](../../src/pose_control/qwen21_semantic_rl/README.md#真实配对样本与单样本闭环)。
+
 ## Hydrogen High 提示词与蒙版修复对照
 
 [修复对照页](output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/修复对照.html) · [蒙版范围对照图](output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/蒙版范围对照.svg)

@@ -189,6 +189,29 @@ def test_bridge_binds_rollouts_to_the_teacher_manifest_judgments_and_rubric(tmp_
         write_bridge(cfg, round_dir=tmp_path, rollout_dir=rollout, round_index=1)
 
 
+def test_bridge_uses_padded_canvas_for_teacher_and_checks_export(tmp_path):
+    from src.pose_control.qwen21_semantic_rl.single_sample import write_bridge
+
+    cfg = SemanticRLConfig()
+    rollout = _round(tmp_path, cfg)
+    folder = rollout / "rollouts" / "0000"
+    info = json.loads((folder / "rollout.json").read_bytes())
+    native = folder / "image.png"
+    padded = folder / "image.canvas.png"
+    padded.write_bytes(native.read_bytes())
+    with Image.open(padded) as canvas:
+        canvas.crop((0, 0, 53, 61)).save(native)
+    info["canvas_image"] = {"path": padded.name, "sha256": info["image"]["sha256"]}
+    info["image"]["sha256"] = sha256_bytes(native.read_bytes())
+    (folder / "rollout.json").write_text(json.dumps(info), encoding="utf8")
+    write_bridge(cfg, round_dir=tmp_path, rollout_dir=rollout, round_index=1)
+    group = json.loads((tmp_path / "manifest.json").read_bytes())["groups"][0]
+    assert group["candidates"][0]["image"]["path"].endswith("/image.canvas.png")
+    native.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="does not match"):
+        write_bridge(cfg, round_dir=tmp_path, rollout_dir=rollout, round_index=1)
+
+
 def test_bridge_refuses_a_rollout_from_another_policy_round_or_configuration(tmp_path):
     from src.pose_control.qwen21_semantic_rl.single_sample import write_bridge
 
@@ -539,6 +562,7 @@ def test_real_pair_catalog_maps_source_a_onto_a_padded_portrait_target(tmp_path)
     manifest = build_catalog(
         tmp_path / "catalog", cfg=cfg, base_sha=cfg.base_manifest_sha256, group_id="fixture-pair", prompt=_PROMPT,
         upload_class="real_pair_fixture", source=source, target=target, worker=worker, segmenter=segmenter,
+        max_tokens=1600,
     )
 
     # The portrait frame keeps its aspect on a 544x736 canvas with 1564 latent tokens.

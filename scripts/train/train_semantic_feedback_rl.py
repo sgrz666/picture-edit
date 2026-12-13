@@ -97,6 +97,7 @@ def _cmd_check_env(args: argparse.Namespace) -> int:
 
 def _cmd_rollout(args: argparse.Namespace) -> int:
     import torch
+    from src.pose_control.qwen21_semantic_rl.catalog import prepare_rollout_inputs
     from src.pose_control.qwen21_semantic_rl.conditioning import encode_condition
     from src.pose_control.qwen21_semantic_rl.flow_sde import token_replay_parity_error
     from src.pose_control.qwen21_semantic_rl.runtime import load_pipeline
@@ -105,7 +106,6 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
     )
 
     cfg = load_config(args.config)
-    hw = (args.height or cfg.rl.resolution, args.width or cfg.rl.resolution)
     steps = args.steps or (cfg.rl.eval_steps if args.ode else cfg.rl.steps)
     group_size = cfg.rl.group_size if args.group_size is None else args.group_size
     seed = cfg.seed if args.seed is None else args.seed
@@ -116,6 +116,10 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
         raise ValueError("SDE rollout requires a stochastic step; use --ode for an all-Euler rollout")
     output = args.output or Path(cfg.output_root) / "runs" / datetime.now(timezone.utc).strftime("rollout-%Y%m%dT%H%M%S%fZ")
     output.mkdir(parents=True, exist_ok=False)
+    refs, target_canvas = prepare_rollout_inputs(args.source, args.pose, output, height=args.height, width=args.width)
+    hw = target_canvas.canvas_hw
+    if args.interaction is not None:
+        refs["interaction"] = args.interaction
     device = torch.device(args.device)
     if device.type == "cuda":
         torch.cuda.init()
@@ -125,9 +129,6 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
     pipe, base_sha, policy, lora = load_pipeline(cfg, args.device)
     if args.expected_policy_version is not None and args.expected_policy_version != policy:
         raise ValueError("Queued rollout policy differs from the loaded weights")
-    refs = {"source": args.source, "pose": args.pose}
-    if args.interaction is not None:
-        refs["interaction"] = args.interaction
     condition = encode_condition(pipe, args.prompt, refs, target_hw=hw, base_sha256=base_sha)
     print(f"Bound condition {condition.condition_sha256} with policy {policy}", flush=True)
 
@@ -153,7 +154,7 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
                 max_ratio_error = max(max_ratio_error, error)
         index = f"{i:04d}"
         image = decode_latent(pipe, rollout.final_latent, hw)
-        saved = save_rollout(output / index, image, rollout, condition)
+        saved = save_rollout(output / index, image, rollout, condition, target_canvas=target_canvas)
         records.append({
             "record": f"{index}/rollout.json", "seed": rollout.seed, "image_sha256": saved["image"]["sha256"],
         })
@@ -161,6 +162,8 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
 
     report = {
         "schema": "semantic_rl_group_v1",
+        "output_hw": list(target_canvas.resized_hw),
+        "target_canvas": target_canvas.metadata(),
         "run_signature": cfg.signature(),
         "base_manifest_sha256": base_sha,
         "model_path": cfg.model_path,
@@ -518,8 +521,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_rollout.add_argument("--interaction", type=Path)
     p_rollout.add_argument("--output", type=Path)
     p_rollout.add_argument("--device", default="cuda:0")
-    p_rollout.add_argument("--height", type=int)
-    p_rollout.add_argument("--width", type=int)
+    p_rollout.add_argument("--height", type=int, help="Explicit output content height, defaults to source height")
+    p_rollout.add_argument("--width", type=int, help="Explicit output content width, defaults to source width")
     p_rollout.add_argument("--steps", type=int)
     p_rollout.add_argument("--seed", type=int)
     p_rollout.add_argument("--group-size", type=int)
@@ -654,7 +657,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_real.add_argument("--output", required=True, type=Path)
     p_real.add_argument("--device", default="cuda:0")
     p_real.add_argument("--sdpose-python", type=Path, required=True)
-    p_real.add_argument("--max-tokens", type=int, default=1600)
+    p_real.add_argument("--max-tokens", type=int, default=None,
+                        help="Opt in to a scaled target token budget. Default: keep Source A's original dimensions.")
     p_real.add_argument("--segment-model", type=Path, default=Path(
         "/data/shangguanrz/models/home-models/ultralytics/yolo11x-seg.pt",
     ))

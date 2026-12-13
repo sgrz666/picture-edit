@@ -10,7 +10,7 @@
 
 ## 多图 Rollout
 
-在服务器 `qwen21` 环境中运行。Source 可以使用独立的矩形画布。Pose 须与目标画布同尺寸。各输入边长须为 32 的倍数。Pose 条件图用项目的 `scripts/data/generate_sdpose_skeletons.py` 生成。
+在服务器 `qwen21` 环境中运行。直接 `rollout` 默认按源图宽高生成，源图和同尺寸的姿态图会在内部补齐至 32 的倍数。使用同一真实目录的 `source.png` 和 `pose.png` 时，读取已校验清单的有效区域。自行指定尺寸时一起传 `--height` 和 `--width`，单位为输出内容像素，姿态图须匹配内容或补边画布。Pose 条件图用项目的 `scripts/data/generate_sdpose_skeletons.py` 生成。
 
 运行时校验基座 manifest 及其中每个文件的 SHA256。`check-env --skip-model` 可单独执行该检查。
 
@@ -18,7 +18,7 @@
 PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semantic_feedback_rl.py rollout \
   --source /data/path/source.png --pose /data/path/pose.png \
   --prompt 'Keep the person and background from image 1. Follow the pose in image 2.' \
-  --height 512 --width 512 --steps 6 --group-size 8 --seed 42 \
+  --steps 6 --group-size 8 --seed 42 \
   --output /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/rollout-example
 ```
 
@@ -93,10 +93,14 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 `build-real-catalog --selection <selection.json> --output <目录> --sdpose-python <SDPose 环境>` 把一对真实帧锁定为一个条件。`selection.json` 写明 `sample_id`、`prompt`、`upload_class`，以及 `source` 和 `target` 的路径、SHA256 与帧编号。
 
-- `source.png`：Source A 的原像素加 32 像素补边，可使用独立的矩形画布。
-- `target.png`：目标帧按统一比例缩放到不超过 `--max-tokens` 个 latent token 的画布，并保持 Source A 的长宽比，使 Source A 的背景能映射到输出画布。
+- `source.png` 保留 Source A 原像素，右边和下边按需补到 32 的倍数。
+- `target.png` 默认使用 Source A 的原始有效宽高。同宽高比的不同尺寸目标帧会映射到源图内容尺寸，不兼容的宽高比直接报错。仅显式传入 `--max-tokens 1600` 等预算时使用旧的缩图策略。大图显存不足时不会自动降分辨率。
 - `pose.png`：目标帧上两张 SDPose 人体渲染出的骨架，与目标画布同尺寸。
 - 前景与背景：清单同时保存两侧的实例分割前景和 Source A 背景支持区；两帧须各检出两名合格人体。
+
+如果使用旧清单，先检查 `canvas.target.resized_hw`。清单锁定后不会自动改变尺寸。要恢复原尺寸，请用原始图片在新目录执行 `build-real-catalog`，重新构建姿态、前景和背景支持，不能把旧生成图放大作为原尺寸结果。
+
+导出的 `image.png`、`fixed/before.png`、`fixed/after_rl.png`、`corrected.png` 与评估图只保留有效内容。存在补边时另存 `*.canvas.png` 供训练、回放、评分及纠错使用。记录中的 `image` 是导出图，`canvas_image` 是可选的内部画布，纠错记录用 `export` 保存这两个字段，`generated` 仍绑定评分输入。框、掩码与采样轨迹的 RGB 哈希使用内部画布，叠加到导出图时先将框转成画布像素，再扣除 `valid_rect` 的左上偏移并裁到内容范围。`output_hw` 按高、宽排列。
 
 `single-sample --catalog <条件目录> --output <目录> --rounds 3 [--init-lora <LoRA> --init-sha <SHA256>]` 在这一个条件上重复闭环。`eval_seed` 须在配置中显式给出，且不与任何 rollout 或纠错 seed 重合。每轮的阶段与产物如下。
 

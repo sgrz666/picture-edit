@@ -15,12 +15,14 @@ from src.pose_control.qwen21_full.frozen_bfs_lora import _file_sha256
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.rewards import RewardTarget
 
+from .catalog import load_source_canvas, load_target_canvas
 from .checkpoint import COMMIT_FILENAME, SCHEMA as CHECKPOINT_SCHEMA, _is_sha256
 from .config import SemanticRLConfig, claim_directory, sha256_bytes, sha256_json
 from .correction import generate_correction
 from .judge.auth import ImageAsset
 from .judge_study import _asset, POSE_UPLOAD_CLASS, content_class
 from .lora import load_lora_weights, lora_parameters_digest, select_trainable_and_frozen
+from .output_image import save_generated
 from .rewards import build_reward_target, load_reward_bank, score_global_rewards
 from .runtime import load_pipeline
 from .segmented_review import _catalog_geometry, _segment_background
@@ -62,6 +64,8 @@ class _Case:
     source: ImageAsset
     pose: ImageAsset
     target_people: list[dict]
+    target_canvas: CanvasSpec | None = None
+    source_canvas: CanvasSpec | None = None
 
 
 def _pinned_lora(
@@ -99,6 +103,7 @@ def _cases(cfg: SemanticRLConfig, manifests: list[Path], group_ids: list[str]) -
             group["group_id"], group["scene"], tuple(group["hw"]), group["prompt"], catalog_sha,
             _asset(root, group["source"], "source", content_class(group)),
             _asset(root, group["pose"], "pose", POSE_UPLOAD_CLASS), group["target_people"],
+            load_target_canvas(group), load_source_canvas(group),
         )
         for group, root, catalog_sha in _selected_groups(manifests, group_ids, cfg)
     ]
@@ -126,7 +131,8 @@ def _evaluation_targets(cases: list[_Case], bank, segmenter, bindings: dict, fal
     targets, evidence = {}, {}
     for case in cases:
         source = _read_image(case.source)
-        target = build_reward_target(source, case.target_people, bank, hw=case.hw)
+        target = build_reward_target(source, case.target_people, bank, hw=case.hw,
+                                     target_canvas=case.target_canvas, source_canvas=case.source_canvas)
         binding = bindings.get(case.group_id)
         if binding is None:
             background = target.background
@@ -250,9 +256,10 @@ def _score_arm(cfg, arm, lora, cases, targets, bank, by_group, *, pipe, base_sha
         if peer is not None and peer["fairness"] != fairness:
             raise ValueError(f"Arm {arm} differs from an earlier arm in condition, noise or schedule for {case.group_id}")
         metrics, references = _measure(image, case, targets[case.group_id], bank, cfg)
-        asset = _write_image(output, f"groups/{case.group_id}/{arm}.png", image, case.source.upload_class)
+        saved = save_generated(output / "groups" / case.group_id / f"{arm}.png", image, case.target_canvas,
+                               root=output, upload_class=case.source.upload_class)
         group_arms[arm] = {
-            "image": asset, "metrics": metrics, "reference_regions": references, "fairness": fairness, "sampler": trace,
+            **saved, "metrics": metrics, "reference_regions": references, "fairness": fairness, "sampler": trace,
         }
         print(f"Evaluated {case.group_id} with {arm}", flush=True)
     return {
@@ -306,6 +313,10 @@ def run_eval_arms(
         raise ValueError("At most one frozen base arm can be evaluated")
     catalog_files = [{"path": str(path), "sha256": _file_sha256(path)} for path in manifests]
     cases = _cases(cfg, manifests, group_ids)
+    if target_canvas is not None:
+        if any(case.target_canvas not in (None, target_canvas) for case in cases):
+            raise ValueError("Explicit target canvas differs from catalog")
+        cases = [replace(case, target_canvas=target_canvas) for case in cases]
     if any(_file_sha256(Path(entry["path"])) != entry["sha256"] for entry in catalog_files):
         raise ValueError("A holdout catalog changed during evaluation preflight")
     claim_directory(output)
@@ -329,7 +340,7 @@ def run_eval_arms(
         for case in cases:
             targets[case.group_id] = build_reward_target(
                 _read_image(case.source), case.target_people, bank, hw=case.hw, foreground=foreground,
-                target_canvas=target_canvas, source_canvas=source_canvas,
+                target_canvas=case.target_canvas, source_canvas=case.source_canvas or source_canvas,
             )
             target = targets[case.group_id]
             support = target.background.support if target.background is not None else None

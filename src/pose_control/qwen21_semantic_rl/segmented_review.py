@@ -126,7 +126,8 @@ def _validate_case_rows(case: RepairCase, selected: dict, rows: list[dict], run:
 
         asset = row["generated"]
         path = Path(asset["path"])
-        expected_path = (original / "cases" / case.case_id / arm / "corrected.png").resolve(strict=True)
+        filename = "corrected.canvas.png" if "canvas_image" in row.get("export", {}) else "corrected.png"
+        expected_path = (original / "cases" / case.case_id / arm / filename).resolve(strict=True)
         if (not path.is_absolute() or path.resolve(strict=True) != expected_path
                 or asset["upload_class"] != case.source.upload_class or not _is_sha256(asset["sha256"])):
             raise ValueError("Original corrected image does not belong to the requested case and arm")

@@ -12,9 +12,12 @@ import numpy as np
 from PIL import Image
 import torch
 
+from src.data.canvas_contract import CanvasSpec
+
 from .conditioning import Condition, predict_velocity
 from .config import assert_no_secrets, sha256_bytes
 from .flow_sde import TokenReplay, transition_tokens
+from .output_image import save_generated
 
 
 @dataclass(frozen=True)
@@ -168,7 +171,8 @@ def decode_latent(pipe, latent: torch.Tensor, hw: tuple[int, int]) -> Image.Imag
     return pipe.image_processor.postprocess(pixels, output_type="pil")[0]
 
 
-def save_rollout(directory: Path, image: Image.Image, rollout: Rollout, condition: Condition) -> dict:
+def save_rollout(directory: Path, image: Image.Image, rollout: Rollout, condition: Condition, *,
+                 target_canvas: CanvasSpec | None = None) -> dict:
     if image.size != condition.target_hw[::-1] or rollout.condition_sha256 != condition.condition_sha256:
         raise ValueError("Image or rollout condition does not match the bound canvas")
     record = {
@@ -187,10 +191,7 @@ def save_rollout(directory: Path, image: Image.Image, rollout: Rollout, conditio
     }
     assert_no_secrets(record, context="rollout")
     directory.mkdir(parents=True, exist_ok=False)
-    image_data = BytesIO()
-    image.convert("RGB").save(image_data, format="PNG")
-    data = image_data.getvalue()
-    (directory / "image.png").write_bytes(data)
+    record.update(save_generated(directory / "image.png", image, target_canvas))
     trajectory = {
         "final_latent": rollout.final_latent,
         "replay": [asdict(row) for row in rollout.replay],
@@ -200,7 +201,6 @@ def save_rollout(directory: Path, image: Image.Image, rollout: Rollout, conditio
     torch.save(trajectory, trajectory_data)
     binary = trajectory_data.getvalue()
     (directory / "trajectory.pt").write_bytes(binary)
-    record["image"] = {"path": "image.png", "sha256": sha256_bytes(data)}
     record["trajectory"] = {"path": "trajectory.pt", "sha256": sha256_bytes(binary)}
     (directory / "rollout.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return record
