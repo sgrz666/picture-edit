@@ -516,7 +516,7 @@ def test_real_pair_catalog_maps_source_a_onto_a_padded_portrait_target(tmp_path)
     import numpy as np
 
     from src.pose_control.qwen21_semantic_rl.catalog import (
-        build_catalog, load_background, load_foreground, load_target_canvas,
+        build_catalog, load_background, load_foreground, load_source_canvas, load_target_canvas,
     )
     from src.pose_control.qwen21_semantic_rl.rewards import build_reward_target
 
@@ -565,6 +565,20 @@ def test_real_pair_catalog_maps_source_a_onto_a_padded_portrait_target(tmp_path)
     )
     assert bound.background_status == "aligned"
     assert bound.background.score(Image.fromarray(background.pixels))["background_reward"] == 1
+    # The actual loop reads a padded 736-wide PNG, not the 720-wide input frame.
+    with Image.open(tmp_path / "catalog/source.png") as saved:
+        assert saved.size == (736, 960)
+        replay = build_reward_target(
+            saved.convert("RGB"), manifest["groups"][0]["target_people"], bank, hw=(736, 544),
+            foreground=load_foreground(tmp_path / "catalog", manifest), target_canvas=spec,
+            source_canvas=load_source_canvas(manifest),
+        )
+    assert replay.background_status == "aligned"
+    np.testing.assert_array_equal(replay.background.support, background.support)
+    np.testing.assert_array_equal(replay.background.pixels, background.pixels)
+    with pytest.raises(ValueError, match="Source canvas"):
+        build_reward_target(source.image, manifest["groups"][0]["target_people"], bank, hw=(736, 544),
+                            source_canvas=load_source_canvas(manifest), target_canvas=spec)
     with pytest.raises(ValueError, match="Target canvas"):
         build_reward_target(source.image, manifest["groups"][0]["target_people"], bank, hw=(544, 736), target_canvas=spec)
     # Without the canvas the padded size is taken as content, which this aspect cannot match.

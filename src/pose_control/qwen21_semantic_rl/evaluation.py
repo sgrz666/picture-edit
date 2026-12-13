@@ -278,6 +278,7 @@ def run_eval_arms(
     cfg: SemanticRLConfig, *, manifests: list[Path], group_ids: list[str], arms: list[tuple[str, Path | None, str | None]],
     output: Path, device: str, sdpose_python: Path, seed: int, steps: int = 20, foreground: dict | None = None,
     target_canvas: CanvasSpec | None = None,
+    source_canvas: CanvasSpec | None = None,
 ) -> dict:
     """Render several LoRA states on locked conditions with one seed, schedule and evaluator set.
 
@@ -328,7 +329,7 @@ def run_eval_arms(
         for case in cases:
             targets[case.group_id] = build_reward_target(
                 _read_image(case.source), case.target_people, bank, hw=case.hw, foreground=foreground,
-                target_canvas=target_canvas,
+                target_canvas=target_canvas, source_canvas=source_canvas,
             )
             target = targets[case.group_id]
             support = target.background.support if target.background is not None else None

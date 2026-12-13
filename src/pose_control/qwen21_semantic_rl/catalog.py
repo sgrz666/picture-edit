@@ -202,6 +202,17 @@ def load_foreground(catalog_dir: Path, manifest: dict) -> dict[str, np.ndarray] 
     return {role: _read_mask(_verified(catalog_dir, foreground[role])) for role in ("source", "target")}
 
 
+def load_source_canvas(manifest: dict) -> CanvasSpec | None:
+    """Recover Source A's valid rectangle before using a catalog PNG as a reference."""
+    record = (manifest.get("canvas") or {}).get("source")
+    if record is None:
+        return None
+    spec = CanvasSpec.from_record(record)
+    if spec != native_pad(spec.original_hw):
+        raise ValueError("Catalog source must use the bound native padding")
+    return spec
+
+
 def load_target_canvas(manifest: dict) -> CanvasSpec | None:
     """Rebuild the output content placement bound by a catalog; None for pad-only canvases."""
     canvas = manifest.get("canvas") or {}

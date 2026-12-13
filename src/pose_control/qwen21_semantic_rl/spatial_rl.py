@@ -70,7 +70,7 @@ def _policy_version(transformer, base_sha, step):
 
 def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
                 candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
-                target_canvas: CanvasSpec | None = None):
+                target_canvas: CanvasSpec | None = None, source_canvas: CanvasSpec | None = None):
     """Sample, judge and credit one rollout group.
 
     ``candidate_prefix`` prefixes reported candidate IDs, ``foreground`` supplies segmented
@@ -83,6 +83,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
     target = build_reward_target(
         _read_image(source), group["target_people"], bank, hw=hw, foreground=foreground, target_canvas=target_canvas,
+        source_canvas=source_canvas,
     )
     support = None if target.background is None else target.background.support
     budget_before = client.ledger.summary() if client.ledger is not None else None

@@ -83,6 +83,7 @@ def _foreground(poses, hw):
 def build_reward_target(
     source: Image.Image, target_people: list[dict], bank, *, hw: tuple[int, int],
     foreground: dict[str, np.ndarray] | None = None, target_canvas: CanvasSpec | None = None,
+    source_canvas: CanvasSpec | None = None,
 ) -> RewardTarget:
     """Bind global evaluation before rollouts using Source A and target SDPose geometry.
 
@@ -91,6 +92,8 @@ def build_reward_target(
     ``target_canvas`` carries the content placement of a padded output canvas; Source A is
     then resized onto that content instead of the padded canvas size.
     """
+    if source_canvas is not None and source.size != source_canvas.canvas_hw[::-1]:
+        raise ValueError("Source canvas does not match the catalog PNG")
     if target_canvas is not None and tuple(target_canvas.canvas_hw) != tuple(hw):
         raise ValueError("Target canvas does not match the scored output size")
     targets = tuple(_target_poses(target_people, hw))
@@ -110,10 +113,13 @@ def build_reward_target(
         masks = (_foreground(source_poses, own_hw), _foreground(targets, hw))
     else:
         masks = (foreground["source"], foreground["target"])
-    # Source A is placed on its own padded canvas before it is mapped onto the output content.
-    source_canvas = native_pad(own_hw)
+    # Catalog PNGs are already padded. Inferring original_hw from them includes the border.
+    background_source = source
+    if source_canvas is None:
+        source_canvas = native_pad(own_hw)
+        background_source = source_canvas.image(source)
     background, reason = prepare_source_background(
-        source_canvas.image(source), source_canvas, target_canvas or native_pad(hw), *masks,
+        background_source, source_canvas, target_canvas or native_pad(hw), *masks,
     )
     return RewardTarget(
         poses=targets, identities=identities, content_hw=hw,

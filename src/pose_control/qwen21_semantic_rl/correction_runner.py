@@ -277,6 +277,7 @@ def run_corrections(
     comparators: tuple[str, ...] = ("A0", "A1", "A6"),
     foreground: dict | None = None,
     target_canvas: CanvasSpec | None = None,
+    source_canvas: CanvasSpec | None = None,
 ) -> dict:
     """Generate Teacher corrections.
 
@@ -359,7 +360,7 @@ def run_corrections(
             directory = output / "cases" / case.case_id
             directory.mkdir(parents=True, exist_ok=False)
             target = build_reward_target(_read_image(case.source), case.target_people, bank, hw=case.hw,
-                                         foreground=foreground, target_canvas=target_canvas)
+                                         foreground=foreground, target_canvas=target_canvas, source_canvas=source_canvas)
             before, refs_before = _independent(_read_image(case.failed), case.before_people, case, target, bank, cfg)
             support = None if target.background is None else target.background.support
             shuffled = _shuffled(case, cases, shuffle_rng)

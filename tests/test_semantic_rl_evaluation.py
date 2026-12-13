@@ -140,7 +140,7 @@ def _evaluation_runtime(monkeypatch):
         SimpleNamespace(pose=worker), {"pose_backend": "sdpose", "estimator": "fixture"}
     ))
     monkeypatch.setattr(evaluation, "build_reward_target",
-                        lambda source, people, bank, *, hw, foreground=None, target_canvas=None: RewardTarget(
+                        lambda source, people, bank, *, hw, foreground=None, target_canvas=None, source_canvas=None: RewardTarget(
                             (), (), hw, background_status="foreground_support_missing"
                         ))
     monkeypatch.setattr(evaluation, "score_global_rewards", score)
