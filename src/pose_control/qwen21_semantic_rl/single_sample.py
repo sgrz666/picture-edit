@@ -160,7 +160,7 @@ def _region_gradient_norms(transformer, batch: SpatialBatch, cfg: SemanticRLConf
     Global and reference terms are switched off, so every norm belongs to one region. The caller
     starts the real update with zeroed gradients.
     """
-    probe = replace(cfg.rl, lambda_global=0.0, beta_kl=0.0)
+    probe = replace(cfg, rl=replace(cfg.rl, lambda_global=0.0, beta_kl=0.0))
     transitions = sum(len(rollout.replay) for rollout in batch.rollouts)
     norms = {}
     for index, region_id in enumerate(region_ids):

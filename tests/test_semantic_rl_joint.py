@@ -106,6 +106,12 @@ def test_spatial_transition_iterator_preserves_standalone_policy_formula(monkeyp
     assert terms[0].global_loss.item() == 1
     assert terms[0].kl.item() == pytest.approx(0.05)
 
+    from src.pose_control.qwen21_semantic_rl.single_sample import _region_gradient_norms
+
+    norms = _region_gradient_norms(None, batch, cfg, [parameter], ["hand"], "current")
+    assert norms["hand"] > 0
+    assert parameter.grad is None and cfg.rl.beta_kl == 0.2
+
     optimizer = torch.optim.SGD([parameter], lr=0.1)
     trace = spatial_rl.update_spatial_policy(None, optimizer, [batch], active=[parameter], **opts)
     assert trace["total"] == pytest.approx(-1 + cfg.rl.lambda_global + 0.2 * 0.05)
