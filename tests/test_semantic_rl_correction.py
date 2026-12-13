@@ -28,6 +28,20 @@ _SHUFFLED = {
 }
 
 
+def test_correction_names_and_approved_rows():
+    from src.pose_control.qwen21_semantic_rl.correction import CORRECTION_NAMES
+    from src.pose_control.qwen21_semantic_rl.single_sample import _approved_arms
+
+    assert CORRECTION_NAMES["A0"] == "原始提示词重新生成"
+    assert len(set(CORRECTION_NAMES.values())) == 8
+    rows = [{"arm": arm, "training_eligible": False} for arm in CORRECTION_NAMES]
+    assert _approved_arms(rows, 0) == []
+    rows[4]["training_eligible"] = True
+    assert _approved_arms(rows, 1) == ["A4"]
+    with pytest.raises(ValueError, match="committed dataset"):
+        _approved_arms(rows, 0)
+
+
 def test_ablation_arms_add_only_their_own_feedback():
     assert find_spec("src.pose_control.qwen21_semantic_rl.correction") is not None
     from src.pose_control.qwen21_semantic_rl.correction import ablation_prompt

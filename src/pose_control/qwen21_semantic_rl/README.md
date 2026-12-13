@@ -71,7 +71,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 `correct` 对满足坏例选择条件的候选做一次纠错，可用 `--case-id` 指定候选。模式包括 `prompt_only`、`image_conditioned` 和实验性的 `mask_guided`。使用 `--teacher-lora` 和 `--teacher-sha` 锁定 Teacher，`--input` 依次接收合成清单、候选 Critique 和冻结 Rubric。
 
-`correction-ablation` 对每个坏例生成 A0–A6 各一张，固定同一 seed 和步数。A7 是实验性的 Mask 引导：使用与 A4 相同的完整语义反馈，再用 Y0 目标区域的 token mask 固定其余 token。检查 `ablation.jsonl` 的逐臂分数和门禁、`correction_comparison.png` 的对照图、`teacher_evidence.json` 的配对结论。质量门和 Y1 空间 mask 均通过的 A4、A5、A7 样本写入 `corrections.jsonl`，并生成可校验的提交记录。
+`correction-ablation` 对每个坏例固定 seed 和步数，比较原始提示词、通用质量提示词、指定部位、指定错误类型、完整修复提示词、加入失败图和使用其他样本反馈七种方式。局部蒙版引导另将编辑范围限制在失败图的目标区域。检查 `ablation.jsonl` 的逐项分数和门禁、`correction_comparison.png` 的对照图、`teacher_evidence.json` 的配对结论。日志中的 `method` 为中文名称，`arm` 保留历史标识用于校验。质量门和空间掩码均通过的完整提示词、加入失败图、局部蒙版修复样本才可写入 `corrections.jsonl`。单轮汇总的 `approved_arms` 只列 `training_eligible` 为真的方法，并核对提交的数据条数。
 
 `segmented-review` 读取消融运行和上述输入三元组。它用已锁定的实例分割模型为两侧前景划定支持区，重新计算 Source A 背景门，并在新目录保留逐项证据。
 
@@ -104,7 +104,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 |---|---|---|
 | `rollout.attempt-NN` | 保存轮初策略的 `checkpoint-000000`；用 `eval_seed` 出一张无反馈图；G 张 on-policy rollout、DeepSeek 评分与低分区重复评分；RGB 与 token 区域 mask、优势热力图；有活跃区域时做一次 Spatial Flow-GRPO 更新 | `rollouts/`、`fixed/before.png`、`fixed/after_rl.png`、`replay_diagnostics.json`、`rollout.json` |
 | `manifest.json` 等 | 桥接：核对每张 rollout 图的 SHA256、策略版本与条件一致后，写出带候选的条件清单、`judgments.jsonl` 和 `rubrics.jsonl` | `rollout.attempt-NN/bridge.json` |
-| `correction.attempt-NN` | Y0 取缺陷在重复评分中最稳定的候选；生成 A0、A1、A4、A5、A7 各一张并过质量门 | `ablation.jsonl`、`corrections.jsonl`、`teacher_evidence.json` |
+| `correction.attempt-NN` | 选择重复评分中缺陷最稳定的候选，比较原始提示词重新生成、增加通用质量提示词、完整修复提示词、加入失败图、加入局部蒙版五种方式 | `ablation.jsonl`、`corrections.jsonl`、`teacher_evidence.json` |
 | `sft.attempt-NN` | 有合格修正时，从本轮 RL 权重做无反馈 SFT | Checkpoint |
 | `distill.attempt-NN` | 以 RL 为 Teacher、RL+SFT 为 Student 做速度蒸馏；证据不稳定时只作机制测试 | Checkpoint |
 | `eval.attempt-NN` | 用 `eval_seed` 和 20 步依次渲染冻结基座、初始 LoRA、轮初策略、RL、RL+SFT、RL+SFT+蒸馏 | `eval.json`、`groups/<条件组>/` |

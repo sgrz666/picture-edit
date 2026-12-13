@@ -41,12 +41,14 @@ def group_schema():
                                  "items": fields["id"]}))
 
 
-def make_panel(parts):
+def make_panel(parts, *, spaced=False):
     # Native RGB tiles, no rescaling. Each tile is verified against the earlier judge input.
     panel = Image.new("RGB", (650, 854), "#e8ebee")
     draw = ImageDraw.Draw(panel)
     rects = {}
     cells = [(48, 27), (30, 415), (198, 415), (20, 627), (175, 627), (330, 627), (485, 627), (386, 393)]
+    if spaced:
+        cells = [(48, 27), (30, 415), (198, 415), (20, 674), (175, 674), (330, 674), (485, 674), (386, 415)]
     for tile, (x,y) in zip(parts, cells, strict=True):
         label = tile.label.split()[1]
         with Image.open(BytesIO(tile.png)) as im:

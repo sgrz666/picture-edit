@@ -2,6 +2,33 @@
 
 用小红书 RL 档双人样本 `xhs_two_rl_vpair_1351_692ecf82` 跑一轮，检查 Qwen3-VL 能否区分 8 张候选，再把 DeepSeek Flash 的评分放到相同的几何门槛下比较。单个样本无法测出泛化效果或判定哪个模型更准确。
 
+## Hydrogen High 提示词与蒙版修复对照
+
+[修复对照页](output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/修复对照.html) · [蒙版范围对照图](output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/蒙版范围对照.svg)
+
+沿用种子 42 的失败图及第一轮 Spatial RL 第 1 步 LoRA（`607fefe85c78c449003be78f06ec941859e1d4177b835954d9ec28fec51fad0d`）。修复模型为 Qwen-Image-2.1。Hydrogen High 先读源图、骨架及失败图，结合上轮诊断，给出一条独立手腕、双手轻触、双腿姿势和背景恢复的英文指令。7 组固定初始噪声、种子 10042、20 步。原始提示词重新生成、增加通用质量提示词、旧版交互提示词重新生成三组输出与历史 PNG 的 SHA256 一致。
+
+小范围手部蒙版沿用之前双手接触区域的 6 个可编辑 token。多区域蒙版使用第一次 Hydrogen 评审的异常腿脚、脸、手及接触框。身体框横纵各扩 40、78 像素，手和交互各扩 45、60 像素，脸各扩 24 像素，裁到画布后合并，共 870/1564 个可编辑 token。这一对照同时改变覆盖范围、区域和掩码权重，不能把改善只归因于面积。原始提示词重新生成也换了失败图的采样种子和步数，因此判断新提示词效果应和同种子对照组比。
+
+| 方法 | 盲评名次 | 报多腿 | 交互 / 4 | 姿态 OKS | 身份余弦 | 背景奖励 |
+|---|---:|---|---:|---:|---:|---:|
+| 修复前原图 | 7 | 是 | 1 | 0.9031 | 0.2831 | 0.5896 |
+| 原始提示词重新生成 | 2 | 否 | 1 | 0.9926 | 0.2148 | 0.5269 |
+| 增加通用质量提示词 | 6 | 是 | 1 | 0.9268 | 缺失 | 0.5832 |
+| 旧版交互提示词重新生成 | 5 | 是 | 2 | 0.9272 | 缺失 | 0.5478 |
+| 针对性修复提示词重新生成 | 1 | 否 | 1 | 0.9898 | 缺失 | 0.5152 |
+| 修复提示词＋失败图片 | 3 | 否 | 1 | 0.9832 | 0.1932 | 0.4860 |
+| 修复提示词＋失败图片＋小范围手部蒙版 | 8 | 是 | 1 | 0.9032 | 0.3031 | 0.5949 |
+| 修复提示词＋失败图片＋多区域蒙版 | 4 | 否 | 1 | 0.9854 | 0.2748 | 0.5819 |
+
+仅多区域蒙版同时消除了明显的侧伸腿，并满足姿态、身份和背景三项独立约束。双手交互仍有融合，未达至少提高 0.75 的要求。旧版交互提示词重新生成提高 1 分，但仍报多腿且身份匹配不完整。手部独立合理性全部不可测。严格离线筛查通过 0/7，未写入训练数据，未更新权重。此次基准交互为 Hydrogen 新会话打出的 1 分，不能同旧 Qwen 的 0 分直接做差。
+
+本地结果在下文 `$round/hydrogen-repair-20261213T152510`。服务器在原工作目录下 `output/round-01/hydrogen-repair-20261213T152510`。查看 `draft/hydrogen/response.json` 的诊断和修复词、`plan.json` 的实验变量、`generation.json` 的逐图轨迹和 `measurements.json` 的 SDPose、glintr100 和源图背景结果。复测时新建同层目录，切勿覆盖已有结果。先在本地仓库根目录设置下文的 `$env:PYTHONPATH` 和 `$exp`。仅在允许发送实验图片至指定评审服务时运行两次 CLI。
+
+1. 本地运行 `python "$exp/scripts/repair_judge.py" $newdir --stage draft`。使用 agy 1.5.30、Hydrogen High。将生成的 `draft/` 及 `scripts/run_repair_group.py` 用 scp 复制到服务器新目录，保留相对层级。
+2. 在服务器新目录下使用实验快照的 `src/`，确认 GPU 2 至少有 70 GiB 空闲。执行 `PYTHONPATH=. CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 ~/nihaochen/envs/qwen21/bin/python -Bu scripts/run_repair_group.py`。只复现相同采样时直接复用本次冻结的 `draft/`，不要重新生成指令。
+3. 用 scp 将 `images/`、`plan.json`、`generation.json`、`measurements.json` 复制到本地同一新目录。先执行 `python "$exp/scripts/repair_judge.py" $newdir --stage review`，再执行 `python "$exp/scripts/repair_results.py" $newdir`。评审不接收方法名、旧评分、提示词草稿或目标真人图。报告显示中文方法名，随机化顺序仅用于隐藏条件。
+
 ## Antigravity CLI 单组盲评
 
 [逐图 BBox 对照](output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/agy-20261213T134620/review.html) · [种子 45 多腿框图](output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/agy-20261213T134620/seed45.svg) · [逐项评分](output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/agy-20261213T134620/summary.json)
@@ -95,7 +122,7 @@ Qwen 全部整图打 2 分，28 对排序均有平局，无法比较排序相关
 
 服务器 `snapshot-replay/` 对应训练代码 `9ad4dd86`，先修复固定种子 PNG 与 RGB 两种哈希混用，再修复分区梯度回放配置。续跑 `rollout.attempt-02/` 的 8 张图、细则和 `credit.pt` 与首次尝试哈希一致，16 次本地初评与复评全部命中缓存。24 条回放的首次偏差为 0，梯度范数 0.002731，LoRA 相对 L2 变化 0.001166。冻结参数未变，更新后重载一致。权重在该目录下的 `checkpoint-000001/pytorch_lora_weights.safetensors`，SHA256 为 `607fefe85c78c449003be78f06ec941859e1d4177b835954d9ec28fec51fad0d`。这是单样本机制验证产物。
 
-种子 42 的双手交互连续 3 次评为 0 分。纠错使用种子 10042，A0、A1、A4、A5、A7 五组的交互增益都是 0，均低于 0.75。批准 0 条，未跑 SFT 或蒸馏。见 `correction.stage.json` 与 `summary.json`。
+种子 42 的双手交互连续 3 次评为 0 分。纠错使用种子 10042，原始提示词重新生成、增加通用质量提示词、增加具体错误描述和修复提示词、修复提示词＋失败图片、修复提示词＋失败图片＋局部蒙版五组的交互增益都是 0，均低于 0.75。批准 0 条，未跑 SFT 或蒸馏。历史 `correction.stage.json` 的 `approved_arms` 误列了所有尝试方法，实际批准数以 `summary.json` 和已提交数据集为准。新代码只汇总有训练资格的方法。
 
 独立评估只换了种子，仍是同一对人物。[前后对照图](output/qwen-compare-20261213T110606/round-01/eval.attempt-01/groups/xhs_two_rl_vpair_1351_692ecf82/preview.png) 的 initial 和 rl 分别与训练阶段固定图逐字节一致。两侧各检出 2 人，Body17 OKS 从 0.927337 变为 0.927252，PCK@0.02 同为 0.941176。两侧各缺 1 人身份匹配，手部合理性可评分数均为 0/4。RGB 平均绝对差为 0.661/255，原姿态残留的腿部仍清晰可见。不能据此认为质量提高。
 

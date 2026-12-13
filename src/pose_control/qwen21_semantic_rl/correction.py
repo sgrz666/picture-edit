@@ -23,6 +23,17 @@ _GENERIC_QUALITY = (
 # Experimental arm: A4's full semantic feedback plus a token mask that pins the rest of Y0.
 MASK_GUIDED_ARM = "A7"
 TEACHER_ARMS = ("A4", "A5", MASK_GUIDED_ARM)
+# Historical identifiers remain stable in receipts and checkpoint provenance.
+CORRECTION_NAMES = {
+    "A0": "原始提示词重新生成",
+    "A1": "增加通用质量提示词",
+    "A2": "只指定修复部位",
+    "A3": "指定修复部位和错误类型",
+    "A4": "增加具体错误描述和修复提示词",
+    "A5": "修复提示词＋失败图片",
+    "A6": "使用其他样本的修复提示词",
+    MASK_GUIDED_ARM: "修复提示词＋失败图片＋局部蒙版",
+}
 
 
 def mask_guided_prompt(original_prompt: str, region: dict) -> str:

@@ -9,14 +9,14 @@ from pathlib import Path
 import random
 import statistics
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import torch
 
 from src.data.canvas_contract import CanvasSpec
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 
 from .config import SemanticRLConfig, assert_no_secrets, claim_directory, sha256_bytes
-from .correction import MASK_GUIDED_ARM, TEACHER_ARMS, ablation_prompt, generate_correction, mask_guided_prompt
+from .correction import CORRECTION_NAMES, MASK_GUIDED_ARM, TEACHER_ARMS, ablation_prompt, generate_correction, mask_guided_prompt
 from .correction_data import write_correction_data
 from .gates import evaluate_correction_gate, paired_teacher_evidence
 from .judge.auth import ImageAsset
@@ -235,25 +235,45 @@ def _dataset_row(case, candidate, gate, after, references, support, cfg, teacher
     }
 
 
+def _caption_font():
+    for name in ("NotoSansCJK-Regular.ttc", "NotoSansCJK-Bold.ttc", "msyh.ttc", "simhei.ttf",
+                 "PingFang.ttc", "DroidSansFallbackFull.ttf"):
+        try:
+            return ImageFont.truetype(name, 14)
+        except OSError:
+            continue
+    return None
+
+
 def _comparison(cases, records, path):
     by_case = {(row["case_id"], row["arm"]): row for row in records}
     # Present the failed sample next to every generated arm.
     arms = list(dict.fromkeys(row["arm"] for row in records))
-    edge, row_height = 224, 254
+    font = _caption_font()
+    fallback = dict(zip(ARMS + (MASK_GUIDED_ARM,), (
+        "Regenerate with original prompt", "Add quality instructions", "Specify region only",
+        "Specify region and defect", "Add detailed repair prompt", "Repair prompt + failed image",
+        "Feedback from another case", "Repair prompt + failed image + mask",
+    ), strict=True))
+    edge, row_height = 256, 304
     board = Image.new("RGB", ((len(arms) + 1) * edge, row_height * len(cases)), "#eceff1")
     draw = ImageDraw.Draw(board)
     for index, case in enumerate(cases):
         y = row_height * index
-        rows = [("Y0  " + case.case_id, _read_image(case.failed))]
+        rows = [("修复前原图" if font else "Original", case.case_id, _read_image(case.failed))]
         for arm in arms:
             row = by_case[case.case_id, arm]
             with Image.open(row["generated"]["path"]) as generated:
-                rows.append((f"{arm}  {'pass' if row['gate']['passed'] else 'review'}", generated.convert("RGB")))
-        for column, (caption, image) in enumerate(rows):
+                caption = CORRECTION_NAMES[arm] if font else fallback[arm]
+                status = ("质量门通过" if row["gate"]["passed"] else "质量门未通过") if font else (
+                    "Gate passed" if row["gate"]["passed"] else "Gate failed")
+                rows.append((caption, status, generated.convert("RGB")))
+        for column, (caption, status, image) in enumerate(rows):
             x = column * edge
-            draw.text((x + 3, y + 3), caption, fill="#162332")
+            draw.text((x + 5, y + 2), caption, fill="#162332", font=font)
+            draw.text((x + 5, y + 23), status, fill="#486068", font=font)
             image.thumbnail((edge - 6, edge - 6))
-            board.paste(image, (x + (edge - image.width) // 2, y + 25))
+            board.paste(image, (x + (edge - image.width) // 2, y + 48))
     with path.open("xb") as stream:
         board.save(stream, format="PNG")
 
@@ -343,7 +363,8 @@ def run_corrections(
                 gate = {"passed": False, "reasons": ["judge_invalid"], "target": {"delta": None}}
             row = {
                 "case_id": case.case_id, "scene": case.scene, "group_id": case.group_id,
-                "target_region_id": case.region["region_id"], "arm": arm, "mode": candidate["mode"],
+                "target_region_id": case.region["region_id"], "arm": arm, "method": CORRECTION_NAMES[arm],
+                "mode": candidate["mode"],
                 "prompt": candidate["prompt"], "shuffled_case": candidate["shuffled_case"],
                 "source": _asset_record(case.source), "pose": _asset_record(case.pose),
                 "failed": _asset_record(case.failed), "generated": _asset_record(candidate["image"]),
@@ -420,6 +441,7 @@ def run_corrections(
         matching = [row for row in records if row["arm"] == arm]
         gains = [row["gate"]["target"]["delta"] for row in matching if row["gate"]["target"]["delta"] is not None]
         arms_summary[arm] = {
+            "method": CORRECTION_NAMES[arm],
             "attempted": len(matching), "valid_judgments": sum(row["judge_after"]["status"] == "ok" for row in matching),
             "quality_passes": sum(row["gate"]["passed"] for row in matching),
             "median_target_gain": statistics.median(gains) if gains else None,

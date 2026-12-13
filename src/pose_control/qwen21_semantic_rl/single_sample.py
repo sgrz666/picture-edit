@@ -551,6 +551,13 @@ def choose_repair_case(
     return found[order[0]][0], ranking
 
 
+def _approved_arms(rows, expected_count):
+    approved = [r["arm"] for r in rows if r["training_eligible"] is True]
+    if len(approved) != expected_count:
+        raise ValueError("Eligible corrections differ from the committed dataset size")
+    return sorted(set(approved))
+
+
 def run_round_correction(
     cfg: SemanticRLConfig, *, round_dir: Path, rollout_dir: Path, output: Path, device: str, sdpose_python: Path,
     teacher_weights: Path, teacher_sha: str, steps: int,
@@ -586,7 +593,7 @@ def run_round_correction(
         "teacher": {"weights": str(teacher), "sha256": digest, "policy_version": result["teacher_policy_version"]},
         "arms": list(CORRECTION_ARMS), "steps_per_arm": steps, "arm_summary": result["arms"], "records": rows,
         "approved_dataset": {"path": data["path"], "sha256": data["sha256"], "rows": data["rows"]},
-        "approved_arms": sorted({row["arm"] for row in rows}),
+        "approved_arms": _approved_arms(rows, data["rows"]),
         "teacher_evidence": result["teacher_evidence"],
         "judge_budget_before": result["judge_budget_before"], "judge_budget_after": result["judge_budget_after"],
     }

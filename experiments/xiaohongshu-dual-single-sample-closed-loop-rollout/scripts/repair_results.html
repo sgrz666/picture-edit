@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双人动作迁移 · 修复前后对照</title>
+<style>
+*{box-sizing:border-box}body{max-width:1320px;padding:0 3%;margin:24px auto 80px;background:#f8f9f6;color:#142f33;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:3px solid #145e54;padding-top:14px}h1,h2,h3,p{margin:6px 0}h1{font-size:clamp(24px,3vw,32px)}h2{margin-top:24px;font-size:21px}
+small,p{color:#496065}a,summary,b{color:#006652}a,summary,button,label{cursor:pointer}
+.toolbar,.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.toolbar{justify-content:space-between}
+button,select{font:inherit;color:inherit;border-radius:4px;border:1px solid #a6b8b4;background:white;padding:5px 9px;max-width:100%}
+button[aria-pressed=true]{color:white;background:#12594f}
+input{accent-color:#006652}
+.gallery,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+figure{margin:0;position:relative}figcaption{min-height:50px;font-weight:650;display:flex;align-items:end;padding-bottom:5px}
+.image{aspect-ratio:544/736;position:relative;overflow:hidden}
+img,svg{inset:0;position:absolute;width:100%;height:100%}
+svg{pointer-events:none}
+.hide-body .body,.hide-hand .hand,.hide-face .face,.hide-interaction .interaction{display:none}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px;background:white}
+td,th{border-bottom:1px solid #d9e2dc;padding:7px}th{background:#e7f0ea;color:#415656}
+th:first-child,td:first-child{text-align:left}
+td:first-child button{padding:0;border:none;background:none;color:#006652;text-align:left}
+tr.selected{background:#e5f2ec}tr:hover{background:#eaf3f0}.bad{color:#a63c1d;font-weight:650}
+.scroll{overflow:auto;margin:10px 0}.zoom{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:22px}
+.panel{background:#fff;padding:14px;border-left:3px solid #086655;margin:12px 0;overflow-wrap:anywhere}
+.panel p{margin-bottom:8px}summary{font-weight:600}details{margin-top:12px}
+.foot{margin-top:24px;font-size:13px}
+@media(max-width:980px){.zoom{display:block}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:14px}.gallery,.pair{gap:10px}.controls{gap:6px}figcaption{min-height:65px;font-size:13px}td,th{padding:5px}}
+</style>
+<body>
+<header><small>单样本双人闭环　/　失败图种子 42　/　修复种子 10042　/　每组 20 步</small>
+<h1>改提示词，能修好多余的腿和融合的手吗？</h1>
+<p>同一份权重和初始噪声，7 种修复方式。Hydrogen High 在独立会话中对修复前后 8 张图盲评。姿态、身份和背景另行计算。</p></header>
+<div class="scroll"><table><thead><tr><th>修复方式</th><th>盲评名次</th><th>腿部异常</th><th>手部均分</th><th>双手交互</th><th>整图</th><th>姿态 OKS</th><th>身份余弦</th><th>背景</th><th>筛查</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>分数为严格限分后的 0–4 分。手部均分只算可判的手，括号内为手数。“—”表示无法判断。参考图与姿态图沿用同一份输入。名次不等于通过。</small>
+<div class="toolbar"><h2>放大对照</h2><div><a href="蒙版范围对照.svg">蒙版范围对照</a>　<a href="../catalog/source.png">源图</a>　<a href="../catalog/pose.png">目标骨架</a></div></div>
+<div class="controls"><select id="left" aria-label="左图"></select><span>对比</span><select id="right" aria-label="右图"></select></div>
+<div class="controls" id="toggles">
+<label><input type="checkbox" value="body" checked> 红色 · 肢体异常 / 青色 · 人物</label>
+<label><input type="checkbox" value="face"> 黄色 · 脸</label>
+<label><input type="checkbox" value="hand"> 橙色 · 手</label>
+<label><input type="checkbox" value="interaction" checked> 粉色 · 双手接触</label>
+<button id="none">隐藏全部框</button></div>
+<div class="zoom"><div class="pair" id="pair"></div><div id="info"></div></div>
+<h2>全部结果</h2><p>实线是 Hydrogen 返回的框，非像素级标注，未定位的区域不补画。上方开关同时控制全部图片。</p>
+<div class="gallery" id="gallery">__CARDS__</div>
+<h2>提示词和判定规则</h2>
+<div id="diagnosis" class="panel"></div>
+<p>修复前原图与每张结果分别配对。双手交互提升至少 0.75，前后置信度至少 0.6，整图最多下降 0.25。姿态、身份、源图背景各自最多下降 0.03。身份、衣着和背景的视觉保持分不能下降。缺失必要指标、严重结构缺陷、严格筛查拒绝或不可判均不自动通过。</p>
+<p>这里是离线纠错对照。仅当同一方法在更多样本上稳定通过门禁后，才有依据讨论训练。原始提示词、通用质量提示词和旧版交互提示词是对照组。</p>
+<p class="foot">旧版修复与新修复的评审不同。本页所有方法用同一新会话重评。仅在本样本和固定种子下比较。</p>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text??'';return n};
+const d=JSON.parse($('data').textContent), names=Object.keys(d.rows), cards=[...$('gallery').children];
+const legs=r=>r.structure_flags.some(v=>['extra_leg','extra_foot','detached_limb','detached_leg','residual_limb','duplicated_limb','missing_leg','detached_foot'].includes(v));
+function fmt(x){return x==null?'—':x.toFixed(3)}
+const labels={identity_cosine_drop_exceeded:'身份余弦下降过多',identity_cosine_unavailable:'身份未完整匹配',background_drop_exceeded:'背景保持下降过多',pose_oks_drop_exceeded:'姿态偏差过大',hand_plausibility_lost:'手部可测性丢失',hand_plausibility_degraded:'手部合理性下降',background_unavailable:'背景不可测'};
+function render(){
+ const i=+$('left').value,j=+$('right').value,r=d.rows[names[j]],v=r.judge;
+ $('pair').replaceChildren(cards[i].cloneNode(true),cards[j].cloneNode(true));
+ [...$('rows').children].forEach((tr,k)=>tr.classList.toggle('selected',k===j));
+ const info=$('info');info.replaceChildren(el('h3','右图 · '+names[j]));
+ const status=el('div');status.className='panel';
+ if(r.gate){
+  status.append(el('b',r.gate.passed?'通过离线筛查':'未通过离线筛查'));
+  status.append(el('p',r.gate.reasons.map(x=>labels[x]||x).join('、')))
+ }
+ if(r.mask)status.append(el('p','可编辑 '+r.mask.editable_tokens+' / '+(r.mask.editable_tokens+r.mask.preserved_tokens)+' 个 token'));
+ if(r.reproduced)status.append(el('p','已复现上轮同条件输出，图片哈希一致。'));
+ status.append(el('b','双手交互 · 置信度 '+v.confidence.toFixed(2)),el('p',v.regions.interaction.evidence));
+ for(const k of [1,2]){const b=v.counts['p'+k+'_body'];status.append(el('b',(k===1?'左侧人物':'右侧人物')+' · '+b.legs+' 条可见腿'),el('p',b.evidence))}
+ info.append(status);
+ const details=el('details');details.append(el('summary','查看脸和手的逐项依据'));
+ for(const k of [1,2])for(const [s,t] of [['face','脸'],['left_hand','左手'],['right_hand','右手']]){
+   const a=v.regions['p'+k+'_'+s];details.append(el('p',(k===1?'左侧人物':'右侧人物')+' · '+t+' '+(a.score??'—')+' 分　'+a.evidence))
+ }
+ const prompt=el('details');prompt.append(el('summary','查看实际输入的英文提示词'),el('p',r.text));info.append(details,prompt)
+}
+function toggles(){for(const v of $('toggles').querySelectorAll('input'))document.body.classList.toggle('hide-'+v.value,!v.checked)}
+for(const [i,n] of names.entries()){
+ const r=d.rows[n],j=r.judge,m=r.metrics;
+ for(const s of ['left','right']){const a=el('option',n);a.value=i;$(s).append(a)}
+ const tr=el('tr'),td=el('td'),b=el('button',n);
+ b.onclick=()=>{$('right').value=i;render()};td.append(b);tr.append(td);
+ const hand=Object.entries(j.regions).filter(([k,v])=>k.endsWith('_hand')&&v.score!=null).map(([,v])=>v.score);
+ const avg=hand.length?(hand.reduce((x,y)=>x+y,0)/hand.length).toFixed(2)+' ('+hand.length+')':'—';
+ const mark=r.gate?(r.gate.passed?'通过':'未通过'):'基准';
+ for(const x of [j.rank,legs(j)?'有':'未报',avg,j.regions.interaction.score??'—',j.overall,fmt(m.pose_oks),fmt(m.identity_cosine),fmt(m.background),mark]){
+  const c=el('td',x);if(['有','未通过'].includes(x))c.className='bad';tr.append(c)
+ }
+ $('rows').append(tr)
+}
+$('diagnosis').append(el('b','Hydrogen 的诊断'),el('p',d.draft.diagnosis),el('b','修复指令的中文译文'),el('p',d.draft.translation));
+$('left').value=0;$('right').value=7;
+$('left').onchange=$('right').onchange=render;
+$('toggles').onchange=toggles;$('none').onclick=()=>{for(const b of $('toggles').querySelectorAll('input'))b.checked=false;toggles()};
+render();toggles()
+</script></body></html>
