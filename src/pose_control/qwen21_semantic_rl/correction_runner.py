@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import random
@@ -20,9 +20,9 @@ from .config import SemanticRLConfig, assert_no_secrets, claim_directory, sha256
 from .correction import CORRECTION_NAMES, MASK_GUIDED_ARM, TEACHER_ARMS, ablation_prompt, generate_correction, mask_guided_prompt
 from .judge.auth import ImageAsset
 from .judge.client import JudgeClient
-from .judge.critique import critique_image
+from .judge.critique import critique_image, matched_crops
 from .judge.rubric import RubricLock
-from .judge.schema import RegionSpec
+from .judge.schema import ANATOMY_ERRORS, RegionSpec
 from .judge_study import POSE_UPLOAD_CLASS, _asset, content_class, load_study_manifest
 from .output_image import save_generated
 from .regions import build_spatial_credit
@@ -78,7 +78,8 @@ def _bad_region(critiques: list[dict], min_confidence: float):
     by_region = defaultdict(list)
     for critique in critiques:
         for region in critique["regions"]:
-            if region["body_part"] in _REPAIR_PARTS and region["evaluable"] and region["confidence"] >= min_confidence:
+            if ((region["body_part"] in _REPAIR_PARTS or region.get("error_type") in ANATOMY_ERRORS)
+                    and region["evaluable"] and region["confidence"] >= min_confidence):
                 by_region[region["region_id"]].append((region, critique))
     options = []
     for entries in by_region.values():
@@ -92,7 +93,8 @@ def _bad_region(critiques: list[dict], min_confidence: float):
             options.append(candidate)
     if not options:
         return None
-    return min(options, key=lambda pair: (_REPAIR_PARTS.index(pair[0]["body_part"]) < 2, pair[0]["score"]))
+    return min(options, key=lambda pair: (pair[0].get("error_type") not in ANATOMY_ERRORS,
+                                         pair[0]["body_part"] in ("left_hand", "right_hand"), pair[0]["score"]))
 
 
 def enumerate_repair_cases(
@@ -148,14 +150,15 @@ def select_repair_cases(
     """Select candidates with a repeated, confidently localized defect."""
     buckets = defaultdict(list)
     for case, _ in enumerate_repair_cases(cfg, inputs, exclude_groups=exclude_groups, case_id=case_id):
-        part = case.region["body_part"] if case.region["body_part"] in ("face", "interaction") else "hand"
+        part = case.region["body_part"] if case.region["body_part"] in ("face", "interaction", "body") else "hand"
         buckets[case.scene, part].append(case)
 
     rng = random.Random(seed)
     for bucket in buckets.values():
         rng.shuffle(bucket)
     matches, used_groups = [], defaultdict(int)
-    order = (("single", "hand"), ("dual", "hand"), ("dual", "interaction"), ("single", "face"), ("dual", "face"))
+    order = (("single", "hand"), ("dual", "hand"), ("dual", "interaction"), ("single", "face"), ("dual", "face"),
+             ("single", "body"), ("dual", "body"))
     while len(matches) < count:
         before = len(matches)
         for key in order:
@@ -208,7 +211,9 @@ def _asset_record(asset: ImageAsset) -> dict:
 
 def _dataset_row(case, candidate, gate, after, references, support, cfg, teacher_sha, policy, *,
                  mask_file: Path | None = None) -> dict | None:
-    credit = build_spatial_credit(case.rubric.regions, references, after, hw=case.hw, cfg=cfg.region,
+    # SFT needs a localized, observable corrected ROI. Never train on a penalty-only fallback mask.
+    credit = build_spatial_credit(case.rubric.regions, references, after, hw=case.hw,
+                                 cfg=replace(cfg.region, credit_protocol="legacy"),
                                  background_support=support)
     error = credit.masks[credit.region_ids.index(case.region["region_id"])]
     if not bool(error.any()):
@@ -400,9 +405,20 @@ def run_corrections(
                 mode = single_mode or mode
                 mask = None
                 if mode == "mask_guided":
-                    credit = build_spatial_credit(case.rubric.regions, refs_before, case.before, hw=case.hw,
-                                                  cfg=cfg.region, background_support=support)
-                    mask = credit.masks[credit.region_ids.index(case.region["region_id"])]
+                    if case.region["error_type"] in ANATOMY_ERRORS:
+                        # Fail closed instead of painting the entire person on a localization error.
+                        from .regions import body_defect_region
+                        import numpy as np
+                        pixels = np.zeros(case.hw, dtype=np.float32)
+                        _, reason = body_defect_region(refs_before[case.region["region_id"]], case.region["bbox"],
+                                                       [case.region["error_type"]], pixels=pixels, cfg=cfg.region)
+                        if reason != "localized_body_defect":
+                            raise ValueError("Mask-guided body repair needs a validated defect box")
+                        mask = torch.from_numpy(pixels)
+                    else:
+                        credit = build_spatial_credit(case.rubric.regions, refs_before, case.before, hw=case.hw,
+                                                      cfg=cfg.region, background_support=support)
+                        mask = credit.masks[credit.region_ids.index(case.region["region_id"])]
                     if not bool(mask.any()):
                         raise ValueError("Mask-guided correction requires a verified original error region")
                 frame, sampler = generate_correction(
@@ -417,8 +433,9 @@ def run_corrections(
                                        root=output, upload_class=case.source.upload_class)
                 aligned = saved.get("canvas_image", saved["image"])
                 generated = ImageAsset("generated", output / aligned["path"], case.source.upload_class, aligned["sha256"])
-                future = executor.submit(critique_image, client, case.rubric, generated, source=case.source, pose=case.pose)
                 after, references = _independent(frame, worker.detect(frame)["people"], case, target, bank, cfg)
+                future = executor.submit(critique_image, client, case.rubric, generated, source=case.source,
+                                         pose=case.pose, crop_boxes=matched_crops(case.rubric, references))
                 pending[future] = {
                     "case": case, "arm": arm, "mode": mode, "prompt": prompt, "image": generated,
                     "export": saved,

@@ -22,6 +22,7 @@ from .config import JointConfigSpec, SemanticRLConfig
 from .correction_data import _commit_path, load_correction_data
 from .distill import (_lock_evidence, _require_enabled, distill_training_loss, load_frozen_teacher,
                       prepare_distill_example, prepare_distill_point)
+from .gradient_audit import GradientAudit
 from .judge.backends import MockJudge
 from .judge.client import JudgeClient
 from .judge_study import _asset, _fixture_response, content_class
@@ -31,7 +32,7 @@ from .runtime import load_pipeline
 from .sampler import choose_sde_steps, sample_candidate
 from .sft import prepare_sft_example, sft_training_loss
 from .spatial_rl import (SpatialBatch, _frozen_digest, _make_group, _policy_version, _selected_groups, _write_json,
-                         iter_spatial_transition_losses, prepare_replay)
+                         has_policy_signal, iter_spatial_transition_losses, prepare_replay)
 
 
 _TERMS = ("rl", "sft", "distill", "kl")
@@ -236,13 +237,13 @@ def _collect_batches(pipe, cfg, selected, *, output, client, bank, base_sha, pol
                            "sde_steps": batch.rollouts[0].schedule["sde_steps"],
                            "regional_credit": bool(batch.masks.any())})
     if client is not None:
-        if (not mechanism_smoke and cfg.rl.lambda_region > 0 and not any(record["regional_credit"] for record in provenance)):
-            raise RuntimeError("The joint RL cohort has no eligible regional credit")
         mode = "sum" if sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1 else "gdpo-guarded"
         values, trace = global_advantages(rewards, cfg.rl.global_weights, mode=mode)
         for batch, value in zip(batches, values, strict=True):
             batch.global_advantage = value
         _write_json(batch_dir / "global_advantages.json", trace)
+        if not mechanism_smoke and not has_policy_signal(batches, cfg.rl, update_index):
+            raise RuntimeError("No active global or regional policy signal; no optimizer step")
     _write_json(batch_dir / "rollouts.json", {"groups": provenance})
     return batches, provenance
 
@@ -254,10 +255,13 @@ def _measure_policy(transformer, parameters, batches, objectives, *, cfg, refere
     parity = prepare_replay(transformer, batches, policy, cfg=cfg, reference=reference)
     ratio_error, region_loss, global_loss = 0.0, 0.0, 0.0
     scale = 1 / transitions
+    audit = GradientAudit(parameters) if cfg.rl.gradient_diagnostics and "rl" in objectives else None
     for losses in iter_spatial_transition_losses(
         transformer, batches, cfg=cfg, rollout_policy=policy, update_index=update_index, first_epoch=True,
     ):
         ratio_error = max(ratio_error, losses.first_replay_deviation)
+        if audit is not None:
+            audit.transition(losses, batches[losses.batch_index], cfg.rl, transitions)
         if "rl" in objectives:
             rl = cfg.rl.lambda_region * losses.region + cfg.rl.lambda_global * losses.global_loss
             _accumulate_gradients(rl, parameters, objectives["rl"], scale=scale, retain_graph="kl" in objectives)
@@ -265,7 +269,7 @@ def _measure_policy(transformer, parameters, batches, objectives, *, cfg, refere
             global_loss += float(losses.global_loss.detach()) * scale
         if "kl" in objectives:
             _accumulate_gradients(losses.kl, parameters, objectives["kl"], scale=scale)
-    return {"first_replay_parity": parity, "differentiable_first_replay_deviation": ratio_error,
+    return {"gradient_audit": audit.report() if audit else None, "first_replay_parity": parity, "differentiable_first_replay_deviation": ratio_error,
             "rl_transitions": transitions, "region_loss": region_loss if "rl" in objectives else None,
             "global_loss": global_loss if "rl" in objectives else None}
 
@@ -344,6 +348,11 @@ def run_joint(
         raise ValueError("Joint Student initialization SHA256 differs")
     parent = {"path": str(parent_path), "sha256": cfg.lora.init_sha256}
     selected = _selected_groups(manifests, group_ids, cfg) if use_rl or use_kl else []
+    if use_rl:
+        from .calibration import validate_body_calibration
+        validate_body_calibration(cfg, manifests)
+        if cfg.region.credit_protocol != "legacy" and len(selected) != cfg.rl.groups_per_update:
+            raise ValueError("Supply exactly groups_per_update distinct groups per cohort")
     rows, corpus, teacher_record, evidence_record = (
         _prepare_corpus(dataset, evidence, teacher_weights, teacher_sha, cfg, use_distill=use_distill,
                         mechanism_smoke=mechanism_smoke)

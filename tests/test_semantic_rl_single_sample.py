@@ -396,7 +396,7 @@ def test_in_place_load_restores_the_saved_adapter_and_rejects_a_wrong_pin(tmp_pa
 def test_loop_chains_three_rounds_through_the_gates_and_resumes_without_rerunning(tmp_path, monkeypatch):
     from src.pose_control.qwen21_semantic_rl import single_sample
 
-    cfg = SemanticRLConfig(seed=42, eval_seed=20261212)
+    cfg = SemanticRLConfig(seed=42, eval_seed=20261212, enable_velocity_distillation=True)
     calls = []
 
     def file(directory, name, tag):
@@ -412,7 +412,8 @@ def test_loop_chains_three_rounds_through_the_gates_and_resumes_without_rerunnin
     # Round 1 distills under stable evidence; round 2 only passes the gate for SFT; round 3 approves nothing.
     plan = {1: (True, 1, True), 2: (True, 1, False), 3: (False, 0, False)}
 
-    def rollout(cfg, *, catalog, output, device, sdpose_python, round_index, init_weights, init_sha):
+    def rollout(cfg, *, catalog, output, device, sdpose_python, round_index, init_weights, init_sha, update_index):
+        assert update_index == (round_index - 1) * cfg.rl.replay_epochs
         update, _, _ = plan[round_index]
         start = weights(output / "checkpoint-000000", 10 * round_index)
         calls.append(("rollout", round_index, None if init_weights is None else Path(init_weights).parent.parent.name,
@@ -463,17 +464,16 @@ def test_loop_chains_three_rounds_through_the_gates_and_resumes_without_rerunnin
 
     assert result["stopped"] is False
     assert [(row["next_policy"]["source"], row["sft"], row["distill"], row["approved_rows"]) for row in result["rounds"]] == [
-        ("rl_sft_distill", True, True, 1), ("rl_sft", True, False, 1), ("round_start_no_approved_correction", False, None, 0),
+        ("rl_sft_distill", True, True, 1), ("rl_sft", True, None, 1), ("round_start_no_approved_correction", False, None, 0),
     ]
     assert calls == [
         ("rollout", 1, None, "round-01"), ("bridge", 1, "rollout.attempt-01"), ("correction", "checkpoint-000001", 20),
         ("sft", "checkpoint-000001", 5), ("distill", "checkpoint-000001", "checkpoint-000005", True, 3),
         ("eval", ["initial", "rl", "rl_sft", "rl_sft_distill"], 20261212, cfg.rl.eval_steps, "round-01"),
-        # Round 2 starts from the distilled policy and its distillation is only a mechanism test.
+        # Round 2 starts from the distilled policy; unstable evidence must skip distillation entirely.
         ("rollout", 2, "distill.attempt-01", "round-02"), ("bridge", 2, "rollout.attempt-01"),
         ("correction", "checkpoint-000001", 20), ("sft", "checkpoint-000001", 5),
-        ("distill", "checkpoint-000001", "checkpoint-000005", False, 3),
-        ("eval", ["initial", "round_start", "rl", "rl_sft", "rl_sft_distill_mechanism_smoke"], 20261212, cfg.rl.eval_steps,
+        ("eval", ["initial", "round_start", "rl", "rl_sft"], 20261212, cfg.rl.eval_steps,
          "round-02"),
         # Round 3 starts from the SFT policy; with no active region the round-start policy stays the Teacher.
         ("rollout", 3, "sft.attempt-01", "round-03"), ("bridge", 3, "rollout.attempt-01"),
@@ -494,7 +494,7 @@ def test_loop_stops_when_the_judge_returns_no_valid_critique(tmp_path, monkeypat
     cfg = SemanticRLConfig(seed=42, eval_seed=20261212)
     calls = []
 
-    def rollout(cfg, *, catalog, output, device, sdpose_python, round_index, init_weights, init_sha):
+    def rollout(cfg, *, catalog, output, device, sdpose_python, round_index, init_weights, init_sha, update_index):
         calls.append(round_index)
         path = output / "checkpoint-000000" / "pytorch_lora_weights.safetensors"
         path.parent.mkdir(parents=True)

@@ -8,9 +8,9 @@ from typing import Mapping
 
 from .auth import Crop, ImageAsset
 from .client import JudgeClient, JudgeResult
-from .prompts import CRITIQUE_PROMPT_V1
+from .prompts import ANATOMY_PROMPT, ANATOMY_VERSION, CRITIQUE_PROMPT_V1
 from .rubric import RubricLock
-from .schema import CRITIQUE_SCHEMA, validate_box, validate_critique
+from .schema import critique_schema, validate_box, validate_critique
 
 
 def _crop_bounds(box: tuple[int, int, int, int], margin: float) -> tuple[int, int, int, int]:
@@ -20,6 +20,14 @@ def _crop_bounds(box: tuple[int, int, int, int], margin: float) -> tuple[int, in
     x1, y1, x2, y2 = box
     w, h = margin * (x2 - x1), margin * (y2 - y1)
     return max(0, math.floor(x1 - w)), max(0, math.floor(y1 - h)), min(1000, math.ceil(x2 + w)), min(1000, math.ceil(y2 + h))
+
+
+def matched_crops(rubric, references):
+    """Use the same candidate geometry for calibration, rollout, repeats and corrections."""
+    if rubric.prompt_version != ANATOMY_VERSION:
+        return None
+    return {key: row["bbox_1000"] for key, row in references.items()
+            if row.get("matched") and row.get("detectable") and row.get("bbox_1000") is not None}
 
 
 def critique_image(
@@ -50,7 +58,23 @@ def critique_image(
             raise ValueError("Interaction reference must match the locked rubric")
         images.append(interaction)
     images.append(generated)
-    if mode >= 2:
+    anatomy = rubric.prompt_version == ANATOMY_VERSION
+    if mode >= 2 and anatomy:
+        from io import BytesIO
+        from PIL import Image
+        from .strict import context_box
+
+        with Image.open(BytesIO(generated.path.read_bytes())) as candidate:
+            hw = candidate.size[::-1]
+        images.append(Crop(generated, "lower_body", (0, 520, 1000, 1000)))
+        for spec in rubric.regions:
+            if spec.body_part not in ("left_hand", "right_hand", "face", "interaction"):
+                continue
+            boxes = [b for b in (spec.bbox, (crop_boxes or {}).get(spec.region_id)) if b is not None]
+            if boxes:
+                size = {"face": 144, "interaction": 224}.get(spec.body_part, 112)
+                images.append(Crop(generated, spec.region_id, context_box(boxes, hw, size)))
+    elif mode >= 2:
         supplied = crop_boxes or {}
         for spec in rubric.regions:
             bbox = supplied.get(spec.region_id, spec.bbox)
@@ -58,9 +82,10 @@ def critique_image(
                 images.append(Crop(generated, spec.region_id, _crop_bounds(bbox, client.cfg.crop_margin)))
     payload = {"rubric": rubric.criteria, "original_prompt": rubric.original_prompt,
                "regions": [asdict(r) for r in rubric.regions]}
+    instructions = CRITIQUE_PROMPT_V1 + (ANATOMY_PROMPT if anatomy else "")
     return client.evaluate(
-        CRITIQUE_PROMPT_V1 + "\n" + json.dumps(payload, ensure_ascii=False),
-        images, schema_name="critique", schema=CRITIQUE_SCHEMA,
+        instructions + "\n" + json.dumps(payload, ensure_ascii=False),
+        images, schema_name="critique", schema=critique_schema(anatomy),
         validator=lambda result: validate_critique(result, rubric.regions),
         mode=mode, rubric_sha=rubric.sha256, repeat_index=repeat_index,
         score_logprobs=True, prompt_version=rubric.prompt_version,

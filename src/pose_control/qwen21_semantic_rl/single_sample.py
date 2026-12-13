@@ -38,7 +38,7 @@ from .runtime import load_pipeline
 from .sft import run_correction_sft
 from .spatial_rl import (
     SpatialBatch, _frozen_digest, _make_group, _policy_version, _write_json, iter_spatial_transition_losses,
-    prepare_replay, update_spatial_policy,
+    has_policy_signal, prepare_replay, update_spatial_policy,
 )
 
 
@@ -151,7 +151,8 @@ def _weight_change(before: dict[str, torch.Tensor], after: dict[str, torch.Tenso
     }
 
 
-def _region_gradient_norms(transformer, batch: SpatialBatch, cfg: SemanticRLConfig, active, region_ids, policy) -> dict:
+def _region_gradient_norms(transformer, batch: SpatialBatch, cfg: SemanticRLConfig, active, region_ids, policy,
+                           update_index=0) -> dict:
     """Diagnostic only: LoRA gradient norm each region produces on its own clipped surrogate.
 
     Global and reference terms are switched off, so every norm belongs to one region. The caller
@@ -168,8 +169,8 @@ def _region_gradient_norms(transformer, batch: SpatialBatch, cfg: SemanticRLConf
             continue
         for terms in iter_spatial_transition_losses(
             transformer, [SpatialBatch(batch.condition, batch.rollouts, isolated, batch.advantages,
-                                       batch.global_advantage, batch.references)],
-            cfg=probe, rollout_policy=policy, update_index=0, first_epoch=True,
+                                       torch.zeros_like(batch.global_advantage), batch.references)],
+            cfg=probe, rollout_policy=policy, update_index=update_index, first_epoch=True,
         ):
             (terms.region / transitions).backward()
         norms[region_id] = float(torch.nn.utils.clip_grad_norm_(active, math.inf))
@@ -181,14 +182,16 @@ def _region_gradient_norms(transformer, batch: SpatialBatch, cfg: SemanticRLConf
 def _region_report(region_ids, diagnostics, stats, advantage) -> list[dict]:
     rows = []
     for index, region_id in enumerate(region_ids):
-        losses = [row["region_losses"][index] for row in diagnostics if row["region_present"][index]]
+        losses = [row["region_losses"][index] for row in diagnostics]
+        raw = [row["raw_region_losses"][index] for row in diagnostics if row["region_present"][index]]
         ratios = [row["region_ratios"][index] for row in diagnostics if row["region_present"][index]]
         kls = [row["reference_kl"] for row in diagnostics if row["region_present"][index]]
         rows.append({
             "region_id": region_id, "active": stats["active_regions"][index],
             "valid_candidates": stats["valid_counts"][index], "score_mean": stats["mean"][index],
             "score_std": stats["std"][index], "advantages": advantage[:, index].tolist(),
-            "transitions": len(losses), "mean_loss": statistics.fmean(losses) if losses else None,
+            "transitions": len(raw), "mean_loss": statistics.fmean(losses) if losses else None,
+            "mean_raw_ppo_when_present": statistics.fmean(raw) if raw else None,
             "mean_ratio": statistics.fmean(ratios) if ratios else None,
             "min_ratio": min(ratios) if ratios else None, "max_ratio": max(ratios) if ratios else None,
             # One reference KL is measured per replayed transition, not per region.
@@ -212,7 +215,7 @@ def _check_seeds(cfg: SemanticRLConfig, rounds: int, cases: int = 1) -> dict:
 
 def run_rollout(
     cfg: SemanticRLConfig, *, catalog: Path, output: Path, device: str, sdpose_python: Path, round_index: int,
-    init_weights: Path | None = None, init_sha: str | None = None,
+    init_weights: Path | None = None, init_sha: str | None = None, update_index: int = 0,
 ) -> dict:
     """Sample one judged rollout group from the round's policy and take a single spatial update."""
     if type(round_index) is not int or round_index < 1:
@@ -221,6 +224,8 @@ def run_rollout(
         raise ValueError("Spatial RL requires LoRA training and at least one replay epoch")
     if (init_weights is None) != (init_sha is None):
         raise ValueError("Specify both the initial LoRA path and its SHA256")
+    from .calibration import validate_body_calibration
+    validate_body_calibration(cfg, [catalog / "manifest.json" if catalog.is_dir() else catalog])
     _check_seeds(cfg, round_index)
     manifest, group, root = load_condition(catalog, cfg)
     hw = tuple(group["hw"])
@@ -282,27 +287,30 @@ def run_rollout(
     global_values, trace = global_advantages([rewards], cfg.rl.global_weights, mode=mode)
     batch.global_advantage = global_values[0]
     _write_json(output / "global_advantages.json", trace)
-    print("Replaying the rollout batch before any update", flush=True)
-    parity = prepare_replay(transformer, [batch], rollout_policy, cfg=cfg, reference=reference)
-    before = _snapshot(transformer)
-    diagnostics, update, reason = [], None, None
-    if cfg.rl.lambda_region > 0 and not bool(batch.masks.any()):
-        reason = "no_active_region"
-    else:
-        region_gradients = _region_gradient_norms(transformer, batch, cfg, active, region_ids, rollout_policy)
+    diagnostics, update, reason = [], None, sink["judge_block"]
+    if not reason and not has_policy_signal([batch], cfg.rl, update_index):
+        reason = "no_policy_signal"
+    if reason is None:
+        print("Replaying the rollout batch before any update", flush=True)
+        parity = prepare_replay(transformer, [batch], rollout_policy, cfg=cfg, reference=reference)
+        before = _snapshot(transformer)
+        region_gradients = _region_gradient_norms(transformer, batch, cfg, active, region_ids, rollout_policy, update_index)
+        epoch_logs = []
         optimizer.zero_grad(set_to_none=True)
         for epoch in range(cfg.rl.replay_epochs):
             log = update_spatial_policy(
                 transformer, optimizer, [batch], cfg=cfg, active=active, rollout_policy=rollout_policy,
-                update_index=0, first_epoch=True, diagnostics=diagnostics,
+                update_index=update_index + epoch, first_epoch=epoch == 0, diagnostics=diagnostics,
             )
+            epoch_logs.append(log)
         final_digest = lora_parameters_digest(transformer)
         if final_digest == initial_digest:
             raise RuntimeError("The spatial update did not change the LoRA")
-        rl_policy = _policy_version(transformer, base_sha, 1)
-        checkpoint = output / "checkpoint-000001"
+        steps = len(epoch_logs)
+        rl_policy = _policy_version(transformer, base_sha, steps)
+        checkpoint = output / f"checkpoint-{steps:06d}"
         marker = save_checkpoint(
-            checkpoint, transformer, optimizer, cfg=cfg, step=1, base_sha256=base_sha, policy_version=rl_policy,
+            checkpoint, transformer, optimizer, cfg=cfg, step=steps, base_sha256=base_sha, policy_version=rl_policy,
             reference=reference,
             extra={"round_index": round_index, "parent": {"path": str(output / "checkpoint-000000"),
                                                           "commit_sha256": start_marker["commit_sha256"]},
@@ -313,7 +321,7 @@ def run_rollout(
         if lora_parameters_digest(transformer) != final_digest:
             raise RuntimeError("Checkpoint reload did not reproduce the updated LoRA")
         update = {
-            **log, "epoch": cfg.rl.replay_epochs, "rollout_policy_version": rollout_policy, "policy_version": rl_policy,
+            **log, "epoch": steps, "optimizer_start": update_index, "epochs": epoch_logs, "rollout_policy_version": rollout_policy, "policy_version": rl_policy,
             "first_replay_parity": parity, "region_gradient_norms": region_gradients,
             "weight_change": _weight_change(before, _snapshot(transformer)),
             "checkpoint": {
@@ -574,7 +582,7 @@ def run_round_correction(
     if not found:
         result = {
             "status": "no_repair_case", "candidates": len(credit["candidates"]), "defect_stability": stability,
-            "reason": "No rollout has an evaluable hand, face or interaction region that at least two confident "
+            "reason": "No rollout has an actionable body, hand, face or interaction defect that at least two confident "
                       "Judge calls score at 2 or below with a median of 2 or below and a correction prompt.",
         }
         _write_json(output / "run.json", result)
@@ -594,7 +602,7 @@ def run_round_correction(
         "y0_critique": case.before,
         "teacher": {"weights": str(teacher), "sha256": digest, "policy_version": result["teacher_policy_version"]},
         "arms": list(CORRECTION_ARMS), "steps_per_arm": steps, "arm_summary": result["arms"], "records": rows,
-        "approved_dataset": {"path": data["path"], "sha256": data["sha256"], "rows": data["rows"]},
+        "approved_dataset": {"path": str((output / "corrections.jsonl").resolve()), "sha256": data["sha256"], "rows": data["rows"]},
         "approved_arms": _approved_arms(rows, data["rows"]),
         "teacher_evidence": result["teacher_evidence"],
         "judge_budget_before": result["judge_budget_before"], "judge_budget_after": result["judge_budget_after"],
@@ -621,21 +629,18 @@ def run_round_distill(
     cfg: SemanticRLConfig, *, dataset: Path, evidence: Path, teacher_weights: Path, teacher_sha: str,
     student_weights: Path, student_sha: str, output: Path, device: str, steps: int, stable: bool,
 ) -> dict:
-    """Match the frozen Teacher's velocity; without stable Teacher evidence this is only a mechanism test."""
+    """Distill only by explicit opt-in and a stable, bound Teacher."""
+    if not _distillation_enabled(cfg, stable):
+        raise ValueError("Distillation disabled or Teacher evidence unstable")
     student, student_digest = _lora_file(student_weights, student_sha)
     teacher, teacher_digest = _lora_file(teacher_weights, teacher_sha)
-    cfg = replace(
-        cfg, lora=replace(cfg.lora, init_from=str(student), init_sha256=student_digest),
-        enable_velocity_distillation=bool(stable),
-        enable_on_policy_distillation=bool(stable) and cfg.distill.mode == "on_policy",
-    )
+    cfg = replace(cfg, lora=replace(cfg.lora, init_from=str(student), init_sha256=student_digest))
     report = run_distill(
         cfg, dataset=Path(dataset), evidence=Path(evidence), teacher_weights=teacher, teacher_sha=teacher_digest,
-        output=output, device=device, steps=steps, mechanism_smoke=not stable,
+        output=output, device=device, steps=steps, mechanism_smoke=False,
     )
     return {
-        "status": "completed", "valid": bool(stable), "mechanism_smoke": not stable,
-        "reason": None if stable else "Teacher evidence is not stable, so this Student is not used as the next policy.",
+        "status": "completed", "valid": True, "mechanism_smoke": False, "reason": None,
         "student_parent": report["parent"], "teacher": report["teacher"], "teacher_evidence": report["teacher_evidence"],
         "mode": report["mode"], "policy_version": report["policy_version"], "checkpoint": report["checkpoint"],
         "initial_lora_digest": report["initial_lora_digest"], "final_lora_digest": report["final_lora_digest"],
@@ -678,40 +683,75 @@ def _reference(record: dict) -> tuple[Path, str]:
     return Path(record["weights"]), record["weights_sha256"]
 
 
+def _distillation_enabled(cfg, stable):
+    return (stable is True and cfg.enable_velocity_distillation is True
+            and (cfg.distill.mode == "offline" or cfg.enable_on_policy_distillation is True))
+
+
+def _holdout_hash(catalog, holdout, cfg):
+    """Guard against a relabelled training pair; independent identities still need manual confirmation."""
+    if holdout is None:
+        return None
+    training, a, _ = load_condition(catalog, cfg)
+    validation, b, _ = load_condition(holdout, cfg)
+    def assets(group):
+        return {group[k]["sha256"] for k in ("source", "pose", "target") if k in group}
+    left, right = training.get("provenance") or {}, validation.get("provenance") or {}
+    if (a["group_id"] == b["group_id"] or assets(a) & assets(b)
+            or any(left.get(k) and left[k] == right.get(k) for k in ("video_id", "note_id", "pair_id"))):
+        raise ValueError("Holdout overlaps the training condition")
+    return validation["manifest_sha256"]
+
+
 def run_loop(
     cfg: SemanticRLConfig, *, catalog: Path, output: Path, rounds: int, device: str, sdpose_python: Path,
     init_weights: Path | None = None, init_sha: str | None = None, correction_steps: int = 20, sft_steps: int = 5,
-    distill_steps: int = 3,
+    distill_steps: int = 3, holdout_catalog: Path | None = None,
 ) -> dict:
     """Repeat the closed loop; each round starts from the last policy the gates let through."""
     seeds = _check_seeds(cfg, rounds)
+    holdout_sha = _holdout_hash(catalog, holdout_catalog, cfg)
+    if cfg.enable_correction_sft and cfg.enable_semantic_correction and cfg.sft.mode != "feedback_free":
+        raise ValueError("Use correction-sft separately for a feedback-conditioned Corrector")
     if (init_weights is None) != (init_sha is None) or min(correction_steps, sft_steps, distill_steps) < 1:
         raise ValueError("Pin the initial LoRA by path and SHA256 and use positive step counts")
     output.mkdir(parents=True, exist_ok=True)
     start = None if init_weights is None else _lora_file(init_weights, init_sha)
     rounds_log, initial_ref = [], None
+    optimizer_index = 0
     for index in range(1, rounds + 1):
         round_dir = output / f"round-{index:02d}"
         round_dir.mkdir(exist_ok=True)
         _copy_catalog(Path(catalog), round_dir / "catalog")
+        current = deepcopy(cfg)
+        if start is not None:
+            current.lora.init_from, current.lora.init_sha256 = str(start[0]), start[1]
+        _publish(round_dir / "bindings.json", _json_line({
+            "config": current.signature(), "optimizer_index": optimizer_index, "holdout": holdout_sha,
+            "catalog": sha256_bytes((round_dir / "catalog/manifest.json").read_bytes()),
+            "steps": [correction_steps, sft_steps, distill_steps],
+        }))
         rollout = _stage(round_dir, "rollout", lambda directory: run_rollout(
-            deepcopy(cfg), catalog=round_dir / "catalog", output=directory, device=device, sdpose_python=sdpose_python,
-            round_index=index, init_weights=None if start is None else start[0],
+            deepcopy(current), catalog=round_dir / "catalog", output=directory, device=device, sdpose_python=sdpose_python,
+            round_index=index, update_index=optimizer_index, init_weights=None if start is None else start[0],
             init_sha=None if start is None else start[1],
         ))
         made, rollout_dir = rollout["result"], round_dir / rollout["attempt"]
-        if not made["judge"]["valid_critiques"]:
+        if not made["judge"]["valid_critiques"] or made.get("no_update_reason") == "judge_group_incomplete":
             # Without a usable Judge there is no reward, no defect and no Teacher; stop instead of repeating.
             failure = {"schema": "semantic_rl_single_sample_failure_v1", "round_index": index,
-                       "stage": "rollout", "reason": "judge_unusable", "errors": made["judge"]["errors"],
+                       "stage": "rollout", "reason": made.get("no_update_reason") or "judge_unusable",
+                       "errors": made["judge"]["errors"],
                        "rollout": rollout["attempt"]}
             _write_json(round_dir / f"failure-{rollout['attempt']}.json", failure)
             rounds_log.append(failure)
-            print(f"Round {index} stopped: Judge returned no valid critique {made['judge']['errors']}", flush=True)
+            print(f"Round {index} stopped: Judge failed the group check {made['judge']['errors']}", flush=True)
             break
         bridge_marker = round_dir / "bridge.stage.json"
-        if not bridge_marker.is_file():
-            bridge = write_bridge(deepcopy(cfg), round_dir=round_dir, rollout_dir=rollout_dir, round_index=index)
+        if made.get("config_signature", current.signature()) != current.signature():
+            raise ValueError("Cached rollout configuration or parent differs")
+        if cfg.enable_semantic_correction and not bridge_marker.is_file():
+            bridge = write_bridge(deepcopy(current), round_dir=round_dir, rollout_dir=rollout_dir, round_index=index)
             _write_json(bridge_marker, {"schema": "semantic_rl_single_sample_stage_v1", "stage": "bridge",
                                         "attempt": rollout["attempt"], "result": bridge})
         # Round 1 starts from the initial LoRA; a pinned one is its own reference, a seeded one is checkpoint 0.
@@ -720,34 +760,43 @@ def run_loop(
         update = made["update"]
         # Without an active region there is no RL policy, so the round-start policy stays the Teacher.
         teacher = made["round_start_checkpoint"] if update is None else update["checkpoint"]
-        correction = _stage(round_dir, "correction", lambda directory: run_round_correction(
-            deepcopy(cfg), round_dir=round_dir, rollout_dir=rollout_dir, output=directory, device=device,
-            sdpose_python=sdpose_python, teacher_weights=teacher["weights"], teacher_sha=teacher["weights_sha256"],
-            steps=correction_steps,
-        ))
-        fixed, correction_dir = correction["result"], round_dir / correction["attempt"]
+        if update is not None:
+            optimizer_index += update.get("epoch", cfg.rl.replay_epochs)
+        fixed = {"status": "disabled"}
+        if cfg.enable_semantic_correction:
+            correction = _stage(round_dir, "correction", lambda directory: run_round_correction(
+                deepcopy(current), round_dir=round_dir, rollout_dir=rollout_dir, output=directory, device=device,
+                sdpose_python=sdpose_python, teacher_weights=teacher["weights"], teacher_sha=teacher["weights_sha256"],
+                steps=correction_steps,
+            ))
+            fixed = correction["result"]
         data = fixed.get("approved_dataset") or {}
         sft = distill = None
         following, source = _reference(teacher), "rl" if update is not None else "round_start"
-        if data.get("rows"):
+        if data.get("rows") and cfg.enable_correction_sft:
+            dataset = Path(data["path"])
+            if not dataset.is_absolute() and dataset.name == "corrections.jsonl":
+                dataset = round_dir / correction["attempt"] / dataset.name
+            if _file_sha256(dataset) != data["sha256"]:
+                raise ValueError("Correction SFT dataset changed")
             sft = _stage(round_dir, "sft", lambda directory: run_round_sft(
-                deepcopy(cfg), dataset=Path(data["path"]), parent_weights=teacher["weights"],
+                deepcopy(current), dataset=dataset, parent_weights=teacher["weights"],
                 parent_sha=teacher["weights_sha256"], output=directory, device=device, steps=sft_steps,
             ))
             sft_checkpoint = sft["result"]["checkpoint"]
-            stable = bool(fixed["teacher_evidence"]["stable"])
-            distill = _stage(round_dir, "distill", lambda directory: run_round_distill(
-                deepcopy(cfg), dataset=Path(data["path"]), evidence=correction_dir / "teacher_evidence.json",
-                teacher_weights=teacher["weights"], teacher_sha=teacher["weights_sha256"],
-                student_weights=sft_checkpoint["weights"], student_sha=sft_checkpoint["weights_sha256"],
-                output=directory, device=device, steps=distill_steps, stable=stable,
-            ))
-            # Only a valid distillation replaces the SFT policy; a mechanism test stays a side artifact.
-            if distill["result"]["valid"]:
+            following, source = _reference(sft_checkpoint), "rl_sft"
+            stable = (fixed.get("teacher_evidence") or {}).get("stable")
+            if _distillation_enabled(cfg, stable):
+                distill = _stage(round_dir, "distill", lambda directory: run_round_distill(
+                    deepcopy(current), dataset=dataset, evidence=round_dir / correction["attempt"] / "teacher_evidence.json",
+                    teacher_weights=teacher["weights"], teacher_sha=teacher["weights_sha256"],
+                    student_weights=sft_checkpoint["weights"], student_sha=sft_checkpoint["weights_sha256"],
+                    output=directory, device=device, steps=distill_steps, stable=stable,
+                ))
+                if distill["result"]["valid"] is not True or distill["result"].get("mechanism_smoke"):
+                    raise ValueError("Cannot promote an unverified or smoke-only distillation")
                 following, source = _reference(distill["result"]["checkpoint"]), "rl_sft_distill"
-            else:
-                following, source = _reference(sft_checkpoint), "rl_sft"
-        else:
+        elif not data.get("rows"):
             source += "_no_approved_correction"
         gc.collect()
         torch.cuda.empty_cache()
@@ -759,20 +808,27 @@ def run_loop(
         if sft is not None:
             arms.append(("rl_sft", *_reference(sft["result"]["checkpoint"])))
         if distill is not None:
-            name = "rl_sft_distill" if distill["result"]["valid"] else "rl_sft_distill_mechanism_smoke"
-            arms.append((name, *_reference(distill["result"]["checkpoint"])))
+            arms.append(("rl_sft_distill", *_reference(distill["result"]["checkpoint"])))
         _stage(round_dir, "eval", lambda directory: run_round_eval(
             deepcopy(cfg), catalog=round_dir / "catalog", arms=arms, output=directory, device=device,
             sdpose_python=sdpose_python, seed=cfg.eval_seed, steps=cfg.rl.eval_steps,
         ))
+        if holdout_catalog is not None:
+            if _holdout_hash(catalog, holdout_catalog, cfg) != holdout_sha:
+                raise ValueError("Holdout changed during the loop")
+            _stage(round_dir, "holdout", lambda directory: run_round_eval(
+                deepcopy(cfg), catalog=holdout_catalog, arms=arms, output=directory, device=device,
+                sdpose_python=sdpose_python, seed=cfg.eval_seed, steps=cfg.rl.eval_steps,
+            ))
         record = {
+            "holdout_catalog_sha256": holdout_sha,
             "round_index": index, "directory": round_dir.name, "rollout_policy_version": made["rollout_policy_version"],
             "active_regions": made["active_regions"], "no_update_reason": made["no_update_reason"],
             "y0": fixed.get("y0"), "target_region_id": fixed.get("target_region_id"),
             "correction_status": fixed["status"], "approved_rows": data.get("rows", 0),
             "teacher_evidence_stable": (fixed.get("teacher_evidence") or {}).get("stable"),
             "sft": sft is not None, "distill": None if distill is None else distill["result"]["valid"],
-            "eval_arms": [arm[0] for arm in arms],
+            "evaluation_scope": "same_condition_new_seed", "eval_arms": [arm[0] for arm in arms],
             "next_policy": {"source": source, "path": str(following[0]), "sha256": following[1]},
         }
         _publish(round_dir / "summary.json", (json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"))

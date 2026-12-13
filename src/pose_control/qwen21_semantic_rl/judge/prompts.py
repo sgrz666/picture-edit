@@ -1,6 +1,17 @@
 """Bilingual instructions shared by the dry-run and production judge."""
 
 PROMPT_VERSION = "semantic-feedback-v1"
+ANATOMY_VERSION = "semantic-feedback-separated-v2"
+ANATOMY_PROMPT = """
+Independently check each person's arms and legs from shoulder or hip to hand or foot. Count
+visible feet and unattached remnants, including both image edges. For a severe body defect,
+use its specific anatomical error type and tightly box ONLY the defect, never the person's
+entire body. A normal body gets its full box. Distinguish a naturally occluded part from an
+abnormal absence, and abstain on genuinely ambiguous or low-resolution evidence.
+Score each face, hand, contact and preservation criterion independently. Do not reduce
+other scores because of a structural defect. Identify merged hands separately from lost
+contact. Give a positive correction for the precise person and body part, preserving identity.
+"""
 
 RUBRIC_PROMPT_V1 = """Write task-specific scoring criteria for a Qwen image edit.
 Compare the requested edit, source appearance, target pose, and any interaction reference.

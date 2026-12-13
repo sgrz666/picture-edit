@@ -13,7 +13,7 @@ import torch
 from torch.nn import functional as F
 
 from .config import RegionConfigSpec
-from .judge.schema import RegionSpec, validate_box
+from .judge.schema import ANATOMY_ERRORS, RegionSpec, validate_box
 
 
 _TOKEN_PX = 16
@@ -133,6 +133,25 @@ def _normalized_score(row: dict, *, missing: bool) -> float:
     return value / 4
 
 
+def body_defect_region(ref, box, errors, *, pixels, cfg):
+    """A clean example is a reference score only. Penalize the localized defect, never its whole person."""
+    if not ANATOMY_ERRORS.intersection(errors):
+        if (set(errors) - {"none"} or not ref.get("matched") or not ref.get("detectable")
+                or ref.get("bbox_1000") is None):
+            return math.nan, "anatomy_unassessable"
+        return 1.0, "anatomy_control"
+    prior = ref.get("bbox_1000")
+    if not ref.get("matched") or not ref.get("detectable") or prior is None or box is None:
+        return math.nan, "defect_unlocalized"
+    validate_box(box)
+    validate_box(prior)
+    # A large person box is not evidence for where a defect occurred.
+    if _area(box) >= 0.75 * _area(prior) or not _intersection(box, _expand(prior, cfg.bbox_prior_expand)):
+        return math.nan, "defect_box_unverified"
+    _add_box_mask(pixels, box, _expand(box, cfg.bbox_prior_expand), cfg)
+    return 0.0, "localized_body_defect"
+
+
 def _fill_region(
     spec: RegionSpec, ref: dict, row: dict | None, *, cfg: RegionConfigSpec,
     pixels: np.ndarray, background: np.ndarray | None,
@@ -142,6 +161,30 @@ def _fill_region(
     if row is None:
         return math.nan, "judge_region_missing"
     visibility = row["visibility"]
+    if cfg.credit_protocol != "legacy":
+        if visibility == "occluded_normal":
+            return math.nan, "occluded_normal"
+        if spec.body_part == "background":
+            return math.nan, "source_background_global_only"
+        if spec.body_part == "body" and cfg.credit_protocol != "localized_body":
+            return math.nan, "anatomy_gate_only"
+        if row["confidence"] < cfg.min_confidence:
+            return math.nan, "low_confidence"
+        detected = ref.get("matched") and ref.get("detectable") and ref.get("bbox_1000") is not None
+        if spec.body_part == "interaction" and (not detected or not row["evaluable"]):
+            return math.nan, "no_contact_evidence"
+        if spec.body_part in ("left_hand", "right_hand", "face") and spec.bbox is not None:
+            if visibility == "missing_abnormal" or not detected or not row["evaluable"]:
+                reason = ("missing_abnormal" if visibility == "missing_abnormal" else
+                          "detector_miss" if not detected else "unassessable_" + visibility)
+                box = ref["bbox_1000"] if detected and not row["evaluable"] else spec.bbox
+                validate_box(box)
+                _add_box_mask(pixels, box, _expand(box, cfg.bbox_prior_expand), cfg)
+                return 0.0, reason
+        if spec.body_part == "body" and row["evaluable"]:
+            if row["error_type"] == "none" and row["score"] <= 1:
+                return math.nan, "anatomy_unassessable"
+            return body_defect_region(ref, row["bbox"], [row["error_type"]], pixels=pixels, cfg=cfg)
     if row["evaluable"] is not True or visibility not in ("visible", "partial", "missing_abnormal"):
         return math.nan, visibility
     if not cfg.min_confidence <= row["confidence"] <= 1:
@@ -212,6 +255,10 @@ def build_spatial_credit(
         masks = masks / masks.sum(0).clamp_min(1)
     else:
         masks = torch.zeros((0, math.prod(grid)), dtype=torch.float32, device="cpu")
+    if cfg.credit_protocol == "localized_body":
+        ids = tuple(r + "_defect" if s.body_part == "body" else r for r, s in zip(region_ids, anchors, strict=True))
+        reasons = dict(zip(ids, (reasons[r] for r in region_ids), strict=True))
+        region_ids = ids
     return SpatialCredit(region_ids, scores, masks, reasons, pixels)
 
 
@@ -250,14 +297,14 @@ def render_region_masks(
                        outline=color, width=line_width)
 
     for index, region_id in enumerate(credit.region_ids):
-        prior = (references.get(region_id) or {}).get("bbox_1000")
+        prior = (references.get(region_id.removesuffix("_defect")) or {}).get("bbox_1000")
         if prior is not None and region_id != "scene:background":
             rectangle(prior, (255, 255, 255), 1)
     overlay = np.asarray(image, dtype=np.float32).copy()
     for index, region_id in enumerate(credit.region_ids):
         weight = credit.pixels[index][..., None]
         overlay = overlay * (1 - 0.6 * weight) + colors[index] * (0.6 * weight)
-        row = judged.get(region_id)
+        row = judged.get(region_id.removesuffix("_defect"))
         if row is not None and row.get("bbox") is not None:
             rectangle(row["bbox"], tuple(int(c) for c in colors[index]), 3)
     tokens = (credit.masks if token_masks is None else token_masks).reshape(

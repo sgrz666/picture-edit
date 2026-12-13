@@ -21,18 +21,21 @@ from .advantage import global_advantages, regional_advantages
 from .conditioning import Condition, encode_condition
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
 from .flow_sde import token_replay_parity_error
+from .gradient_audit import GradientAudit
 from .judge.auth import ImageAsset
 from .judge.client import JudgeClient, JudgeResult
-from .judge.critique import critique_image
+from .judge.critique import critique_image, matched_crops
+from .judge.prompts import ANATOMY_VERSION, PROMPT_VERSION
 from .judge.rubric import RubricLock, generate_rubric
+from .judge.schema import ANATOMY_ERRORS
 from .judge_study import POSE_UPLOAD_CLASS, _asset, _verified_bytes, content_class, load_study_manifest
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
 from .output_image import rollout_canvas_asset
 from .regions import build_spatial_credit, render_advantage_heatmap, render_region_masks
-from .rewards import build_reward_target, load_reward_bank, score_global_rewards
+from .rewards import build_reward_target, load_reward_bank, reward_channels, score_global_rewards, severe_regions
 from .runtime import load_pipeline
 from .sampler import Rollout, choose_sde_steps, decode_latent, replay_transition, sample_candidate, save_rollout
-from .spatial_loss import gaussian_reference_kl, spatial_policy_loss
+from .spatial_loss import gaussian_reference_kl, spatial_policy_loss, spatialflow_alpha
 from .study_pose import build_anchors, match_candidate
 
 
@@ -44,6 +47,8 @@ class SpatialBatch:
     advantages: torch.Tensor
     global_advantage: torch.Tensor | None = None
     references: list[list[torch.Tensor]] = field(default_factory=list)
+    region_ids: tuple[str, ...] = ()
+    reward_probes: dict[str, torch.Tensor] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,10 @@ class SpatialTransitionLoss:
     global_loss: torch.Tensor
     kl: torch.Tensor
     first_replay_deviation: float | None
+    contributions: torch.Tensor | None = None
+    batch_index: int = 0
+    candidate_index: int = 0
+    global_ratio: torch.Tensor | None = None
 
 
 def _write_json(path: Path, data: dict) -> None:
@@ -67,6 +76,16 @@ def _read_image(asset):
 
 def _policy_version(transformer, base_sha, step):
     return sha256_json({"base_manifest_sha256": base_sha, "lora": lora_parameters_digest(transformer), "step": step})
+
+
+def judge_block_reason(critiques, policy):
+    """A missing judge must not silently turn a scored batch into a geometry-only update."""
+    valid = sum(c.status == "ok" and c.data is not None for c in critiques)
+    if not valid:
+        return "judge_unusable"
+    if valid < len(critiques) and policy != "skip_region":
+        return "judge_group_incomplete"
+    return None
 
 
 def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
@@ -92,7 +111,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     )
     support = None if target.background is None else target.background.support
     budget_before = client.ledger.summary() if client.ledger is not None else None
-    rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric)
+    separated = cfg.region.credit_protocol != "legacy"
+    rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric,
+                             prompt_version=ANATOMY_VERSION if separated else PROMPT_VERSION)
     condition = encode_condition(
         pipe, group["prompt"], {"source": source.path, "pose": pose.path}, target_hw=hw, base_sha256=base_sha,
     )
@@ -119,12 +140,16 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         detections.append(bank.pose.detect(image))
         rollouts.append(rollout)
 
+    matched = [match_candidate(group["target_people"], d["people"], anchors, hw=hw, cfg=cfg.region)
+               for d in detections]
     if isinstance(rubric, RubricLock):
         _write_json(directory / "rubric.json", asdict(rubric))
         critiques = client.evaluate_many([
-            lambda asset=asset: critique_image(client, rubric, asset, source=source, pose=pose) for asset in assets
+            lambda asset=asset, ref=ref: critique_image(client, rubric, asset, source=source, pose=pose,
+                                                       crop_boxes=matched_crops(rubric, ref))
+            for asset, ref in zip(assets, matched, strict=True)
         ])
-        repeats = _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg)
+        repeats = _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg, matched)
     else:
         _write_json(directory / "rubric.json", rubric.record())
         critiques = [JudgeResult("invalid", None, "rubric_invalid", None)] * len(images)
@@ -133,7 +158,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     credits, global_rewards, details = [], [], []
     for index, (image, detection, critique) in enumerate(zip(images, detections, critiques, strict=True)):
         people = detection["people"]
-        references = match_candidate(group["target_people"], people, anchors, hw=hw, cfg=cfg.region)
+        references = matched[index]
         structured = critique.data if critique.status == "ok" else None
         credit = build_spatial_credit(anchors, references, structured, hw=hw, cfg=cfg.region, background_support=support)
         values, detail = score_global_rewards(image, people, target, bank, judge_data=structured)
@@ -154,12 +179,20 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
             "defect_stability": _defect_stability(repeats[index], cfg), "pose_detections": detection,
             "reference_regions": references, "global_rewards": values, "global_details": detail,
             "region_eligibility": credit.reasons,
+            "reward_channels": reward_channels(values, structured, min_confidence=cfg.region.min_confidence),
             "masks": {"path": f"{index:04d}/masks.png", "tensors": f"{index:04d}/masks.pt"},
         })
 
     scores = torch.stack([credit.scores for credit in credits])
     masks = torch.stack([credit.masks for credit in credits])
     advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    if separated:
+        blocked = torch.tensor([severe_regions(c.data, credits[0].region_ids) for c in critiques], dtype=torch.bool)
+        suppressed = blocked & (advantage > 0)
+        advantage = advantage.masked_fill(suppressed, 0.)
+        stats["suppressed"] = suppressed.tolist()
+        # Body controls participate in statistics only; no person-wide positive credit.
+        stats["credit_protocol"] = cfg.region.credit_protocol
     active = torch.tensor(stats["active_regions"], dtype=torch.bool)
     masks = masks * active.view(1, -1, 1)
     with (directory / "credit.pt").open("xb") as stream:
@@ -181,11 +214,23 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     render_advantage_heatmap(images, torch.einsum("brt,br->bt", masks, advantage), directory / "advantage.png")
     print(f"Collected {group['group_id']}: {sum(c.status == 'ok' for c in critiques)}/{len(critiques)} valid critiques, "
           f"{int(active.sum())} active regions", flush=True)
+    blocked_reason = judge_block_reason(critiques, cfg.judge.on_invalid_policy)
+    if blocked_reason and sink is None:
+        raise RuntimeError(f"{blocked_reason}: stopping the synchronous batch before replay")
     if sink is not None:
-        sink.update(rubric=rubric, condition=condition, source=source, pose=pose, anchors=anchors, images=images,
+        sink.update(judge_block=blocked_reason, rubric=rubric, condition=condition, source=source, pose=pose, anchors=anchors, images=images,
                     assets=assets, detections=detections, references=references, credits=credits, critiques=critiques,
                     repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage)
-    return SpatialBatch(condition, rollouts, masks, advantage), global_rewards
+    batch = SpatialBatch(condition, rollouts, masks, advantage, region_ids=tuple(credits[0].region_ids))
+    if cfg.rl.gradient_diagnostics:
+        # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
+        for key, weight in cfg.rl.global_weights.items():
+            values = [r.get(key) for r in global_rewards]
+            if weight > 0 and all(v is not None for v in values):
+                probe, status = regional_advantages(torch.tensor(values)[:, None], min_valid=len(values), std_floor=.001)
+                if status["active_regions"][0]:
+                    batch.reward_probes[key] = probe[:, 0]
+    return batch, global_rewards
 
 
 _REPEAT_PARTS = ("left_hand", "right_hand", "face", "interaction")
@@ -197,12 +242,13 @@ def _low_quality_regions(data: dict | None, cfg: SemanticRLConfig) -> list[dict]
         return []
     return [
         row for row in data["regions"]
-        if row["body_part"] in _REPEAT_PARTS and row["evaluable"] and row["score"] is not None
+        if (row["body_part"] in _REPEAT_PARTS or row.get("error_type") in ANATOMY_ERRORS)
+        and row["evaluable"] and row["score"] is not None
         and row["score"] <= cfg.judge.repeat_max_score
     ]
 
 
-def _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg) -> list[list[JudgeResult]]:
+def _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg, matched=None) -> list[list[JudgeResult]]:
     """Re-score the candidates with the clearest defects after every first-pass critique."""
     count = cfg.judge.repeat_count
     if count < 2:
@@ -216,8 +262,9 @@ def _repeat_critiques(client, rubric, assets, critiques, source, pose, cfg) -> l
     for _, _, index in sorted(flagged)[:max(0, cfg.judge.repeat_max_candidates)]:
         results[index] = [critiques[index]]
         for repeat in range(1, count):
-            requests.append(lambda asset=assets[index], repeat=repeat: critique_image(
-                client, rubric, asset, source=source, pose=pose, repeat_index=repeat,
+            boxes = matched_crops(rubric, matched[index]) if matched is not None else None
+            requests.append(lambda asset=assets[index], repeat=repeat, crops=boxes: critique_image(
+                client, rubric, asset, source=source, pose=pose, repeat_index=repeat, crop_boxes=crops,
             ))
             owners.append(index)
     for index, result in zip(owners, client.evaluate_many(requests), strict=True):
@@ -253,6 +300,9 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
         raise ValueError("Saved credit SHA256 differs from the recorded group")
     tensors = torch.load(BytesIO(binary), map_location="cpu", weights_only=True)
     advantage, stats = regional_advantages(tensors["scores"], min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    suppressed = meta["region_statistics"].get("suppressed")
+    if suppressed is not None:
+        advantage = advantage.masked_fill(torch.tensor(suppressed, dtype=torch.bool), 0.)
     images = []
     for candidate in meta["candidates"]:
         directory = group_dir / candidate["candidate"]
@@ -319,10 +369,11 @@ def iter_spatial_transition_losses(
                     error = token_replay_parity_error(logp, old_logp)
                     if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
                         raise RuntimeError(f"Differentiable first replay drifted for seed {rollout.seed}: {error}")
-                terms = {}
+                terms = {} if diagnostics is not None else None
+                live = {} if cfg.rl.gradient_diagnostics else None
                 region, global_loss = spatial_policy_loss(
                     logp, old_logp, masks, regional, global_value,
-                    cfg=cfg.rl, update_index=update_index, diagnostics=terms,
+                    cfg=cfg.rl, update_index=update_index, diagnostics=terms, live_terms=live,
                 )
                 kl = (gaussian_reference_kl(mean, batch.references[i][j].to(device), variance)
                       if batch.references else mean.new_zeros(()))
@@ -330,11 +381,30 @@ def iter_spatial_transition_losses(
                     diagnostics.append({
                         "batch": batch_index, "candidate": i, "step_index": row.step_index,
                         "region_ratios": terms["region_ratios"][0].tolist(),
+                        "raw_region_losses": terms["raw_region_losses"][0].tolist(),
                         "region_losses": terms["region_losses"][0].tolist(),
+                        "region_areas": terms["region_areas"][0].tolist(),
+                        "region_loss": float(region.detach()), "alpha": terms["alpha"], "update_index": update_index,
                         "region_present": terms["region_present"][0].tolist(),
-                        "global_loss": float(terms["global_losses"][0]), "reference_kl": float(kl),
+                        "global_loss": float(terms["global_losses"][0]), "reference_kl": float(kl.detach()),
                     })
-                yield SpatialTransitionLoss(region, global_loss, kl, error)
+                yield SpatialTransitionLoss(region, global_loss, kl, error,
+                                            None if live is None else live["contributions"][0], batch_index, i,
+                                            None if live is None else live["global_ratio"])
+
+
+def has_policy_signal(batches, cfg, update_index):
+    """Test the effective terms, including warmup and masks, before touching optimizer state."""
+    alpha = spatialflow_alpha(cfg, update_index) if cfg.region_objective == "spatialflow_paper" else 1.
+    for batch in batches:
+        if batch.global_advantage is None:
+            raise ValueError("Missing global advantage")
+        if cfg.lambda_global and batch.global_advantage.any():
+            return True
+        mixed = alpha * batch.advantages + (1 - alpha) * batch.global_advantage[:, None]
+        if cfg.lambda_region and ((batch.masks.sum(-1) > 0) & (mixed != 0)).any():
+            return True
+    return False
 
 
 def update_spatial_policy(
@@ -346,6 +416,9 @@ def update_spatial_policy(
     transitions = sum(len(rollout.replay) for batch in batches for rollout in batch.rollouts)
     if not transitions:
         raise ValueError("No stochastic actions to update")
+    if not has_policy_signal(batches, cfg.rl, update_index):
+        raise RuntimeError("No active global or regional policy signal; no optimizer step")
+    audit = GradientAudit(active) if cfg.rl.gradient_diagnostics else None
     optimizer.zero_grad(set_to_none=True)
     sums = dict(region=0.0, global_loss=0.0, kl=0.0, total=0.0)
     ratio_error = None
@@ -358,14 +431,17 @@ def update_spatial_policy(
         loss = cfg.rl.lambda_region * terms.region + cfg.rl.lambda_global * terms.global_loss + cfg.rl.beta_kl * terms.kl
         if not torch.isfinite(loss):
             raise RuntimeError("Spatial policy loss is non-finite")
+        if audit is not None:
+            audit.transition(terms, batches[terms.batch_index], cfg.rl, transitions)
         (loss / transitions).backward()
         for name, value in (("region", terms.region), ("global_loss", terms.global_loss), ("kl", terms.kl), ("total", loss)):
             sums[name] += float(value.detach()) / transitions
     gradient = float(torch.nn.utils.clip_grad_norm_(active, cfg.rl.max_grad, error_if_nonfinite=True))
     if gradient <= 0:
         raise RuntimeError("The locked batch produced no LoRA gradient")
+    extra = {"gradient_audit": audit.report()} if audit is not None else {}
     optimizer.step()
-    return {**sums, "gradient_norm": gradient, "transitions": transitions,
+    return {**sums, **extra, "gradient_norm": gradient, "transitions": transitions,
             "differentiable_first_replay_deviation": ratio_error}
 
 
@@ -410,7 +486,11 @@ def run_spatial_rl(
 
     if not cfg.enable_spatial_rl or not cfg.train_lora or min(updates, cfg.rl.replay_epochs, cfg.rl.save_every) < 1:
         raise ValueError("Spatial RL requires LoRA training and positive update and checkpoint counts")
+    from .calibration import validate_body_calibration
+    validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
+    if cfg.region.credit_protocol != "legacy" and len(selected) != cfg.rl.groups_per_update:
+        raise ValueError("Supply exactly groups_per_update distinct groups per cohort")
     output.mkdir(parents=True, exist_ok=False)
     _write_json(output / "config.json", cfg.to_dict())
     cuda = torch.device(device).type == "cuda"
@@ -452,20 +532,24 @@ def run_spatial_rl(
                 rewards.append(scores)
                 training_groups.append({"group_id": group["group_id"], "catalog_sha256": catalog_sha,
                                         "directory": str(directory.relative_to(output)), "policy_version": policy})
-            if cfg.rl.lambda_region > 0 and not any(bool(batch.masks.any()) for batch in batches):
-                raise RuntimeError("The rollout cohort has no eligible region with sufficient score variance")
-            mode = "sum" if sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1 else "gdpo-guarded"
+            mode = "sum" if (cfg.rl.lambda_region == 0 and cfg.region.credit_protocol != "legacy"
+                             or sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1) else "gdpo-guarded"
             global_values, trace = global_advantages(rewards, cfg.rl.global_weights, mode=mode)
             for batch, values in zip(batches, global_values, strict=True):
                 batch.global_advantage = values
             _write_json(output / f"batch-{batch_index:04d}" / "global_advantages.json", trace)
+            if not has_policy_signal(batches, cfg.rl, step):
+                raise RuntimeError("No active global or regional policy signal; no optimizer step")
             parity = prepare_replay(transformer, batches, policy, cfg=cfg, reference=reference)
             epochs = min(cfg.rl.replay_epochs, final_step - step)
             for epoch in range(epochs):
+                transitions = []
                 log = update_spatial_policy(
                     transformer, optimizer, batches, cfg=cfg, active=active, rollout_policy=policy,
-                    update_index=step, first_epoch=epoch == 0,
+                    update_index=step, first_epoch=epoch == 0, diagnostics=transitions,
                 )
+                _write_json(output / f"replay-{step+1:06d}.json", {
+                    "region_ids_by_batch": [list(batch.region_ids) for batch in batches], "transitions": transitions})
                 step += 1
                 log.update(step=step, epoch=epoch, rollout_policy_version=policy, first_replay_parity=parity)
                 updates_log.append(log)

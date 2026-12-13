@@ -196,3 +196,30 @@ def load_correction_data(path: Path) -> list[dict]:
     rows = [json.loads(line) for line in lines]
     _row_lines(rows)
     return rows
+
+
+def collect_corrector_data(paths, output: Path) -> dict:
+    """Combine committed repair pairs for a separate feedback-conditioned LoRA, never raw reviews."""
+    from .correction import TEACHER_ARMS
+
+    accepted, seen = [], set()
+    for path in paths:
+        path = Path(path)
+        digest = sha256_bytes(path.read_bytes())
+        rows = load_correction_data(path)
+        if sha256_bytes(path.read_bytes()) != digest:
+            raise ValueError("Correction file changed during collection")
+        for row in rows:
+            if row["arm"] not in TEACHER_ARMS or row["gate"].get("reasons"):
+                raise ValueError("Only approved Teacher corrections may enter the Corrector corpus")
+            pair = tuple(row[role]["sha256"] for role in _IMAGE_ROLES)
+            if pair[2] == pair[3]:
+                raise ValueError("Corrected and failed images are identical")
+            if pair in seen:
+                continue
+            seen.add(pair)
+            accepted.append({**row, "source_case_id": row["case_id"], "source_dataset_sha256": digest,
+                             "case_id": sha256_json(pair)})
+    if not accepted:
+        raise ValueError("No accepted corrections")
+    return write_correction_data(output, accepted)

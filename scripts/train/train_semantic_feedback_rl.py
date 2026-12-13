@@ -17,6 +17,8 @@ if str(ROOT) not in sys.path:
 
 from src.pose_control.qwen21_semantic_rl.config import assert_no_secrets, load_config
 
+SDPOSE_PYTHON = Path("/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python")
+
 
 def _cmd_check_env(args: argparse.Namespace) -> int:
     import diffusers
@@ -219,6 +221,44 @@ def _cmd_advantage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_calibrate(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.calibration import calibrate
+    from src.pose_control.qwen21_semantic_rl.config import sha256_bytes
+
+    limits = json.loads(args.limits.read_bytes()) if args.limits else None
+    report = calibrate(args.study, args.ratings, limits)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, ensure_ascii=False, allow_nan=False, indent=2)
+    print(json.dumps({"approved": report["approved"], "sha256": sha256_bytes(args.output.read_bytes())}))
+    return 0
+
+
+def _cmd_collect_corrector(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.correction_data import collect_corrector_data
+
+    print(json.dumps(collect_corrector_data(args.dataset, args.output)))
+    return 0
+
+
+def _spatial_options(cfg, args):
+    if args.profile:
+        if not cfg.lora.init_from or not cfg.lora.init_sha256:
+            raise ValueError("A comparison profile requires the same pinned parent LoRA")
+        cfg.region.credit_protocol = "localized_body" if args.profile == "spatialflow-body" else "separated"
+        cfg.rl.region_objective = "spatialflow_paper" if args.profile.startswith("spatialflow") else "region_proxy"
+        cfg.rl.lambda_region = 0.0 if args.profile == "global" else 1.0
+        cfg.rl.lambda_global = 1.0 if args.profile == "global" else 0.5
+        cfg.rl.spatialflow_warmup_steps = 0
+        cfg.rl.replay_epochs = 1
+    if args.warmup_steps is not None:
+        cfg.rl.spatialflow_warmup_steps = args.warmup_steps
+    if args.groups_per_update is not None:
+        cfg.rl.groups_per_update = args.groups_per_update
+    if args.gradient_diagnostics:
+        cfg.rl.gradient_diagnostics = True
+    cfg.validate()
+
+
 def _cmd_spatial_rl(args: argparse.Namespace) -> int:
     from src.pose_control.qwen21_semantic_rl.spatial_rl import run_spatial_rl
 
@@ -229,7 +269,8 @@ def _cmd_spatial_rl(args: argparse.Namespace) -> int:
         cfg.rl.group_size = cfg.rollout_group_size = args.group_size
     if args.concurrency is not None:
         cfg.judge.concurrency = args.concurrency
-    cfg.validate()
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    _spatial_options(cfg, args)
     result = run_spatial_rl(
         cfg, manifests=args.manifest, group_ids=args.group_id, output=args.output, device=args.device,
         sdpose_python=args.sdpose_python, updates=args.updates, resume=args.resume,
@@ -262,9 +303,7 @@ def _correction_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--teacher-sha", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--sdpose-python", type=Path, default=Path(
-        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
-    ))
+    parser.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
     parser.add_argument("--steps", type=int, default=20)
     parser.add_argument("--concurrency", type=int)
     parser.add_argument("--exclude-group", action="append", default=[])
@@ -393,7 +432,7 @@ def _cmd_single_sample(args: argparse.Namespace) -> int:
         cfg, catalog=args.catalog, output=args.output, rounds=args.rounds, device=args.device,
         sdpose_python=args.sdpose_python, init_weights=Path(cfg.lora.init_from) if cfg.lora.init_from else None,
         init_sha=cfg.lora.init_sha256, correction_steps=args.correction_steps, sft_steps=args.sft_steps,
-        distill_steps=args.distill_steps,
+        distill_steps=args.distill_steps, holdout_catalog=args.holdout_catalog,
     )
     print(f"Saved {len(result['rounds'])} closed-loop rounds to {args.output}; stopped={result['stopped']}", flush=True)
     return 1 if result["stopped"] else 0
@@ -418,9 +457,7 @@ def _add_catalog_arguments(parser: argparse.ArgumentParser, *, required: bool = 
     parser.add_argument("--group-id", required=required, action="append", default=[])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--sdpose-python", type=Path, default=Path(
-        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
-    ))
+    parser.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
     parser.add_argument("--init-lora", type=Path)
     parser.add_argument("--init-sha")
 
@@ -536,9 +573,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_synth = sub.add_parser("make-synthetic-data", help="Build the Stage 1 synthetic Qwen and SDPose catalog")
     p_synth.add_argument("--output", required=True, type=Path)
     p_synth.add_argument("--device", default="cuda:0")
-    p_synth.add_argument("--sdpose-python", type=Path, default=Path(
-        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
-    ))
+    p_synth.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
     p_synth.add_argument("--sources-per-scene", type=int, default=12)
     p_synth.add_argument("--candidates-per-group", type=int, default=6)
     p_synth.add_argument("--profile", choices=("mixed", "dual-contact"), default="mixed")
@@ -553,6 +588,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_judge.add_argument("--mock", action="store_true")
     p_judge.set_defaults(func=_cmd_judge_test)
 
+    p_cal = sub.add_parser("calibrate-judge", help="Compare blinded human CSV to a frozen judge study offline")
+    p_cal.add_argument("--study", type=Path, required=True)
+    p_cal.add_argument("--ratings", type=Path, required=True)
+    p_cal.add_argument("--limits", type=Path, help="Predeclared JSON criteria for localized body evidence")
+    p_cal.add_argument("--output", type=Path, required=True)
+    p_cal.set_defaults(func=_cmd_calibrate)
+
+    p_collect = sub.add_parser("collect-corrector", help="Merge verified Teacher pairs without training")
+    p_collect.add_argument("--dataset", type=Path, action="append", required=True)
+    p_collect.add_argument("--output", type=Path, required=True)
+    p_collect.set_defaults(func=_cmd_collect_corrector)
+
     p_advantage = sub.add_parser("advantage", help="Recompute a saved spatial advantage heatmap")
     p_advantage.add_argument("--group", required=True, type=Path)
     p_advantage.add_argument("--output", required=True, type=Path)
@@ -563,14 +610,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_spatial.add_argument("--group-id", required=True, action="append")
     p_spatial.add_argument("--output", required=True, type=Path)
     p_spatial.add_argument("--device", default="cuda:0")
-    p_spatial.add_argument("--sdpose-python", type=Path, default=Path(
-        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
-    ))
+    p_spatial.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
     p_spatial.add_argument("--steps", type=int)
     p_spatial.add_argument("--group-size", type=int)
     p_spatial.add_argument("--updates", type=int, default=2)
     p_spatial.add_argument("--concurrency", type=int)
     p_spatial.add_argument("--resume", type=Path)
+    p_spatial.add_argument("--init-lora", type=Path)
+    p_spatial.add_argument("--init-sha")
+    p_spatial.add_argument("--profile", choices=("global", "region-proxy", "spatialflow", "spatialflow-body"))
+    p_spatial.add_argument("--groups-per-update", type=int)
+    p_spatial.add_argument("--warmup-steps", type=int)
+    p_spatial.add_argument("--gradient-diagnostics", action="store_true")
     p_spatial.set_defaults(func=_cmd_spatial_rl)
 
     p_correct = sub.add_parser("correct", help="Run one Teacher correction and verify its quality gate")
@@ -591,9 +642,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_seg.add_argument("--original", required=True, type=Path)
     p_seg.add_argument("--output", required=True, type=Path)
     p_seg.add_argument("--device", default="cuda:0")
-    p_seg.add_argument("--sdpose-python", type=Path, default=Path(
-        "/data/shangguanrz/pic-edit-experiments/four-skeleton-compair/.venv/bin/python",
-    ))
+    p_seg.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
     p_seg.add_argument("--exclude-group", action="append", default=[])
     p_seg.add_argument("--segment-model", type=Path, default=Path(
         "/data/shangguanrz/models/home-models/ultralytics/yolo11x-seg.pt",
@@ -670,6 +719,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_loop.add_argument("--catalog", required=True, type=Path, help="Directory of the locked condition catalog")
     p_loop.add_argument("--output", required=True, type=Path)
     p_loop.add_argument("--rounds", type=int, default=3)
+    p_loop.add_argument("--holdout-catalog", type=Path, help="Extra independent condition for paired ODE evaluation")
     p_loop.add_argument("--device", default="cuda:0")
     p_loop.add_argument("--sdpose-python", type=Path, required=True)
     p_loop.add_argument("--init-lora", type=Path)

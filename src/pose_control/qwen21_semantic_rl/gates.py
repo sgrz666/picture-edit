@@ -6,7 +6,8 @@ import math
 from statistics import median
 
 from .config import CorrectionConfigSpec
-from .judge.schema import validate_critique
+from .judge.schema import ANATOMY_ERRORS, validate_critique
+from .judge.strict import SEVERE
 
 
 _PRESERVE = ("identity", "clothing", "background")
@@ -89,7 +90,7 @@ def _new_severe_regions(before: dict, after: dict) -> list[dict]:
     for region_id, row in after.items():
         old = before.get(region_id)
         if (old and old["evaluable"] and old["score"] >= 3 and row["evaluable"]
-                and row["score"] <= 1 and row["error_type"] in _SEVERE_ERRORS):
+                and row["score"] <= 1 and row["error_type"] in (_SEVERE_ERRORS | SEVERE)):
             findings.append({
                 "region_id": region_id, "person_id": row["person_id"], "body_part": row["body_part"],
                 "before_raw_score": old["score"], "after_raw_score": row["score"],
@@ -219,6 +220,10 @@ def evaluate_correction_gate(
                "max_drop": cfg.max_overall_drop, "status": "unavailable"}
     preservation = {}
     severe = _new_severe_regions(regions["before"], regions["after"]) if region_bindings_match else []
+    defects = [key for key, row in regions.get("after", {}).items()
+               if row["error_type"] in ANATOMY_ERRORS]
+    if defects:
+        reasons.append("severe_body_defect")
     if severe:
         reasons.append("new_severe_region_error")
     if paired:
@@ -247,7 +252,7 @@ def evaluate_correction_gate(
         independent_after = {}
     independent = _compare_independent(independent_before, independent_after, cfg, reasons)
     return {"passed": not reasons, "reasons": reasons, "region_id": region_id, "target": target, "overall": overall,
-            "preservation": preservation, "independent": independent, "new_severe_regions": severe,
+            "preservation": preservation, "independent": independent, "new_severe_regions": severe, "body_defects": defects,
             "critique_errors": critique_errors}
 
 

@@ -13,6 +13,8 @@ from src.data.canvas_contract import CanvasSpec, native_pad
 from src.pose_control.qwen21_full.native_rl.background import prepare_source_background
 from src.pose_control.qwen21_full.native_rl.rewards import ImageRewardBank, RewardTarget, _head_box, score_candidate
 
+from .judge.schema import ANATOMY_ERRORS
+from .judge.strict import SEVERE
 from .study_pose import _read_people, _target_poses
 
 
@@ -39,6 +41,32 @@ def judge_reward_dimensions(data: dict | None) -> dict[str, float | None]:
         **{f"preserve_{name}": None if preservation.get(name) is None else float(preservation[name]) / 4
            for name in ("pose", "identity", "clothing", "background")},
     }
+
+
+def reward_channels(values, data, *, min_confidence):
+    """Independent continuous signals; invalid/missing anatomy evidence cannot clear a quality gate."""
+    rows = [] if data is None else data["regions"]
+    bodies = [r for r in rows if r["body_part"] == "body"]
+    flags = [r["region_id"] for r in bodies if r["error_type"] in ANATOMY_ERRORS]
+    verified = bool(bodies) and all(r["evaluable"] and r["confidence"] >= min_confidence
+                                    and r["error_type"] == "none" and r["score"] > 1 for r in bodies)
+    anatomy = 0.0 if flags else (1.0 if verified else None)
+    return {
+        "anatomy": anatomy, "anatomy_gate": "reject" if flags else "pass" if verified else "review",
+        "defects": flags,
+        "hand": values.get("judge_hand"), "face": values.get("judge_face"),
+        "interaction": values.get("judge_interaction"),
+        "preservation": {key: values.get(key) for key in ("pose", "identity", "preserve_clothing", "background")},
+        "overall_diagnostic": values.get("overall"),
+    }
+
+
+def severe_regions(data, names):
+    """Keep raw scores for group statistics, suppress promotion of a severely defective ROI."""
+    bad = {r["region_id"] for r in (data or {}).get("regions", [])
+           if (r["error_type"] in SEVERE or r["error_type"] in ANATOMY_ERRORS
+               or r["visibility"] == "missing_abnormal" or r["score"] is not None and r["score"] <= 1)}
+    return [name.removesuffix("_defect") in bad for name in names]
 
 
 def load_reward_bank(models_root: str | Path, worker) -> tuple[ImageRewardBank, dict]:

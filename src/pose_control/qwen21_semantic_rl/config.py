@@ -103,6 +103,7 @@ class RLConfigSpec:
     spatialflow_alpha_max: float = 0.5
     spatialflow_warmup_steps: int = 500
     save_all_step_latents: bool = False
+    gradient_diagnostics: bool = False
 
 
 @dataclass
@@ -159,6 +160,9 @@ class RegionConfigSpec:
     interaction_proximity_ratio: float = 0.08
     bbox_iou_threshold: float = 0.10
     bbox_prior_expand: float = 1.5
+    credit_protocol: str = "legacy"  # legacy | separated | localized_body
+    calibration_path: str | None = None
+    calibration_sha256: str | None = None
 
 
 @dataclass
@@ -248,6 +252,14 @@ class SemanticRLConfig:
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
+        # Retain historical signatures when loading frozen configs without these fields.
+        if not self.rl.gradient_diagnostics:
+            payload["rl"].pop("gradient_diagnostics")
+        if self.region.credit_protocol == "legacy":
+            payload["region"].pop("credit_protocol")
+        for key in ("calibration_path", "calibration_sha256"):
+            if payload["region"][key] is None:
+                payload["region"].pop(key)
         assert_no_secrets(payload, context="SemanticRLConfig")
         return payload
 
@@ -261,12 +273,28 @@ class SemanticRLConfig:
             self.correction.max_rounds = self.max_correction_rounds
         if self.judge.backend != self.judge_backend:
             self.judge.backend = self.judge_backend
+        if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
+            raise ValueError("Unknown region.credit_protocol")
+        if self.region.credit_protocol != "legacy":
+            forbidden = {"overall", "judge_body", "anatomy", "judge_background", "preserve_background"}
+            if any(self.rl.global_weights.get(k, 0) for k in forbidden):
+                raise ValueError("Separated rewards exclude gated overall, whole-body and VLM background costs")
+        if type(self.rl.groups_per_update) is not int or self.rl.groups_per_update < 1:
+            raise ValueError("groups_per_update must be a positive integer")
+        if type(self.rl.gradient_diagnostics) is not bool:
+            raise ValueError("gradient_diagnostics must be boolean")
+        if type(self.rl.spatialflow_warmup_steps) is not int or self.rl.spatialflow_warmup_steps < 0:
+            raise ValueError("Invalid SpatialFlow warmup")
+        if not 0 <= self.rl.spatialflow_alpha_max <= 1:
+            raise ValueError("Invalid SpatialFlow alpha")
         if self.rl.group_size < 2:
             raise ValueError("rollout_group_size must be >= 2")
         if self.rl.precision not in ("bf16", "fp32"):
             raise ValueError(f"Unsupported precision: {self.rl.precision}")
         if self.rl.region_objective not in ("region_proxy", "spatialflow_paper"):
             raise ValueError(f"Unsupported region_objective: {self.rl.region_objective}")
+        if self.judge.on_invalid_policy not in ("skip_region", "skip_group", "retry_error"):
+            raise ValueError("Unknown judge.on_invalid_policy")
         if self.judge.input_mode not in (1, 2, 3, 4):
             raise ValueError("judge.input_mode must be in {1, 2, 3, 4}")
         if self.correction.mode not in ("prompt_only", "image_conditioned", "mask_guided"):
@@ -309,6 +337,10 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
                 raw[k] = v
 
     assert_no_secrets(raw, context="load_config")
+    for key in ("enable_velocity_distillation", "enable_on_policy_distillation",
+                "enable_correction_sft", "enable_semantic_correction"):
+        if key in raw and type(raw[key]) is not bool:
+            raise ValueError(f"{key} must be a boolean")
     cfg = SemanticRLConfig(
         model_path=raw.get("model_path", SemanticRLConfig.model_path),
         base_sha256_file=raw.get("base_sha256_file", SemanticRLConfig.base_sha256_file),

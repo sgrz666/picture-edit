@@ -29,6 +29,7 @@ experiments:
     entrypoint: spatial-rl
     objective: scalar_grpo
     config_overrides:
+      region: {credit_protocol: legacy}
       rl:
         lambda_region: 0.0
         lambda_global: 1.0
@@ -37,6 +38,7 @@ experiments:
     entrypoint: spatial-rl
     objective: multireward_gdpo
     config_overrides:
+      region: {credit_protocol: legacy}
       rl:
         lambda_region: 0.0
         lambda_global: 1.0

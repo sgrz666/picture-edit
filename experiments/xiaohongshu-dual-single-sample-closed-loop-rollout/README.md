@@ -2,6 +2,12 @@
 
 用小红书 RL 档双人样本 `xhs_two_rl_vpair_1351_692ecf82` 跑一轮，检查 Qwen3-VL 能否区分 8 张候选，再把 DeepSeek Flash 的评分放到相同的几何门槛下比较。单个样本无法测出泛化效果或判定哪个模型更准确。
 
+## 独立 CLI 复评队列
+
+[scripts/agy_queue.py](scripts/agy_queue.py) 复用本次锁定的 8 张旧画布候选。按仓库根目录设置 `PYTHONPATH`，给脚本传 `--queue <专用数据库路径> submit <原同图复评目录> <新目录> --model hydrogen`。也可选 `neon`。提交只核验本地图片并登记任务。外部复评需另外授权，执行端显式传 `--queue <同一数据库路径> worker --name <名称> --allow-external` 才会调用 agy。每次领取一个组，校验模型、独立会话、18 张输入的读取记录、8 张候选的排序和框，再写入 `attempt-NNN/verified.json`。该队列不接在线训练，不与训练队列共用数据库。
+
+历史 `replay_strict_spatial.py` 显式保持原评分规则。新协议的遮挡处理、人体异常框人工校准、空间奖励和留出集入口见[空间 RL 说明](../../src/pose_control/qwen21_semantic_rl/README.md#空间-rl)。本次代码修改未重跑下列结果。
+
 ## 原图尺寸回归
 
 [720 × 960 原尺寸结果](output/native-size-20261213T155500/results/groups/xhs_two_rl_vpair_1351_692ecf82/native.png) · [评估记录](output/native-size-20261213T155500/results/eval.json)

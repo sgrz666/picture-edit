@@ -7,7 +7,7 @@ import torch.nn.functional as F
 
 from .advantage import regional_advantages
 from .judge.schema import validate_box
-from .regions import _add_box_mask, _expand, _token_grid, _validate_config
+from .regions import _add_box_mask, _expand, _token_grid, _validate_config, body_defect_region
 
 
 @dataclass
@@ -27,13 +27,15 @@ def local_only(cfg):
                    spatialflow_warmup_steps=0, lambda_global=0., lambda_region=1., beta_kl=0.)
 
 
-def strict_group_credit(anchors, candidates, results, *, hw, cfg):
+def strict_group_credit(anchors, candidates, results, *, hw, cfg, legacy_replay=False):
     """Use target eligibility and SDPose-matched geometry, never a VLM crop as a defect box."""
     _validate_config(cfg)
     _token_grid(hw)
-    specs = [s for s in anchors if s.body_part in ("face", "left_hand", "right_hand", "interaction")
-             and s.expected_visible and s.bbox is not None]
-    names = [s.region_id for s in specs]
+    parts = {"face", "left_hand", "right_hand", "interaction"}
+    if cfg.credit_protocol == "localized_body" and not legacy_replay:
+        parts.add("body")
+    specs = [s for s in anchors if s.body_part in parts and s.expected_visible and s.bbox is not None]
+    names = [s.region_id + ("_defect" if s.body_part == "body" else "") for s in specs]
     if not specs or len(set(names)) != len(names) or len(candidates) < 2 or len(candidates) != len(results):
         raise ValueError("Invalid spatial group or anchors")
     scores = torch.full((len(results), len(specs)), torch.nan)
@@ -50,14 +52,32 @@ def strict_group_credit(anchors, candidates, results, *, hw, cfg):
             item = result["regions"][key]
             box = ref.get("bbox_1000") if ref["detectable"] and ref["matched"] else None
             reason = "detected"
+            error = item.get("raw_error")
+            if not legacy_replay and error == "occluded_normal":
+                boxes[i].append(None)
+                reasons[i].append("occluded_normal")
+                continue
+            if spec.body_part == "body":
+                defect = result.get("boxes", {}).get(key)
+                if item["score"] is None or (not item["errors"] and item["score"] <= 1):
+                    reason = "anatomy_unassessable"
+                else:
+                    scores[i,j], reason = body_defect_region(
+                        ref, defect, item["errors"], pixels=pixels[j], cfg=cfg)
+                boxes[i].append(defect if reason == "localized_body_defect" else None)
+                reasons[i].append(reason)
+                blocked[i,j] = True
+                continue
             if contact and (box is None or item["score"] is None):
                 boxes[i].append(None)
                 reasons[i].append("no_contact_evidence")
                 continue
-            if box is None:
-                box, reason = spec.bbox, "miss_target_zero"
+            if not legacy_replay and error in ("missing_hand", "missing_abnormal"):
+                box, reason = spec.bbox, "missing_abnormal"
+            elif box is None:
+                box, reason = spec.bbox, "miss_target_zero" if legacy_replay or not error else "detector_miss"
             elif item["score"] is None:
-                reason = "unassessable_zero"
+                reason = "unassessable_zero" if legacy_replay or not error else "unassessable_" + error
             validate_box(box)
             if reason == "detected":
                 value = item["raw_score"]

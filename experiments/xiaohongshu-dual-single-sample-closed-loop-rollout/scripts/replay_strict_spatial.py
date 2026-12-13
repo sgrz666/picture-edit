@@ -29,7 +29,7 @@ def load_group(folder):
     if {row["overall"] for row in deep.values()} != {1}:
         raise ValueError("This experiment requires tied whole-image scores")
     local = strict_group_credit(lock.regions, credit["candidates"], [deep[n] for n in SEEDS],
-                                hw=tuple(credit["hw"]), cfg=cfg.region)
+                                hw=tuple(credit["hw"]), cfg=cfg.region, legacy_replay=True)
     return directory, refs, lock, policy, cfg, local, credit
 
 

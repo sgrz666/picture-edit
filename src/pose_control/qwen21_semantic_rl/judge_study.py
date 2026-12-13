@@ -11,7 +11,7 @@ from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_js
 from .judge.auth import ImageAsset
 from .judge.budget import BudgetExceeded
 from .judge.client import JudgeClient, JudgeResult
-from .judge.critique import critique_image
+from .judge.critique import critique_image, matched_crops
 from .judge.prompts import PROMPT_VERSION
 from .judge.rubric import RubricLock, generate_rubric
 
@@ -114,24 +114,25 @@ def _write_blind(directory: Path, items: list[tuple], *, seed: int) -> None:
     key = {}
     with (blind / "ratings.csv").open("x", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["blind_id", "region_id", "person_id", "body_part", "score", "visibility", "notes"])
+        writer.writerow(["blind_id", "region_id", "person_id", "body_part", "score", "visibility", "notes", "body_error", "defect_bbox"])
         for i, (group, candidate, source, pose, image, anchors) in enumerate(order, start=1):
             code = f"case-{i:04d}"
             item_dir = blind / code
             item_dir.mkdir()
             key[code] = {"group_id": group["group_id"], "candidate_id": candidate["candidate_id"],
-                         "candidate_sha256": image.sha256}
+                         "candidate_sha256": image.sha256, "source_sha256": source.sha256, "pose_sha256": pose.sha256,
+                         "regions": {a.region_id: [a.person_id, a.body_part] for a in anchors}}
             for role, asset in (("source", source), ("pose", pose), ("candidate", image)):
                 (item_dir / f"{role}.png").write_bytes(_verified_bytes(asset))
             for region in anchors:
-                writer.writerow([code, region.region_id, region.person_id, region.body_part, "", "", ""])
+                writer.writerow([code, region.region_id, region.person_id, region.body_part, "", "", "", "", ""])
     with (directory / "blind_key.json").open("x", encoding="utf-8") as stream:
         _json_line(stream, key)
     (blind / "README.md").write_text(
         "# 人工盲评\n\n"
         "按 case 编号阅读原图、目标骨架和候选，填写 ratings.csv。左右手按人物自身区分，"
         "多人由目标画布左到右编号。4 自然，3 轻微瑕疵，2 明显缺陷，1 严重，0 结构崩坏。"
-        "自然遮挡和分辨率不足时保留空分并填写 visibility 与原因。核对候选的同时参考原图和骨架。\n",
+        "自然遮挡和分辨率不足时保留空分并填写 visibility 与原因。核对候选的同时参考原图和骨架。身体行另填 body_error（正常填 none），严重异常的 defect_bbox 填整图 0–1000 的 JSON 数组 [左,上,右,下]。\n",
         encoding="utf-8",
     )
 
@@ -174,10 +175,14 @@ def run_study(
     mock: bool = False,
     prompt_version: str = PROMPT_VERSION,
 ) -> dict:
+    from .calibration import judge_signature
     from .judge.backends import MockJudge
     from .judge_study_metrics import render_study_summary, summarize_study
     from .study_pose import build_anchors, match_candidate
 
+    if cfg.region.credit_protocol != "legacy" and prompt_version == PROMPT_VERSION:
+        from .judge.prompts import ANATOMY_VERSION
+        prompt_version = ANATOMY_VERSION
     if repeats < 2:
         raise ValueError("Repeatability requires at least two independent calls")
     manifest = load_study_manifest(manifest_path, cfg)
@@ -227,10 +232,11 @@ def run_study(
             specs = [(candidate, img, refs, repeat) for candidate, img, refs in items for repeat in range(repeats)]
             if is_valid:
                 results = client.evaluate_many([
-                    lambda image=img, index=repeat: _within_budget(lambda: critique_image(
+                    lambda image=img, index=repeat, ref=refs: _within_budget(lambda: critique_image(
                         client, rubric, image, source=source, pose=pose, repeat_index=index,
+                        crop_boxes=matched_crops(rubric, ref),
                     ))
-                    for _, img, _, repeat in specs
+                    for _, img, refs, repeat in specs
                 ])
             else:
                 reason = rubric.error if rubric.status == "not_run" else "rubric_invalid"
@@ -254,6 +260,9 @@ def run_study(
         stats["gate"]["passed"] = None
     stats.update(
         model=client.backend.model, model_revision=client.backend.revision, prompt_version=prompt_version,
+        evidence_sha256={name: sha256_bytes((output / name).read_bytes())
+                         for name in ("blind_key.json", "judgments.jsonl", "rubrics.jsonl")},
+        backend=judge_cfg.backend, min_confidence=cfg.region.min_confidence, judge_signature=judge_signature(cfg),
         manifest_sha256=manifest["manifest_sha256"], mock=mock, failure=failure,
         expected_candidates=expected_candidates, missing_rows=missing_rows,
         request_settings={"max_tokens": judge_cfg.max_tokens, "concurrency": judge_cfg.concurrency,

@@ -16,6 +16,15 @@ ERRORS = ("none", "unassessable", "normal_occlusion", "missing_abnormal", "extra
           "background", "other")
 
 
+ANATOMY_ERRORS = frozenset((
+    "extra_leg", "extra_arm", "missing_leg", "missing_arm", "detached_limb", "duplicated_limb",
+    "residual_limb", "fused_limbs", "detached_foot", "extra_foot", "torso_deformation", "duplicated_person",
+))
+LEGACY_ERRORS = ERRORS
+ERRORS = (*LEGACY_ERRORS, *sorted(ANATOMY_ERRORS), "merged_hands", "hand_blob", "missing_hand", "extra_hand",
+          "eye_deformation", "mouth_teeth", "double_features", "face_blur", "hand_blur", "lost_contact")
+
+
 def _object(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
@@ -37,7 +46,7 @@ _REGION_SCHEMA = _object({
     "evaluable": {"type": "boolean"},
     "confidence": {"type": "number", "minimum": 0, "maximum": 1},
     "bbox": {"anyOf": [_BOX, {"type": "null"}]},
-    "error_type": {"enum": list(ERRORS), "type": "string"},
+    "error_type": {"enum": list(LEGACY_ERRORS), "type": "string"},
     "visual_evidence": _TEXT,
     "diagnosis": _TEXT,
     "correction_prompt": _TEXT,
@@ -49,6 +58,16 @@ CRITIQUE_SCHEMA = _object({
     "preservation": _object({key: _OPTIONAL_SCORE for key in PRESERVATION}),
     "summary": _TEXT,
 })
+
+
+def critique_schema(anatomy: bool):
+    if not anatomy:
+        return CRITIQUE_SCHEMA
+    from copy import deepcopy
+
+    schema = deepcopy(CRITIQUE_SCHEMA)
+    schema["properties"]["regions"]["items"]["properties"]["error_type"]["enum"] = list(ERRORS)
+    return schema
 
 
 @dataclass(frozen=True)
@@ -134,6 +153,14 @@ def validate_critique(data: dict, expected: tuple[RegionSpec, ...] = ()) -> None
         visibility, error, evaluable = row["visibility"], row["error_type"], row["evaluable"]
         if row["body_part"] not in PARTS or visibility not in VISIBILITY or error not in ERRORS:
             raise ValueError("Unrecognized region part, visibility or error")
+        if error in ANATOMY_ERRORS and row["body_part"] != "body":
+            raise ValueError("Anatomy errors require a body region")
+        if (error in ("merged_hands", "lost_contact") and row["body_part"] != "interaction"
+                or error in ("hand_blob", "missing_hand", "extra_hand", "hand_blur")
+                and row["body_part"] not in ("left_hand", "right_hand")
+                or error in ("eye_deformation", "mouth_teeth", "double_features", "face_blur")
+                and row["body_part"] != "face"):
+            raise ValueError("Defect class does not match the region")
         if spec := by_id.get(region_id):
             if (row["body_part"], person_id) != (spec.body_part, spec.person_id):
                 raise ValueError("Region person and part must match the locked rubric")

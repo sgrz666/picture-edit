@@ -46,7 +46,7 @@ rl:
   lr: 1.0e-5
   weight_decay: 0.0
   group_size: 8
-  groups_per_update: 2
+  groups_per_update: 4
   steps: 10
   eval_steps: 20
   sde_steps: [1, 2, 3]
@@ -54,7 +54,7 @@ rl:
   noise_level: 0.7
   clip: 1.0e-3
   beta_kl: 1.0e-3
-  replay_epochs: 2
+  replay_epochs: 1
   max_grad: 1.0
   precision: bf16
   resolution: 512
@@ -68,12 +68,14 @@ rl:
     pose: 0.36
     identity: 0.32
     background: 0.12
-    overall: 0.15
+    # 严重结构判定只用于质量门禁，姿态、身份、源图背景等独立聚合
+    preserve_clothing: 0.15
     person_count: 0.05
   spatialflow_beta: 0.7
   spatialflow_tau: 0.01
   spatialflow_alpha_max: 0.5
-  spatialflow_warmup_steps: 500
+  spatialflow_warmup_steps: 0  # 短程对照固定 alpha，历史配置仍可指定 500
+  gradient_diagnostics: false
   save_all_step_latents: false
 
 judge:
@@ -109,6 +111,7 @@ judge:
   on_invalid_policy: skip_region
 
 region:
+  credit_protocol: separated
   min_valid: 4
   std_floor: 0.05
   min_confidence: 0.5

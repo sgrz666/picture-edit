@@ -17,7 +17,17 @@ def _clipped_policy(ratio: torch.Tensor, advantage: torch.Tensor, clip: float) -
     return -torch.minimum(ratio * advantage, ratio.clamp(1 - clip, 1 + clip) * advantage)
 
 
-def _paper_region_loss(
+def spatialflow_alpha(cfg: RLConfigSpec, update_index: int) -> float:
+    if type(update_index) is not int or update_index < 0:
+        raise ValueError("SpatialFlow needs a nonnegative optimizer index")
+    warmup, maximum = cfg.spatialflow_warmup_steps, cfg.spatialflow_alpha_max
+    if type(warmup) is not int or warmup < 0 or not 0 <= maximum <= 1:
+        raise ValueError("Invalid SpatialFlow warmup or alpha")
+    progress = min(update_index / warmup, 1.0) if warmup else 1.0
+    return maximum * (1 - math.cos(math.pi * progress)) / 2
+
+
+def _paper_contributions(
     ratios: torch.Tensor,
     areas: torch.Tensor,
     masks: torch.Tensor,
@@ -38,13 +48,9 @@ def _paper_region_loss(
     get credit from the separate global surrogate.
     """
     beta, tau = cfg.spatialflow_beta, cfg.spatialflow_tau
-    warmup, alpha_max = cfg.spatialflow_warmup_steps, cfg.spatialflow_alpha_max
-    if not (0 <= beta <= 1 and math.isfinite(tau) and tau > 0 and 0 <= alpha_max <= 1):
-        raise ValueError("Invalid SpatialFlow area weights or mixing coefficient")
-    if type(warmup) is not int or warmup < 0:
-        raise ValueError("SpatialFlow warmup must be a nonnegative update count")
-    progress = min(update_index / warmup, 1.0) if warmup else 1.0
-    alpha = alpha_max * (1 - math.cos(math.pi * progress)) / 2
+    if not (0 <= beta <= 1 and math.isfinite(tau) and tau > 0):
+        raise ValueError("Invalid SpatialFlow area weights")
+    alpha = spatialflow_alpha(cfg, update_index)
     mixed = (1 - alpha) * global_adv[:, None] + alpha * advantages
 
     membership = _divide_nonempty(masks, masks.sum(dim=1, keepdim=True))
@@ -53,7 +59,7 @@ def _paper_region_loss(
     slot_loss = (membership * local_losses).sum(dim=1, keepdim=True)
     region_loss = _divide_nonempty((masks * slot_loss).sum(dim=-1), areas)
     area_weights = torch.where(areas > 0, (areas + tau).pow(beta), 0.0)
-    return _divide_nonempty((area_weights * region_loss).sum(dim=-1), area_weights.sum(dim=-1)).mean()
+    return _divide_nonempty(area_weights * region_loss, area_weights.sum(dim=-1, keepdim=True))
 
 
 def spatial_policy_loss(
@@ -66,6 +72,7 @@ def spatial_policy_loss(
     cfg: RLConfigSpec,
     update_index: int = 0,
     diagnostics: dict | None = None,
+    live_terms: dict | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return separate scalar regional and global PPO losses for target tokens.
 
@@ -100,22 +107,26 @@ def spatial_policy_loss(
     areas = masks.sum(dim=-1)
     region_delta = _divide_nonempty((masks * delta[:, None, :]).sum(dim=-1), areas)
     region_ratios = region_delta.clamp(-20, 20).exp()
+    present = areas > 0
+    raw = _clipped_policy(region_ratios, advantages, cfg.clip) * present
     if cfg.region_objective == "region_proxy":
-        present = areas > 0
-        per_region = _clipped_policy(region_ratios, advantages, cfg.clip)
-        region_loss = _divide_nonempty((per_region * present).sum(dim=-1), present.sum(dim=-1)).mean()
+        contributions = _divide_nonempty(raw, present.sum(dim=-1, keepdim=True))
     elif cfg.region_objective == "spatialflow_paper":
-        present = areas > 0
-        per_region = _clipped_policy(region_ratios, advantages, cfg.clip)
-        region_loss = _paper_region_loss(region_ratios, areas, masks, advantages, global_adv, cfg, update_index)
+        contributions = _paper_contributions(region_ratios, areas, masks, advantages, global_adv, cfg, update_index)
     else:
         raise ValueError(f"Unknown region objective: {cfg.region_objective}")
+    region_loss = contributions.sum(dim=-1).mean()
 
     global_ratio = delta.mean(dim=-1).clamp(-20, 20).exp()
     global_terms = _clipped_policy(global_ratio, global_adv, cfg.clip)
+    if live_terms is not None:
+        live_terms["global_ratio"] = global_ratio
+        live_terms["contributions"] = contributions
     if diagnostics is not None:
         diagnostics.update(
-            region_ratios=region_ratios.detach(), region_losses=(per_region * present).detach(),
+            region_ratios=region_ratios.detach(), raw_region_losses=raw.detach(),
+            region_losses=contributions.detach(), region_areas=areas.detach(),
+            alpha=spatialflow_alpha(cfg, update_index) if cfg.region_objective == "spatialflow_paper" else None,
             region_present=present.detach(), global_losses=global_terms.detach(),
         )
     return region_loss, global_terms.mean()

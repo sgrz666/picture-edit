@@ -4,7 +4,7 @@
 
 ## 双人结构与局部质量复评
 
-[`judge/strict.py`](judge/strict.py) 提供 `dual-anatomy-v2` 离线协议。结构检查只看候选和全宽下半身，脸、手与接触使用目标框和候选 SDPose 检测框的并集，保持性检查另用源图 A 和姿态图。四次输出都通过校验后才汇总。原始分、基于错误类别的限分、无法评估项分别记录。严重缺陷的最高整图分为 1，适合筛查，不直接用作 RL 排序奖励。原训练入口仍使用已锁定的评分协议。
+[`judge/strict.py`](judge/strict.py) 提供 `dual-anatomy-v2` 离线协议。结构检查只看候选和全宽下半身，脸、手与接触使用目标框和候选 SDPose 检测框的并集，保持性检查另用源图 A 和姿态图。四次输出都通过校验后才汇总。原始分、基于错误类别的限分、无法评估项分别记录。严重缺陷的最高整图分为 1，适合筛查，不直接用作 RL 排序奖励。历史回放读取原协议。新训练配置使用独立版本 `semantic-feedback-separated-v2`，在单次评分里逐人检查结构，并提供下半身和局部上下文。
 
 同图复评、输入核验和结果查看见[单样本双人闭环实验](../../../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/README.md)。
 
@@ -53,6 +53,14 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 双人手部交互校准可以使用 `make-synthetic-data --profile dual-contact --sources-per-scene 2 --candidates-per-group 3`。该配置先用 SDPose 验证两人可见手部的距离，再保存可用于 `judge-test` 的清单。
 
+### 人工校准与人体异常框
+
+在新版本 `judge-test` 生成的 `blind/ratings.csv` 副本中逐行盲评。可见、部分可见、异常缺失分别填 `visible`、`partial`、`missing_abnormal` 和 0–4 整数分，异常缺失最多 1 分。正常遮挡、不可见、分辨率不足分别填 `occluded_normal`、`not_visible`、`low_resolution`，分数留空。可评的身体行还要填 `body_error`，正常填 `none`，异常从 [ANATOMY_ERRORS](judge/schema.py) 选一项，`defect_bbox` 用整张候选图归一化到 0–1000 的 JSON 整数数组 `[左,上,右,下]`，只框异常部位。
+
+`calibrate-judge --study <评分目录> --ratings <已填 CSV> --output <新报告.json>` 只读已有评分和盲评，不请求模型。只取首次评分，报告分部位配对数、加权 Kappa、MAE、严重分歧、可见性一致率、遮挡误判及身体异常检出精度、召回和命中框平均 IoU。无门槛只出报告。要审批专项奖励，另传事先确定的 `--limits <阈值.json>`，键为 `min_per_class`（正负例各自最低数量）、`precision`、`recall`、`mean_iou`（均在 (0,1]）。模拟结果、重复性未通过、缺行或可评身体样本被弃评均无法批准。
+
+专项奖励要求把批准报告和命令输出的 SHA256 写入 `region.calibration_path`、`region.calibration_sha256`。启动时核对模型版本、请求与提示词、置信度及数据隔离。训练清单不得与校准清单相同，源图、姿态或目标文件的 SHA256 不能与盲评图片重叠。文件校验无法识别重新编码的同一人物，仍需按人物和视频分集。
+
 ## 空间 RL
 
 使用一份或多份已校验的合成目录清单，指定其中的条件组。每个候选的 Replay 只使用原始条件和当前 cohort 的旧策略版本。
@@ -62,10 +70,27 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
   --manifest /data/path/stage1-data/manifest.json --group-id single-004 \
   --manifest /data/path/stage1-contact-data/manifest.json --group-id dual-contact-002 \
   --output /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/spatial-smoke-example \
-  --device cuda:0 --steps 6 --updates 2
+  --device cuda:0 --steps 6 --updates 2 --groups-per-update 2
 ```
 
 运行保存每组的 `advantage.png`、`credit.json`、随机转移和候选图。顶层 `run.json` 记录首次回放误差、梯度、冻结权重校验、显存、账本和 Checkpoint SHA256。精确断点续训传入对应的 `--config` 和 `--resume`。导出旧组的优势图时，`advantage --group <batch-dir/group-id> --output <新 PNG 路径>` 读取原运行的 `config.json`。
+
+### 同预算对照与诊断
+
+新 YAML 默认 `region.credit_protocol=separated`，空间训练每次选 4 个不同条件组，每组 8 张，统一采样后回放 1 次。上面的两组示例显式覆盖组数。单样本闭环仍只用 1 组。全局保持使用姿态、身份、源图 A 背景、衣着、人数，权重依次为 0.36、0.32、0.12、0.15、0.05。整图分及整个人体分只参与诊断和质量门禁。手、脸与接触各自计算组内优势。正常遮挡或接触证据不足不参与比较，已锁定可见的脸手在漏检、不可判和异常缺失时分别记录原因并计零。无有效首评时停止该批更新。全局和局部均无有效优势时不执行优化器更新。
+
+在 `spatial-rl` 上指定 `--profile` 和 `--init-lora`、`--init-sha`。四次运行需使用同一父权重、清单和组顺序、种子、更新次数及留出条件，输出目录各自独立。入口校验每次提交的父权重，跨运行的一致性需对照记录核实。
+
+| 对照 | 参数值 | 更新信号 |
+|---|---|---|
+| 全局 Flow-GRPO | `global` | 先加权求和再计算组内优势 |
+| 独立区域 | `region-proxy` | 各有效区域 PPO 取均值，另加全局 GDPO |
+| 空间融合 | `spatialflow` | 混合全局和区域优势，处理重叠并按面积加权，另加全局 GDPO |
+| 空间融合与局部人体异常 | `spatialflow-body` | 额外使用经人工校准的异常框，只对可定位缺陷赋局部惩罚，正常人体只提供统计对照 |
+
+未选对照时新 YAML 保留 `region_proxy`。空间融合默认从首步用 α = 0.5，`--warmup-steps N` 可改为按优化步数余弦预热。局部严重缺陷只截断混合前的正向区域优势，全局更新仍可能影响同一区域。历史配置使用原快照和 `legacy` 协议。
+
+`replay-*.json` 中 `raw_region_losses` 是独立 PPO 项，`region_losses` 是混合和加权后的各区域贡献，逐转移求和可还原 `region_loss`，尚未乘外层损失系数。`--gradient-diagnostics` 或 `rl.gradient_diagnostics: true` 额外记录 LoRA 梯度范数和两两余弦，零范数对应空值。`isolated/` 为单个全局奖励的独立探针，不参与更新。诊断需要额外反向求导和 CPU 内存，默认关闭。
 
 ## Teacher 纠错
 
@@ -80,6 +105,8 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 `correction-sft --dataset <corrections.jsonl> --init-lora <父 LoRA> --init-sha <SHA256> --mode feedback_free --steps 5 --output <新目录>` 使用通过门禁且绑定 Y1 掩码的训练样本。模式 A 的选项为 `feedback_conditioned`，条件包括 Y0 和纠错提示。模式 B 的 `feedback_free` 条件为原图、姿态和原指令。
 
 四种加权方式可用 `--weighting` 选择。默认 `region_balanced_v1` 在各有效区域内取均值，并保留错误区域外的全局监督。检查 `run.json` 的损失、梯度、数据与父权重摘要，以及重载 Checkpoint 后生成的 `smoke.png`。
+
+独立纠错模型使用 `collect-corrector --dataset <已提交的 corrections.jsonl> --output <新语料.jsonl>`。可重复传入 `--dataset`，按源图、姿态、失败图和修复图的 SHA256 去重。再单独使用 `correction-sft --mode feedback_conditioned` 训练纠错 LoRA，需显式指定父权重、语料和新目录。收集语料不会训练或替换在线策略。单样本自动纠错至少需要两次可信低分，默认 `judge.repeat_count=1` 时不会仅凭一次判断产生训练对。
 
 ## Semantic Velocity Distillation
 
@@ -102,20 +129,22 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 导出的 `image.png`、`fixed/before.png`、`fixed/after_rl.png`、`corrected.png` 与评估图只保留有效内容。存在补边时另存 `*.canvas.png` 供训练、回放、评分及纠错使用。记录中的 `image` 是导出图，`canvas_image` 是可选的内部画布，纠错记录用 `export` 保存这两个字段，`generated` 仍绑定评分输入。框、掩码与采样轨迹的 RGB 哈希使用内部画布，叠加到导出图时先将框转成画布像素，再扣除 `valid_rect` 的左上偏移并裁到内容范围。`output_hw` 按高、宽排列。
 
-`single-sample --catalog <条件目录> --output <目录> --rounds 3 [--init-lora <LoRA> --init-sha <SHA256>]` 在这一个条件上重复闭环。`eval_seed` 须在配置中显式给出，且不与任何 rollout 或纠错 seed 重合。每轮的阶段与产物如下。
+`single-sample --catalog <条件目录> --sdpose-python <SDPose 环境的 Python> --output <目录> --rounds 3 [--init-lora <LoRA> --init-sha <SHA256>]` 在这一个条件上重复闭环。`eval_seed` 须在配置中显式给出，且不与任何 rollout 或纠错 seed 重合。每轮的阶段与产物如下。
 
 | 阶段 | 内容 | 主要产物 |
 |---|---|---|
-| `rollout.attempt-NN` | 保存轮初策略的 `checkpoint-000000`；用 `eval_seed` 出一张无反馈图；G 张 on-policy rollout、DeepSeek 评分与低分区重复评分；RGB 与 token 区域 mask、优势热力图；有活跃区域时做一次 Spatial Flow-GRPO 更新 | `rollouts/`、`fixed/before.png`、`fixed/after_rl.png`、`replay_diagnostics.json`、`rollout.json` |
+| `rollout.attempt-NN` | 保存轮初策略的 `checkpoint-000000`；用 `eval_seed` 出一张无反馈图；G 张 on-policy rollout、DeepSeek 评分与低分区重复评分；RGB 与 token 区域 mask、优势热力图；有有效信号时按配置的回放次数更新，预热步数跨轮累积 | `rollouts/`、`fixed/before.png`、`fixed/after_rl.png`、`replay_diagnostics.json`、`rollout.json` |
 | `manifest.json` 等 | 桥接：核对每张 rollout 图的 SHA256、策略版本与条件一致后，写出带候选的条件清单、`judgments.jsonl` 和 `rubrics.jsonl` | `rollout.attempt-NN/bridge.json` |
 | `correction.attempt-NN` | 选择重复评分中缺陷最稳定的候选，比较原始提示词重新生成、增加通用质量提示词、完整修复提示词、加入失败图、加入局部蒙版五种方式 | `ablation.jsonl`、`corrections.jsonl`、`teacher_evidence.json` |
 | `sft.attempt-NN` | 有合格修正时，从本轮 RL 权重做无反馈 SFT | Checkpoint |
-| `distill.attempt-NN` | 以 RL 为 Teacher、RL+SFT 为 Student 做速度蒸馏；证据不稳定时只作机制测试 | Checkpoint |
+| `distill.attempt-NN` | 默认关闭。仅在显式启用且 Teacher 配对证据稳定时运行，on-policy 模式还需单独启用。证据不足直接跳过 | Checkpoint |
 | `eval.attempt-NN` | 用 `eval_seed` 和 20 步依次渲染冻结基座、初始 LoRA、轮初策略、RL、RL+SFT、RL+SFT+蒸馏 | `eval.json`、`groups/<条件组>/` |
 
 `rollout.json` 记录逐区域的候选数、均值、标准差、优势、损失与比值，各区域单独产生的 LoRA 梯度范数，每次转移的 Reference KL，更新的梯度范数、权重变化（按 attention 与图像 MLP 分组）和 Checkpoint SHA256。
 
-阶段完成后写入 `<阶段>.stage.json`，重复运行同一命令会跳过已完成阶段。失败的阶段保留原目录并另开新编号，不覆盖已有产物。下一轮从最后一个通过门禁的策略开始：蒸馏有效时用蒸馏权重，否则用 SFT 权重；没有合格修正时用 RL 权重；没有活跃区域时沿用轮初策略。Judge 没有返回任何有效评分时整轮停止，并写入 `failure-rollout.attempt-NN.json`。
+阶段完成后写入 `<阶段>.stage.json`，重复运行同一命令会跳过已完成阶段。失败的阶段保留原目录并另开新编号，不覆盖已有产物。下一轮从最后一个通过门禁的策略开始：蒸馏有效时用蒸馏权重，否则用 SFT 权重；没有合格修正时用 RL 权重；无更新且无合格修正时沿用轮初策略。Judge 没有返回任何有效评分时整轮停止，并写入 `failure-rollout.attempt-NN.json`。
+
+`eval` 的换种子结果只衡量同一条件。加入 `single-sample --holdout-catalog <独立条件目录>` 后单独写入 `holdout.attempt-NN`。入口检查组名、图片哈希和可用的视频、笔记、配对标识，恢复时校验目录清单与配置绑定。缺少身份标注时不能保证跨人物独立。单个留出条件无法验证整体泛化。
 
 ## 联合训练、队列和留出集
 
