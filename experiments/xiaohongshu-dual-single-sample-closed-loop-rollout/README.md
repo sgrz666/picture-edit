@@ -1,0 +1,54 @@
+# 单样本双人闭环 rollout 与同图评分
+
+用小红书 RL 档双人样本 `xhs_two_rl_vpair_1351_692ecf82` 跑一轮，检查 Qwen3-VL 能否区分 8 张候选，再把 DeepSeek Flash 的评分放到相同的几何门槛下比较。单个样本无法测出泛化效果或判定哪个模型更准确。
+
+## 查看结果
+
+服务器工作目录为 `/data/shangguanrz/pic-edit-experiments/RL/单样本双人闭环rollout/runs/qwen-compare-20261213T110606`。本地对应 `output/qwen-compare-20261213T110606/round-01/`，下文相对路径以这一轮为起点。双击 [评分对照页](output/qwen-compare-20261213T110606/round-01/comparison/review.html) 查看 8 张候选，点开区域名查看双方的判断依据。完整图片、回执和模型权重不进 Git。
+
+- `catalog/` 提供源图 A 和 SDPose 目标骨架。输入目标真人图 B 不发给外部评分器。
+- `rollout.attempt-01/rollouts/` 保存初次评分细则、候选图、采样记录和 `credit.json`。服务器保留完整轨迹。首次尝试在分区梯度诊断中断，未执行优化器更新。
+- `comparison/deepseek.json` 保存 DeepSeek 的逐图结果、图片哈希、评分细则及费用。两份 `*-inputs.json` 记录预处理后像素哈希。两端独立重建了 8 组输入，每组含 A、姿态、生成图、4 个手部裁剪、2 个脸部裁剪和交互裁剪。80 项 RGB、尺寸与标签全部一致。两端采用相同任务文本与细则，本地模型通过提示词读取 JSON Schema，DeepSeek 使用 API 的结构化输出。评分器版本分别参与细则签名。
+- `comparison/summary.json` 保存配对均值、平均绝对差、同分数、跨越缺陷阈值的分歧数与门槛复算。只统计各自首份有效初评，不把 Qwen 的低分复评当成新候选。两端使用离散 0–4 分，分数越高越好。
+
+## 评分结论
+
+| 维度 | 配对数 | Qwen3-VL | DeepSeek Flash | 同分数 |
+|---|---:|---:|---:|---:|
+| 整图 | 8 | 2.000 | 2.375 | 5 |
+| 手 | 32 | 2.125 | 2.500 | 12 |
+| 人脸 | 16 | 4.000 | 3.500 | 8 |
+| 身体 | 16 | 4.000 | 2.938 | 3 |
+| 双手交互 | 8 | 0.000 | 2.000 | 0 |
+
+Qwen 全部整图打 2 分，28 对排序均有平局，无法比较排序相关性。种子 48 的四只手均为 3 分，其余 7 张全为 2 分。DeepSeek 把 42、44、45 评为 3 分，其余 5 张为 2 分。32 个手部判断有 20 个在“明显缺陷或更差”（≤ 2）这一界线上出现分歧。四只手的裁剪最窄只有 13 像素，应结合原图看细节。
+
+用同一组 SDPose 候选区域复算，置信度至少 0.5，有效候选至少 4 张，归一化分数标准差大于 0.05。Qwen 的 4 个手区通过，DeepSeek 的 9 个人物和交互区域全部通过。区域数只反映组内可区分性。训练只使用 Qwen，未用 DeepSeek 更新参数。Source A 背景支持不可用，背景未计入这 9 区，也不能用表观背景分代替背景奖励。
+
+目检发现 42、45、46、47、48、49 都有原图侧伸腿或裤腿残留。44 和 45 的整图分在两端分别相同，但 45 右侧人物明显多腿。建议先对这类结构错误做独立标注与校准。只看整图分无法筛掉这些错误。
+
+## 一轮闭环结果
+
+服务器 `snapshot-replay/` 对应训练代码 `9ad4dd86`，先修复固定种子 PNG 与 RGB 两种哈希混用，再修复分区梯度回放配置。续跑 `rollout.attempt-02/` 的 8 张图、细则和 `credit.pt` 与首次尝试哈希一致，16 次本地初评与复评全部命中缓存。24 条回放的首次偏差为 0，梯度范数 0.002731，LoRA 相对 L2 变化 0.001166。冻结参数未变，更新后重载一致。权重在该目录下的 `checkpoint-000001/pytorch_lora_weights.safetensors`，SHA256 为 `607fefe85c78c449003be78f06ec941859e1d4177b835954d9ec28fec51fad0d`。这是单样本机制验证产物。
+
+种子 42 的双手交互连续 3 次评为 0 分。纠错使用种子 10042，A0、A1、A4、A5、A7 五组的交互增益都是 0，均低于 0.75。批准 0 条，未跑 SFT 或蒸馏。见 `correction.stage.json` 与 `summary.json`。
+
+独立评估只换了种子，仍是同一对人物。[前后对照图](output/qwen-compare-20261213T110606/round-01/eval.attempt-01/groups/xhs_two_rl_vpair_1351_692ecf82/preview.png) 的 initial 和 rl 分别与训练阶段固定图逐字节一致。两侧各检出 2 人，Body17 OKS 从 0.927337 变为 0.927252，PCK@0.02 同为 0.941176。两侧各缺 1 人身份匹配，手部合理性可评分数均为 0/4。RGB 平均绝对差为 0.661/255，原姿态残留的腿部仍清晰可见。不能据此认为质量提高。
+
+本轮按原签名保留背景缺失值。源图宽 720 像素，PNG 右侧补边后宽 736，旧逻辑将补边计入有效宽度，记录 `content_aspect_mismatch`。修复 `e3843207` 后，使用清单原始有效矩形和两张前景掩码离线重算 15 张图，背景支持 250704 / 394944 像素。固定图 Source A 背景奖励从 0.553887 变为 0.553989，见 `comparison/background-replay.json`。复算未回填训练或改变纠错结论。服务器在工作目录执行 `PYTHONPATH=bg-check ~/nihaochen/envs/qwen21/bin/python scripts/rescore_background.py output/round-01` 可在新副本复算，已有同名结果时拒绝覆盖。修复后的快照通过 283 项 Semantic RL 测试，未用修复后的背景奖励重新训练。
+
+## 复核与上游
+
+父权重来自 Semantic RL Stage 2 Spatial → Stage 4 SFT-b → Stage 5 Joint 第 3 步。SHA256 为 `fc81eeb118d2124f21290c7e1e89133ea7278b47a4e4f60a365174e9568217f0`。Qwen-Image-2.1 基座的 24 文件清单 SHA256 为 `12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139`。本地评分器复用该基座的 Qwen3-VL 文本编码器及处理器。未单独评估独立发行的 Qwen3-VL Instruct 权重。初评种子 42–49，画布 544 × 736，固定评估使用另一个种子 20261212、20 步。姿态估计为 SDPose-Wholebody + YOLO11x。
+
+从本地仓库根目录运行以下 PowerShell 命令进行离线复核。只运行第一条 Python 命令可检查文件和签名。第二条重新计算统计并打印，保留已存在的报告。
+
+```powershell
+$env:PYTHONPATH = "."
+$exp = "experiments/xiaohongshu-dual-single-sample-closed-loop-rollout"
+$round = "$exp/output/qwen-compare-20261213T110606/round-01"
+python "$exp/scripts/compare_judges.py" $round
+python "$exp/scripts/compare_judges.py" $round --report
+```
+
+只有 `--live` 会外发本批指定素材，已有批次结果时拒绝重发。DeepSeek 使用官方 `deepseek-flash`，密钥由进程环境或隐藏输入提供。12 次请求含 3 次截断及 1 次结构校验失败后的重试，最终 8 份有效。119701 tokens，项目账本按峰价估计上界 0.563835 元，预算 12 元，未核对实际账单。服务器原始 `input/config.yaml` 和 `scripts/run_closed_loop.sh` 仍含旧目录名，不能作为此次实验的入口。
