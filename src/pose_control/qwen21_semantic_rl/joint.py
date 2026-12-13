@@ -411,7 +411,8 @@ def run_joint(
                 )
                 parity = _measure_policy(transformer, parameters, batches, objectives, cfg=cfg, reference=reference,
                                          policy=policy, update_index=index)
-                del batches
+                if not cfg.rl.post_update_samples:
+                    del batches
                 modal["rl"] = {"groups": provenance, "objective": cfg.rl.region_objective if use_rl else None,
                                "judge_mock": mock_judge, "judge_backend": cfg.judge.backend if use_rl else None,
                                "regional_credit": any(group["regional_credit"] for group in provenance),
@@ -421,6 +422,10 @@ def run_joint(
                                                 cfg=cfg, teacher=teacher, base_sha=base_sha, update_index=index))
             trace = _apply_joint_gradients(optimizer, parameters, objectives, cfg=cfg.joint, phase=phase, max_grad=cfg.rl.max_grad)
             del objectives
+            if selected and cfg.rl.post_update_samples:
+                from .spatial_rl import post_update_audit
+                trace["post_update"] = post_update_audit(transformer, batches, policy, cfg)
+                del batches
             trace.update(**parity, step=index + 1, phase=phase, policy_version_before=policy,
                          policy_version_after=_policy_version(transformer, base_sha, index + 1), modal_terms=modal,
                          distill_state=modal["distill"]["state"] if modal["distill"] is not None else None)

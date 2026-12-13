@@ -74,6 +74,11 @@ def strict_group_credit(anchors, candidates, results, *, hw, cfg, legacy_replay=
                 continue
             if not legacy_replay and error in ("missing_hand", "missing_abnormal"):
                 box, reason = spec.bbox, "missing_abnormal"
+            elif (not legacy_replay and cfg.credit_protocol != "legacy" and cfg.visibility_policy == "review"
+                  and (box is None or item["score"] is None)):
+                boxes[i].append(None)
+                reasons[i].append("unassessable_" + (error or "unknown") if item["score"] is None else "detector_miss")
+                continue
             elif box is None:
                 box, reason = spec.bbox, "miss_target_zero" if legacy_replay or not error else "detector_miss"
             elif item["score"] is None:
@@ -96,6 +101,7 @@ def strict_group_credit(anchors, candidates, results, *, hw, cfg, legacy_replay=
     # Never reward the least broken severe example. A tie has zero credit even on a valid ROI.
     suppress = blocked & (advantage > 0)
     stats["suppressed"] = suppress.tolist()
+    stats["severe_regions"] = blocked.tolist()
     advantage = advantage.masked_fill(suppress, 0.)
     mask = torch.stack(masks) * torch.tensor(stats["active_regions"])[None, :, None]
     mask = mask / mask.sum(dim=1, keepdim=True).clamp_min(1)

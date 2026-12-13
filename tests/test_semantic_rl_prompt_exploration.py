@@ -124,7 +124,8 @@ def test_disabled_routes(tmp_path):
         write_bridge(settings(), round_dir=tmp_path, rollout_dir=tmp_path, round_index=1)
 
 
-def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch):
+@pytest.mark.parametrize("window", [None, "late"])
+def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
     from src.pose_control.qwen21_semantic_rl.judge.backends import MockJudge
     from src.pose_control.qwen21_semantic_rl.judge.client import JudgeClient
     from src.pose_control.qwen21_semantic_rl.judge.schema import RegionSpec
@@ -133,6 +134,13 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch):
     cfg = settings()
     cfg.rl.steps = 3
     cfg.rl.sde_steps = [1]
+    cfg.rl.post_update_samples = 4
+    if window:
+        cfg.rl.steps = 10
+        cfg.rl.sde_window = window
+        cfg.rl.region_objective = "spatialflow_paper"
+        cfg.validate()
+    detection = iter([not window] + [True] * 7)
     cfg.judge.cache_root = str(tmp_path / "cache")
     cfg.judge.rpm = 1000
     group = example()
@@ -146,7 +154,7 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch):
     monkeypatch.setattr(
         rl,
         "match_candidate",
-        lambda *a, **k: {anchor.region_id: dict(matched=True, detectable=True, bbox_1000=anchor.bbox)},
+        lambda *a, **k: {anchor.region_id: dict(matched=True, detectable=next(detection), bbox_1000=anchor.bbox)},
     )
     monkeypatch.setattr(rl, "score_global_rewards", lambda *a, **k: ({"pose": 1.0}, {}))
     monkeypatch.setattr(
@@ -163,6 +171,9 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch):
         def step(self, v, t, x, *, return_dict):
             return (x - 0.3 * v,)
 
+    if window:
+        Euler.sigmas = torch.linspace(1.0, 0.0, 11)
+        Euler.timesteps = Euler.sigmas[:-1] * 1000
     monkeypatch.setattr(sampler, "prepare_schedule", lambda *a, **k: (Euler(), 0.5))
     pipe = TinyPipeline()
     calls = []
@@ -200,7 +211,22 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch):
     assert len({batch.condition_for(i).prompt_embeds.data_ptr() for i in range(8)}) == 4
     meta = json.loads((folder / "credit.json").read_bytes())
     assert len({r["critique"]["rubric_sha"] for r in meta["candidates"]}) == 1
-    assert meta["region_statistics"]["valid_counts"] == [8]
+    assert meta["region_statistics"]["valid_counts"] == ([7] if window else [8])
+    if window:
+        from src.pose_control.qwen21_semantic_rl.regions import review_visibility
+
+        assert meta["sde_steps"] == [7] and all(len(r.replay) == 1 for r in batch.rollouts)
+        (pending,) = json.loads((folder / "visibility_review.json").read_bytes())["pending"]
+        assert pending["candidate"] == "0000"
+        labels = tmp_path / "labels.json"
+        decision = dict(pending, decision="visible", evidence="fixture")
+        labels.write_text(json.dumps([dict(decision, image_sha256="0" * 64)]))
+        with pytest.raises(ValueError, match="Unbound"):
+            review_visibility(folder, labels)
+        good = tmp_path / "reviewed.json"
+        good.write_text(json.dumps([decision]))
+        assert review_visibility(folder, good)["counts"] == {"visible": 1}
+        assert not batch.masks[0].any()
     rl.render_saved_advantage(folder, tmp_path / "adv.png", cfg)
     assert (
         rl.prepare_replay(pipe.transformer, [batch], "test", cfg=cfg, reference=SimpleNamespace(use=nullcontext))
@@ -214,6 +240,27 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch):
     )
     assert len(losses) == 8 and all(x.kl == 0 for x in losses)
     assert len({x.condition_sha256 for x in batch.rollouts}) == 4
+    assert rl.post_update_audit(pipe.transformer, [batch], "test", cfg)["mean_kl"] == 0
+    active = [pipe.transformer.scale]
+    before = active[0].detach().clone()
+    result = rl.update_spatial_policy(
+        pipe.transformer,
+        torch.optim.AdamW(active, lr=0.01),
+        [batch],
+        cfg=cfg,
+        active=active,
+        rollout_policy="test",
+        update_index=0,
+        first_epoch=True,
+    )
+    audit = result["post_update"]
+    assert not torch.equal(before, active[0])
+    assert audit["mean_kl"] > 0 and audit["transitions"] == 4
+    assert len({r["condition_sha256"] for r in audit["records"]}) == 4
+    assert all(r["token_ratio_max"] >= r["token_ratio_min"] > 0 for r in audit["records"])
+    # Restore the toy rollout policy before exercising the independent metadata guards.
+    with torch.no_grad():
+        active[0].copy_(before)
     with pytest.raises(ValueError, match="policy"):
         rl.prepare_replay(pipe.transformer, [batch], "wrong-policy", cfg=cfg, reference=None)
     batch.candidate_conditions[2] = replace(batch.condition_for(2), prompt="changed")

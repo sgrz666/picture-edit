@@ -37,9 +37,15 @@ def compile_bank(group, mode, record):
     for row in record["description"]["person_mapping"]:
         if row["relation"] != "unknown" and [row["person"], row["other"]] not in req["mapping"]:
             raise ValueError("Unverified source to target mapping")
-    texts = prompts(group["prompt"], record["description"], mode)
+    texts = prompts(
+        group["prompt"],
+        record["description"],
+        mode,
+        constraints=req["immutable_constraints"],
+        facts=req["action_evidence"],
+    )
     data = dict(
-        schema="prompt-bank-v1",
+        schema="prompt-bank-v2",
         template=VERSION,
         template_sha256=TEMPLATE_SHA,
         request=req,

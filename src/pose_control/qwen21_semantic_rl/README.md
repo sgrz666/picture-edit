@@ -81,20 +81,35 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 ### 同预算对照与诊断
 
-新 YAML 默认 `region.credit_protocol=separated`，空间训练每次选 4 个不同条件组，每组 8 张，统一采样后回放 1 次。上面的两组示例显式覆盖组数。单样本闭环仍只用 1 组。全局保持使用姿态、身份、源图 A 背景、衣着、人数，权重依次为 0.36、0.32、0.12、0.15、0.05。整图分及整个人体分只参与诊断和质量门禁。手、脸与接触各自计算组内优势。正常遮挡或接触证据不足不参与比较，已锁定可见的脸手在漏检、不可判和异常缺失时分别记录原因并计零。无有效首评时停止该批更新。全局和局部均无有效优势时不执行优化器更新。
+新 YAML 默认 `region.credit_protocol=separated`，空间训练每次选 4 个不同条件组，每组 8 张，统一采样后回放 1 次。上面的两组示例显式覆盖组数。单样本闭环仍只用 1 组。全局保持使用姿态、身份、源图 A 背景、衣着、人数，权重依次为 0.36、0.32、0.12、0.15、0.05。整图分及整个人体分只参与诊断和质量门禁。手、脸与接触各自计算组内优势。正常遮挡或接触证据不足不参与比较。新配置 `region.visibility_policy=review` 将脸手的固定资格分与解剖证据分开记录。确认异常缺失按目标框计零。漏检和不可判在固定资格口径中记零，在解剖优势中排除，不生成惩罚掩码。无有效首评时停止该批更新。全局和局部均无有效优势时不执行优化器更新。
 
-在 `spatial-rl` 上指定 `--profile` 和 `--init-lora`、`--init-sha`。四次运行需使用同一父权重、清单和组顺序、种子、更新次数及留出条件，输出目录各自独立。入口校验每次提交的父权重，跨运行的一致性需对照记录核实。
+在 `spatial-rl` 上指定 `--profile` 和 `--init-lora`、`--init-sha`。各次运行需使用同一父权重、清单和组顺序、种子、更新次数及留出条件，输出目录各自独立。入口校验每次提交的父权重，跨运行的一致性需对照记录核实。
 
 | 对照 | 参数值 | 更新信号 |
 |---|---|---|
 | 全局 Flow-GRPO | `global` | 先加权求和再计算组内优势 |
+| 全局 GDPO 与手脸交互 | `global-gdpo` | 与空间融合使用相同全局 GDPO、区域分数、混合系数和面积权重，区域项使用全图概率比 |
 | 独立区域 | `region-proxy` | 各有效区域 PPO 取均值，另加全局 GDPO |
 | 空间融合 | `spatialflow` | 混合全局和区域优势，处理重叠并按面积加权，另加全局 GDPO |
 | 空间融合与局部人体异常 | `spatialflow-body` | 额外使用经人工校准的异常框，只对可定位缺陷赋局部惩罚，正常人体只提供统计对照 |
 
-未选对照时新 YAML 保留 `region_proxy`。空间融合默认从首步用 α = 0.5，`--warmup-steps N` 可改为按优化步数余弦预热。局部严重缺陷只截断混合前的正向区域优势，全局更新仍可能影响同一区域。历史配置使用原快照和 `legacy` 协议。
+未选对照时新 YAML 保留 `region_proxy`。空间融合默认从首步用 α = 0.5，`--warmup-steps N` 可改为按优化步数余弦预热。比较 `global-gdpo` 和 `spatialflow` 时，唯一更改的算法配置是 `rl.localize_rewards`。两者使用相同的严重缺陷门禁。历史结果按原快照读取，旧版签名的 `config.json` 保留原先的漏检计零逻辑。
 
 `replay-*.json` 中 `raw_region_losses` 是独立 PPO 项，`region_losses` 是混合和加权后的各区域贡献，逐转移求和可还原 `region_loss`，尚未乘外层损失系数。`--gradient-diagnostics` 或 `rl.gradient_diagnostics: true` 额外记录 LoRA 梯度范数和两两余弦，零范数对应空值。`isolated/` 为单个全局奖励的独立探针，不参与更新。诊断需要额外反向求导和 CPU 内存，默认关闭。
+
+### 严重缺陷、可见性与更新后复查
+
+确认严重缺陷且有可靠定位时，在方差筛选前记录对应 token。先限制区域正优势，混合后再次限制。重叠位置在融合前排除正向贡献，独立全局正向项也排除这些 token，负向项保留原支持区域。方差过低时门禁仍有效。未校准的整人结构诊断不产生全身掩码。共享参数和 Reference KL 仍可能改变这个区域。查看 `credit.json` 的 `visibility_states` 与 `region_statistics`，以及回放记录中的 `post_mix_suppressed`、`protected_token_counts` 和正负方向的概率比。
+
+检测器漏检进入组目录下的 `visibility_review.json`。独立复核时复制 `pending` 数组为新的 JSON 文件，逐项保留候选编号、区域、画布图像哈希，填写 `decision` 和非空的 `evidence`。判断可选 `visible`、`occluded_normal`、`missing_abnormal` 或 `insufficient_evidence`。使用 `review-visibility --group <组目录> --labels <复核数组.json> --output <新报告.json>` 核对完整性、策略和实际图像。只生成离线报告，不回写旧批次，不自动调用外部评分器。
+
+`spatial-rl --post-update-samples 4` 对每组 8 张中的第 0、2、4、6 号候选复查，默认 0 关闭。使用首次回放缓存的旧策略均值和原轨迹，更新后按同一条件重新求值。在 `update-*.json` 的 `post_update` 查看每次转移的高斯 KL、token 概率比 5/50/95 分位数、超出 clip 区间的比例及有效区域的平均对数概率变化。KL 按 token 和通道取平均，区域统计按原掩码汇总，用于描述策略漂移。多轮回放均相对采样策略，不自动调节学习率。诊断会增加前向计算及 CPU 缓存。
+
+### 去噪阶段干预
+
+只在 10 步、`cycle`、单次回放下使用 `spatial-rl --sde-window`。选 `early`、`middle`、`late`、`spread` 分别轮换 [1,2,3]、[4,5,6]、[7,8,9]、[2,5,8]。索引从 0 计，每组只选 1 步。按实际调度器剔除不满足 `0 ≤ next_sigma < sigma < 1` 的位置，窗口为空时停止。组内每个候选只回放 1 个随机转移。
+
+对照时保持同一初始权重、条件及顺序、Prompt Bank、seed、更新次数和评分协议。逐候选检查 `credit.json` 的初始噪声 SHA256、种子和 `sde_intervention`，每组的 `sde_steps` 为实际采样位置。更换窗口必须使用新输出目录。未设置窗口时沿用原始调度。各阶段相对收益尚未验证，没有启用基于去噪阶段的区域权重。
 
 ## Teacher 纠错
 

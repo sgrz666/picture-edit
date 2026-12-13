@@ -152,6 +152,60 @@ def body_defect_region(ref, box, errors, *, pixels, cfg):
     return 0.0, "localized_body_defect"
 
 
+def _visibility_state(spec, ref, row, cfg):
+    """Keep detection coverage separate from anatomical evidence."""
+    if not spec.expected_visible or spec.bbox is None:
+        return "target_unavailable"
+    if row is None:
+        return "judge_region_missing"
+    if row["visibility"] == "occluded_normal":
+        return "occluded_normal"
+    if row["confidence"] < cfg.min_confidence:
+        return "low_confidence"
+    if row["visibility"] == "missing_abnormal" or row.get("error_type") == "missing_hand":
+        return "missing_abnormal"
+    if not row["evaluable"]:
+        return "unassessable_" + row["visibility"]
+    if not (ref.get("matched") and ref.get("detectable") and ref.get("bbox_1000") is not None):
+        return "detector_miss"
+    return "detected"
+
+
+def review_visibility(group_dir: Path, labels: Path) -> dict:
+    """Validate an independent review against the immutable rollout canvas. Never relabel a training batch."""
+    import json
+    from collections import Counter
+    from .config import sha256_bytes, sha256_json
+    from .output_image import rollout_canvas_asset
+
+    pending = json.loads((group_dir / "visibility_review.json").read_bytes())["pending"]
+    credit = json.loads((group_dir / "credit.json").read_bytes())
+    if credit["visibility_review_sha256"] != sha256_json(pending):
+        raise ValueError("Changed review queue")
+    expected = {(item["candidate"], item["region"]): item for item in pending}
+    payload = labels.read_bytes()
+    answers = json.loads(payload)
+    counts = Counter()
+    for row in answers:
+        key = row["candidate"], row["region"]
+        item = expected.pop(key, None)
+        if (not item or row["image_sha256"] != item["image_sha256"] or not key[0].isdigit()
+                or row["decision"] not in ("visible", "occluded_normal", "missing_abnormal", "insufficient_evidence")
+                or not isinstance(row["evidence"], str) or not row["evidence"].strip()):
+            raise ValueError("Unbound or invalid independent visibility review")
+        folder = group_dir / key[0]
+        record = json.loads((folder / "rollout.json").read_bytes())
+        asset = rollout_canvas_asset(record)
+        if (asset["sha256"] != row["image_sha256"] or record["policy_version"] != credit["policy_version"]
+                or sha256_bytes((folder / asset["path"]).read_bytes()) != asset["sha256"]):
+            raise ValueError("Changed review input")
+        counts[row["decision"]] += 1
+    if expected:
+        raise ValueError("Incomplete independent review")
+    return dict(group_id=credit["group_id"], policy_version=credit["policy_version"],
+                labels_sha256=sha256_bytes(payload), counts=dict(counts), reviews=answers)
+
+
 def _fill_region(
     spec: RegionSpec, ref: dict, row: dict | None, *, cfg: RegionConfigSpec,
     pixels: np.ndarray, background: np.ndarray | None,
@@ -162,6 +216,13 @@ def _fill_region(
         return math.nan, "judge_region_missing"
     visibility = row["visibility"]
     if cfg.credit_protocol != "legacy":
+        if cfg.visibility_policy == "review" and spec.body_part in ("left_hand", "right_hand", "face"):
+            state = _visibility_state(spec, ref, row, cfg)
+            if state == "missing_abnormal":
+                _add_box_mask(pixels, spec.bbox, _expand(spec.bbox, cfg.bbox_prior_expand), cfg)
+                return 0.0, state
+            if state != "detected":
+                return math.nan, state
         if visibility == "occluded_normal":
             return math.nan, "occluded_normal"
         if spec.body_part == "background":
@@ -224,6 +285,7 @@ def build_spatial_credit(
 ) -> SpatialCredit:
     """Map locked ROI scores and Source A support to CPU masks on the target token grid.
 
+    Under review, detector misses and uncertain evidence have no anatomical gradient.
     Visible and partial boxes must agree with the independently matched candidate ROI.
     Intersect them with the expanded candidate ROI before rasterization. Abnormally
     missing regions use the locked target ROI and the discrete severe score.

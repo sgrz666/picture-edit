@@ -52,6 +52,9 @@ class SpatialBatch:
     reward_probes: dict[str, torch.Tensor] = field(default_factory=dict)
     candidate_conditions: list[Condition] | None = None
     assignments: list[dict] | None = None
+    severe_regions: torch.Tensor | None = None
+    severe_tokens: torch.Tensor | None = None
+    audit_means: dict = field(default_factory=dict)
 
     def condition_for(self, index):
         if self.candidate_conditions is None and self.assignments is None:
@@ -158,7 +161,18 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                           assignments_sha256=sha256_json(assignments), schedule_index=schedule_index)
 
     images, assets, detections, rollouts = [], [], [], []
-    sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
+    if cfg.rl.sde_window:
+        from .sampler import intervention_step, prepare_schedule
+        scheduler, _ = prepare_schedule(pipe, (hw[0] // 16) * (hw[1] // 16), cfg.rl.steps,
+                                        next(pipe.transformer.parameters()).device)
+        sigmas = scheduler.sigmas.detach().cpu().tolist()
+        # Offset groups but rotate each condition once per batch even with three groups.
+        rotation = number if sink is not None else sum(divmod(number, cfg.rl.groups_per_update))
+        sde_steps = intervention_step(cfg.rl.sde_window, sigmas, rotation)
+        provenance["sde_intervention"] = {"window": cfg.rl.sde_window, "sigmas": sigmas,
+                                          "group_index": number, "rotation": rotation}
+    else:
+        sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
     if not sde_steps:
         raise ValueError("Spatial RL needs a stochastic step")
     for index in range(cfg.rl.group_size):
@@ -169,6 +183,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
             sde_steps=sde_steps, noise_level=cfg.rl.noise_level,
             save_all_step_latents=cfg.rl.save_all_step_latents,
         )
+        if cfg.rl.sde_window and (rollout.schedule["sigmas"] != sigmas or len(rollout.replay) != 1
+                                  or rollout.replay[0].step_index != sde_steps[0]):
+            raise RuntimeError("Intervention schedule or transition budget changed")
         image = decode_latent(pipe, rollout.final_latent, hw).convert("RGB")
         candidate_dir = directory / f"{index:04d}"
         record = save_rollout(candidate_dir, image, rollout, condition, target_canvas=target_canvas,
@@ -215,6 +232,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         details.append({
             **({"binding": assignments[index]} if assignments else {}),
             "candidate": f"{index:04d}", "candidate_id": f"{candidate_prefix}{index:04d}",
+            **({"initial_noise_sha256": rollout.initial_noise_sha256, "seed": rollout.seed}
+               if cfg.rl.sde_window else {}),
             "critique": critique.record(), "critique_repeats": [row.record() for row in repeats[index][1:]],
             "defect_stability": _defect_stability(repeats[index], cfg), "pose_detections": detection,
             "reference_regions": references, "global_rewards": values, "global_details": detail,
@@ -226,8 +245,35 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     scores = torch.stack([credit.scores for credit in credits])
     masks = torch.stack([credit.masks for credit in credits])
     advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    severe, protected = None, None
     if separated:
         blocked = torch.tensor([severe_regions(c.data, credits[0].region_ids) for c in critiques], dtype=torch.bool)
+        if cfg.region.visibility_policy == "review":
+            severe = blocked & scores.isfinite() & (masks.sum(-1) > 0)
+            # Build this before the variance filter: all candidates may share the same defect.
+            protected = (severe[:, :, None] & (masks > 0)).any(1)
+            stats["severe_regions"] = severe.tolist()
+            stats["protected_token_counts"] = protected.sum(-1).tolist()
+            reviews = []
+            for i, item in enumerate(details):
+                states = {}
+                for j, spec in enumerate(anchors):
+                    if spec.body_part not in ("left_hand", "right_hand", "face") or not spec.expected_visible:
+                        continue
+                    name = spec.region_id
+                    reason = credits[i].reasons[name]
+                    ref = item["reference_regions"].get(name, {})
+                    detected = bool(ref.get("matched") and ref.get("detectable") and ref.get("bbox_1000") is not None)
+                    value = float(scores[i,j]) if scores[i,j].isfinite() else None
+                    states[name] = {"state": reason, "detected": detected, "anatomy_score": value,
+                                    "fixed_eligible_score": (None if reason == "occluded_normal" else
+                                                             value if value is not None else 0.)}
+                    if not detected and reason not in ("occluded_normal", "missing_abnormal"):
+                        reviews.append({"candidate": item["candidate"], "region": name, "reason": reason,
+                                        "target_bbox": spec.bbox, "image_sha256": assets[i].sha256})
+                item["visibility_states"] = states
+            provenance["visibility_review_sha256"] = sha256_json(reviews)
+            _write_json(directory / "visibility_review.json", {"pending": reviews})
         suppressed = blocked & (advantage > 0)
         advantage = advantage.masked_fill(suppressed, 0.)
         stats["suppressed"] = suppressed.tolist()
@@ -236,7 +282,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     active = torch.tensor(stats["active_regions"], dtype=torch.bool)
     masks = masks * active.view(1, -1, 1)
     with (directory / "credit.pt").open("xb") as stream:
-        torch.save({"scores": scores, "masks": masks}, stream)
+        torch.save({"scores": scores, "masks": masks, **(
+            {"severe_regions": severe, "severe_tokens": protected} if severe is not None else {})}, stream)
     with (directory / "advantage.pt").open("xb") as stream:
         torch.save({"region_ids": list(credits[0].region_ids), "scores": scores, "masks": masks,
                     "advantage": advantage, "region_statistics": stats}, stream)
@@ -263,7 +310,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                     repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage)
     batch = SpatialBatch(conditions[0] if conditions else condition, rollouts, masks, advantage,
                          region_ids=tuple(credits[0].region_ids), candidate_conditions=conditions,
-                         assignments=assignments)
+                         assignments=assignments, severe_regions=severe, severe_tokens=protected)
     if cfg.rl.gradient_diagnostics:
         # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
@@ -370,9 +417,15 @@ def prepare_replay(transformer, batches: list[SpatialBatch], policy: str, *, cfg
     """Verify old-policy ratios and compute the fixed reference means before gradients."""
     maximum = 0.0
     for batch in batches:
+        batch.audit_means.clear()
+        count = cfg.rl.post_update_samples
+        selected = {k * len(batch.rollouts) // count for k in range(count)}
         for i, rollout in enumerate(batch.rollouts):
-            for row in rollout.replay:
-                logp, _, _ = replay_transition(transformer, batch.condition_for(i), row, policy, noise_level=rollout.noise_level)
+            for j, row in enumerate(rollout.replay):
+                logp, mean, variance = replay_transition(transformer, batch.condition_for(i), row, policy,
+                                                          noise_level=rollout.noise_level)
+                if i in selected:
+                    batch.audit_means[i, j] = (mean.detach().cpu().clone(), float(variance))
                 error = token_replay_parity_error(logp, row.old_log_prob_tokens.to(logp.device))
                 if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
                     raise RuntimeError(f"First replay parity failed at seed {rollout.seed}: {error}")
@@ -386,6 +439,30 @@ def prepare_replay(transformer, batches: list[SpatialBatch], policy: str, *, cfg
                     for i, rollout in enumerate(batch.rollouts)
                 ]
     return maximum
+
+
+@torch.no_grad()
+def post_update_audit(transformer, batches, policy, cfg):
+    """Compare the current distribution with the rollout policy on the exact stored states."""
+    from .policy_audit import measure_shift, summarize
+
+    records = []
+    for b, batch in enumerate(batches):
+        if not batch.audit_means:
+            raise RuntimeError("Post-update audit needs cached old-policy means")
+        for (i, j), (old_mean, old_variance) in batch.audit_means.items():
+            rollout = batch.rollouts[i]
+            row = rollout.replay[j]
+            condition = batch.condition_for(i)
+            logp, mean, variance = replay_transition(transformer, condition, row, policy,
+                                                    noise_level=rollout.noise_level)
+            if float(variance) != old_variance:
+                raise RuntimeError("Replay transition variance changed")
+            shift = measure_shift(logp.cpu(), row.old_log_prob_tokens.cpu(), mean.cpu(), old_mean,
+                                  variance, batch.masks[i], batch.region_ids, cfg.rl.clip)
+            records.append(dict(batch=b, candidate=i, seed=rollout.seed, step=row.step_index,
+                                condition_sha256=condition.condition_sha256, **shift))
+    return summarize(records, policy, cfg.rl.clip)
 
 
 def iter_spatial_transition_losses(
@@ -421,12 +498,16 @@ def iter_spatial_transition_losses(
                 region, global_loss = spatial_policy_loss(
                     logp, old_logp, masks, regional, global_value,
                     cfg=cfg.rl, update_index=update_index, diagnostics=terms, live_terms=live,
+                    severe_regions=None if batch.severe_regions is None else batch.severe_regions[i:i+1],
+                    severe_tokens=None if batch.severe_tokens is None else batch.severe_tokens[i:i+1],
                 )
                 kl = (gaussian_reference_kl(mean, batch.references[i][j].to(device), variance)
                       if batch.references else mean.new_zeros(()))
                 if diagnostics is not None:
                     diagnostics.append({
                         "batch": batch_index, "candidate": i, "step_index": row.step_index,
+                        **{key: terms[key][0].tolist() for key in ("mixed_advantages", "post_mix_suppressed",
+                            "protected_token_counts", "positive_ratios", "negative_ratios")},
                         "region_ratios": terms["region_ratios"][0].tolist(),
                         "raw_region_losses": terms["raw_region_losses"][0].tolist(),
                         "region_losses": terms["region_losses"][0].tolist(),
@@ -446,6 +527,17 @@ def has_policy_signal(batches, cfg, update_index):
     for batch in batches:
         if batch.global_advantage is None:
             raise ValueError("Missing global advantage")
+        if getattr(batch, "severe_tokens", None) is not None and batch.severe_tokens.any():
+            # A low-variance or fully protected batch can have nonzero raw advantages but zero gradient.
+            with torch.enable_grad():
+                delta = torch.zeros_like(batch.masks[:, 0, :], requires_grad=True)
+                local, whole = spatial_policy_loss(delta, torch.zeros_like(delta), batch.masks,
+                    batch.advantages, batch.global_advantage, cfg=cfg, update_index=update_index,
+                    severe_regions=batch.severe_regions, severe_tokens=batch.severe_tokens)
+                grad, = torch.autograd.grad(cfg.lambda_region * local + cfg.lambda_global * whole, delta)
+                if grad.any():
+                    return True
+            continue
         if cfg.lambda_global and batch.global_advantage.any():
             return True
         mixed = alpha * batch.advantages + (1 - alpha) * batch.global_advantage[:, None]
@@ -490,6 +582,8 @@ def update_spatial_policy(
     if cfg.prompt_exploration.enabled:
         before = [p.detach().cpu().clone() for p in active]
     optimizer.step()
+    if cfg.rl.post_update_samples:
+        extra["post_update"] = post_update_audit(transformer, batches, rollout_policy, cfg)
     if cfg.prompt_exploration.enabled:
         squared = sum(float((p.detach().cpu().float() - old.float()).square().sum())
                       for p, old in zip(active, before, strict=True))

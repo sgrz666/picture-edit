@@ -169,7 +169,8 @@ def _region_gradient_norms(transformer, batch: SpatialBatch, cfg: SemanticRLConf
             continue
         for terms in iter_spatial_transition_losses(
             transformer, [SpatialBatch(batch.condition, batch.rollouts, isolated, batch.advantages,
-                                       torch.zeros_like(batch.global_advantage), batch.references)],
+                                       torch.zeros_like(batch.global_advantage), batch.references,
+                                       severe_regions=batch.severe_regions, severe_tokens=batch.severe_tokens)],
             cfg=probe, rollout_policy=policy, update_index=update_index, first_epoch=True,
         ):
             (terms.region / transitions).backward()

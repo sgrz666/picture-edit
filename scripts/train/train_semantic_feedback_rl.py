@@ -221,6 +221,18 @@ def _cmd_advantage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_visibility(args: argparse.Namespace) -> int:
+    from src.pose_control.qwen21_semantic_rl.regions import review_visibility
+    from src.pose_control.qwen21_semantic_rl.config import assert_no_secrets
+
+    report = review_visibility(args.group, args.labels)
+    assert_no_secrets(report, context="visibility review")
+    with args.output.open("x", encoding="utf-8") as out:
+        json.dump(report, out, ensure_ascii=False, indent=2, allow_nan=False)
+    print(json.dumps(report["counts"]))
+    return 0
+
+
 def _cmd_calibrate(args: argparse.Namespace) -> int:
     from src.pose_control.qwen21_semantic_rl.calibration import calibrate
     from src.pose_control.qwen21_semantic_rl.config import sha256_bytes
@@ -252,11 +264,17 @@ def _spatial_options(cfg, args):
         if not cfg.lora.init_from or not cfg.lora.init_sha256:
             raise ValueError("A comparison profile requires the same pinned parent LoRA")
         cfg.region.credit_protocol = "localized_body" if args.profile == "spatialflow-body" else "separated"
-        cfg.rl.region_objective = "spatialflow_paper" if args.profile.startswith("spatialflow") else "region_proxy"
+        cfg.rl.localize_rewards = args.profile != "global-gdpo"
+        cfg.rl.region_objective = ("spatialflow_paper" if args.profile.startswith("spatialflow")
+                                   or args.profile == "global-gdpo" else "region_proxy")
         cfg.rl.lambda_region = 0.0 if args.profile == "global" else 1.0
         cfg.rl.lambda_global = 1.0 if args.profile == "global" else 0.5
         cfg.rl.spatialflow_warmup_steps = 0
         cfg.rl.replay_epochs = 1
+    if args.sde_window:
+        cfg.rl.sde_window = args.sde_window
+    if args.post_update_samples is not None:
+        cfg.rl.post_update_samples = args.post_update_samples
     if args.warmup_steps is not None:
         cfg.rl.spatialflow_warmup_steps = args.warmup_steps
     if args.groups_per_update is not None:
@@ -420,6 +438,7 @@ def _cmd_build_real_catalog(args: argparse.Namespace) -> int:
             source=load_frame(selection["source"]["path"], selection["source"]["sha256"], selection["source"]["frame_id"]),
             target=load_frame(selection["target"]["path"], selection["target"]["sha256"], selection["target"]["frame_id"]),
             worker=worker, segmenter=segmenter, max_tokens=args.max_tokens, provenance=selection.get("provenance"),
+            immutable_constraints=selection.get("immutable_constraints"), action_evidence=selection.get("action_evidence"),
         )
     print(json.dumps({
         "manifest_sha256": manifest["manifest_sha256"], "canvas": manifest["canvas"],
@@ -597,6 +616,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_judge.add_argument("--mock", action="store_true")
     p_judge.set_defaults(func=_cmd_judge_test)
 
+    p_review = sub.add_parser("review-visibility", help="Verify independent detector-miss annotations offline")
+    p_review.add_argument("--group", required=True, type=Path)
+    p_review.add_argument("--labels", required=True, type=Path)
+    p_review.add_argument("--output", required=True, type=Path)
+    p_review.set_defaults(func=_cmd_visibility)
+
     p_cal = sub.add_parser("calibrate-judge", help="Compare blinded human CSV to a frozen judge study offline")
     p_cal.add_argument("--study", type=Path, required=True)
     p_cal.add_argument("--ratings", type=Path, required=True)
@@ -627,7 +652,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_spatial.add_argument("--resume", type=Path)
     p_spatial.add_argument("--init-lora", type=Path)
     p_spatial.add_argument("--init-sha")
-    p_spatial.add_argument("--profile", choices=("global", "region-proxy", "spatialflow", "spatialflow-body"))
+    p_spatial.add_argument("--profile", choices=("global", "global-gdpo", "region-proxy", "spatialflow", "spatialflow-body"))
+    p_spatial.add_argument("--sde-window", choices=("early", "middle", "late", "spread"))
+    p_spatial.add_argument("--post-update-samples", type=int, help="Old-policy candidates to recheck per group")
     p_spatial.add_argument("--groups-per-update", type=int)
     p_spatial.add_argument("--warmup-steps", type=int)
     p_spatial.add_argument("--gradient-diagnostics", action="store_true")

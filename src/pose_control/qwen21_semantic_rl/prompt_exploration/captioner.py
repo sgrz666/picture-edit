@@ -7,7 +7,7 @@ from io import BytesIO
 from PIL import Image
 import torch
 from ..config import sha256_bytes, sha256_json
-from .templates import RELATIONS, PARTS
+from .templates import RELATIONS, PARTS, action_inputs
 
 
 class ActionCaptioner(Protocol):
@@ -31,8 +31,11 @@ def request(group, mode):
         raise ValueError("Expected one-to-one source and target person IDs")
     people = [{k: p[k] for k in ("points", "scores", "box_xyxy")} for p in group["target_people"]]
     people.sort(key=lambda p: (sum(p["box_xyxy"][::2]), *p["box_xyxy"]))
+    constraints,facts=action_inputs(group)
     return dict(
-        schema="dual-actions-v1",
+        schema="dual-actions-v2",
+        immutable_constraints=constraints,
+        action_evidence=facts,
         evidence_mode=mode,
         group_id=group["group_id"],
         original_sha256=sha256_bytes(group["prompt"].encode()),
@@ -56,6 +59,8 @@ def check_request(req):
             "evidence_mode",
             "group_id",
             "original_sha256",
+            "immutable_constraints",
+            "action_evidence",
             "original",
             "images",
             "hw",
@@ -132,6 +137,7 @@ def local_captioner(path, revision, backend, assets):
 Target p1 and p2 ordered by skeleton center from left to right. Never infer hidden fingers or depth.
 Use empty lists for uncertain facts. Each field is an array of {person,part,relation,other,other_part,evidence,confidence}.
 People p1/p2. Unary other fields null. Evidence pose, mapping or target_rgb only if provided. Confidence 0..1.
+Copy depth, visibility or pose3d predicates only from matching action_evidence entries, using their kind as evidence.
 Use matches_target only for supplied source to target mapping. Allowed fields and relations, parts and request follow."""
         content.append(dict(type="text", text=task + json.dumps([RELATIONS, PARTS, req])))
         inputs = processor.apply_chat_template(

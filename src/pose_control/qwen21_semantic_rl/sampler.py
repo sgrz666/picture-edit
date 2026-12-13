@@ -33,6 +33,19 @@ class Rollout:
     schedule: dict
 
 
+SDE_WINDOWS = {"early": (1, 2, 3), "middle": (4, 5, 6), "late": (7, 8, 9), "spread": (2, 5, 8)}
+
+
+def intervention_step(window, sigmas, group_index):
+    """One valid transition per candidate, rotating only over the selected ten-step window."""
+    if window not in SDE_WINDOWS or len(sigmas) != 11:
+        raise ValueError("Expected a named ten-step intervention")
+    valid = [i for i in SDE_WINDOWS[window] if 0 <= sigmas[i+1] < sigmas[i] < 1]
+    if not valid:
+        raise ValueError("No valid interior sigma in the selected window")
+    return choose_sde_steps(valid, "cycle", group_index)
+
+
 def choose_sde_steps(steps: Sequence[int], mode: str, group_index: int) -> tuple[int, ...]:
     values = tuple(steps)
     if group_index < 0 or len(set(values)) != len(values) or any(type(i) is not int or i < 0 for i in values):

@@ -29,12 +29,12 @@ def spatialflow_alpha(cfg: RLConfigSpec, update_index: int) -> float:
 
 def _paper_contributions(
     ratios: torch.Tensor,
+    positive_ratios: torch.Tensor,
+    protected: torch.Tensor,
+    mixed: torch.Tensor,
     areas: torch.Tensor,
     masks: torch.Tensor,
-    advantages: torch.Tensor,
-    global_adv: torch.Tensor,
     cfg: RLConfigSpec,
-    update_index: int,
 ) -> torch.Tensor:
     """SpatialFlow-GRPO Eq. 6–12 and the overlap rule in Appendix A.3.
 
@@ -50,12 +50,12 @@ def _paper_contributions(
     beta, tau = cfg.spatialflow_beta, cfg.spatialflow_tau
     if not (0 <= beta <= 1 and math.isfinite(tau) and tau > 0):
         raise ValueError("Invalid SpatialFlow area weights")
-    alpha = spatialflow_alpha(cfg, update_index)
-    mixed = (1 - alpha) * global_adv[:, None] + alpha * advantages
-
     membership = _divide_nonempty(masks, masks.sum(dim=1, keepdim=True))
-    slot_adv = (membership * mixed[:, :, None]).sum(dim=1, keepdim=True)
-    local_losses = _clipped_policy(ratios[:, :, None], slot_adv, cfg.clip)
+    # A positive overlapping neighbor must neither cancel a penalty nor promote a protected token.
+    slot_credit = mixed[:, :, None].masked_fill(protected[:, None, :] & (mixed[:, :, None] > 0), 0.)
+    slot_adv = (membership * slot_credit).sum(dim=1, keepdim=True)
+    effective = torch.where(slot_adv > 0, positive_ratios[:, :, None], ratios[:, :, None])
+    local_losses = _clipped_policy(effective, slot_adv, cfg.clip)
     slot_loss = (membership * local_losses).sum(dim=1, keepdim=True)
     region_loss = _divide_nonempty((masks * slot_loss).sum(dim=-1), areas)
     area_weights = torch.where(areas > 0, (areas + tau).pow(beta), 0.0)
@@ -73,6 +73,8 @@ def spatial_policy_loss(
     update_index: int = 0,
     diagnostics: dict | None = None,
     live_terms: dict | None = None,
+    severe_regions: torch.Tensor | None = None,
+    severe_tokens: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return separate scalar regional and global PPO losses for target tokens.
 
@@ -104,27 +106,58 @@ def spatial_policy_loss(
     if not advantages.isfinite().all() or not global_adv.isfinite().all():
         raise ValueError("PPO advantages must be finite")
 
-    areas = masks.sum(dim=-1)
-    region_delta = _divide_nonempty((masks * delta[:, None, :]).sum(dim=-1), areas)
-    region_ratios = region_delta.clamp(-20, 20).exp()
+    blocked = torch.zeros_like(advantages, dtype=torch.bool)
+    if severe_regions is not None:
+        if severe_regions.shape != advantages.shape or severe_regions.dtype != torch.bool:
+            raise ValueError("Invalid severe region flags")
+        blocked = severe_regions.to(device)
+    protected = (blocked[:, :, None] & (masks > 0)).any(dim=1)
+    if severe_tokens is not None:
+        if severe_tokens.shape != delta.shape or severe_tokens.dtype != torch.bool:
+            raise ValueError("Invalid severe token flags")
+        protected = protected | severe_tokens.to(device)
+
+    # Separate pooling for positive credit. Negative credit always sees the original support.
+    areas = masks.sum(-1)
+    safe_masks = masks.masked_fill(protected[:, None, :], 0.)
+    safe_area = safe_masks.sum(-1)
+    full = delta.mean(-1)
+    safe = _divide_nonempty(delta.masked_fill(protected, 0.).sum(-1), (~protected).sum(-1))
+    global_ratio = torch.where(global_adv > 0, safe, full).clamp(-20, 20).exp()
+    global_terms = _clipped_policy(global_ratio, global_adv, cfg.clip)
+    global_terms = global_terms.masked_fill((global_adv > 0) & protected.all(-1), 0.)
+    if cfg.localize_rewards:
+        negative_delta = _divide_nonempty((masks * delta[:, None, :]).sum(-1), areas)
+        positive_delta = _divide_nonempty((safe_masks * delta[:, None, :]).sum(-1), safe_area)
+    else:
+        # Matched nonspatial control: change only the log-ratio support.
+        negative_delta = full[:, None].expand_as(areas)
+        positive_delta = safe[:, None].expand_as(areas)
+    negative_ratios = negative_delta.clamp(-20, 20).exp()
+    positive_ratios = positive_delta.clamp(-20, 20).exp()
     present = areas > 0
-    raw = _clipped_policy(region_ratios, advantages, cfg.clip) * present
+    alpha = spatialflow_alpha(cfg, update_index) if cfg.region_objective == "spatialflow_paper" else 1.
+    mixed = (1 - alpha) * global_adv[:, None] + alpha * advantages
+    suppressed = (blocked | (safe_area == 0)) & (mixed > 0)
+    mixed = mixed.masked_fill(suppressed, 0.)
+    region_ratios = torch.where(mixed > 0, positive_ratios, negative_ratios)
+    raw = _clipped_policy(negative_ratios, advantages, cfg.clip) * present
     if cfg.region_objective == "region_proxy":
-        contributions = _divide_nonempty(raw, present.sum(dim=-1, keepdim=True))
+        terms = _clipped_policy(region_ratios, mixed, cfg.clip) * present
+        contributions = _divide_nonempty(terms, present.sum(dim=-1, keepdim=True))
     elif cfg.region_objective == "spatialflow_paper":
-        contributions = _paper_contributions(region_ratios, areas, masks, advantages, global_adv, cfg, update_index)
+        contributions = _paper_contributions(negative_ratios, positive_ratios, protected, mixed, areas, masks, cfg)
     else:
         raise ValueError(f"Unknown region objective: {cfg.region_objective}")
     region_loss = contributions.sum(dim=-1).mean()
-
-    global_ratio = delta.mean(dim=-1).clamp(-20, 20).exp()
-    global_terms = _clipped_policy(global_ratio, global_adv, cfg.clip)
     if live_terms is not None:
         live_terms["global_ratio"] = global_ratio
         live_terms["contributions"] = contributions
     if diagnostics is not None:
         diagnostics.update(
-            region_ratios=region_ratios.detach(), raw_region_losses=raw.detach(),
+            mixed_advantages=mixed.detach(), post_mix_suppressed=(suppressed & present).detach(),
+            protected_token_counts=protected.sum(-1), positive_ratios=positive_ratios.detach(),
+            negative_ratios=negative_ratios.detach(), region_ratios=region_ratios.detach(), raw_region_losses=raw.detach(),
             region_losses=contributions.detach(), region_areas=areas.detach(),
             alpha=spatialflow_alpha(cfg, update_index) if cfg.region_objective == "spatialflow_paper" else None,
             region_present=present.detach(), global_losses=global_terms.detach(),

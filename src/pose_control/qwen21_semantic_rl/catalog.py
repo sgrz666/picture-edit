@@ -116,6 +116,7 @@ def build_catalog(
     output: Path, *, cfg: SemanticRLConfig, base_sha: str, group_id: str, prompt: str, upload_class: str,
     source: RealFrame, target: RealFrame, worker, segmenter: PersonForegroundSegmenter | None = None,
     max_tokens: int | None = None, provenance: dict | None = None,
+    immutable_constraints: list[str] | None = None, action_evidence: list[dict] | None = None,
 ) -> dict:
     """Write source.png, pose.png, target.png, the optional foregrounds and a hash-bound manifest."""
     from src.evaluation import sdpose
@@ -148,6 +149,13 @@ def build_catalog(
         "raw_detections": {"source": source_raw, "target": target_raw},
         "candidates": [],
     }
+    if immutable_constraints is not None or action_evidence is not None:
+        from .prompt_exploration.templates import action_inputs
+        if immutable_constraints is not None:
+            group["immutable_constraints"] = immutable_constraints
+        if action_evidence is not None:
+            group["action_evidence"] = action_evidence
+        action_inputs(group)
     manifest = {
         "schema": "semantic_judge_stage1_v1", "profile": PROFILE, "base_manifest_sha256": base_sha,
         "pose_backend": sdpose.POSE_BACKEND, "hw": list(spec.canvas_hw), "seed": cfg.seed,

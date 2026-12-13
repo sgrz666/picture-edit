@@ -104,6 +104,9 @@ class RLConfigSpec:
     spatialflow_warmup_steps: int = 500
     save_all_step_latents: bool = False
     gradient_diagnostics: bool = False
+    localize_rewards: bool = True
+    post_update_samples: int = 0  # per group
+    sde_window: str | None = None
 
 
 @dataclass
@@ -161,6 +164,7 @@ class RegionConfigSpec:
     bbox_iou_threshold: float = 0.10
     bbox_prior_expand: float = 1.5
     credit_protocol: str = "legacy"  # legacy | separated | localized_body
+    visibility_policy: str = "review"  # review | historical_zero
     calibration_path: str | None = None
     calibration_sha256: str | None = None
 
@@ -270,6 +274,11 @@ class SemanticRLConfig:
         # Retain historical signatures when loading frozen configs without these fields.
         if not self.rl.gradient_diagnostics:
             payload["rl"].pop("gradient_diagnostics")
+        for key, default in (("localize_rewards", True), ("post_update_samples", 0), ("sde_window", None)):
+            if getattr(self.rl, key) == default:
+                payload["rl"].pop(key)
+        if self.region.credit_protocol == "legacy" or self.region.visibility_policy == "historical_zero":
+            payload["region"].pop("visibility_policy")
         if self.region.credit_protocol == "legacy":
             payload["region"].pop("credit_protocol")
         for key in ("calibration_path", "calibration_sha256"):
@@ -299,6 +308,15 @@ class SemanticRLConfig:
                 raise ValueError("Prompt exploration requires separated rewards without Native Adapter")
             self.enable_correction_sft = self.enable_semantic_correction = False
             self.enable_velocity_distillation = self.enable_on_policy_distillation = False
+        if self.region.visibility_policy not in ("review", "historical_zero"):
+            raise ValueError("Unknown visibility policy")
+        if type(self.rl.localize_rewards) is not bool or type(self.rl.post_update_samples) is not int or not 0 <= self.rl.post_update_samples <= self.rl.group_size:
+            raise ValueError("Invalid reward localization or post-update sample count")
+        if self.rl.sde_window is not None:
+            from .sampler import SDE_WINDOWS
+            if self.rl.sde_window not in SDE_WINDOWS or self.rl.steps != 10 or self.rl.sde_mode != "cycle" or self.rl.replay_epochs != 1:
+                raise ValueError("SDE intervention requires ten steps, cycle mode and one replay")
+            self.rl.sde_steps = list(SDE_WINDOWS[self.rl.sde_window])
         if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
             raise ValueError("Unknown region.credit_protocol")
         if self.region.credit_protocol != "legacy":
@@ -355,6 +373,9 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         config_path = Path(path)
         contents = config_path.read_text(encoding="utf-8")
         raw = (json.loads(contents) if config_path.suffix.lower() == ".json" else yaml.safe_load(contents)) or {}
+        # Pre-review run snapshots did not contain visibility_policy. Preserve their signatures.
+        if config_path.name == "config.json" and "region" in raw and "rl" in raw and "lora" in raw:
+            raw["region"].setdefault("visibility_policy", "historical_zero")
     if overrides:
         for k, v in overrides.items():
             if isinstance(v, dict) and isinstance(raw.get(k), dict):

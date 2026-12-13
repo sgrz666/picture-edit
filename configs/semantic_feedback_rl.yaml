@@ -56,6 +56,7 @@ rl:
   eval_steps: 20
   sde_steps: [1, 2, 3]
   sde_mode: cycle
+  sde_window: null  # early / middle / late / spread，仅用于 10 步单次回放
   noise_level: 0.7
   clip: 1.0e-3
   beta_kl: 1.0e-3
@@ -81,6 +82,8 @@ rl:
   spatialflow_alpha_max: 0.5
   spatialflow_warmup_steps: 0  # 短程对照固定 alpha，历史配置仍可指定 500
   gradient_diagnostics: false
+  localize_rewards: true
+  post_update_samples: 0  # 每组审计候选数，0 关闭
   save_all_step_latents: false
 
 judge:
@@ -117,6 +120,7 @@ judge:
 
 region:
   credit_protocol: separated
+  visibility_policy: review
   min_valid: 4
   std_floor: 0.05
   min_confidence: 0.5

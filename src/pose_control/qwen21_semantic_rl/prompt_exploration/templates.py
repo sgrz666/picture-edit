@@ -3,7 +3,7 @@
 from pathlib import Path
 from ..config import sha256_bytes
 
-VERSION = "workflow-v2-dual-2ref-v1"
+VERSION = "workflow-v2-dual-2ref-v2"
 SOURCE = Path(__file__).with_name("qwen_template.txt").read_text(encoding="utf8")
 TEMPLATE_SHA = sha256_bytes(SOURCE.encode())
 if TEMPLATE_SHA != "a55fced37afb730d717ada87c0d186e2b6431a31975f52e20e85c25f62c2d210":
@@ -57,7 +57,63 @@ def noun(person, part):
     return f"Person {person[1]}'s {part.replace('_', ' ')}"
 
 
-def sentences(description, mode):
+EXTRA_EVIDENCE = {
+    "depth": {"in_front_of", "behind"},
+    "visibility": {"partly_occludes", "occludes"},
+    "pose3d": {"in_front_of", "behind", *UNARY},
+}
+
+
+def action_inputs(group):
+    """Lock original clauses and inference-time facts, with no free-text model additions."""
+    original = group["prompt"]
+    constraints = group.get("immutable_constraints", [original])
+    if (
+        not isinstance(constraints, list)
+        or not constraints
+        or any(not isinstance(c, str) or not c.strip() or c not in original for c in constraints)
+        or len(set(constraints)) != len(constraints)
+    ):
+        raise ValueError("Immutable constraints must be verbatim clauses of the original prompt")
+    facts = group.get("action_evidence", [])
+    if not isinstance(facts, list):
+        raise ValueError("Expected structured inference evidence")
+    for fact in facts:
+        if set(fact) != {
+            "kind",
+            "source_sha256",
+            "available_at_inference",
+            "person",
+            "part",
+            "other",
+            "other_part",
+            "relation",
+            "confidence",
+        }:
+            raise ValueError("Unexpected spatial evidence fields")
+        kind, sha = fact["kind"], fact["source_sha256"]
+        if (
+            kind not in EXTRA_EVIDENCE
+            or fact["relation"] not in EXTRA_EVIDENCE[kind]
+            or fact["available_at_inference"] is not True
+            or not isinstance(sha, str)
+            or len(sha) != 64
+            or any(ch not in "0123456789abcdef" for ch in sha)
+            or sha == (group.get("target") or {}).get("sha256")
+            or type(fact["confidence"]) not in (int, float)
+            or not 0 <= fact["confidence"] <= 1
+        ):
+            raise ValueError("Invalid inference evidence or target RGB leakage")
+        noun(fact["person"], fact["part"])
+        if fact["relation"] in UNARY:
+            if fact["other"] is not None or fact["other_part"] is not None:
+                raise ValueError("Expected unary evidence")
+        else:
+            noun(fact["other"], fact["other_part"])
+    return constraints, facts
+
+
+def sentences(description, mode, facts=()):
     if set(description) != set(FIELDS):
         raise ValueError("Invalid action schema")
     result = {}
@@ -79,7 +135,7 @@ def sentences(description, mode):
             if (
                 type(c) not in (float, int)
                 or not 0 <= c <= 1
-                or e not in ("pose", "mapping", "target_rgb", "unknown")
+                or e not in ("pose", "mapping", "target_rgb", "unknown", *EXTRA_EVIDENCE)
             ):
                 raise ValueError("Invalid evidence")
             if e == "target_rgb" and mode != "oracle-reference":
@@ -92,7 +148,15 @@ def sentences(description, mode):
                 field == "hand_interactions" and a.split("_")[-1] not in ("hand", "wrist", "palm", "fingers")
             ):
                 raise ValueError("Invalid relation source or owner")
-            if e == "unknown" or c < 0.8 or (r in DEPTH and e != "target_rgb"):
+            if e == "unknown" or c < 0.8:
+                continue
+            if e in EXTRA_EVIDENCE:
+                keys = ("person", "part", "relation", "other", "other_part")
+                if not any(
+                    f["kind"] == e and f["confidence"] >= 0.8 and all(f[k] == row[k] for k in keys) for f in facts
+                ):
+                    continue
+            elif r in DEPTH and e != "target_rgb":
                 continue
             if r == "matches_target":
                 if p in mapping or q in mapping.values() or a != "body" or b != "body":
@@ -132,15 +196,19 @@ def sentences(description, mode):
     return result
 
 
-def prompts(original, description, mode):
-    mapping, hand, space, occ, _ = sentences(description, mode).values()
+def prompts(original, description, mode, *, constraints=None, facts=()):
+    mapping, hand, space, occ, _ = sentences(description, mode, facts).values()
     if not (hand or space or occ):
         raise ValueError("No supported action evidence for prompt exploration")
     out = {"P0": original}
     for i, focus in enumerate(FOCUS):
         parts = (hand, space + " " + occ, hand + " " + space + " " + occ)[i % 3]
         slot = " ".join(" ".join([FIXED, mapping, focus, parts]).split())
-        out[f"P{i + 1}"] = TEMPLATE.replace("{hand_interaction_description}", slot)
+        text = TEMPLATE.replace("{hand_interaction_description}", slot)
+        for clause in constraints or [original]:
+            if clause not in text:
+                text += "\n" + clause
+        out[f"P{i + 1}"] = text
     if len(set(out.values())) != 7:
         raise ValueError("Duplicate prompt variants")
     return out

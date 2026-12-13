@@ -4,7 +4,9 @@
 
 ## 模板与输入
 
-[qwen_template.txt](qwen_template.txt) 来自服务器 `/data/shangguanrz/pic-edit-experiments/two/workflow-v2/prompts/qwen_template.txt`，按 LF 读取的 SHA256 为 `a55fced37afb730d717ada87c0d186e2b6431a31975f52e20e85c25f62c2d210`。双图编译版 `workflow-v2-dual-2ref-v1` 移除第 3、4 张人脸参考图的说明和禁止粘贴人脸参考的句子。在原占位符中补入旧动作替换、背景修复、摄影风格约束及动作描述。原始提示词逐字保留。只对双人姿态迁移清单使用该模板，原指令中的其他特殊要求不会自动翻译或提取。
+[qwen_template.txt](qwen_template.txt) 来自服务器 `/data/shangguanrz/pic-edit-experiments/two/workflow-v2/prompts/qwen_template.txt`，按 LF 读取的 SHA256 为 `a55fced37afb730d717ada87c0d186e2b6431a31975f52e20e85c25f62c2d210`。双图编译版 `workflow-v2-dual-2ref-v2` 移除第 3、4 张人脸参考图的说明和禁止粘贴人脸参考的句子。在原占位符中补入旧动作替换、背景修复、摄影风格约束及动作描述。只对双人姿态迁移清单使用该模板。新 Bank 使用 `dual-actions-v2` 请求和 `prompt-bank-v2` 签名。旧 Bank 请保留原快照，以新文件名重新导出请求和编译，不能在已锁定的训练中途替换。
+
+`immutable_constraints` 可写在条件组或 `build-real-catalog` 的选择文件内。缺省时每个改写都保留完整原指令。显式填写时必须是原指令中逐字出现的非空语句列表，所有改写保留这些语句。请完整列出需要保留的约束。原始提示词和 Judge 始终使用原文，不接收改写结果。
 
 普通模式 `deployment-compatible` 只收源图和骨架两份图像。目标真人图只允许用于显式的 `--evidence-mode oracle-reference`，训练时还必须在 YAML 设置相同的 `prompt_exploration.evidence_mode`，两个模式分开保存。旧小红书目标 B 图自由文本不能当成骨架描述。校验能检测签名和声明的来源是否一致，无法判断外部标注者实际看过哪些图片。
 
@@ -39,7 +41,9 @@ python "$entry" prompt-exploration-eval "${inputs[@]}" --prompt-bank bank.json -
 }
 ```
 
-示例关系会生成 “Person 1's left hand touches Person 2's right hand.”。p1、p2 按目标人体框中心从左到右编号，手脚按本人解剖学左右。显式映射使用清单组上的 `person_mapping`，例如 `[["p1","p2"],["p2","p1"]]` 表示源人物到目标人物。可用字段见 [templates.py](templates.py)。置信度低于 0.8、unknown、缺少目标 RGB 支持的深度、掌向与手指细节不写入指令。0.8 是初始过滤值，未做真实标注校准。没有可用动作证据时准备失败，旁边写入 failure.json，不自动切换回原始提示词。
+示例关系会生成 “Person 1's left hand touches Person 2's right hand.”。p1、p2 按目标人体框中心从左到右编号，手脚按本人解剖学左右。显式映射使用清单组上的 `person_mapping`，例如 `[["p1","p2"],["p2","p1"]]` 表示源人物到目标人物。可用字段见 [templates.py](templates.py)。置信度低于 0.8、unknown、缺少证据的深度、掌向与手指细节不写入指令。0.8 是初始过滤值，未做真实标注校准。没有可用动作证据时准备失败，旁边写入 failure.json，不自动切换回原始提示词。
+
+可在组或选择文件的 `action_evidence` 数组中提供推理时可用的结构化关系。每项包含 `kind`、`source_sha256`、`available_at_inference: true`、`person`、`part`、`other`、`other_part`、`relation`、`confidence`。`depth` 支持前后位置，`visibility` 支持遮挡，`pose3d` 支持前后、掌向与手指状态。描述条目的 `evidence` 填对应的 kind，人物、部位、关系必须逐项匹配且双方置信度至少为 0.8。缺少证据的关系不会写入指令。输入是预先提取的关系及其来源摘要，编译器不读取原始深度图或重建三维骨架。来源文件需由生产者核验，禁止从训练目标 RGB 补推理条件。
 
 本地描述可用 `--backend qwen-vl` 或 `--backend molmo3`，替换 `--descriptions` 并提供 `--model-path`、`--revision`。要求模型支持当前 Transformers 的 AutoModelForImageTextToText 和多图 chat template。模型目录的版本由调用者预先核验。仅加载一次，使用 eval、冻结参数和 inference_mode。其他获准后端可实现 [ActionCaptioner](captioner.py) 或导入同格式的离线描述。没有自动外发接口。
 
@@ -52,7 +56,7 @@ python "$entry" prompt-exploration-eval "${inputs[@]}" --prompt-bank bank.json -
 | original_only | 8 个原始指令 |
 | single_rewrite | 8 个综合指令 |
 | mixed_2_2_2_2 | 原始、手部、空间、综合各 2 个 |
-| mixed_2_6 | 2 个原始及 6 个不同措辞的改写 |
+| mixed_2_6 | 2 个原始及 6 个模板变体，后 3 个复用已验证的动作描述，只改变强调句，不计作 6 次独立模型采样 |
 
 种子由批次、组顺序和候选序号确定，提示词每批轮换一个位置。每组按唯一文本编码，验证视觉 latent 一致。Judge 只看到原始任务的共享 Rubric。所有候选在同一组内计算优势。详见 [spatial_rl.py](../spatial_rl.py)。
 
