@@ -145,6 +145,7 @@ def replay_transition(
     noise_level: float,
 ) -> tuple[torch.Tensor, torch.Tensor, float]:
     """Evaluate the observed action under the current weights for the locked rollout batch."""
+    condition.verify_identity()
     if row.condition_sha256 != condition.condition_sha256:
         raise ValueError("Replay condition does not match the rollout")
     if row.policy_version != rollout_policy_version:
@@ -172,7 +173,7 @@ def decode_latent(pipe, latent: torch.Tensor, hw: tuple[int, int]) -> Image.Imag
 
 
 def save_rollout(directory: Path, image: Image.Image, rollout: Rollout, condition: Condition, *,
-                 target_canvas: CanvasSpec | None = None) -> dict:
+                 target_canvas: CanvasSpec | None = None, prompt_binding: dict | None = None) -> dict:
     if image.size != condition.target_hw[::-1] or rollout.condition_sha256 != condition.condition_sha256:
         raise ValueError("Image or rollout condition does not match the bound canvas")
     record = {
@@ -189,6 +190,8 @@ def save_rollout(directory: Path, image: Image.Image, rollout: Rollout, conditio
         "replay_steps": len(rollout.replay),
         "saved_step_latents": len(rollout.step_latents),
     }
+    if prompt_binding is not None:
+        record.update(schema="semantic_rl_rollout_v2", prompt_binding=prompt_binding)
     assert_no_secrets(record, context="rollout")
     directory.mkdir(parents=True, exist_ok=False)
     record.update(save_generated(directory / "image.png", image, target_canvas))

@@ -20,6 +20,14 @@ _ROLE_ORDERS = {
 }
 
 
+def condition_digest(prompt, base_sha, hw, references, dtype):
+    """One versioned identity for encoding, live replay and saved candidate audits."""
+    return sha256_json({
+        "schema": "semantic_rl_condition_v1", "base_manifest_sha256": base_sha,
+        "prompt": prompt, "target_hw": list(hw), "references": list(references), "dtype": str(dtype),
+    })
+
+
 @dataclass(frozen=True)
 class Condition:
     prompt: str
@@ -41,6 +49,13 @@ class Condition:
             None if tensor is None or tensor.is_inference() else tensor._version
             for tensor in (self.reference_latents, self.prompt_embeds, self.prompt_mask, self.img_mask)
         )
+
+    def verify_identity(self) -> None:
+        expected = condition_digest(self.prompt, self.base_sha256, self.target_hw,
+                                    ((role, sha, hw) for role, _, sha, hw in self.references),
+                                    self.prompt_embeds.dtype)
+        if expected != self.condition_sha256:
+            raise ValueError("Replay condition metadata differs from its recorded SHA256")
 
     def verify_frozen(self) -> None:
         if self._tensor_versions() != self._versions:
@@ -143,14 +158,8 @@ def encode_condition(
     image_slot_spans(ref_mask, tuple(h * w // 4 for _, _, _, (h, w) in provenance))
     img_mask = torch.cat((ref_mask, ref_mask.new_ones(1, th * tw // 4)), dim=1)
     refs = torch.cat([encode_image(pipe, image).to(dit_device, dtype=embeds.dtype) for image in images], dim=1)
-    condition_sha = sha256_json({
-        "schema": "semantic_rl_condition_v1",
-        "base_manifest_sha256": base_sha256,
-        "prompt": prompt,
-        "target_hw": list(target_hw),
-        "references": [(role, sha, hw) for role, _, sha, hw in provenance],
-        "dtype": str(embeds.dtype),
-    })
+    condition_sha = condition_digest(prompt, base_sha256, target_hw,
+                                     ((role, sha, hw) for role, _, sha, hw in provenance), embeds.dtype)
     return Condition(
         prompt, tuple(provenance), target_hw, base_sha256, condition_sha,
         refs, embeds.to(dit_device), None if prompt_mask is None else prompt_mask.to(dit_device),

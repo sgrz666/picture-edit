@@ -175,6 +175,7 @@ def sft_training_loss(transformer, example: SFTExample, *, cfg: SFTConfigSpec,
 def run_correction_sft(cfg: SemanticRLConfig, *, dataset: Path, output: Path, device: str,
                        steps: int, inference_steps: int = 6) -> dict:
     """Run an isolated SFT arm, reload its full checkpoint and save a seed-locked ODE sample."""
+    cfg.require_single_prompt()
     if any(type(n) is not int or n < 1 for n in (steps, inference_steps)):
         raise ValueError("Correction SFT requires positive optimizer and inference step counts")
     if not cfg.train_lora or cfg.sft.mode not in MODES or cfg.sft.weighting not in WEIGHTINGS:

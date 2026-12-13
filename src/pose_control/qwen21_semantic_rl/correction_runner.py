@@ -313,6 +313,7 @@ def run_corrections(
     of the bucketed selection; ``foreground`` supplies segmented Source A support and
     ``target_canvas`` the content placement of a padded output canvas.
     """
+    cfg.require_single_prompt()
     from .correction_data import write_correction_data
     from .gates import evaluate_correction_gate, paired_teacher_evidence
 

@@ -2,6 +2,10 @@
 
 这条实验线使用 Qwen-Image-2.1 原生多图条件。默认训练目标为 DiT LoRA，实验从 `configs/semantic_feedback_rl.yaml` 读取基座 manifest SHA、LoRA 配置、精度和采样参数。运行入口为 `scripts/train/train_semantic_feedback_rl.py`。
 
+## 冻结提示词探索
+
+[Prompt Bank、共享 V2 模板与配对验证](prompt_exploration/README.md) 说明双人多提示词的准备和恢复方式。默认关闭，仅在 `spatial-rl` 显式启用。按候选绑定 Condition，按原始任务统一评分与计算优势。
+
 ## 双人结构与局部质量复评
 
 [`judge/strict.py`](judge/strict.py) 提供 `dual-anatomy-v2` 离线协议。结构检查只看候选和全宽下半身，脸、手与接触使用目标框和候选 SDPose 检测框的并集，保持性检查另用源图 A 和姿态图。四次输出都通过校验后才汇总。原始分、基于错误类别的限分、无法评估项分别记录。严重缺陷的最高整图分为 1，适合筛查，不直接用作 RL 排序奖励。历史回放读取原协议。新训练配置使用独立版本 `semantic-feedback-separated-v2`，在单次评分里逐人检查结构，并提供下半身和局部上下文。

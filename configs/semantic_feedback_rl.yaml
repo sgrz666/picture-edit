@@ -18,6 +18,11 @@ enable_velocity_distillation: false
 enable_on_policy_distillation: false
 enable_temporal_credit: false
 rollout_group_size: 8
+prompt_exploration:
+  enabled: false
+  mode: mixed_2_2_2_2
+  evidence_mode: deployment-compatible
+  prompt_bank_path: null
 max_correction_rounds: 1
 enable_reference_kl: true
 seed: 42

@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 from io import BytesIO
 import json
 import math
+import time
 from pathlib import Path
 import statistics
 
@@ -49,6 +50,22 @@ class SpatialBatch:
     references: list[list[torch.Tensor]] = field(default_factory=list)
     region_ids: tuple[str, ...] = ()
     reward_probes: dict[str, torch.Tensor] = field(default_factory=dict)
+    candidate_conditions: list[Condition] | None = None
+    assignments: list[dict] | None = None
+
+    def condition_for(self, index):
+        if self.candidate_conditions is None and self.assignments is None:
+            return self.condition
+        if (not self.assignments or not self.candidate_conditions or
+                len(self.candidate_conditions) != len(self.rollouts) or len(self.assignments) != len(self.rollouts)):
+            raise ValueError("Incomplete candidate conditions")
+        condition, row, sample = self.candidate_conditions[index], self.assignments[index], self.rollouts[index]
+        condition.verify_frozen()
+        if (row["candidate_id"] != f"{index:04d}" or row["prompt_sha256"] != sha256_bytes(condition.prompt.encode())
+                or row["condition_sha256"] != condition.condition_sha256 or sample.condition_sha256 != condition.condition_sha256
+                or row["seed"] != sample.seed or row["policy_version"] != sample.policy_version):
+            raise ValueError("Candidate condition, policy or seed changed")
+        return condition
 
 
 @dataclass(frozen=True)
@@ -89,7 +106,7 @@ def judge_block_reason(critiques, policy):
 
 
 def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
-                candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
+                prompt_bank=None, schedule_index=0, candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
                 target_canvas: CanvasSpec | None = None, source_canvas: CanvasSpec | None = None):
     """Sample, judge and credit one rollout group.
 
@@ -97,6 +114,11 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     Source A support, ``target_canvas`` places the content of a padded output canvas, and
     ``sink`` receives the intermediate objects for a loop runner.
     """
+    if cfg.prompt_exploration.enabled != (prompt_bank is not None):
+        raise ValueError("Missing or unexpected Prompt Bank")
+    if prompt_bank is not None:
+        from .prompt_exploration.bank import encode_group, validate
+        validate(prompt_bank, group, cfg.prompt_exploration.evidence_mode)
     hw = tuple(group["hw"])
     if group.get("canvas"):
         from .catalog import load_source_canvas, load_target_canvas
@@ -114,18 +136,34 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     separated = cfg.region.credit_protocol != "legacy"
     rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric,
                              prompt_version=ANATOMY_VERSION if separated else PROMPT_VERSION)
-    condition = encode_condition(
-        pipe, group["prompt"], {"source": source.path, "pose": pose.path}, target_hw=hw, base_sha256=base_sha,
-    )
-    if [record[2] for record in condition.references] != [source.sha256, pose.sha256]:
-        raise ValueError("Rollout condition differs from the locked study assets")
+    def encode(text):
+        value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
+                                 target_hw=hw, base_sha256=base_sha)
+        if [r[2] for r in value.references] != [source.sha256, pose.sha256]:
+            raise ValueError("Rollout condition differs from the locked study assets")
+        return value
+
     directory.mkdir(parents=True, exist_ok=False)
+    conditions = assignments = None
+    provenance = {"schema": "semantic_rl_credit_v1"}
+    if prompt_bank is None:
+        condition = encode(group["prompt"])
+        provenance["condition_sha256"] = condition.condition_sha256
+    else:
+        conditions, assignments = encode_group(prompt_bank, cfg.prompt_exploration.mode, schedule_index,
+                                                seed, encode, policy)
+        _write_json(directory / "prompt_bank.json", prompt_bank)
+        _write_json(directory / "prompt_assignments.json", assignments)
+        provenance = dict(schema="semantic_rl_credit_v2", prompt_bank_sha256=prompt_bank["sha256"],
+                          assignments_sha256=sha256_json(assignments), schedule_index=schedule_index)
 
     images, assets, detections, rollouts = [], [], [], []
     sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
     if not sde_steps:
         raise ValueError("Spatial RL needs a stochastic step")
     for index in range(cfg.rl.group_size):
+        if conditions is not None:
+            condition = conditions[index]
         rollout = sample_candidate(
             pipe, condition, seed=seed + index, steps=cfg.rl.steps, policy_version=policy,
             sde_steps=sde_steps, noise_level=cfg.rl.noise_level,
@@ -133,7 +171,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         )
         image = decode_latent(pipe, rollout.final_latent, hw).convert("RGB")
         candidate_dir = directory / f"{index:04d}"
-        record = save_rollout(candidate_dir, image, rollout, condition, target_canvas=target_canvas)
+        record = save_rollout(candidate_dir, image, rollout, condition, target_canvas=target_canvas,
+                              **({"prompt_binding": assignments[index]} if assignments else {}))
         asset = rollout_canvas_asset(record)
         assets.append(ImageAsset("generated", candidate_dir / asset["path"], source.upload_class, asset["sha256"]))
         images.append(image)
@@ -174,6 +213,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                 "token_masks": credit.masks.clone(),
             }, stream)
         details.append({
+            **({"binding": assignments[index]} if assignments else {}),
             "candidate": f"{index:04d}", "candidate_id": f"{candidate_prefix}{index:04d}",
             "critique": critique.record(), "critique_repeats": [row.record() for row in repeats[index][1:]],
             "defect_stability": _defect_stability(repeats[index], cfg), "pose_detections": detection,
@@ -201,10 +241,10 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         torch.save({"region_ids": list(credits[0].region_ids), "scores": scores, "masks": masks,
                     "advantage": advantage, "region_statistics": stats}, stream)
     _write_json(directory / "credit.json", {
-        "schema": "semantic_rl_credit_v1", "group_id": group["group_id"], "hw": list(hw),
+        **provenance, "group_id": group["group_id"], "hw": list(hw),
         "region_ids": list(credits[0].region_ids), "region_statistics": stats,
         "upload_class": source.upload_class, "sde_steps": list(sde_steps), "steps": cfg.rl.steps,
-        "condition_sha256": condition.condition_sha256, "policy_version": policy,
+        "policy_version": policy,
         "config_signature": cfg.signature(), "candidates": details,
         "advantage": advantage.tolist(),
         "credit_sha256": sha256_bytes((directory / "credit.pt").read_bytes()),
@@ -221,7 +261,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         sink.update(judge_block=blocked_reason, rubric=rubric, condition=condition, source=source, pose=pose, anchors=anchors, images=images,
                     assets=assets, detections=detections, references=references, credits=credits, critiques=critiques,
                     repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage)
-    batch = SpatialBatch(condition, rollouts, masks, advantage, region_ids=tuple(credits[0].region_ids))
+    batch = SpatialBatch(conditions[0] if conditions else condition, rollouts, masks, advantage,
+                         region_ids=tuple(credits[0].region_ids), candidate_conditions=conditions,
+                         assignments=assignments)
     if cfg.rl.gradient_diagnostics:
         # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
@@ -293,8 +335,12 @@ def _defect_stability(results: list[JudgeResult], cfg) -> dict:
 def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig) -> dict:
     """Recompute a heatmap from immutable scores, masks, and candidate images."""
     meta = json.loads((group_dir / "credit.json").read_text(encoding="utf-8"))
-    if meta["schema"] != "semantic_rl_credit_v1" or meta["config_signature"] != cfg.signature():
+    multi = cfg.prompt_exploration.enabled
+    if meta["schema"] != ("semantic_rl_credit_v2" if multi else "semantic_rl_credit_v1") or meta["config_signature"] != cfg.signature():
         raise ValueError("Saved group uses a different configuration or credit schema")
+    if multi:
+        from .prompt_exploration.bank import verify_saved
+        verify_saved(group_dir, meta, cfg.prompt_exploration)
     binary = (group_dir / "credit.pt").read_bytes()
     if sha256_bytes(binary) != meta["credit_sha256"]:
         raise ValueError("Saved credit SHA256 differs from the recorded group")
@@ -308,7 +354,7 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
         directory = group_dir / candidate["candidate"]
         info = json.loads((directory / "rollout.json").read_text(encoding="utf-8"))
         if (info["condition"]["condition_sha256"], info["policy_version"]) != (
-            meta["condition_sha256"], meta["policy_version"],
+            candidate["binding"]["condition_sha256"] if multi else meta["condition_sha256"], meta["policy_version"],
         ):
             raise ValueError("Saved candidate provenance differs from the group credit")
         asset = rollout_canvas_asset(info)
@@ -324,9 +370,9 @@ def prepare_replay(transformer, batches: list[SpatialBatch], policy: str, *, cfg
     """Verify old-policy ratios and compute the fixed reference means before gradients."""
     maximum = 0.0
     for batch in batches:
-        for rollout in batch.rollouts:
+        for i, rollout in enumerate(batch.rollouts):
             for row in rollout.replay:
-                logp, _, _ = replay_transition(transformer, batch.condition, row, policy, noise_level=rollout.noise_level)
+                logp, _, _ = replay_transition(transformer, batch.condition_for(i), row, policy, noise_level=rollout.noise_level)
                 error = token_replay_parity_error(logp, row.old_log_prob_tokens.to(logp.device))
                 if not math.isfinite(error) or error > cfg.rl.replay_tolerance:
                     raise RuntimeError(f"First replay parity failed at seed {rollout.seed}: {error}")
@@ -335,9 +381,9 @@ def prepare_replay(transformer, batches: list[SpatialBatch], policy: str, *, cfg
         with reference.use():
             for batch in batches:
                 batch.references = [
-                    [replay_transition(transformer, batch.condition, row, policy, noise_level=rollout.noise_level)[1].cpu()
+                    [replay_transition(transformer, batch.condition_for(i), row, policy, noise_level=rollout.noise_level)[1].cpu()
                      for row in rollout.replay]
-                    for rollout in batch.rollouts
+                    for i, rollout in enumerate(batch.rollouts)
                 ]
     return maximum
 
@@ -352,16 +398,17 @@ def iter_spatial_transition_losses(
     ``diagnostics`` collects detached per-region ratios and losses for every transition.
     """
     for batch_index, batch in enumerate(batches):
-        device = batch.condition.prompt_embeds.device
         if batch.global_advantage is None:
             raise ValueError("The rollout batch needs its fixed global advantages")
         for i, rollout in enumerate(batch.rollouts):
+            condition = batch.condition_for(i)
+            device = condition.prompt_embeds.device
             masks = batch.masks[i:i + 1].to(device)
             regional = batch.advantages[i:i + 1].to(device)
             global_value = batch.global_advantage[i:i + 1].to(device)
             for j, row in enumerate(rollout.replay):
                 logp, mean, variance = replay_transition(
-                    transformer, batch.condition, row, rollout_policy, noise_level=rollout.noise_level,
+                    transformer, condition, row, rollout_policy, noise_level=rollout.noise_level,
                 )
                 old_logp = row.old_log_prob_tokens.to(device)
                 error = None
@@ -440,7 +487,15 @@ def update_spatial_policy(
     if gradient <= 0:
         raise RuntimeError("The locked batch produced no LoRA gradient")
     extra = {"gradient_audit": audit.report()} if audit is not None else {}
+    if cfg.prompt_exploration.enabled:
+        before = [p.detach().cpu().clone() for p in active]
     optimizer.step()
+    if cfg.prompt_exploration.enabled:
+        squared = sum(float((p.detach().cpu().float() - old.float()).square().sum())
+                      for p, old in zip(active, before, strict=True))
+        norm = sum(float(old.float().square().sum()) for old in before)
+        extra["lora_delta_l2"] = math.sqrt(squared)
+        extra["lora_relative_l2"] = math.sqrt(squared / norm) if norm else None
     return {**sums, **extra, "gradient_norm": gradient, "transitions": transitions,
             "differentiable_first_replay_deviation": ratio_error}
 
@@ -491,6 +546,13 @@ def run_spatial_rl(
     selected = _selected_groups(manifests, group_ids, cfg)
     if cfg.region.credit_protocol != "legacy" and len(selected) != cfg.rl.groups_per_update:
         raise ValueError("Supply exactly groups_per_update distinct groups per cohort")
+    banks, binding = {}, {}
+    if cfg.prompt_exploration.enabled:
+        from .prompt_exploration.bank import load_banks
+        cfg.validate()
+        banks = load_banks(selected, cfg.prompt_exploration)
+        binding = {"prompt_schedule_v1": [[g["group_id"], sha, banks[g["group_id"]]["sha256"]]
+                                          for g, _, sha in selected]}
     output.mkdir(parents=True, exist_ok=False)
     _write_json(output / "config.json", cfg.to_dict())
     cuda = torch.device(device).type == "cuda"
@@ -508,7 +570,16 @@ def run_spatial_rl(
     if resume is not None:
         restored = load_checkpoint(resume, transformer, optimizer, cfg=cfg, base_sha256=base_sha, reference=reference)
         step, batch_index = int(restored["step"]), int(restored["extra"]["next_batch_index"])
+        if banks and (restored["extra"].get("prompt_schedule_v1") != binding["prompt_schedule_v1"]
+                      or step != batch_index or restored["policy_version"] != _policy_version(transformer, base_sha, step)):
+            raise ValueError("Prompt Bank, group order or policy changed on resume")
         parent = {"commit_sha256": restored["commit_sha256"], "step": step, "path": str(resume)}
+    if banks and resume is None:
+        initial = output / "checkpoint-000000"
+        marker = save_checkpoint(initial, transformer, optimizer, cfg=cfg, step=0, base_sha256=base_sha,
+                                 policy_version=_policy_version(transformer, base_sha, 0), reference=reference,
+                                 extra={"next_batch_index": 0, "parent": None, **binding})
+        parent = {"commit_sha256": marker["commit_sha256"], "step": 0, "path": str(initial)}
     initial_digest = lora_parameters_digest(transformer)
     print("Verifying frozen Qwen tensors before spatial RL", flush=True)
     frozen_before = _frozen_digest(pipe)
@@ -519,6 +590,7 @@ def run_spatial_rl(
     with SDPoseWorker(sdpose_python, device=device) as worker:
         bank, evaluator = load_reward_bank(cfg.models_root, worker)
         while step < final_step:
+            started = time.monotonic()
             policy = _policy_version(transformer, base_sha, step)
             batches, rewards = [], []
             for offset, (group, root, catalog_sha) in enumerate(selected):
@@ -527,6 +599,7 @@ def run_spatial_rl(
                 batch, scores = _make_group(
                     pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=policy,
                     number=group_number, seed=cfg.seed + group_number * cfg.rl.group_size,
+                    prompt_bank=banks.get(group["group_id"]), schedule_index=batch_index,
                 )
                 batches.append(batch)
                 rewards.append(scores)
@@ -552,16 +625,18 @@ def run_spatial_rl(
                     "region_ids_by_batch": [list(batch.region_ids) for batch in batches], "transitions": transitions})
                 step += 1
                 log.update(step=step, epoch=epoch, rollout_policy_version=policy, first_replay_parity=parity)
+                if banks:
+                    log["elapsed_seconds"] = time.monotonic() - started
                 updates_log.append(log)
                 _write_json(output / f"update-{step:06d}.json", log)
                 print(f"Update {step}: grad norm {log['gradient_norm']:.6g}, first replay deviation {parity:.6g}", flush=True)
             batch_index += 1
-            if step == final_step or step // cfg.rl.save_every > (step - epochs) // cfg.rl.save_every:
+            if step == final_step or (banks and step in (1, 3, 5, 10)) or step // cfg.rl.save_every > (step - epochs) // cfg.rl.save_every:
                 checkpoint = output / f"checkpoint-{step:06d}"
                 marker = save_checkpoint(
                     checkpoint, transformer, optimizer, cfg=cfg, step=step,
                     base_sha256=base_sha, policy_version=_policy_version(transformer, base_sha, step),
-                    reference=reference, extra={"next_batch_index": batch_index, "parent": parent},
+                    reference=reference, extra={"next_batch_index": batch_index, "parent": parent, **binding},
                 )
                 parent = {"commit_sha256": marker["commit_sha256"], "step": step, "path": str(checkpoint)}
     final_digest = lora_parameters_digest(transformer)

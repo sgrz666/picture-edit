@@ -219,6 +219,14 @@ class JointConfigSpec:
 
 
 @dataclass
+class PromptExploration:
+    enabled: bool = False
+    mode: str = "mixed_2_2_2_2"
+    evidence_mode: str = "deployment-compatible"
+    prompt_bank_path: str | None = None
+
+
+@dataclass
 class SemanticRLConfig:
     model_path: str = "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1"
     base_sha256_file: str = "/data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256"
@@ -249,9 +257,16 @@ class SemanticRLConfig:
     sft: SFTConfigSpec = field(default_factory=SFTConfigSpec)
     distill: DistillConfigSpec = field(default_factory=DistillConfigSpec)
     joint: JointConfigSpec = field(default_factory=JointConfigSpec)
+    prompt_exploration: PromptExploration = field(default_factory=PromptExploration)
+
+    def require_single_prompt(self):
+        if self.prompt_exploration.enabled:
+            raise ValueError("Prompt exploration supports spatial-rl only")
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
+        if not self.prompt_exploration.enabled:
+            payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
         if not self.rl.gradient_diagnostics:
             payload["rl"].pop("gradient_diagnostics")
@@ -273,6 +288,17 @@ class SemanticRLConfig:
             self.correction.max_rounds = self.max_correction_rounds
         if self.judge.backend != self.judge_backend:
             self.judge.backend = self.judge_backend
+        pe = self.prompt_exploration
+        if type(pe.enabled) is not bool or pe.evidence_mode not in ("deployment-compatible", "oracle-reference"):
+            raise ValueError("Invalid prompt exploration settings")
+        if pe.enabled:
+            from .prompt_exploration.bank import MODES
+            if not pe.prompt_bank_path or pe.mode not in MODES or self.rl.group_size != 8 or self.rl.replay_epochs != 1:
+                raise ValueError("Prompt exploration requires a bank, supported mode, eight candidates and one replay")
+            if self.region.credit_protocol == "legacy" or self.enable_native_adapter:
+                raise ValueError("Prompt exploration requires separated rewards without Native Adapter")
+            self.enable_correction_sft = self.enable_semantic_correction = False
+            self.enable_velocity_distillation = self.enable_on_policy_distillation = False
         if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
             raise ValueError("Unknown region.credit_protocol")
         if self.region.credit_protocol != "legacy":
@@ -370,6 +396,7 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         sft=_merge_dataclass(SFTConfigSpec, raw.get("sft")),
         distill=_merge_dataclass(DistillConfigSpec, raw.get("distill")),
         joint=_merge_dataclass(JointConfigSpec, raw.get("joint")),
+        prompt_exploration=PromptExploration(**raw.get("prompt_exploration", {})),
     )
     cfg.validate()
     return cfg

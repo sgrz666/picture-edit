@@ -205,6 +205,7 @@ def run_distill(
     output: Path, device: str, steps: int, mechanism_smoke: bool = False,
 ) -> dict:
     """Train the Student on a locked correction dataset with a frozen Teacher adapter."""
+    cfg.require_single_prompt()
     _require_enabled(cfg, mechanism_smoke)
     if not cfg.train_lora or type(steps) is not int or steps < 1 or type(cfg.rl.steps) is not int or cfg.rl.steps < 2:
         raise ValueError("Distillation requires LoRA, a positive update count and at least two denoising steps")

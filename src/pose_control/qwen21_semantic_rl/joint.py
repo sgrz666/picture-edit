@@ -329,6 +329,7 @@ def run_joint(
     terms, cycle, use_kl = _plan(cfg, mechanism_smoke)
     use_rl = "rl" in terms
     use_distill = "distill" in terms
+    cfg.require_single_prompt()
     if not cfg.train_lora or type(updates) is not int or updates < 1:
         raise ValueError("Joint training requires LoRA and a positive update count")
     if (type(cfg.seed) is not int or not 0 <= cfg.seed < 2**64

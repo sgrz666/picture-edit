@@ -218,6 +218,7 @@ def run_rollout(
     init_weights: Path | None = None, init_sha: str | None = None, update_index: int = 0,
 ) -> dict:
     """Sample one judged rollout group from the round's policy and take a single spatial update."""
+    cfg.require_single_prompt()
     if type(round_index) is not int or round_index < 1:
         raise ValueError("Round index must be a positive integer")
     if not cfg.enable_spatial_rl or not cfg.train_lora or cfg.rl.replay_epochs < 1:
@@ -433,6 +434,7 @@ def _copy_catalog(source: Path, target: Path) -> None:
 
 def write_bridge(cfg: SemanticRLConfig, *, round_dir: Path, rollout_dir: Path, round_index: int) -> dict:
     """Bind this round's credit receipts to its Teacher manifest, judgments and rubric rows."""
+    cfg.require_single_prompt()
     if type(round_index) is not int or round_index < 1:
         raise ValueError("Round index must be a positive integer")
     manifest, group, _ = load_condition(round_dir / "catalog", cfg)
@@ -709,6 +711,7 @@ def run_loop(
     distill_steps: int = 3, holdout_catalog: Path | None = None,
 ) -> dict:
     """Repeat the closed loop; each round starts from the last policy the gates let through."""
+    cfg.require_single_prompt()
     seeds = _check_seeds(cfg, rounds)
     holdout_sha = _holdout_hash(catalog, holdout_catalog, cfg)
     if cfg.enable_correction_sft and cfg.enable_semantic_correction and cfg.sft.mode != "feedback_free":

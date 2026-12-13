@@ -241,6 +241,13 @@ def _cmd_collect_corrector(args: argparse.Namespace) -> int:
 
 
 def _spatial_options(cfg, args):
+    if args.prompt_bank:
+        cfg.prompt_exploration.enabled = True
+        cfg.prompt_exploration.prompt_bank_path = str(args.prompt_bank.resolve(strict=True))
+    if args.prompt_mode:
+        if not cfg.prompt_exploration.enabled:
+            raise ValueError("--prompt-mode requires a bound Prompt Bank")
+        cfg.prompt_exploration.mode = args.prompt_mode
     if args.profile:
         if not cfg.lora.init_from or not cfg.lora.init_sha256:
             raise ValueError("A comparison profile requires the same pinned parent LoRA")
@@ -545,6 +552,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to semantic_feedback_rl.yaml",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+    from src.pose_control.qwen21_semantic_rl.prompt_exploration.cli import register
+    register(sub)
 
     p_env = sub.add_parser("check-env", help="Verify environment, Qwen2.1 linear modules, LoRA, and token packing")
     p_env.add_argument("--skip-model", action="store_true")
@@ -622,6 +631,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_spatial.add_argument("--groups-per-update", type=int)
     p_spatial.add_argument("--warmup-steps", type=int)
     p_spatial.add_argument("--gradient-diagnostics", action="store_true")
+    p_spatial.add_argument("--prompt-bank", type=Path)
+    p_spatial.add_argument("--prompt-mode", choices=("original_only", "single_rewrite", "mixed_2_2_2_2", "mixed_2_6"))
     p_spatial.set_defaults(func=_cmd_spatial_rl)
 
     p_correct = sub.add_parser("correct", help="Run one Teacher correction and verify its quality gate")
