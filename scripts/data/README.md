@@ -100,3 +100,16 @@
 ## 小红书单人数据集几何渲染（2026-11-23）
 
 - `render_xiaohongshu_sdpose_geometry.py`：读取 `SDpose--full/outputs/refined/<fid>.pt`（SDPose 引导优化后的 SMPL-X 参数），用 `nvdiffrast` 按 `bilibili` 口径光栅化渲染 `smplx/sdpose_opt/`（补齐 `mesh_cam`、`joint_proj_model`、`width`、`height`、`render_bbox`）、`depth/sdpose_opt/`（16-bit uint16 毫米深度）、`normal/sdpose_opt/`（24-bit View-Space 紫蓝色法线）、`records/`、`summary.json` 及可选 4 联 QC 条，写入 `/data/shangguanrz/datasets/xiaohongshu(single)/geometry/`。
+
+## 小红书双人 RL 数据集 author4–8 合并与几何补全（2026-12-13）
+
+2026-12-13 把作者 4–8 的已清洗双人配对并入 `xiaohognshu(two-rl)`，并补齐这部分 SDPose 引导几何。四步脚本按序执行，产物落在数据盘 `/data/shangguanrz/datasets/xiaohognshu(two-rl)/` 与几何实验目录 `/data/shangguanrz/pic-edit-experiments/姿态估计/xiaohongshu_two_pose_opt_20261123/`，不进 Git：
+
+| 文件 | 一句话职责 |
+|---|---|
+| `merge_authors_4_to_8_into_two_rl.py` | 合并 author4–8 双人 RL 配对（author4 排除 `todelete/two/`，author8 取 `choose/{sft,rl}` 去重）；schema `xhs_rl_v1`、frame_id 去 `a_/b_` 前缀、按 SHA256 对既有 `frames.jsonl` 去重；追加前备份 `pairs/frames/summary`。 |
+| `build_author4_to_8_geo_index.py` | 为新并入帧构建去重图像索引 `image_index_author4_to_8.json`，供几何流水线消费。 |
+| `run_author4_to_8_geometry.sh` | 几何提取五阶段编排（stage1–5，含 multihmr/prompthmr/ours/SDPose 优化），绑定 GPU2 避开 GPU0/1；日志写 `author4_to_8_geo/logs/pipeline.log`。 |
+| `finalize_two_rl_geometry.py` | 合并几何索引、同步姿态输出、渲染缺失双人适配器几何，产出 `xiaohognshu(two-rl)` 几何配对索引与逐 source 覆盖率汇总。 |
+
+合并当日 `pairs.jsonl` 由 4.7MB 增至 10MB（备份 `.bak_20261213_171819`）；几何 SDPose 优化阶段仍在运行时提交脚本源码，产物不随 Git 分发。

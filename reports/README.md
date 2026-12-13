@@ -18,6 +18,11 @@
 | [`rl-latest-20261209/`](rl-latest-20261209/README.md) | **update 60–68 出图拼图**<br>9 次更新 × 16 张 = 144 张，含逐次指标表 | 同上 | PNG 总览 + 9 张明细 |
 | [`rl-review-20261209/`](rl-review-20261209/README.md) | **逐 rollout review 拼图**<br>138 张，覆盖 3 段到 update 130；上排 4 条件图 + 下排 8 候选 | 同上，3 个训练段 | JPG 拼图 |
 | [`rl-review-20261211/`](rl-review-20261211/README.md) | **小红书双人 RL 复盘（12-11 审计）**<br>有效链 130/600 步、2080 张候选；U100 综合分 0.74966，近初始化 0.74995 | 同上，U001–U130 | 13 张总览 + 130 张详图 + 10 张回滚 + 5 张 ODE 对照 |
+| [`xhs_q4km_prompt_review.html`](xhs_q4km_prompt_review.html) | **小红书双人 q4km 手部描述评审（20 对中文 A/B）**<br>每对目标图 + 纯指代手部描述 + 完整 Qwen prompt，左右手指派逐条标注 | RL `pairs.jsonl`、`q4km_prompts_v2` | 单文件 HTML，40 张内嵌图 |
+| [`xhs_pair001_full_prompt_chain.html`](xhs_pair001_full_prompt_chain.html) | **pair_001 四段 prompt 链路**<br>q4km 指令 → 手部描述 → Qwen 模板 → 生成 prompt | 同上 | 单文件 HTML，2 张内嵌图 |
+| [`xhs_vlm_benchmark_compare_zh.html`](xhs_vlm_benchmark_compare_zh.html) | **5 大服务器 VLM 手部描述实测对照**<br>中文译文 + 视觉真值，同图多模型并排 | 同上 | 单文件 HTML，8 张内嵌图 |
+| [`xhs_4b_vs_q4km_compare_zh.html`](xhs_4b_vs_q4km_compare_zh.html) · [`xhs_4b_vs_q4km_compare.html`](xhs_4b_vs_q4km_compare.html) | **Qwen3-VL-4B vs Q4_K_M 同图描述对比**<br>3 对样本左右手指派/接触细节/格式核验，中文版含内嵌图、英文版纯文本 | 同上，服务 `18964`/`18985` | 单文件 HTML ×2 |
+| [`q4km全量任务交接.md`](q4km全量任务交接.md) | **9973 对全量 q4km 撰写交接**<br>目标/资产/脚本/坑/进度（36 对产出、3 对 FAILED）/4 项待决策 | 同上，远端数据盘 | Markdown 交接文档 |
 
 ---
 
