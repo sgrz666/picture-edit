@@ -7,6 +7,7 @@ from io import BytesIO
 from PIL import Image
 import torch
 from ..config import sha256_bytes, sha256_json
+from ..correspondence import correspondence, task_prompt
 from .templates import RELATIONS, PARTS, action_inputs
 
 
@@ -22,24 +23,18 @@ def request(group, mode):
     ):
         raise ValueError("Expected a dual task and explicit evidence mode")
     roles = ["source", "pose"] + (["target"] if mode == "oracle-reference" else [])
-    mapping = group.get("person_mapping", [])
-    if (
-        not isinstance(mapping, list)
-        or any(not isinstance(pair, list) or len(pair) != 2 or not set(pair) <= {"p1", "p2"} for pair in mapping)
-        or any(len({pair[i] for pair in mapping}) != len(mapping) for i in (0, 1))
-    ):
-        raise ValueError("Expected one-to-one source and target person IDs")
+    mapping = correspondence(group)
     people = [{k: p[k] for k in ("points", "scores", "box_xyxy")} for p in group["target_people"]]
     people.sort(key=lambda p: (sum(p["box_xyxy"][::2]), *p["box_xyxy"]))
-    constraints,facts=action_inputs(group)
+    constraints, facts = action_inputs(group)
     return dict(
-        schema="dual-actions-v2",
+        schema="dual-actions-v3",
         immutable_constraints=constraints,
         action_evidence=facts,
         evidence_mode=mode,
         group_id=group["group_id"],
-        original_sha256=sha256_bytes(group["prompt"].encode()),
-        original=group["prompt"],
+        original_sha256=sha256_bytes(task_prompt(group).encode()),
+        original=task_prompt(group),
         images={k: group[k]["sha256"] for k in roles},
         hw=group["hw"],
         target_people=people,

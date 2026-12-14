@@ -197,7 +197,7 @@ def test_invalid_schema_attempts_are_all_metered_without_reward(tmp_path):
         def complete(self, **request):
             return JudgeReply(text="{}", usage={"prompt_tokens": 35, "completion_tokens": 10, "total_tokens": 45})
 
-    client = JudgeClient(JudgeConfigSpec(cache_root=str(tmp_path / "cache"), rpm=1000), PaidFixture())
+    client = JudgeClient(JudgeConfigSpec(backend="deepseek", cache_root=str(tmp_path / "cache"), rpm=1000), PaidFixture())
     result = client.evaluate(
         "fixture", [_asset(tmp_path)], schema_name="critique", schema=CRITIQUE_SCHEMA, validator=validate_critique,
     )
@@ -223,7 +223,7 @@ def test_provider_balance_failure_stops_new_paid_attempts(tmp_path):
             raise BackendError("http_402", may_have_billed=False)
 
     backend = PaidFixture()
-    client = JudgeClient(JudgeConfigSpec(cache_root=str(tmp_path / "cache"), rpm=1000), backend)
+    client = JudgeClient(JudgeConfigSpec(backend="deepseek", cache_root=str(tmp_path / "cache"), rpm=1000), backend)
     image = _asset(tmp_path)
     kwargs = dict(schema_name="critique", schema=CRITIQUE_SCHEMA, validator=validate_critique)
     first = client.evaluate("first", [image], **kwargs)

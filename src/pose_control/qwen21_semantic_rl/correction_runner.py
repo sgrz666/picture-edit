@@ -21,6 +21,7 @@ from .correction import CORRECTION_NAMES, MASK_GUIDED_ARM, TEACHER_ARMS, ablatio
 from .judge.auth import ImageAsset
 from .judge.client import JudgeClient
 from .judge.critique import critique_image, matched_crops
+from .correspondence import task_prompt, correspondence
 from .judge.rubric import RubricLock
 from .judge.schema import ANATOMY_ERRORS, RegionSpec
 from .judge_study import POSE_UPLOAD_CLASS, _asset, content_class, load_study_manifest
@@ -52,6 +53,7 @@ class RepairCase:
     hw: tuple[int, int]
     target_canvas: CanvasSpec | None = None
     source_canvas: CanvasSpec | None = None
+    person_mapping: list | None = None
 
 
 def _jsonl(path: Path) -> list[dict]:
@@ -118,7 +120,7 @@ def enumerate_repair_cases(
             source = _asset(root, group["source"], "source", content_class(group))
             pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
             lock = locks[group_id]
-            if (source.sha256, pose.sha256) != lock.reference_shas or group["prompt"] != lock.original_prompt:
+            if (source.sha256, pose.sha256) != lock.reference_shas or task_prompt(group) != lock.original_prompt:
                 raise ValueError("Judge lock differs from the loaded repair condition")
             for candidate in group["candidates"]:
                 cid = candidate["candidate_id"]
@@ -138,7 +140,7 @@ def enumerate_repair_cases(
                 failed = _asset(root, candidate["image"], "failed image", source.upload_class)
                 case = RepairCase(cid, group["scene"], group_id, source, pose, failed, lock,
                                   group["target_people"], candidate["people"], prior, region, hw,
-                                  load_target_canvas(catalog), load_source_canvas(catalog))
+                                  load_target_canvas(catalog), load_source_canvas(catalog), correspondence(group))
                 found.append((case, judged))
     return found
 
@@ -392,7 +394,7 @@ def run_corrections(
             directory.mkdir(parents=True, exist_ok=False)
             target = build_reward_target(_read_image(case.source), case.target_people, bank, hw=case.hw,
                                          foreground=foreground, target_canvas=case.target_canvas or target_canvas,
-                                         source_canvas=case.source_canvas or source_canvas)
+                                         source_canvas=case.source_canvas or source_canvas, person_mapping=case.person_mapping)
             before, refs_before = _independent(_read_image(case.failed), case.before_people, case, target, bank, cfg)
             support = None if target.background is None else target.background.support
             shuffled = _shuffled(case, cases, shuffle_rng)

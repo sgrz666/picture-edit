@@ -390,7 +390,7 @@ class LocalQwenVLBackend:
 
     def __init__(self, cfg: JudgeConfigSpec, *, generate: _FixtureCallable | None = None):
         self._model_path = cfg.local_model_path
-        self.model = cfg.model if cfg.model != DEEPSEEK_MODEL else (
+        self.model = cfg.model if cfg.model not in (DEEPSEEK_MODEL, "gemini-4-hydrogen-high") else (
             Path(self._model_path).name if self._model_path else "qwen-vl"
         )
         self.revision = getattr(cfg, "model_revision", None) or "local"
@@ -444,6 +444,9 @@ class MockJudge:
 
 
 def make_backend(cfg: JudgeConfigSpec) -> JudgeBackend:
+    if cfg.backend == "gemini_cli":
+        from .gemini_cli import HydrogenHigh
+        return HydrogenHigh(cfg)
     if cfg.backend == "deepseek":
         return DeepSeekBackend(cfg)
     if cfg.backend == "openai_compatible":
@@ -451,6 +454,6 @@ def make_backend(cfg: JudgeConfigSpec) -> JudgeBackend:
     if cfg.backend == "qwen_vl":
         return LocalQwenVLBackend(cfg)
     if cfg.backend == "mock":
-        model = "mock" if cfg.model == DEEPSEEK_MODEL else cfg.model
+        model = "mock" if cfg.model in (DEEPSEEK_MODEL, "gemini-4-hydrogen-high") else cfg.model
         return MockJudge(model=model, revision=getattr(cfg, "model_revision", None) or "mock-v1")
     raise BackendError("unsupported_backend", may_have_billed=False)

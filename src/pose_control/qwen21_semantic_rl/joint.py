@@ -18,6 +18,7 @@ from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 from .advantage import global_advantages
 from .checkpoint import LORA_FILENAME, _lora_inventory, load_checkpoint, save_checkpoint
 from .conditioning import encode_condition
+from .correspondence import task_prompt
 from .config import JointConfigSpec, SemanticRLConfig
 from .correction_data import _commit_path, load_correction_data
 from .distill import (_lock_evidence, _require_enabled, distill_training_loss, load_frozen_teacher,
@@ -200,7 +201,7 @@ def _reference_batch(pipe, cfg, group, root, *, base_sha, policy, number, seed) 
     """Sample fixed-support KL transitions without acquiring Judge or reward evidence."""
     source = _asset(root, group["source"], "source", content_class(group))
     pose = _asset(root, group["pose"], "pose guide", "pose_skeleton_render")
-    condition = encode_condition(pipe, group["prompt"], {"source": source.path, "pose": pose.path},
+    condition = encode_condition(pipe, task_prompt(group), {"source": source.path, "pose": pose.path},
                                  target_hw=tuple(group["hw"]), base_sha256=base_sha)
     if tuple(record[2] for record in condition.references) != (source.sha256, pose.sha256):
         raise ValueError("Reference rollout condition differs from the locked study assets")
@@ -238,7 +239,9 @@ def _collect_batches(pipe, cfg, selected, *, output, client, bank, base_sha, pol
                            "regional_credit": bool(batch.masks.any())})
     if client is not None:
         mode = "sum" if sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1 else "gdpo-guarded"
-        values, trace = global_advantages(rewards, cfg.rl.global_weights, mode=mode)
+        values, trace = global_advantages(rewards, cfg.rl.global_weights,
+            mode="masked-gdpo" if cfg.rl.masked_min_valid is not None else mode,
+            min_valid=cfg.rl.masked_min_valid)
         for batch, value in zip(batches, values, strict=True):
             batch.global_advantage = value
         _write_json(batch_dir / "global_advantages.json", trace)
@@ -330,6 +333,7 @@ def run_joint(
     use_rl = "rl" in terms
     use_distill = "distill" in terms
     cfg.require_single_prompt()
+    cfg.require_fixed_loop()
     if not cfg.train_lora or type(updates) is not int or updates < 1:
         raise ValueError("Joint training requires LoRA and a positive update count")
     if (type(cfg.seed) is not int or not 0 <= cfg.seed < 2**64

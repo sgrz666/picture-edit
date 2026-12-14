@@ -13,6 +13,7 @@ from src.data.canvas_contract import CanvasSpec, native_pad
 from src.pose_control.qwen21_full.native_rl.background import prepare_source_background
 from src.pose_control.qwen21_full.native_rl.rewards import ImageRewardBank, RewardTarget, _head_box, score_candidate
 
+from .correspondence import target_identities
 from .judge.schema import ANATOMY_ERRORS
 from .judge.strict import SEVERE
 from .study_pose import _read_people, _target_poses
@@ -111,7 +112,7 @@ def _foreground(poses, hw):
 def build_reward_target(
     source: Image.Image, target_people: list[dict], bank, *, hw: tuple[int, int],
     foreground: dict[str, np.ndarray] | None = None, target_canvas: CanvasSpec | None = None,
-    source_canvas: CanvasSpec | None = None,
+    source_canvas: CanvasSpec | None = None, person_mapping=None,
 ) -> RewardTarget:
     """Bind global evaluation before rollouts using Source A and target SDPose geometry.
 
@@ -150,9 +151,37 @@ def build_reward_target(
         background_source, source_canvas, target_canvas or native_pad(hw), *masks,
     )
     return RewardTarget(
-        poses=targets, identities=identities, content_hw=hw,
+        poses=targets, identities=target_identities(identities, person_mapping), content_hw=hw,
         background=background, background_status=reason or "aligned",
     )
+
+
+def identity_observations(details, judge_data, min_confidence):
+    """Resolve missing observations before the Native evaluator's zero imputation."""
+    from ..qwen21_full.region_rewards import person_balance
+    regions = {(r["person_id"], r["body_part"]): r for r in (judge_data or {}).get("regions", [])
+               if r["confidence"] >= min_confidence}
+    scores = details.get("person_identity", {})
+    states, usable = {}, []
+    for index, cosine in enumerate(details["id_cosine"]):
+        pid = f"p{index+1}"
+        face = regions.get((pid, "face"), {})
+        body = regions.get((pid, "body"), {})
+        if str(index) not in scores:
+            state = "source_unavailable"
+        elif (body.get("visibility") == "missing_abnormal" and cosine is None
+              and details["matched_people"] < len(details["id_cosine"])):
+            state = "confirmed_missing"
+            usable.append(0.)
+        elif face.get("visibility") == "occluded_normal" or body.get("visibility") == "occluded_normal":
+            state = "occluded_normal"
+        elif cosine is None:
+            state = "detector_review"
+        else:
+            state = "observed"
+            usable.append(scores[str(index)])
+        states[pid] = state
+    return states, person_balance(usable) if usable else None
 
 
 def score_global_rewards(
@@ -161,7 +190,7 @@ def score_global_rewards(
     target: RewardTarget,
     bank,
     *,
-    judge_data: dict | None,
+    judge_data: dict | None, min_confidence: float = 0.5, masked_identity: bool = False,
 ) -> tuple[dict, dict]:
     if image.size != target.content_hw[::-1]:
         raise ValueError("Scored image does not match the fixed target canvas")
@@ -171,6 +200,11 @@ def score_global_rewards(
     ) else (None,) * len(observed)
     rewards, details = score_candidate(target, observed, faces)
     details["background_status"] = target.background_status
+    states, masked = identity_observations(details, judge_data, min_confidence)
+    details.update(identity_states=states, masked_identity=masked)
+    if masked_identity:
+        details["fixed_identity"] = rewards.get("identity")
+        rewards["identity"] = masked
     if target.background is not None:
         metric = target.background.score(image.convert("RGB"))
         rewards["background"] = metric["background_reward"]

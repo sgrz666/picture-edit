@@ -107,6 +107,12 @@ class RLConfigSpec:
     localize_rewards: bool = True
     post_update_samples: int = 0  # per group
     sde_window: str | None = None
+    severe_mix: str = "clip"
+    masked_min_valid: int | None = None
+    trust_limits: dict | None = None
+    shuffle_pool: bool = False
+    max_skipped_batches: int = 0
+    require_visibility_review: bool = False
 
 
 @dataclass
@@ -117,23 +123,23 @@ class JudgeBudgetSpec:
 
 @dataclass
 class JudgeConfigSpec:
-    backend: str = "deepseek"  # deepseek | openai_compatible | qwen_vl | mock
-    model: str = "deepseek-flash"
+    backend: str = "gemini_cli"
+    model: str = "gemini-4-hydrogen-high"
     model_revision: str | None = None
-    base_url: str = "https://api.deepseek.com"
+    base_url: str = ""
     local_model_path: str | None = None
     input_mode: int = 3  # 1: gen only, 2: gen+crops, 3: src+pose+gen+crops, 4: +interaction_ref
-    concurrency: int = 4
+    concurrency: int = 1
     rpm: int = 60
-    timeout_s: float = 120.0
+    timeout_s: float = 900.0
     connect_timeout_s: float | None = None
     max_retries: int = 5
     schema_retries: int = 2
     temperature: float = 0.0
     max_tokens: int = 3072
-    logprobs: bool = True
+    logprobs: bool = False
     top_logprobs: int = 5
-    reasoning_effort: str = "low"
+    reasoning_effort: str = "high"
     use_json_schema: bool = True
     input_cny_per_million: float | None = None
     cached_input_cny_per_million: float | None = None
@@ -239,7 +245,7 @@ class SemanticRLConfig:
     output_root: str = "/data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl"
     train_lora: bool = True
     enable_native_adapter: bool = False
-    judge_backend: str = "deepseek"
+    judge_backend: str = "gemini_cli"
     enable_dynamic_rubric: bool = True
     enable_spatial_rl: bool = True
     enable_semantic_correction: bool = True
@@ -267,11 +273,20 @@ class SemanticRLConfig:
         if self.prompt_exploration.enabled:
             raise ValueError("Prompt exploration supports spatial-rl only")
 
+    def require_fixed_loop(self):
+        if (self.rl.trust_limits is not None or self.rl.shuffle_pool or self.rl.max_skipped_batches
+                or self.rl.require_visibility_review):
+            raise ValueError("Trust limits, visibility gate and cohort sampling require spatial-rl")
+
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
         if not self.prompt_exploration.enabled:
             payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
+        for key in ("severe_mix", "masked_min_valid", "trust_limits", "shuffle_pool",
+                    "max_skipped_batches", "require_visibility_review"):
+            if getattr(self.rl, key) == getattr(RLConfigSpec, key):
+                payload["rl"].pop(key)
         if not self.rl.gradient_diagnostics:
             payload["rl"].pop("gradient_diagnostics")
         for key, default in (("localize_rewards", True), ("post_update_samples", 0), ("sde_window", None)):
@@ -312,6 +327,23 @@ class SemanticRLConfig:
             raise ValueError("Unknown visibility policy")
         if type(self.rl.localize_rewards) is not bool or type(self.rl.post_update_samples) is not int or not 0 <= self.rl.post_update_samples <= self.rl.group_size:
             raise ValueError("Invalid reward localization or post-update sample count")
+        if self.rl.severe_mix not in ("clip", "preserve_negative"):
+            raise ValueError("Unknown severe credit mixing rule")
+        if self.rl.severe_mix == "preserve_negative" and (self.region.credit_protocol == "legacy"
+                or self.region.visibility_policy != "review" or self.rl.region_objective != "spatialflow_paper"):
+            raise ValueError("Negative-only mixing requires reviewed SpatialFlow regions")
+        minimum = self.rl.masked_min_valid
+        if minimum is not None and (type(minimum) is not int or not 2 <= minimum <= self.rl.group_size):
+            raise ValueError("Masked GDPO requires an explicit minimum between 2 and group size")
+        if (type(self.rl.max_skipped_batches) is not int or self.rl.max_skipped_batches < 0
+                or type(self.rl.shuffle_pool) is not bool or type(self.rl.require_visibility_review) is not bool):
+            raise ValueError("Invalid cohort sampling settings")
+        if self.rl.require_visibility_review and (self.region.credit_protocol == "legacy"
+                                                 or self.region.visibility_policy != "review"):
+            raise ValueError("Visibility review requires reviewed regional scores")
+        if self.rl.trust_limits is not None:
+            from .policy_audit import validate_limits
+            validate_limits(self.rl)
         if self.rl.sde_window is not None:
             from .sampler import SDE_WINDOWS
             if self.rl.sde_window not in SDE_WINDOWS or self.rl.steps != 10 or self.rl.sde_mode != "cycle" or self.rl.replay_epochs != 1:
@@ -396,7 +428,7 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         output_root=raw.get("output_root", SemanticRLConfig.output_root),
         train_lora=bool(raw.get("train_lora", True)),
         enable_native_adapter=bool(raw.get("enable_native_adapter", False)),
-        judge_backend=raw.get("judge_backend", "deepseek"),
+        judge_backend=raw.get("judge_backend", (raw.get("judge") or {}).get("backend", "gemini_cli")),
         enable_dynamic_rubric=bool(raw.get("enable_dynamic_rubric", True)),
         enable_spatial_rl=bool(raw.get("enable_spatial_rl", True)),
         enable_semantic_correction=bool(raw.get("enable_semantic_correction", True)),

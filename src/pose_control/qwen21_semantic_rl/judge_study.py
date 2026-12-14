@@ -11,6 +11,7 @@ from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_js
 from .judge.auth import ImageAsset
 from .judge.budget import BudgetExceeded
 from .judge.client import JudgeClient, JudgeResult
+from .correspondence import correspondence, task_prompt
 from .judge.critique import critique_image, matched_crops
 from .judge.prompts import PROMPT_VERSION
 from .judge.rubric import RubricLock, generate_rubric
@@ -71,6 +72,7 @@ def load_study_manifest(path: Path, cfg: SemanticRLConfig, *, require_candidates
         if not group_id or group_id in group_ids or scene not in ("single", "dual") or not group["prompt"].strip():
             raise ValueError("Invalid or duplicate study group")
         group_ids.add(group_id)
+        correspondence(group)
         if (len(group["target_people"]) != (1 if scene == "single" else 2)
                 or (require_candidates and not group["candidates"])):
             raise ValueError("Study group has no candidates or an incorrect target count")
@@ -84,7 +86,7 @@ def load_study_manifest(path: Path, cfg: SemanticRLConfig, *, require_candidates
                 raise ValueError("A candidate ID is missing or duplicated")
             candidate_ids.add(candidate_id)
             image = _asset(root, candidate["image"], "generated", content)
-            observation = (source.sha256, assets[0][0].sha256, group["prompt"], image.sha256)
+            observation = (source.sha256, assets[0][0].sha256, task_prompt(group), image.sha256)
             if observation in evaluated_images:
                 raise ValueError("Duplicate candidate image under the same condition")
             evaluated_images.add(observation)
@@ -119,6 +121,7 @@ def _write_blind(directory: Path, items: list[tuple], *, seed: int) -> None:
             code = f"case-{i:04d}"
             item_dir = blind / code
             item_dir.mkdir()
+            (item_dir / "task.txt").write_text(task_prompt(group), encoding="utf-8")
             key[code] = {"group_id": group["group_id"], "candidate_id": candidate["candidate_id"],
                          "candidate_sha256": image.sha256, "source_sha256": source.sha256, "pose_sha256": pose.sha256,
                          "regions": {a.region_id: [a.person_id, a.body_part] for a in anchors}}
@@ -222,7 +225,7 @@ def run_study(
                 rubric = JudgeResult("not_run", None, failure, None)
             else:
                 rubric = _within_budget(lambda: generate_rubric(
-                    client, source, pose, group["prompt"], anchors,
+                    client, source, pose, task_prompt(group), anchors,
                     dynamic=cfg.enable_dynamic_rubric, prompt_version=prompt_version,
                 ))
             is_valid = isinstance(rubric, RubricLock)

@@ -9,7 +9,7 @@ output_root: /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl
 
 train_lora: true
 enable_native_adapter: false
-judge_backend: deepseek
+judge_backend: gemini_cli
 enable_dynamic_rubric: true
 enable_spatial_rl: true
 enable_semantic_correction: true
@@ -83,29 +83,35 @@ rl:
   spatialflow_warmup_steps: 0  # 短程对照固定 alpha，历史配置仍可指定 500
   gradient_diagnostics: false
   localize_rewards: true
+  severe_mix: clip  # preserve_negative 作为独立对照
+  masked_min_valid: null
+  shuffle_pool: false
+  max_skipped_batches: 0
+  trust_limits: null
+  require_visibility_review: false
   post_update_samples: 0  # 每组审计候选数，0 关闭
   save_all_step_latents: false
 
 judge:
-  backend: deepseek
-  model: deepseek-flash
-  model_revision: DeepSeek-V4.1-Flash-1017
-  base_url: https://api.deepseek.com
+  backend: gemini_cli
+  model: gemini-4-hydrogen-high
+  model_revision: gemini-4-hydrogen-high@agy-1.5.30
+  base_url: ""
   local_model_path: null
   input_mode: 3
-  concurrency: 4
+  concurrency: 1
   rpm: 60
-  timeout_s: 120.0
-  max_retries: 5
+  timeout_s: 900.0
+  max_retries: 0
   schema_retries: 2
   temperature: 0.0
   max_tokens: 6144
-  logprobs: true
+  logprobs: false
   top_logprobs: 5
-  reasoning_effort: low
+  reasoning_effort: high
   use_json_schema: true
   crop_margin: 0.25
-  cache_root: /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/judge-cache
+  cache_root: /data/shangguanrz/pic-edit-experiments/RL/semantic-feedback-flow-rl/hydrogen-high-cache
   # 外部 Judge 上送类别白名单。null 不限制类别，真人 RGB、合成图和骨架图均可上送；填写列表后仅放行列出的类别
   allowed_upload_classes: null
   # 付费 HTTP 原始回执目录（null 不落盘）；对明确低质量候选重复评价 repeat_count 次
@@ -116,7 +122,7 @@ judge:
   budget:
     max_total_tokens: 30000000
     max_cost_cny: 150.0
-  on_invalid_policy: skip_region
+  on_invalid_policy: skip_group
 
 region:
   credit_protocol: separated

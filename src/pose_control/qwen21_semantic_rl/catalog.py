@@ -117,6 +117,7 @@ def build_catalog(
     source: RealFrame, target: RealFrame, worker, segmenter: PersonForegroundSegmenter | None = None,
     max_tokens: int | None = None, provenance: dict | None = None,
     immutable_constraints: list[str] | None = None, action_evidence: list[dict] | None = None,
+    person_mapping: list[list[str]] | None = None,
 ) -> dict:
     """Write source.png, pose.png, target.png, the optional foregrounds and a hash-bound manifest."""
     from src.evaluation import sdpose
@@ -125,6 +126,8 @@ def build_catalog(
 
     from .study_pose import _target_poses
 
+    from .correspondence import mapping_pairs
+    pairs = mapping_pairs(person_mapping, 2)
     source_spec = native_pad((source.image.height, source.image.width))
     spec = plan_target_canvas(source_spec.original_hw, (target.image.height, target.image.width), max_tokens=max_tokens)
     output.mkdir(parents=True, exist_ok=False)
@@ -149,6 +152,8 @@ def build_catalog(
         "raw_detections": {"source": source_raw, "target": target_raw},
         "candidates": [],
     }
+    if pairs:
+        group["person_mapping"] = pairs
     if immutable_constraints is not None or action_evidence is not None:
         from .prompt_exploration.templates import action_inputs
         if immutable_constraints is not None:
@@ -209,10 +214,31 @@ def build_catalog(
 
 def load_foreground(catalog_dir: Path, manifest: dict) -> dict[str, np.ndarray] | None:
     """Read the segmented Source A and target foregrounds locked by a real-pair catalog."""
-    foreground = manifest["groups"][0].get("foreground", {})
-    if not {"source", "target"} <= foreground.keys():
+    return group_foreground(catalog_dir, {**manifest["groups"][0], "hw": manifest["hw"]})
+
+
+def group_foreground(root: Path, group: dict):
+    """Never borrow another group's mask or ignore damaged catalog evidence."""
+    foreground = group.get("foreground", {})
+    if not foreground:
         return None
-    return {role: _read_mask(_verified(catalog_dir, foreground[role])) for role in ("source", "target")}
+    if not {"source", "target"} <= foreground.keys():
+        # An attempted but unqualified segmentation cannot authorize a background reward.
+        return {"source": None, "target": None}
+    result = {}
+    for role in ("source", "target"):
+        asset = foreground[role]
+        if not (root / asset["path"]).resolve().is_relative_to(root.resolve()):
+            raise ValueError("Invalid foreground mask path")
+        mask = _read_mask(_verified(root, asset))
+        expected = tuple(group["hw"])
+        if role == "source":
+            with Image.open(_verified(root, group["source"])) as image:
+                expected = image.size[::-1]
+        if mask.shape != expected or not mask.any():
+            raise ValueError("Invalid foreground mask dimensions or empty support")
+        result[role] = mask
+    return result
 
 
 def load_source_canvas(manifest: dict) -> CanvasSpec | None:

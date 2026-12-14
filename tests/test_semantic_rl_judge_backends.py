@@ -87,8 +87,13 @@ def _response(content='{"ok":true}', *, usage=None, finish_reason="stop"):
     }
 
 
-def test_factory_defaults_to_official_deepseek_flash():
-    backend = make_backend(JudgeConfigSpec())
+def _deepseek(**overrides):
+    return JudgeConfigSpec(**{**dict(backend="deepseek",model="deepseek-flash",base_url="https://api.deepseek.com",
+                                     logprobs=True, reasoning_effort="low",timeout_s=120.0),**overrides})
+
+
+def test_factory_retains_explicit_deepseek_flash():
+    backend = make_backend(_deepseek())
     assert isinstance(backend, DeepSeekBackend)
     assert backend.model == "deepseek-flash"
     assert backend.revision == "DeepSeek-V4.1-Flash-1017"
@@ -98,7 +103,7 @@ def test_factory_defaults_to_official_deepseek_flash():
 def test_deepseek_sends_labeled_png_and_strict_schema(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture-deepseek-key")
     monkeypatch.setenv("HTTPS_PROXY", "http://localhost:59999")
-    cfg = JudgeConfigSpec(timeout_s=25, connect_timeout_s=3, max_tokens=4096, model_revision="fixture-pinned-revision")
+    cfg = _deepseek(timeout_s=25, connect_timeout_s=3, max_tokens=4096, model_revision="fixture-pinned-revision")
     usage = {
         "prompt_tokens": 20,
         "completion_tokens": 8,
@@ -144,7 +149,7 @@ def test_deepseek_sends_labeled_png_and_strict_schema(monkeypatch):
 def test_deepseek_json_object_mode_includes_schema(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture-env")
     transport = _Transport((200, _response(), {}))
-    DeepSeekBackend(JudgeConfigSpec(use_json_schema=False), transport=transport).complete(**_CALL)
+    DeepSeekBackend(_deepseek(use_json_schema=False), transport=transport).complete(**_CALL)
     body = json.loads(transport.calls[0][0].body)
     prompt = body["messages"][0]["content"][0]["text"]
     assert body["response_format"] == {"type": "json_object"}
@@ -160,7 +165,7 @@ def test_deepseek_credential_precedence(monkeypatch, tmp_path):
     monkeypatch.setenv("DEEPSEEK_API_KEY_FILE", str(explicit))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "  fixture-env\n")
     transport = _Transport(*[(200, _response(), {})] * 3)
-    backend = DeepSeekBackend(JudgeConfigSpec(), transport=transport)
+    backend = DeepSeekBackend(_deepseek(), transport=transport)
 
     backend.complete(**_CALL)
     monkeypatch.delenv("DEEPSEEK_API_KEY")
@@ -180,7 +185,7 @@ def test_deepseek_env_key_does_not_need_a_home_directory(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture-env")
     monkeypatch.setattr(Path, "home", classmethod(unavailable_home))
     transport = _Transport((200, _response(), {}))
-    DeepSeekBackend(JudgeConfigSpec(), transport=transport).complete(**_CALL)
+    DeepSeekBackend(_deepseek(), transport=transport).complete(**_CALL)
 
     assert transport.calls[0][0].headers["Authorization"] == "Bearer fixture-env"
 
@@ -196,7 +201,7 @@ def test_deepseek_env_key_does_not_need_a_home_directory(monkeypatch):
 def test_deepseek_denies_invalid_model_origin_or_token_cap(overrides):
     transport = _Transport()
     with pytest.raises(BackendError) as error:
-        DeepSeekBackend(JudgeConfigSpec(**overrides), transport=transport).complete(**_CALL)
+        DeepSeekBackend(_deepseek(**overrides), transport=transport).complete(**_CALL)
     assert not error.value.may_have_billed
     assert not transport.calls
 
@@ -205,7 +210,7 @@ def test_redirect_does_not_resend_the_request(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture-env")
     transport = _Transport((307, _PRIVATE.encode(), {"Location": "https://elsewhere.invalid/inference"}))
     with pytest.raises(BackendError, match="http_307") as error:
-        DeepSeekBackend(JudgeConfigSpec(), transport=transport).complete(**_CALL)
+        DeepSeekBackend(_deepseek(), transport=transport).complete(**_CALL)
     assert len(transport.calls) == 1
     assert not error.value.retryable
     assert not error.value.may_have_billed
@@ -223,7 +228,7 @@ def test_http_error_is_sanitized(monkeypatch, status, retryable, may_have_billed
     monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture-env")
     transport = _Transport((status, {"error": {"message": _PRIVATE}}, {"X-Debug": _PRIVATE}))
     with pytest.raises(BackendError, match=f"http_{status}") as error:
-        DeepSeekBackend(JudgeConfigSpec(), transport=transport).complete(**_CALL)
+        DeepSeekBackend(_deepseek(), transport=transport).complete(**_CALL)
     assert error.value.retryable is retryable
     assert error.value.may_have_billed is may_have_billed
     assert _PRIVATE not in str(error.value)
@@ -237,7 +242,7 @@ def test_timeout_exposes_only_the_transport_code(monkeypatch, exception, code, m
     monkeypatch.setenv("DEEPSEEK_API_KEY", "fixture-env")
     transport = _Transport(exception(_PRIVATE))
     with pytest.raises(BackendError, match=code) as error:
-        DeepSeekBackend(JudgeConfigSpec(), transport=transport).complete(**_CALL)
+        DeepSeekBackend(_deepseek(), transport=transport).complete(**_CALL)
     assert error.value.retryable
     assert error.value.may_have_billed is may_have_billed
     assert error.value.__context__ is None
@@ -257,7 +262,7 @@ def test_rejected_completion_retains_only_official_usage(monkeypatch, choices, c
     }}
     transport = _Transport((200, body, {}))
     with pytest.raises(BackendError, match=code) as error:
-        DeepSeekBackend(JudgeConfigSpec(), transport=transport).complete(**_CALL)
+        DeepSeekBackend(_deepseek(), transport=transport).complete(**_CALL)
     assert error.value.may_have_billed
     assert error.value.usage == {"prompt_tokens": 11, "completion_tokens": 5, "total_tokens": 16}
 

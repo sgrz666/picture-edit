@@ -147,7 +147,7 @@ class JudgeClient:
             raise ValueError("repeat_index must be a nonnegative integer")
         started = time.perf_counter()
         try:
-            prepared = prepare_images(images, allowed_classes=self.cfg.allowed_upload_classes, external=self.backend.paid)
+            prepared = prepare_images(images, allowed_classes=self.cfg.allowed_upload_classes, external=self.backend.paid or getattr(self.backend, "external", False))
         except ImageRejected as exc:
             return JudgeResult("invalid", None, str(exc), rubric_sha)
         signature = {
@@ -277,6 +277,9 @@ class JudgeClient:
                     )
                     cost += metering["cost_cny_upper_bound"]
                     for k, v in (metering.get("usage") or {}).items():
+                        usage_total[k] = usage_total.get(k, 0) + v
+                elif usage:
+                    for k, v in usage.items():
                         usage_total[k] = usage_total.get(k, 0) + v
                 self._write_receipt(
                     key, attempt=attempts, prompt=prompt, images=images, name=name, raw=raw, error=error,

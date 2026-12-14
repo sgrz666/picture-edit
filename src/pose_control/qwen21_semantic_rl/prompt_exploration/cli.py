@@ -35,7 +35,11 @@ def register(sub):
 
 
 def prepare(args, selected, mode):
+    from .grounding import verify_sources
+
     requests = {g["group_id"]: request(g, mode) for g, _, _ in selected}
+    for group, root, _ in selected:
+        verify_sources(group, root)
     if args.backend == "requests":
         _write_json(
             args.output, {k: dict(request=req, request_sha256=sha256_json(req)) for k, req in requests.items()}
@@ -55,11 +59,11 @@ def prepare(args, selected, mode):
         }
         captioner = local_captioner(args.model_path, args.revision, args.backend, assets)
     banks = {}
-    for group, _, _ in selected:
+    for group, root, _ in selected:
         key = group["group_id"]
         record = captioner.describe(requests[key])
-        banks[key] = compile_bank(group, mode, record)
-        validate(banks[key], group, mode)
+        banks[key] = compile_bank(group, mode, record, root=root)
+        validate(banks[key], group, mode, root=root)
     _write_json(args.output, banks)
 
 

@@ -20,6 +20,7 @@ from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages, regional_advantages
 from .conditioning import Condition, encode_condition
+from .correspondence import correspondence, task_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
 from .flow_sde import token_replay_parity_error
 from .gradient_audit import GradientAudit
@@ -55,6 +56,7 @@ class SpatialBatch:
     severe_regions: torch.Tensor | None = None
     severe_tokens: torch.Tensor | None = None
     audit_means: dict = field(default_factory=dict)
+    pending_reviews: int = 0
 
     def condition_for(self, index):
         if self.candidate_conditions is None and self.assignments is None:
@@ -121,7 +123,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         raise ValueError("Missing or unexpected Prompt Bank")
     if prompt_bank is not None:
         from .prompt_exploration.bank import encode_group, validate
-        validate(prompt_bank, group, cfg.prompt_exploration.evidence_mode)
+        validate(prompt_bank, group, cfg.prompt_exploration.evidence_mode, root=root)
     hw = tuple(group["hw"])
     if group.get("canvas"):
         from .catalog import load_source_canvas, load_target_canvas
@@ -129,15 +131,19 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         source_canvas = source_canvas or load_source_canvas(group)
     source = _asset(root, group["source"], "source", content_class(group))
     pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
+    pairs = correspondence(group)
+    if foreground is None and group.get("foreground"):
+        from .catalog import group_foreground
+        foreground = group_foreground(root, group)
     anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
     target = build_reward_target(
         _read_image(source), group["target_people"], bank, hw=hw, foreground=foreground, target_canvas=target_canvas,
-        source_canvas=source_canvas,
+        source_canvas=source_canvas, person_mapping=pairs,
     )
     support = None if target.background is None else target.background.support
     budget_before = client.ledger.summary() if client.ledger is not None else None
     separated = cfg.region.credit_protocol != "legacy"
-    rubric = generate_rubric(client, source, pose, group["prompt"], anchors, dynamic=cfg.enable_dynamic_rubric,
+    rubric = generate_rubric(client, source, pose, task_prompt(group), anchors, dynamic=cfg.enable_dynamic_rubric,
                              prompt_version=ANATOMY_VERSION if separated else PROMPT_VERSION)
     def encode(text):
         value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
@@ -150,7 +156,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     conditions = assignments = None
     provenance = {"schema": "semantic_rl_credit_v1"}
     if prompt_bank is None:
-        condition = encode(group["prompt"])
+        condition = encode(task_prompt(group))
         provenance["condition_sha256"] = condition.condition_sha256
     else:
         conditions, assignments = encode_group(prompt_bank, cfg.prompt_exploration.mode, schedule_index,
@@ -160,6 +166,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         provenance = dict(schema="semantic_rl_credit_v2", prompt_bank_sha256=prompt_bank["sha256"],
                           assignments_sha256=sha256_json(assignments), schedule_index=schedule_index)
 
+    provenance.update(person_mapping=pairs, region_order="target_left_to_right",
+                      foreground_method="segmented_source_a_support" if foreground is not None else "conservative_person_boxes")
     images, assets, detections, rollouts = [], [], [], []
     if cfg.rl.sde_window:
         from .sampler import intervention_step, prepare_schedule
@@ -217,7 +225,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         references = matched[index]
         structured = critique.data if critique.status == "ok" else None
         credit = build_spatial_credit(anchors, references, structured, hw=hw, cfg=cfg.region, background_support=support)
-        values, detail = score_global_rewards(image, people, target, bank, judge_data=structured)
+        values, detail = score_global_rewards(image, people, target, bank, judge_data=structured,
+                                               min_confidence=cfg.region.min_confidence,
+                                               masked_identity=cfg.rl.masked_min_valid is not None)
         credits.append(credit)
         global_rewards.append(values)
         render_region_masks(
@@ -246,6 +256,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     masks = torch.stack([credit.masks for credit in credits])
     advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
     severe, protected = None, None
+    reviews = []
     if separated:
         blocked = torch.tensor([severe_regions(c.data, credits[0].region_ids) for c in critiques], dtype=torch.bool)
         if cfg.region.visibility_policy == "review":
@@ -254,7 +265,6 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
             protected = (severe[:, :, None] & (masks > 0)).any(1)
             stats["severe_regions"] = severe.tolist()
             stats["protected_token_counts"] = protected.sum(-1).tolist()
-            reviews = []
             for i, item in enumerate(details):
                 states = {}
                 for j, spec in enumerate(anchors):
@@ -268,8 +278,10 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                     states[name] = {"state": reason, "detected": detected, "anatomy_score": value,
                                     "fixed_eligible_score": (None if reason == "occluded_normal" else
                                                              value if value is not None else 0.)}
-                    if not detected and reason not in ("occluded_normal", "missing_abnormal"):
-                        reviews.append({"candidate": item["candidate"], "region": name, "reason": reason,
+                    identity_review = (spec.body_part == "face" and item["global_details"].get(
+                        "identity_states", {}).get(spec.person_id) == "detector_review")
+                    if identity_review or (not detected and reason not in ("occluded_normal", "missing_abnormal")):
+                        reviews.append({"candidate": item["candidate"], "region": name, "reason": "identity_detector_miss" if identity_review else reason,
                                         "target_bbox": spec.bbox, "image_sha256": assets[i].sha256})
                 item["visibility_states"] = states
             provenance["visibility_review_sha256"] = sha256_json(reviews)
@@ -310,7 +322,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                     repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage)
     batch = SpatialBatch(conditions[0] if conditions else condition, rollouts, masks, advantage,
                          region_ids=tuple(credits[0].region_ids), candidate_conditions=conditions,
-                         assignments=assignments, severe_regions=severe, severe_tokens=protected)
+                         assignments=assignments, severe_regions=severe, severe_tokens=protected, pending_reviews=len(reviews))
     if cfg.rl.gradient_diagnostics:
         # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
@@ -581,9 +593,16 @@ def update_spatial_policy(
     extra = {"gradient_audit": audit.report()} if audit is not None else {}
     if cfg.prompt_exploration.enabled:
         before = [p.detach().cpu().clone() for p in active]
-    optimizer.step()
-    if cfg.rl.post_update_samples:
-        extra["post_update"] = post_update_audit(transformer, batches, rollout_policy, cfg)
+    if cfg.rl.trust_limits is not None:
+        from .policy_audit import guarded_step
+        if any(len(b.audit_means) != sum(len(r.replay) for r in b.rollouts) for b in batches):
+            raise RuntimeError("Incomplete trust audit coverage")
+        extra.update(guarded_step(optimizer, active, cfg.rl,
+                                   lambda: post_update_audit(transformer, batches, rollout_policy, cfg)))
+    else:
+        optimizer.step()
+        if cfg.rl.post_update_samples:
+            extra["post_update"] = post_update_audit(transformer, batches, rollout_policy, cfg)
     if cfg.prompt_exploration.enabled:
         squared = sum(float((p.detach().cpu().float() - old.float()).square().sum())
                       for p, old in zip(active, before, strict=True))
@@ -620,6 +639,14 @@ def _selected_groups(manifests, group_ids, cfg):
     return [groups[group_id] for group_id in group_ids]
 
 
+def choose_cohort(selected, cfg, batch_index):
+    if not cfg.rl.shuffle_pool:
+        return selected
+    import random
+    rng = random.Random(sha256_json([cfg.seed, batch_index, "condition-pool-v1"]))
+    return rng.sample(selected, cfg.rl.groups_per_update)
+
+
 def run_spatial_rl(
     cfg: SemanticRLConfig,
     *,
@@ -636,17 +663,21 @@ def run_spatial_rl(
     if not cfg.enable_spatial_rl or not cfg.train_lora or min(updates, cfg.rl.replay_epochs, cfg.rl.save_every) < 1:
         raise ValueError("Spatial RL requires LoRA training and positive update and checkpoint counts")
     from .calibration import validate_body_calibration
+    cfg.validate()
     validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
-    if cfg.region.credit_protocol != "legacy" and len(selected) != cfg.rl.groups_per_update:
+    if cfg.rl.shuffle_pool and len(selected) < cfg.rl.groups_per_update:
+        raise ValueError("Condition pool smaller than cohort")
+    if not cfg.rl.shuffle_pool and cfg.region.credit_protocol != "legacy" and len(selected) != cfg.rl.groups_per_update:
         raise ValueError("Supply exactly groups_per_update distinct groups per cohort")
     banks, binding = {}, {}
     if cfg.prompt_exploration.enabled:
         from .prompt_exploration.bank import load_banks
-        cfg.validate()
         banks = load_banks(selected, cfg.prompt_exploration)
         binding = {"prompt_schedule_v1": [[g["group_id"], sha, banks[g["group_id"]]["sha256"]]
                                           for g, _, sha in selected]}
+    if cfg.rl.shuffle_pool or cfg.rl.max_skipped_batches or cfg.rl.trust_limits is not None:
+        binding["condition_pool_v1"] = [[g["group_id"], sha] for g, _, sha in selected]
     output.mkdir(parents=True, exist_ok=False)
     _write_json(output / "config.json", cfg.to_dict())
     cuda = torch.device(device).type == "cuda"
@@ -660,15 +691,18 @@ def run_spatial_rl(
     active, frozen = select_trainable_and_frozen(transformer)
     optimizer = torch.optim.AdamW(active, lr=cfg.rl.lr, weight_decay=cfg.rl.weight_decay)
     reference = FrozenReference(active, storage_device="cpu") if cfg.enable_reference_kl else None
-    step, batch_index, parent = 0, 0, None
+    step, batch_index, skipped, parent = 0, 0, 0, None
     if resume is not None:
         restored = load_checkpoint(resume, transformer, optimizer, cfg=cfg, base_sha256=base_sha, reference=reference)
         step, batch_index = int(restored["step"]), int(restored["extra"]["next_batch_index"])
-        if banks and (restored["extra"].get("prompt_schedule_v1") != binding["prompt_schedule_v1"]
-                      or step != batch_index or restored["policy_version"] != _policy_version(transformer, base_sha, step)):
-            raise ValueError("Prompt Bank, group order or policy changed on resume")
+        skipped = restored["extra"].get("skipped_batches", 0)
+        if (any(restored["extra"].get(k) != v for k, v in binding.items())
+                or not 0 <= skipped <= cfg.rl.max_skipped_batches
+                or (cfg.rl.replay_epochs == 1 and step + skipped != batch_index)
+                or restored["policy_version"] != _policy_version(transformer, base_sha, step)):
+            raise ValueError("Prompt Bank, group order, budget or policy changed on resume")
         parent = {"commit_sha256": restored["commit_sha256"], "step": step, "path": str(resume)}
-    if banks and resume is None:
+    if binding and resume is None:
         initial = output / "checkpoint-000000"
         marker = save_checkpoint(initial, transformer, optimizer, cfg=cfg, step=0, base_sha256=base_sha,
                                  policy_version=_policy_version(transformer, base_sha, 0), reference=reference,
@@ -687,8 +721,9 @@ def run_spatial_rl(
             started = time.monotonic()
             policy = _policy_version(transformer, base_sha, step)
             batches, rewards = [], []
-            for offset, (group, root, catalog_sha) in enumerate(selected):
-                group_number = batch_index * len(selected) + offset
+            cohort = choose_cohort(selected, cfg, batch_index)
+            for offset, (group, root, catalog_sha) in enumerate(cohort):
+                group_number = batch_index * len(cohort) + offset
                 directory = output / f"batch-{batch_index:04d}" / group["group_id"]
                 batch, scores = _make_group(
                     pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=policy,
@@ -701,12 +736,25 @@ def run_spatial_rl(
                                         "directory": str(directory.relative_to(output)), "policy_version": policy})
             mode = "sum" if (cfg.rl.lambda_region == 0 and cfg.region.credit_protocol != "legacy"
                              or sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1) else "gdpo-guarded"
-            global_values, trace = global_advantages(rewards, cfg.rl.global_weights, mode=mode)
+            global_values, trace = global_advantages(rewards, cfg.rl.global_weights,
+                                               mode="masked-gdpo" if cfg.rl.masked_min_valid is not None else mode,
+                                               min_valid=cfg.rl.masked_min_valid)
             for batch, values in zip(batches, global_values, strict=True):
                 batch.global_advantage = values
             _write_json(output / f"batch-{batch_index:04d}" / "global_advantages.json", trace)
-            if not has_policy_signal(batches, cfg.rl, step):
-                raise RuntimeError("No active global or regional policy signal; no optimizer step")
+            reason = None
+            if cfg.rl.require_visibility_review and any(b.pending_reviews for b in batches):
+                reason = "pending_visibility_review"
+            elif not has_policy_signal(batches, cfg.rl, step):
+                reason = "no_policy_signal"
+            if reason:
+                _write_json(output / f"batch-{batch_index:04d}" / "skipped.json",
+                            dict(reason=reason, policy=policy, step=step, skipped_before=skipped))
+                if skipped >= cfg.rl.max_skipped_batches:
+                    raise RuntimeError(f"{reason}: replacement budget exhausted, no optimizer step")
+                skipped += 1
+                batch_index += 1
+                continue
             parity = prepare_replay(transformer, batches, policy, cfg=cfg, reference=reference)
             epochs = min(cfg.rl.replay_epochs, final_step - step)
             for epoch in range(epochs):
@@ -715,6 +763,13 @@ def run_spatial_rl(
                     transformer, optimizer, batches, cfg=cfg, active=active, rollout_policy=policy,
                     update_index=step, first_epoch=epoch == 0, diagnostics=transitions,
                 )
+                if not log.get("accepted", True):
+                    _write_json(output / f"batch-{batch_index:04d}" / "rejected.json",
+                                dict(policy=policy, step=step, audit=log, transitions=transitions))
+                    if skipped >= cfg.rl.max_skipped_batches:
+                        raise RuntimeError("Trust gate rolled back update, replacement budget exhausted")
+                    skipped += 1
+                    break
                 _write_json(output / f"replay-{step+1:06d}.json", {
                     "region_ids_by_batch": [list(batch.region_ids) for batch in batches], "transitions": transitions})
                 step += 1
@@ -725,12 +780,15 @@ def run_spatial_rl(
                 _write_json(output / f"update-{step:06d}.json", log)
                 print(f"Update {step}: grad norm {log['gradient_norm']:.6g}, first replay deviation {parity:.6g}", flush=True)
             batch_index += 1
+            if not log.get("accepted", True):
+                continue
             if step == final_step or (banks and step in (1, 3, 5, 10)) or step // cfg.rl.save_every > (step - epochs) // cfg.rl.save_every:
                 checkpoint = output / f"checkpoint-{step:06d}"
                 marker = save_checkpoint(
                     checkpoint, transformer, optimizer, cfg=cfg, step=step,
                     base_sha256=base_sha, policy_version=_policy_version(transformer, base_sha, step),
-                    reference=reference, extra={"next_batch_index": batch_index, "parent": parent, **binding},
+                    reference=reference, extra={"next_batch_index": batch_index, "skipped_batches": skipped,
+                                                "parent": parent, **binding},
                 )
                 parent = {"commit_sha256": marker["commit_sha256"], "step": step, "path": str(checkpoint)}
     final_digest = lora_parameters_digest(transformer)
@@ -745,7 +803,7 @@ def run_spatial_rl(
     report = {
         "schema": "semantic_rl_spatial_run_v1", "base_manifest_sha256": base_sha, "initialization": initialization,
         "config_signature": cfg.signature(), "group_size": cfg.rl.group_size, "groups": training_groups,
-        "optimizer_updates": updates_log, "evaluator": evaluator, "frozen_sha256": frozen_before,
+        "skipped_batches": skipped, "optimizer_updates": updates_log, "evaluator": evaluator, "frozen_sha256": frozen_before,
         "frozen_unchanged": unchanged, "initial_lora_digest": initial_digest, "final_lora_digest": final_digest,
         "checkpoint": {"path": final_checkpoint.name, "commit_sha256": marker["commit_sha256"], "reloaded": True},
         "peak_allocated_cuda_bytes": torch.cuda.max_memory_allocated(device) if cuda else None,

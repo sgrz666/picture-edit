@@ -177,7 +177,9 @@ def test_policy_audit_measures_old_to_new_distribution_and_signed_roi_delta():
     assert rec["regions"]["face"]["mean_log_prob_delta"] < 0
 
 
-def test_immutable_task_and_inference_evidence_are_bound():
+def test_immutable_task_and_inference_evidence_are_bound(tmp_path):
+    import json
+    from src.pose_control.qwen21_semantic_rl.config import sha256_bytes
     g = example()
     g["prompt"] += " Keep the ring on the left hand."
     assert all(g["prompt"] in v["text"] for v in compile_example(g)["prompts"].values())
@@ -196,9 +198,18 @@ def test_immutable_task_and_inference_evidence_are_bound():
     assert "partly occludes" not in bank.compile_bank(g, MODE, record)["prompts"]["P3"]["text"]
     fact = dict(row)
     fact["kind"] = fact.pop("evidence")
-    g["action_evidence"] = [dict(fact, source_sha256="d" * 64, available_at_inference=True)]
+    fact["available_at_inference"]=True
+    (tmp_path/"evidence").mkdir()
+    def asset(filename,content):
+        (tmp_path/filename).write_bytes(content)
+        return dict(path=filename,sha256=sha256_bytes(content))
+    receipt=dict(schema="action-evidence-v1",source_sha256=g["source"]["sha256"],pose_sha256=g["pose"]["sha256"],
+                 producer=asset("producer",b"fixture"),inputs=[asset("visibility",b"mask")],facts=[fact])
+    digest=sha256_json(receipt)
+    asset(f"evidence/{digest}.json",json.dumps(receipt,sort_keys=True,separators=(",",":")).encode())
+    g["action_evidence"] = [dict(fact, source_sha256=digest)]
     record["request_sha256"] = sha256_json(captioner.request(g, MODE))
-    compiled = bank.compile_bank(g, MODE, record)
+    compiled = bank.compile_bank(g, MODE, record,root=tmp_path)
     assert "partly occludes" in compiled["prompts"]["P3"]["text"]
     assert all(g["immutable_constraints"][0] in v["text"] for v in compiled["prompts"].values())
     for value in (dict(source_sha256="c" * 64), dict(available_at_inference=False), dict(extra_rgb="target.png")):
@@ -207,4 +218,7 @@ def test_immutable_task_and_inference_evidence_are_bound():
     with pytest.raises(ValueError):
         captioner.request(dict(g, immutable_constraints=["Invent a new scene"]), MODE)
     with pytest.raises(ValueError):
-        bank.validate(compiled, dict(g, immutable_constraints=[g["prompt"]]), MODE)
+        bank.validate(compiled, dict(g, immutable_constraints=[g["prompt"]]), MODE, root=tmp_path)
+    (tmp_path/"visibility").write_bytes(b"changed")
+    with pytest.raises(ValueError,match="Changed evidence"):
+        bank.validate(compiled,g,MODE,root=tmp_path)

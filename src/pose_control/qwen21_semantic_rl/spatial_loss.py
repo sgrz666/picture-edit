@@ -140,6 +140,11 @@ def spatial_policy_loss(
     mixed = (1 - alpha) * global_adv[:, None] + alpha * advantages
     suppressed = (blocked | (safe_area == 0)) & (mixed > 0)
     mixed = mixed.masked_fill(suppressed, 0.)
+    if cfg.severe_mix == "preserve_negative":
+        negative = alpha * advantages.clamp_max(0) + (1 - alpha) * global_adv[:, None].clamp_max(0)
+        mixed = torch.where(blocked, negative, mixed)
+    elif cfg.severe_mix != "clip":
+        raise ValueError("Unknown severe credit mixing rule")
     region_ratios = torch.where(mixed > 0, positive_ratios, negative_ratios)
     raw = _clipped_policy(negative_ratios, advantages, cfg.clip) * present
     if cfg.region_objective == "region_proxy":

@@ -19,7 +19,14 @@ MODE = "deployment-compatible"
 
 
 def example():
-    person = dict(points=[], scores=[], box_xyxy=[0, 0, 32, 64])
+    def person(offset):
+        points=[[0.,0.] for _ in range(134)]
+        scores=[0.]*134
+        for i in range(92,134):
+            points[i],scores[i]=[30+offset/8,15+i%4],.9
+        points[3],scores[3]=[offset+8,45],.9
+        points[7],scores[7]=[30,16],.9
+        return dict(points=points,scores=scores,box_xyxy=[offset,0,offset+32,64])
     group = dict(
         scene="dual",
         group_id="test",
@@ -28,7 +35,7 @@ def example():
         source=dict(sha256="a" * 64),
         pose=dict(sha256="b" * 64),
         target=dict(sha256="c" * 64),
-        target_people=[person, person],
+        target_people=[person(0), person(32)],
     )
     return group
 
@@ -68,9 +75,10 @@ def test_template_provenance_and_oracle_separation():
     assert "target" not in x["request"]["images"]
     texts = [p["text"] for p in x["prompts"].values()]
     assert texts[0] == g["prompt"]
-    assert "touches" in texts[1] and "above" not in texts[1]
+    assert "touches" not in texts[1] and "above" not in texts[1]
+    assert x["rejected_relations"][0]["relation"] == "touches"
     assert "touches" not in texts[2] and "above" in texts[2]
-    assert "touches" in texts[3] and "above" in texts[3]
+    assert "touches" not in texts[3] and "above" in texts[3]
     assert all("<image3>" not in t and "unknown" not in t and "{" not in t for t in texts)
     with pytest.raises(ValueError):
         bank.validate(compile_example(g, "oracle-reference"), g, MODE)

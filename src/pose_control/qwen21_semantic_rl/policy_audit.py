@@ -1,10 +1,97 @@
-"""Read-only drift diagnostics on fixed old-policy samples, independent of reference KL."""
+"""Audit old-policy samples and optionally reject an excessive AdamW proposal."""
 
 from statistics import mean
+import math
+from copy import deepcopy
 
 import torch
 
 from .spatial_loss import gaussian_reference_kl
+
+
+def validate_limits(cfg):
+    limits = cfg.trust_limits
+    if (
+        not isinstance(limits, dict)
+        or not {"max_kl", "lr_factor"} <= limits.keys()
+        or set(limits) - {"max_kl", "lr_factor", "max_ratio_fold", "max_clip_fraction"}
+        or any(type(v) not in (int, float) or not math.isfinite(v) for v in limits.values())
+        or limits["max_kl"] <= 0
+        or not 0 < limits["lr_factor"] < 1
+        or limits.get("max_ratio_fold", 1) < 1
+        or not 0 <= limits.get("max_clip_fraction", 1) <= 1
+        or cfg.post_update_samples != cfg.group_size
+        or cfg.replay_epochs != 1
+    ):
+        raise ValueError("Trust limits require explicit KL and LR factor, full audit and one replay")
+
+
+def _cpu_snapshot(value):
+    if isinstance(value, torch.Tensor):
+        return value.detach().to("cpu", copy=True)
+    if isinstance(value, dict):
+        return {k: _cpu_snapshot(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_cpu_snapshot(v) for v in value]
+    return deepcopy(value)
+
+
+def guarded_step(optimizer, active, cfg, audit):
+    """Run a single tentative AdamW update and restore moments and parameters on rejection."""
+    validate_limits(cfg)
+    limits = cfg.trust_limits
+    parameters = [_cpu_snapshot(p) for p in active]
+    state = _cpu_snapshot(optimizer.state_dict())
+
+    def restore():
+        with torch.no_grad():
+            for param, old in zip(active, parameters, strict=True):
+                param.copy_(old)
+        optimizer.load_state_dict(state)
+        optimizer.zero_grad(set_to_none=True)
+
+    reasons = set()
+    try:
+        optimizer.step()
+        if not all(p.isfinite().all() for p in active) or not all(
+            t.isfinite().all()
+            for state_row in optimizer.state.values()
+            for t in state_row.values()
+            if torch.is_tensor(t)
+        ):
+            raise RuntimeError("Nonfinite proposed weights")
+        report = audit()
+        if not report["records"]:
+            raise RuntimeError("Incomplete trust audit")
+        for row in report["records"]:
+            ratios = [
+                row["token_ratio_min"],
+                row["token_ratio_max"],
+                row["sequence_ratio"],
+                *(r["ratio"] for r in row["regions"].values()),
+            ]
+            if not all(math.isfinite(v) for v in (*ratios, row["kl"], row["token_clip_fraction"])):
+                raise RuntimeError("Nonfinite trust audit")
+            if row["kl"] > limits["max_kl"]:
+                reasons.add("kl")
+            if row["token_clip_fraction"] > limits.get("max_clip_fraction", 1):
+                reasons.add("clip_fraction")
+            fold = limits.get("max_ratio_fold")
+            if fold and (max(ratios) > fold or min(ratios) < 1 / fold):
+                reasons.add("ratio")
+    except BaseException:
+        restore()
+        raise
+    if reasons:
+        restore()
+        for group in optimizer.param_groups:
+            group["lr"] *= limits["lr_factor"]
+    return dict(
+        accepted=not reasons,
+        rejected_by=sorted(reasons),
+        post_update=report,
+        learning_rates=[g["lr"] for g in optimizer.param_groups],
+    )
 
 
 def measure_shift(new, old, new_mean, old_mean, variance, masks, names, clip):

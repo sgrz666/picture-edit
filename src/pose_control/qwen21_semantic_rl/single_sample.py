@@ -23,6 +23,7 @@ from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages
+from .correspondence import task_prompt
 from .catalog import load_foreground, load_source_canvas, load_target_canvas, write_round_catalog
 from .checkpoint import LORA_FILENAME, load_checkpoint, save_checkpoint
 from .config import SemanticRLConfig, claim_directory, sha256_bytes, sha256_json
@@ -93,14 +94,14 @@ def render_fixed(
     source = _asset(root, group["source"], "source", content_class(group))
     pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
     image, trace = generate_correction(
-        pipe, source=source.path, pose=pose.path, failed=None, prompt=group["prompt"], mode="prompt_only",
+        pipe, source=source.path, pose=pose.path, failed=None, prompt=task_prompt(group), mode="prompt_only",
         seed=seed, steps=steps, hw=hw, base_sha256=base_sha, policy_version=policy,
     )
     condition, schedule = trace["condition"], trace["schedule"]
     references = [(row["role"], Path(row["path"]), row["sha256"]) for row in condition["references"]]
     if (trace.get("mode") != "prompt_only" or trace.get("reference_roles") != ["source", "pose"]
             or references != [("source", source.path, source.sha256), ("pose", pose.path, pose.sha256)]
-            or condition["prompt"] != group["prompt"] or condition["target_hw"] != list(hw)
+            or condition["prompt"] != task_prompt(group) or condition["target_hw"] != list(hw)
             or trace["seed"] != seed or trace["steps"] != steps or trace["policy_version"] != policy
             or trace["base_manifest_sha256"] != base_sha or condition["base_manifest_sha256"] != base_sha
             or schedule["requested_sigmas"] != [i / steps for i in range(steps, 0, -1)]
@@ -228,6 +229,7 @@ def run_rollout(
         raise ValueError("Specify both the initial LoRA path and its SHA256")
     from .calibration import validate_body_calibration
     validate_body_calibration(cfg, [catalog / "manifest.json" if catalog.is_dir() else catalog])
+    cfg.require_fixed_loop()
     _check_seeds(cfg, round_index)
     manifest, group, root = load_condition(catalog, cfg)
     hw = tuple(group["hw"])
@@ -286,7 +288,9 @@ def run_rollout(
     region_ids = tuple(sink["credits"][0].region_ids)
     stats = sink["statistics"]
     mode = "sum" if sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1 else "gdpo-guarded"
-    global_values, trace = global_advantages([rewards], cfg.rl.global_weights, mode=mode)
+    global_values, trace = global_advantages([rewards], cfg.rl.global_weights,
+            mode="masked-gdpo" if cfg.rl.masked_min_valid is not None else mode,
+            min_valid=cfg.rl.masked_min_valid)
     batch.global_advantage = global_values[0]
     _write_json(output / "global_advantages.json", trace)
     diagnostics, update, reason = [], None, sink["judge_block"]
@@ -355,7 +359,7 @@ def run_rollout(
                 errors[result["error"] or "unknown"] = errors.get(result["error"] or "unknown", 0) + 1
     report = {
         "schema": ROLLOUT_SCHEMA, "round_index": round_index, "group_id": group["group_id"], "scene": group["scene"],
-        "prompt": group["prompt"], "hw": list(hw), "catalog": str((root / "manifest.json").resolve()),
+        "prompt": task_prompt(group), "hw": list(hw), "catalog": str((root / "manifest.json").resolve()),
         "catalog_sha256": manifest["manifest_sha256"], "base_manifest_sha256": base_sha, "config_signature": cfg.signature(),
         "initialization": initialization, "lora_loading": loading,
         "round_start_checkpoint": {
@@ -713,6 +717,7 @@ def run_loop(
 ) -> dict:
     """Repeat the closed loop; each round starts from the last policy the gates let through."""
     cfg.require_single_prompt()
+    cfg.require_fixed_loop()
     seeds = _check_seeds(cfg, rounds)
     holdout_sha = _holdout_hash(catalog, holdout_catalog, cfg)
     if cfg.enable_correction_sft and cfg.enable_semantic_correction and cfg.sft.mode != "feedback_free":

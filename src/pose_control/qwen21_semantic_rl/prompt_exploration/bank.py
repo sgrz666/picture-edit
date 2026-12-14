@@ -5,7 +5,9 @@ from pathlib import Path
 import torch
 from ..config import sha256_bytes, sha256_json, assert_no_secrets
 from ..conditioning import condition_digest
-from .templates import prompts, VERSION, TEMPLATE_SHA
+from .templates import prompts, sentences, VERSION, TEMPLATE_SHA
+from ..correspondence import mapping_text
+from .grounding import grounded, verify_sources
 from .captioner import request
 
 MODES = {
@@ -23,7 +25,7 @@ def schedule(mode, round_index, seed):
     return [("P" + order[(i + round_index) % len(order)], seed + i) for i in range(len(order))]
 
 
-def compile_bank(group, mode, record):
+def compile_bank(group, mode, record, *, root=None):
     req = request(group, mode)
     meta = record["captioner"]
     if (
@@ -37,15 +39,20 @@ def compile_bank(group, mode, record):
     for row in record["description"]["person_mapping"]:
         if row["relation"] != "unknown" and [row["person"], row["other"]] not in req["mapping"]:
             raise ValueError("Unverified source to target mapping")
+    verify_sources(group, root)
+    sentences(record["description"], mode, req["action_evidence"])
+    description, rejected = grounded(record["description"], req)
+    description["person_mapping"] = []
     texts = prompts(
-        group["prompt"],
-        record["description"],
+        req["original"],
+        description,
         mode,
-        constraints=req["immutable_constraints"],
+        constraints=[*req["immutable_constraints"], mapping_text(group)],
         facts=req["action_evidence"],
     )
     data = dict(
-        schema="prompt-bank-v2",
+        schema="prompt-bank-v3",
+        rejected_relations=rejected,
         template=VERSION,
         template_sha256=TEMPLATE_SHA,
         request=req,
@@ -56,20 +63,20 @@ def compile_bank(group, mode, record):
     return dict(data, sha256=sha256_json(data))
 
 
-def validate(bank, group, mode):
+def validate(bank, group, mode, *, root=None):
     if bank["record"]["captioner"]["backend"] == "mock":
         raise ValueError("Mock descriptions are test-only")
-    if bank != compile_bank(group, mode, bank["record"]):
+    if bank != compile_bank(group, mode, bank["record"], root=root):
         raise ValueError("Stale prompt bank or changed inputs")
 
 
 def load_banks(selected, settings):
     data = json.loads(Path(settings.prompt_bank_path).read_bytes())
     banks = {}
-    for group, _, _ in selected:
+    for group, root, _ in selected:
         key = group["group_id"]
         bank = data[key]
-        validate(bank, group, settings.evidence_mode)
+        validate(bank, group, settings.evidence_mode, root=root)
         banks[key] = bank
     return banks
 

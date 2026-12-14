@@ -32,7 +32,9 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 ## Judge 配置
 
-在服务器使用 Qwen21 环境，DeepSeek 凭证依次从 `DEEPSEEK_API_KEY`、`DEEPSEEK_API_KEY_FILE` 和 `~/.secrets/deepseek_api_key` 读取。付费进程共享配置的 `judge.cache_root`，预算账本 `budget.sqlite3` 跨重试和重启累计。账本使用 DeepSeek 公布的高峰费率估算费用上界。默认上限为 3000 万 tokens 及 ¥150。[官方费率](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)
+新任务默认使用服务器的 `~/.local/bin/agy`，模型为 `gemini-4-hydrogen-high`，推理强度为 `high`。启动时按本次核验的 agy 1.5.30 文件 SHA256 校验。每个 Rubric、每张候选、每次复评各开一个独立会话，按原任务共享一份 Rubric。模型名、读图记录、结构化结果或输入文件完整性校验失败时不切换供应商。主 YAML 默认串行，首评不完整时拦截更新。单独的历史 8 图盲评队列仍用于原快照复现。
+
+CLI 使用已登录的订阅账号，不读取 DeepSeek 密钥。每次调用的图片副本与 Schema 保留在 `judge.cache_root/sessions` 下的独立目录，按外部服务的上传白名单检查。使用 CLI 返回的用量和离散分，不能提供 token logprobs 或人民币费用上界。DeepSeek 仅保留为显式历史后端，其预算账本不计量 CLI。升级 agy 后需重新核对版本、摘要和回执格式。更换评审模型需要重新做人工校准。
 
 外部 Judge 接受绑定 SHA256 的图像，不限制上送类别，真人 RGB、合成图和骨架图均可。每组根据原图、目标姿态和指令锁定 Rubric 后，再按同一规则评价各候选。结果记录 `rubric_sha`、请求状态、用量、时延及各区域的分数来源。JSON 无效、图像校验失败或不在该次运行的 `judge.allowed_upload_classes` 列表内时标记 `invalid`，训练数据须跳过该结果。
 
@@ -64,6 +66,10 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 `calibrate-judge --study <评分目录> --ratings <已填 CSV> --output <新报告.json>` 只读已有评分和盲评，不请求模型。只取首次评分，报告分部位配对数、加权 Kappa、MAE、严重分歧、可见性一致率、遮挡误判及身体异常检出精度、召回和命中框平均 IoU。无门槛只出报告。要审批专项奖励，另传事先确定的 `--limits <阈值.json>`，键为 `min_per_class`（正负例各自最低数量）、`precision`、`recall`、`mean_iou`（均在 (0,1]）。模拟结果、重复性未通过、缺行或可评身体样本被弃评均无法批准。
 
 专项奖励要求把批准报告和命令输出的 SHA256 写入 `region.calibration_path`、`region.calibration_sha256`。启动时核对模型版本、请求与提示词、置信度及数据隔离。训练清单不得与校准清单相同，源图、姿态或目标文件的 SHA256 不能与盲评图片重叠。文件校验无法识别重新编码的同一人物，仍需按人物和视频分集。
+
+### 人物对应和前景
+
+在 `build-real-catalog` 的选择文件或条件组指定 `person_mapping`。双人交换位置写 `[["p1","p2"],["p2","p1"]]`，每对依次为源图编号和目标槽位，必须完整一一对应。两张图分别按人体框横向中心排序。未指定时沿用左右顺序，不根据自由文本猜测身份。指定后统一补充到任务指令、所有提示词和评分规则。身份参考按目标槽位重排，SDPose 匹配、区域蒙版与肢体左右仍用目标槽位。分组的源图和目标前景文件按各自哈希与画布尺寸校验，已尝试但未通过的分割不参与背景奖励，无分割记录时沿用人体框。
 
 ## 空间 RL
 
@@ -111,6 +117,16 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 对照时保持同一初始权重、条件及顺序、Prompt Bank、seed、更新次数和评分协议。逐候选检查 `credit.json` 的初始噪声 SHA256、种子和 `sde_intervention`，每组的 `sde_steps` 为实际采样位置。更换窗口必须使用新输出目录。未设置窗口时沿用原始调度。各阶段相对收益尚未验证，没有启用基于去噪阶段的区域权重。
 
+### 独立消融与更新保护
+
+在 `spatial-rl` 上按需单独启用下列参数，默认不改变损失混合或增加重采样预算。
+
+- `--severe-mix preserve_negative` 仅适用于已开启复核的 SpatialFlow。严重区域改为 α min(区域优势,0) + (1−α) min(全局优势,0)，其他区域保持原公式。原有 `clip` 仍是基线。
+- `--masked-min-valid 7` 示例要求至少 7 个有效观测。Masked GDPO 逐维只在有效项中归一化，缺失项贡献为零。记录有效下标、覆盖率及排除原因。身份项按可测人物聚合，正常遮挡、源身份不可用或检测失败单列，目标人物异常缺失需结合人数和评审证据才记零。缺失不一定随机，需要对照覆盖率和固定资格分。
+- `--post-update-samples 8` 审计整组 8 张。仅监控时不回滚。另传 `--trust-limits <JSON文件>` 要求一次回放，自动审计全组。文件必须指定正数 `max_kl` 和 0 到 1 之间的 `lr_factor`，另可设 `max_ratio_fold` 和 `max_clip_fraction`。逐转移检查 KL、概率比和超界比例。越界时恢复可训练参数及 AdamW 状态，按因子降低学习率，写 `rejected.json`。审计异常恢复后终止。没有预设真实阈值。
+- `--shuffle-pool` 从所列条件中按 seed 和批次索引无放回选取一批，跨批允许重复。使用 `--max-skipped-batches N` 限制无信号批次、待复核批次和被拒更新的替补总数，默认 0。替补使用新种子和新轨迹，不挑图混组。断点记录条件顺序、批号与已用次数。
+- `--require-visibility-review` 拦截仍有待核区域的整批数据。独立标注只用于离线复核，不事后改写旧策略奖励。此开关、随机池、补采和回滚目前仅支持独立空间训练。
+
 ## Teacher 纠错
 
 `correct` 对满足坏例选择条件的候选做一次纠错，可用 `--case-id` 指定候选。模式包括 `prompt_only`、`image_conditioned` 和实验性的 `mask_guided`。使用 `--teacher-lora` 和 `--teacher-sha` 锁定 Teacher，`--input` 依次接收合成清单、候选 Critique 和冻结 Rubric。
@@ -133,7 +149,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 正式蒸馏使用有效配对证据，并由配置显式启用。小规模机制验证使用 `--mechanism-smoke`，其运行记录包含所用条件、轨迹来源、梯度与实际 Checkpoint。
 
-每组 rollout 的候选目录另存 `masks.png` 与 `masks.pt`：前者并列 DeepSeek 框与 SDPose 先验框、RGB 软掩膜、每个 latent token 的归属区域，后者保存量化的像素掩膜和 token 掩膜。`credit.json` 另记逐候选的区域优势。`update_spatial_policy` 传入 `diagnostics` 列表时，逐转移记录各区域的比值与损失。
+每组 rollout 的候选目录另存 `masks.png` 与 `masks.pt`：前者并列 Judge 框与 SDPose 先验框、RGB 软掩膜、每个 latent token 的归属区域，后者保存量化的像素掩膜和 token 掩膜。`credit.json` 另记逐候选的区域优势。`update_spatial_policy` 传入 `diagnostics` 列表时，逐转移记录各区域的比值与损失。
 
 ## 真实配对样本与单样本闭环
 
@@ -152,7 +168,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 | 阶段 | 内容 | 主要产物 |
 |---|---|---|
-| `rollout.attempt-NN` | 保存轮初策略的 `checkpoint-000000`；用 `eval_seed` 出一张无反馈图；G 张 on-policy rollout、DeepSeek 评分与低分区重复评分；RGB 与 token 区域 mask、优势热力图；有有效信号时按配置的回放次数更新，预热步数跨轮累积 | `rollouts/`、`fixed/before.png`、`fixed/after_rl.png`、`replay_diagnostics.json`、`rollout.json` |
+| `rollout.attempt-NN` | 保存轮初策略的 `checkpoint-000000`；用 `eval_seed` 出一张无反馈图；G 张 on-policy rollout、Hydrogen High 评分与低分区重复评分；RGB 与 token 区域 mask、优势热力图；有有效信号时按配置的回放次数更新，预热步数跨轮累积 | `rollouts/`、`fixed/before.png`、`fixed/after_rl.png`、`replay_diagnostics.json`、`rollout.json` |
 | `manifest.json` 等 | 桥接：核对每张 rollout 图的 SHA256、策略版本与条件一致后，写出带候选的条件清单、`judgments.jsonl` 和 `rubrics.jsonl` | `rollout.attempt-NN/bridge.json` |
 | `correction.attempt-NN` | 选择重复评分中缺陷最稳定的候选，比较原始提示词重新生成、增加通用质量提示词、完整修复提示词、加入失败图、加入局部蒙版五种方式 | `ablation.jsonl`、`corrections.jsonl`、`teacher_evidence.json` |
 | `sft.attempt-NN` | 有合格修正时，从本轮 RL 权重做无反馈 SFT | Checkpoint |

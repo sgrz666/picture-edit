@@ -15,7 +15,8 @@ from src.pose_control.qwen21_full.frozen_bfs_lora import _file_sha256
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.rewards import RewardTarget
 
-from .catalog import load_source_canvas, load_target_canvas
+from .catalog import load_source_canvas, load_target_canvas, group_foreground
+from .correspondence import correspondence, task_prompt
 from .checkpoint import COMMIT_FILENAME, SCHEMA as CHECKPOINT_SCHEMA, _is_sha256
 from .config import SemanticRLConfig, claim_directory, sha256_bytes, sha256_json
 from .correction import generate_correction
@@ -66,6 +67,8 @@ class _Case:
     target_people: list[dict]
     target_canvas: CanvasSpec | None = None
     source_canvas: CanvasSpec | None = None
+    person_mapping: list | None = None
+    foreground: dict | None = None
 
 
 def _pinned_lora(
@@ -100,10 +103,10 @@ def _pinned_lora(
 def _cases(cfg: SemanticRLConfig, manifests: list[Path], group_ids: list[str]) -> list[_Case]:
     return [
         _Case(
-            group["group_id"], group["scene"], tuple(group["hw"]), group["prompt"], catalog_sha,
+            group["group_id"], group["scene"], tuple(group["hw"]), task_prompt(group), catalog_sha,
             _asset(root, group["source"], "source", content_class(group)),
             _asset(root, group["pose"], "pose", POSE_UPLOAD_CLASS), group["target_people"],
-            load_target_canvas(group), load_source_canvas(group),
+            load_target_canvas(group), load_source_canvas(group), correspondence(group), group_foreground(root, group),
         )
         for group, root, catalog_sha in _selected_groups(manifests, group_ids, cfg)
     ]
@@ -132,12 +135,14 @@ def _evaluation_targets(cases: list[_Case], bank, segmenter, bindings: dict, fal
     for case in cases:
         source = _read_image(case.source)
         target = build_reward_target(source, case.target_people, bank, hw=case.hw,
-                                     target_canvas=case.target_canvas, source_canvas=case.source_canvas)
+                                     target_canvas=case.target_canvas, source_canvas=case.source_canvas,
+                                     person_mapping=case.person_mapping, foreground=case.foreground)
         binding = bindings.get(case.group_id)
-        if binding is None:
+        if binding is None or case.foreground is not None:
             background = target.background
             record = {
-                "method": "conservative_person_boxes", "reason": fallback, "status": target.background_status,
+                "method": "segmented_source_a_support" if case.foreground is not None else "conservative_person_boxes",
+                "reason": None if case.foreground is not None else fallback, "status": target.background_status,
                 "background_support_sha256": sha256_bytes(background.support.tobytes()) if background else None,
                 "support_pixels": int(background.support.sum()) if background else None,
             }
@@ -294,7 +299,6 @@ def run_eval_arms(
     supplies segmented Source A support from a real-pair catalog. The first arm is the reference
     of every paired difference, and every later arm must match its noise and schedule.
     """
-    from .catalog import load_foreground
 
     names = [arm[0] for arm in arms]
     if (cfg.enable_native_adapter or not arms or len(set(names)) != len(names)
@@ -332,20 +336,20 @@ def run_eval_arms(
     }
     with SDPoseWorker(sdpose_python, device=device) as worker:
         bank, evaluator = load_reward_bank(cfg.models_root, worker)
-        if foreground is None and len(manifests) == 1:
-            # A real-pair catalog binds segmented Source A support; other catalogs use person boxes.
-            catalog = json.loads(manifests[0].read_bytes())
-            foreground = load_foreground(manifests[0].parent, catalog)
+        if foreground is not None and len(cases) != 1:
+            raise ValueError("A foreground override must belong to exactly one evaluation group")
         targets, backgrounds = {}, {}
         for case in cases:
+            masks = case.foreground if case.foreground is not None else foreground
             targets[case.group_id] = build_reward_target(
-                _read_image(case.source), case.target_people, bank, hw=case.hw, foreground=foreground,
+                _read_image(case.source), case.target_people, bank, hw=case.hw, foreground=masks,
+                person_mapping=case.person_mapping,
                 target_canvas=case.target_canvas, source_canvas=case.source_canvas or source_canvas,
             )
             target = targets[case.group_id]
             support = target.background.support if target.background is not None else None
             backgrounds[case.group_id] = {
-                "method": "segmented_source_a_support" if foreground is not None else "conservative_person_boxes",
+                "method": "segmented_source_a_support" if masks is not None else "conservative_person_boxes",
                 "status": target.background_status, "support_pixels": None if support is None else int(support.sum()),
             }
         reference, policies, pipe = names[0], {}, None

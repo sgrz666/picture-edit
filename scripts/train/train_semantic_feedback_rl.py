@@ -271,6 +271,23 @@ def _spatial_options(cfg, args):
         cfg.rl.lambda_global = 1.0 if args.profile == "global" else 0.5
         cfg.rl.spatialflow_warmup_steps = 0
         cfg.rl.replay_epochs = 1
+    if args.severe_mix:
+        cfg.rl.severe_mix=args.severe_mix
+    if args.masked_min_valid is not None:
+        if args.profile == "global":
+            raise ValueError("Use global-gdpo for the masked GDPO comparison")
+        cfg.rl.masked_min_valid=args.masked_min_valid
+    if args.shuffle_pool:
+        cfg.rl.shuffle_pool=True
+    if args.max_skipped_batches is not None:
+        cfg.rl.max_skipped_batches=args.max_skipped_batches
+    if args.require_visibility_review:
+        cfg.rl.require_visibility_review=True
+    if args.trust_limits:
+        cfg.rl.trust_limits=json.loads(args.trust_limits.read_bytes())
+        if not isinstance(cfg.rl.trust_limits,dict):
+            raise ValueError("Expected explicit trust limits")
+        cfg.rl.post_update_samples=cfg.rl.group_size
     if args.sde_window:
         cfg.rl.sde_window = args.sde_window
     if args.post_update_samples is not None:
@@ -439,6 +456,7 @@ def _cmd_build_real_catalog(args: argparse.Namespace) -> int:
             target=load_frame(selection["target"]["path"], selection["target"]["sha256"], selection["target"]["frame_id"]),
             worker=worker, segmenter=segmenter, max_tokens=args.max_tokens, provenance=selection.get("provenance"),
             immutable_constraints=selection.get("immutable_constraints"), action_evidence=selection.get("action_evidence"),
+            person_mapping=selection.get("person_mapping"),
         )
     print(json.dumps({
         "manifest_sha256": manifest["manifest_sha256"], "canvas": manifest["canvas"],
@@ -655,6 +673,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_spatial.add_argument("--profile", choices=("global", "global-gdpo", "region-proxy", "spatialflow", "spatialflow-body"))
     p_spatial.add_argument("--sde-window", choices=("early", "middle", "late", "spread"))
     p_spatial.add_argument("--post-update-samples", type=int, help="Old-policy candidates to recheck per group")
+    p_spatial.add_argument("--severe-mix", choices=("clip","preserve_negative"))
+    p_spatial.add_argument("--masked-min-valid", type=int)
+    p_spatial.add_argument("--trust-limits", type=Path)
+    p_spatial.add_argument("--shuffle-pool", action="store_true")
+    p_spatial.add_argument("--max-skipped-batches", type=int)
+    p_spatial.add_argument("--require-visibility-review", action="store_true")
     p_spatial.add_argument("--groups-per-update", type=int)
     p_spatial.add_argument("--warmup-steps", type=int)
     p_spatial.add_argument("--gradient-diagnostics", action="store_true")

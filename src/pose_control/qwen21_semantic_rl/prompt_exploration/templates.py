@@ -3,7 +3,7 @@
 from pathlib import Path
 from ..config import sha256_bytes
 
-VERSION = "workflow-v2-dual-2ref-v2"
+VERSION = "workflow-v2-dual-2ref-v3"
 SOURCE = Path(__file__).with_name("qwen_template.txt").read_text(encoding="utf8")
 TEMPLATE_SHA = sha256_bytes(SOURCE.encode())
 if TEMPLATE_SHA != "a55fced37afb730d717ada87c0d186e2b6431a31975f52e20e85c25f62c2d210":
@@ -58,6 +58,8 @@ def noun(person, part):
 
 
 EXTRA_EVIDENCE = {
+    "visual_contact": {"touches","holds"},
+    "grasp_pose": {"holds"},
     "depth": {"in_front_of", "behind"},
     "visibility": {"partly_occludes", "occludes"},
     "pose3d": {"in_front_of", "behind", *UNARY},
