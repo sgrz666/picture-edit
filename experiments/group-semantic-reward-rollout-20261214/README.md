@@ -1,5 +1,32 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## GPU 1 探索训练（上限 50 次有效更新）
+
+启动时锁定训练 37 对与留出 32 对，各来自 31 个不同 note，跨集合图像 SHA 交集为 0。69 对全部通过 SDPose 几何复查。[冻结回归](output/gpu1-u50-20261214T170410Z/regression_full.json) 和 [KL 校准](output/gpu1-u50-20261214T170410Z/trust.json) 只记录开跑前检查。服务器快照实际执行的 `pilot_pool_v2.py`、`pilot_regression_full.py`、`pilot_queue_lf.sh` 分别对应本目录 scripts 下的 `pilot_pool.py`、`pilot_regression.py`、`pilot_queue.sh`。原 `pilot.log` 记录首次入口换行符故障，正式日志为 `train.log`。
+
+服务器目录 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z`。在该目录运行 `python3 pilot_status.py` 查看已提交步数，`tail -f train.log` 追踪训练和评测。下文第 1 至 6 节记录原单组实验，包含修复前的权重和问题。
+
+本轮锁定 `e4c62877` 的组奖励代码，使用 Stage 2 Spatial 2 步 → Stage 4 SFT-B 5 步 → Stage 5 Joint 3 步的 DiT LoRA，父 SHA256 为 `fc81eeb118d2124f21290c7e1e89133ea7278b47a4e4f60a365174e9568217f0`。保持 rank/alpha 32、初始 LR 1e-5、每组 8 张、10 步采样、SDE 1/2/3 轮换。Hydrogen High 组评的期望分进入 SpatialFlow，整体、身份、姿态、服装、背景、人数占全局 GDPO 的 50/20/12/10/5/3%。仅使用 separated 的局部保护，未启用需要独立校准的 localized_body 成本。
+
+- `pilot_regression.py` 读取 1344 review02 的冻结响应、候选画布和 SDPose 区域，重算奖励与梯度。C04 全局优势从 +1.2489 变为 −0.8004。C01/C05 的 extra_hand 与 C07 的洁净左手均恢复，激活区从 3 增至 5，4 张严重缺陷图的 428 个保护 token 中正向强化数为 0。详见 `regression_full.json`。
+- `pilot_trust.py` 用 1351 单步试验的实际 LoRA 在 1344 的 8 条冻结轨迹上测偏移。1344 回放误差为 0，取这两组共 16 条记录的最大 KL 1.121616719501617e-6 作临时上限，超限回滚参数与 AdamW 状态，LR 减半。两组共享同一次权重变化，不能代表多次独立更新的偏移分布。
+- `pilot_pool.py` 在小红书 RL 数据中筛选通过原 RL 门或 rl_std、face_sim ≥ 0.38、bg_sim ≥ 0.55、L1 ≤ 45 的样本。原图不超过 95 万像素，按源图原生画布补边。复核 Q4_K_M 文本及目标 SHA、v2.2 几何 PASS、双人检测、背景对齐，排除 1344 和 1351 来源。按 note_id 隔离，先从各留出来源取 1 对，再从相同留出来源补充不同目标图，至多 32 对。以 plan.json 记录的名单为准。训练池沿用仓内按批次确定性有放回抽样。
+- `pilot_50.py` 以 5、15、30 次增量运行到 5、20、50 步。每步保存 checkpoint，全程合计最多替换 5 个无信号或回滚批次。前两个阶段各用留出前 4 对、种子 20261214、20 步 ODE 对照父权重。姿态 OKS、身份余弦、Source A 背景任一配对均值下降超过 0.03、缺少配对值或覆盖数减少即停止。0.03 为本轮临时停止线。最终用全部留出、两个种子 20261214/20261215 对照父权重、20 和 50 步。手部合理性是诊断项，不能据此声称畸形率改善。
+
+复现时在上述服务器目录的同级新建带时间戳的目录，展开同版本 `src/`、`configs/` 和 `scripts/audit/sdpose_prompt_geom_audit.py`，将本实验 `scripts/pilot*` 放在新目录根。使用已登录 agy 的 SSH 会话，保持 SDPose 和 Qwen21 环境，按顺序执行以下命令。CLI 会将隔离工作区中的源图、骨架和候选图送至 Gemini 评审，须先确认本次数据与调用范围已获授权。
+
+```bash
+export CUDA_VISIBLE_DEVICES=1 PYTHONPATH=. HF_HUB_OFFLINE=1 PYTHONNOUSERSITE=1
+export PATH="$HOME/.local/bin:$HOME/nihaochen/envs/qwen21/bin:$PATH"
+python pilot_regression.py &&
+  { nohup python -u pilot_trust.py >trust.log 2>&1 </dev/null & echo $! >trust.pid
+    nohup python -u pilot_pool.py >pool2.log 2>&1 </dev/null & echo $! >pool2.pid
+    nohup bash pilot_queue.sh >train.log 2>&1 </dev/null & echo $! >train.pid
+  }
+```
+
+队列等候 `trust.json` 和 `pool.json`，启动时写入 `plan.json`。以 `to-*/checkpoint-*/.commit.json` 核对训练步数，`completed-50.json` 表示末次双种子评测也已结束。意外退出保留独立目录和日志，不自动重发失败的评审请求。CLI 仅记录返回的 token 用量，订阅额度与费用以服务方为准。
+
 ## 1. 实验目的
 
 将 `src/pose_control/qwen21_semantic_rl` 的逐候选语义奖励升级为 **Workspace-based Group Semantic Reward Agent + Expected Reward Compiler + SpatialFlow-GRPO**，并在 `sg` 服务器 **GPU 2** 上用 2026-12-14 全新 Q4_K_M v2.1 重写提示词（`author3_video_rl_vpair_1351_692ecf82`）跑通 1 组 8 候选的完整闭环：生成 → 隔离盲评工作区 → 真实 `agy` CLI（`gemini-4-hydrogen-xhigh`，思考强度 `xhigh`）组级评价 → 期望与排序编译 → 空间信用与全局 GDPO → CUDA SDE Replay → LoRA 梯度更新 → Checkpoint 重载与更新前后固定种子 ODE 评测。
