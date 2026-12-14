@@ -354,8 +354,9 @@ def test_group_reward_localized_body_linkage():
     }
     cfg = RegionConfigSpec(credit_protocol="localized_body")
 
-    # Clean group body with null bbox (imputed from anchor) becomes anatomy_control with zero mask,
-    # while clean hand with imputed bbox remains judge_box_missing.
+    # Clean group body with null bbox (imputed from anchor) becomes anatomy_control with zero mask;
+    # clean defect-free hand (score>=3, error_type=none) binds to candidate's own detected SDPose prior;
+    # defective hand with imputed bbox still strictly returns judge_box_missing.
     clean_critique = {
         "regions": [
             {
@@ -386,7 +387,27 @@ def test_group_reward_localized_body_linkage():
     assert clean_credit.region_ids == ("p2:body_defect", "p1:right_hand")
     assert clean_credit.reasons["p2:body_defect"] == "anatomy_control"
     assert clean_credit.scores[0].item() == 1.0 and not clean_credit.masks[0].any()
-    assert clean_credit.reasons["p1:right_hand"] == "judge_box_missing" and clean_credit.scores[1].isnan()
+    assert clean_credit.reasons["p1:right_hand"] == "candidate_prior_clean"
+    assert clean_credit.scores[1].item() == 1.0 and clean_credit.masks[1].any()
+
+    # Defective hand with imputed bbox MUST still be rejected as judge_box_missing.
+    missing_defect_box = {
+        "regions": [
+            {
+                "region_id": "p1:right_hand",
+                "body_part": "right_hand",
+                "score": 2,
+                "confidence": 0.9,
+                "visibility": "visible",
+                "evaluable": True,
+                "error_type": "fused_fingers",
+                "bbox": [180, 330, 245, 395],
+                "bbox_imputed_from_anchor": True,
+            },
+        ]
+    }
+    miss_credit = build_spatial_credit((hand_spec,), refs, missing_defect_box, hw=(128, 128), cfg=cfg)
+    assert miss_credit.reasons["p1:right_hand"] == "judge_box_missing" and miss_credit.scores[0].isnan()
 
     # Defective body preserving group_error_type="missing_leg" under missing_abnormal localizes cleanly.
     defect_critique = {
@@ -698,3 +719,90 @@ def test_gradient_directions_for_missing_roi_unevaluable_and_severe_anomaly():
     (grad2,) = torch.autograd.grad(cfg.lambda_region * r2 + cfg.lambda_global * g2, delta2)
     assert torch.equal(grad2[0, :2], torch.zeros(2))
     assert (grad2[0, 2:] < 0).all()
+
+
+def test_extra_hand_within_person_and_severe_protection_tokens_shield_positive_global(ws, tmp_path):
+    from src.pose_control.qwen21_semantic_rl.calibration import export_group_calibration_template
+    from src.pose_control.qwen21_semantic_rl.config import RLConfigSpec, RegionConfigSpec
+    from src.pose_control.qwen21_semantic_rl.judge.schema import RegionSpec
+    from src.pose_control.qwen21_semantic_rl.regions import build_spatial_credit, severe_protection_tokens
+    from src.pose_control.qwen21_semantic_rl.spatial_loss import spatial_policy_loss
+
+    p2_lh = RegionSpec("p2:left_hand", "p2", "left_hand", True, (455, 670, 510, 710))
+    p2_body = RegionSpec("p2:body", "p2", "body", True, (455, 460, 920, 940))
+    refs = {
+        "p2:left_hand": {"matched": True, "detectable": True, "bbox_1000": [460, 670, 505, 705]},
+        "p2:body": {"matched": True, "detectable": True, "bbox_1000": [460, 460, 920, 940]},
+    }
+    cfg = RegionConfigSpec(credit_protocol="separated")
+    # Extra 3rd hand on raised thigh (far from normal clasped hand prior, inside p2:body prior)
+    # plus amputated leg box on p2:body (anatomy_gate_only in separated mode).
+    critique = {
+        "regions": [
+            {
+                "region_id": "p2:left_hand",
+                "body_part": "left_hand",
+                "score": 1,
+                "score_value": 0.85,
+                "confidence": 0.92,
+                "visibility": "visible",
+                "evaluable": True,
+                "error_type": "extra_hand",
+                "bbox": [625, 595, 678, 638],
+                "bbox_imputed_from_anchor": False,
+            },
+            {
+                "region_id": "p2:body",
+                "body_part": "body",
+                "score": 0,
+                "confidence": 0.95,
+                "visibility": "missing_abnormal",
+                "evaluable": True,
+                "error_type": "missing_abnormal",
+                "bbox": [615, 565, 755, 650],
+                "bbox_imputed_from_anchor": False,
+            },
+        ]
+    }
+    credit = build_spatial_credit((p2_lh, p2_body), refs, critique, hw=(128, 128), cfg=cfg)
+    assert credit.reasons["p2:left_hand"] == "extra_hand_within_person"
+    assert credit.scores[0].item() == pytest.approx(0.85 / 4.0)
+    assert credit.masks[0].any()
+    assert credit.reasons["p2:body"] == "anatomy_gate_only" and not credit.masks[1].any()
+
+    # Even though p2:body has zero regional mask in separated mode, severe_protection_tokens shields
+    # its localized amputated-leg tokens so positive global_adv=+1.25 CANNOT reinforce them.
+    prot = severe_protection_tokens((p2_lh, p2_body), refs, critique, hw=(128, 128), cfg=cfg)
+    assert prot.any()
+    delta = torch.zeros((1, prot.numel()), dtype=torch.float32, requires_grad=True)
+    r_loss, g_loss = spatial_policy_loss(
+        delta,
+        delta.detach(),
+        credit.masks.unsqueeze(0),
+        torch.tensor([[-1.5, 0.0]]),
+        torch.tensor([1.25]),
+        cfg=RLConfigSpec(severe_mix="preserve_negative"),
+        severe_regions=torch.tensor([[True, False]]),
+        severe_tokens=prot.unsqueeze(0),
+        region_ids=("p2:left_hand", "p2:body"),
+    )
+    (grad,) = torch.autograd.grad(r_loss + 0.5 * g_loss, delta)
+    # Protected severe defect tokens NEVER receive reinforcing negative grad (< 0).
+    assert (grad[0, prot] >= 0).all()
+    assert (grad[0, ~prot] < 0).all()
+
+    # Verify blind human calibration CSV template export works on verified group workspace.
+    (ws.judge_results / "metrics.json").write_text(
+        json.dumps(
+            {
+                "status": "ok",
+                "group_id": ws.group_id,
+                "required_files_read_count": len(ws.manifest["required_files"]),
+                "required_files_expected_count": len(ws.manifest["required_files"]),
+            }
+        ),
+        encoding="utf-8",
+    )
+    csv_out = tmp_path / "blind_template.csv"
+    summary = export_group_calibration_template([ws.group_dir], csv_out)
+    assert csv_out.is_file() and summary["rows"] == 8 * len(ws.manifest["applicable_regions"])

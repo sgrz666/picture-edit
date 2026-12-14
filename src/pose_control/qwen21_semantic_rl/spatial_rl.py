@@ -33,7 +33,7 @@ from .judge.schema import ANATOMY_ERRORS
 from .judge_study import POSE_UPLOAD_CLASS, _asset, _verified_bytes, content_class, load_study_manifest
 from .lora import lora_parameters_digest, select_trainable_and_frozen, verify_freeze_integrity
 from .output_image import rollout_canvas_asset
-from .regions import build_spatial_credit, render_advantage_heatmap, render_region_masks
+from .regions import build_spatial_credit, render_advantage_heatmap, render_region_masks, severe_protection_tokens
 from .rewards import build_reward_target, load_reward_bank, reward_channels, score_global_rewards, severe_regions
 from .runtime import load_pipeline
 from .sampler import Rollout, choose_sde_steps, decode_latent, replay_transition, sample_candidate, save_rollout
@@ -418,8 +418,14 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         if cfg.region.visibility_policy == "review":
             severe = blocked & scores.isfinite() & (masks.sum(-1) > 0)
             # Build this before the variance filter: all candidates may share the same defect.
-            protected = (severe[:, :, None] & (masks > 0)).any(1)
+            # Also shield localized severe body / extra-hand defect tokens even when their regional mask is inactive.
+            extra_protected = torch.stack([
+                severe_protection_tokens(anchors, matched[i], c.data, hw=hw, cfg=cfg.region)
+                for i, c in enumerate(critiques)
+            ])
+            protected = (severe[:, :, None] & (masks > 0)).any(1) | extra_protected
             stats["severe_regions"] = severe.tolist()
+            stats["severe_protection_token_counts"] = extra_protected.sum(-1).tolist()
             stats["protected_token_counts"] = protected.sum(-1).tolist()
             for i, item in enumerate(details):
                 states = {}

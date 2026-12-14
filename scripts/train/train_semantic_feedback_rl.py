@@ -193,6 +193,53 @@ def _cmd_score_rollout(args):
                  device=args.device,sdpose_python=args.sdpose_python)
 
 
+def _cmd_calibrate_group(args):
+    from src.pose_control.qwen21_semantic_rl.calibration import (
+        calibrate_group,
+        export_group_calibration_template,
+    )
+    from src.pose_control.qwen21_semantic_rl.config import sha256_bytes
+
+    if args.export_template is not None:
+        summary = export_group_calibration_template(args.group_dir, args.export_template)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+    if args.ratings is None or args.output is None:
+        raise ValueError("Provide either --export-template or both --ratings and --output")
+    cfg = load_config(args.config)
+    limits = None
+    if args.min_per_class is not None:
+        limits = dict(
+            min_per_class=args.min_per_class,
+            precision=args.min_precision,
+            recall=args.min_recall,
+            mean_iou=args.min_iou,
+        )
+    report = calibrate_group(
+        args.group_dir,
+        args.ratings,
+        limits=limits,
+        cfg=cfg,
+        manifest_sha256s=args.manifest_sha256 or (),
+    )
+    payload = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_bytes(payload)
+    print(
+        json.dumps(
+            {
+                "output": str(args.output),
+                "calibration_sha256": sha256_bytes(payload),
+                "approved": report["approved"],
+                "anatomy": report["anatomy"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
 def _cmd_make_synthetic_data(args: argparse.Namespace) -> int:
     from src.pose_control.qwen21_semantic_rl.synthetic_data import make_dataset
 
@@ -667,6 +714,21 @@ def build_parser() -> argparse.ArgumentParser:
     frozen.add_argument("--device", default="cuda:0")
     frozen.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
     frozen.set_defaults(func=_cmd_score_rollout)
+
+    p_cal_grp = sub.add_parser(
+        "calibrate-group",
+        help="Export blind human-rating CSV or generate signed semantic_group_human_calibration_v1 report",
+    )
+    p_cal_grp.add_argument("--group-dir", type=Path, action="append", required=True)
+    p_cal_grp.add_argument("--export-template", type=Path, default=None)
+    p_cal_grp.add_argument("--ratings", type=Path, default=None)
+    p_cal_grp.add_argument("--output", type=Path, default=None)
+    p_cal_grp.add_argument("--manifest-sha256", action="append", default=[])
+    p_cal_grp.add_argument("--min-per-class", type=int, default=None)
+    p_cal_grp.add_argument("--min-precision", type=float, default=0.8)
+    p_cal_grp.add_argument("--min-recall", type=float, default=0.8)
+    p_cal_grp.add_argument("--min-iou", type=float, default=0.5)
+    p_cal_grp.set_defaults(func=_cmd_calibrate_group)
 
     p_synth = sub.add_parser("make-synthetic-data", help="Build the Stage 1 synthetic Qwen and SDPose catalog")
     p_synth.add_argument("--output", required=True, type=Path)

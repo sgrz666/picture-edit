@@ -254,6 +254,44 @@ def calibrate(study: Path, ratings: Path, limits: dict | None = None):
     )
 
 
+def export_group_calibration_template(
+    group_dirs: list[Path] | tuple[Path, ...],
+    output_csv: Path,
+) -> dict:
+    """Export a blank blind human-rating CSV template from verified frozen group directories."""
+    if not group_dirs:
+        raise ValueError("At least one verified group directory is required")
+    rows: list[list[str]] = []
+    group_ids: list[str] = []
+    for raw_dir in group_dirs:
+        gdir = Path(raw_dir)
+        ws = gdir / "judge_workspace"
+        jr = gdir / "judge_results"
+        ws_manifest = json.loads((ws / "manifest.json").read_bytes())
+        metrics = json.loads((jr / "metrics.json").read_bytes())
+        gid = ws_manifest["group_id"]
+        if (
+            metrics.get("status") != "ok"
+            or metrics.get("group_id") != gid
+            or metrics.get("required_files_read_count") != metrics.get("required_files_expected_count")
+        ):
+            raise ValueError(f"Group {gid} failed workspace audit and cannot be exported for calibration")
+        group_ids.append(gid)
+        for cid in ws_manifest["read_order"]:
+            for reg in ws_manifest["applicable_regions"]:
+                rows.append([gid, cid, reg["region_id"], reg["person_id"], reg["body_part"], "", "", "", ""])
+    out = Path(output_csv)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([
+            "group_id", "candidate_id", "region_id", "person_id", "body_part",
+            "visibility", "score", "body_error", "defect_bbox",
+        ])
+        writer.writerows(rows)
+    return {"groups": group_ids, "rows": len(rows), "path": str(out)}
+
+
 def calibrate_group(
     group_dirs: list[Path] | tuple[Path, ...],
     ratings: Path,

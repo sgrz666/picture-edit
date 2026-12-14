@@ -209,15 +209,29 @@ def review_visibility(group_dir: Path, labels: Path) -> dict:
 def _fill_region(
     spec: RegionSpec, ref: dict, row: dict | None, *, cfg: RegionConfigSpec,
     pixels: np.ndarray, background: np.ndarray | None,
+    person_body_ref: dict | None = None,
 ) -> tuple[float, str]:
     if not spec.expected_visible:
         return math.nan, "target_unavailable"
     if row is None:
         return math.nan, "judge_region_missing"
     visibility = row["visibility"]
+    clean_imputed = False
     if cfg.credit_protocol != "legacy":
         if row.get("bbox_imputed_from_anchor") and visibility != "missing_abnormal":
-            if not (spec.body_part == "body" and cfg.credit_protocol == "localized_body" and row["error_type"] == "none"):
+            clean_body = spec.body_part == "body" and cfg.credit_protocol == "localized_body" and row["error_type"] == "none"
+            clean_roi = (
+                spec.body_part in ("left_hand", "right_hand", "face", "interaction")
+                and row["evaluable"] is True
+                and visibility in ("visible", "partial")
+                and row["error_type"] == "none"
+                and row["score"] is not None
+                and row["score"] >= 3
+                and row["confidence"] >= cfg.min_confidence
+            )
+            if clean_roi:
+                clean_imputed = True
+            elif not clean_body:
                 return math.nan, "judge_box_missing"
         if cfg.visibility_policy == "review" and spec.body_part in ("left_hand", "right_hand", "face"):
             state = _visibility_state(spec, ref, row, cfg)
@@ -274,17 +288,128 @@ def _fill_region(
     prior = ref.get("bbox_1000")
     if prior is None or ref.get("detectable") is False:
         return math.nan, "candidate_prior_missing"
-    judge = row["bbox"]
     validate_box(prior)
-    validate_box(judge)
     bounds = _expand(prior, cfg.bbox_prior_expand)
+    if clean_imputed:
+        # Clean defect-free region with null judge bbox: bind strictly to candidate's own SDPose ROI.
+        _add_box_mask(pixels, prior, bounds, cfg)
+        return score, "candidate_prior_clean"
+    judge = row["bbox"]
+    validate_box(judge)
     if _iou(judge, prior) < cfg.bbox_iou_threshold and not _within_center(judge, bounds):
+        # An extra hand by definition may appear outside the normal hand prior (e.g. on a thigh),
+        # so allow a tight localized extra_hand box verified inside the same person's body prior.
+        body_prior = (person_body_ref or {}).get("bbox_1000")
+        if (
+            cfg.credit_protocol != "legacy"
+            and spec.body_part in ("left_hand", "right_hand")
+            and row["error_type"] == "extra_hand"
+            and not row.get("bbox_imputed_from_anchor")
+            and row["score"] is not None
+            and row["score"] <= 1
+            and person_body_ref
+            and person_body_ref.get("matched")
+            and person_body_ref.get("detectable")
+            and body_prior is not None
+        ):
+            validate_box(body_prior)
+            body_bounds = _expand(body_prior, cfg.bbox_prior_expand)
+            extra_box = _intersection(judge, body_bounds)
+            if extra_box is not None and _area(judge) < 0.25 * _area(body_prior):
+                _add_box_mask(pixels, extra_box, body_bounds, cfg)
+                return score, "extra_hand_within_person"
         return math.nan, "bbox_outside_prior"
     box = _intersection(judge, bounds)
     if box is None:
         return math.nan, "bbox_outside_prior"
     _add_box_mask(pixels, box, bounds, cfg)
     return score, "candidate_geometry"
+
+
+def severe_protection_tokens(
+    anchors: tuple[RegionSpec, ...],
+    references: dict,
+    critique: dict | None,
+    *,
+    hw: tuple[int, int],
+    cfg: RegionConfigSpec,
+) -> torch.Tensor:
+    """Return a [T] bool mask of localized severe-defect tokens shielded from positive credit.
+
+    Works even in `separated` mode where `body` regions have zero regional mask (`anatomy_gate_only`),
+    ensuring positive global advantage cannot reinforce amputated limbs or extra arms/hands without
+    introducing uncalibrated negative body cost.
+    """
+    from .judge.strict import SEVERE
+
+    grid = _token_grid(hw)
+    num_tokens = math.prod(grid)
+    if critique is None or not anchors:
+        return torch.zeros(num_tokens, dtype=torch.bool, device="cpu")
+    judged = {row["region_id"]: row for row in critique.get("regions", [])}
+    pixels = np.zeros(hw, dtype=np.float32)
+    any_marked = False
+    for spec in anchors:
+        row = judged.get(spec.region_id)
+        if row is None or row.get("bbox") is None or row.get("bbox_imputed_from_anchor"):
+            continue
+        if row.get("confidence", 0.0) < cfg.min_confidence:
+            continue
+        is_severe = (
+            row.get("error_type") in SEVERE
+            or row.get("error_type") in ANATOMY_ERRORS
+            or row.get("group_error_type") in ANATOMY_ERRORS
+            or row.get("visibility") == "missing_abnormal"
+            or (row.get("score") is not None and row["score"] <= 1)
+        )
+        if not is_severe:
+            continue
+        box = row["bbox"]
+        validate_box(box)
+        if spec.body_part == "body":
+            ref = references.get(spec.region_id, {})
+            prior = ref.get("bbox_1000")
+            if not (ref.get("matched") and ref.get("detectable") and prior is not None):
+                continue
+            validate_box(prior)
+            bounds = _expand(prior, cfg.bbox_prior_expand)
+            # Never shield an entire person box; require a tight localized defect box.
+            if _area(box) >= 0.75 * _area(prior) or _intersection(box, bounds) is None:
+                continue
+            clipped = _intersection(box, bounds)
+            assert clipped is not None
+            _add_box_mask(pixels, clipped, bounds, cfg)
+            any_marked = True
+        elif spec.body_part in ("left_hand", "right_hand", "face", "interaction"):
+            ref = references.get(spec.region_id, {})
+            prior = ref.get("bbox_1000")
+            body_ref = references.get(f"{spec.person_id}:body", {})
+            body_prior = body_ref.get("bbox_1000")
+            target_bounds = None
+            if prior is not None and ref.get("detectable") is not False:
+                validate_box(prior)
+                cand_bounds = _expand(prior, cfg.bbox_prior_expand)
+                if _iou(box, prior) >= cfg.bbox_iou_threshold or _within_center(box, cand_bounds):
+                    target_bounds = cand_bounds
+            if (
+                target_bounds is None
+                and body_prior is not None
+                and body_ref.get("matched")
+                and body_ref.get("detectable")
+            ):
+                validate_box(body_prior)
+                body_bounds = _expand(body_prior, cfg.bbox_prior_expand)
+                if _area(box) < 0.25 * _area(body_prior) and _intersection(box, body_bounds) is not None:
+                    target_bounds = body_bounds
+            if target_bounds is not None:
+                clipped = _intersection(box, target_bounds)
+                if clipped is not None:
+                    _add_box_mask(pixels, clipped, target_bounds, cfg)
+                    any_marked = True
+    if not any_marked:
+        return torch.zeros(num_tokens, dtype=torch.bool, device="cpu")
+    pooled = F.avg_pool2d(torch.from_numpy(pixels)[None, None], _TOKEN_PX).flatten()
+    return pooled > 0
 
 
 def build_spatial_credit(
@@ -319,6 +444,7 @@ def build_spatial_credit(
         scores[i], reasons[spec.region_id] = _fill_region(
             spec, references.get(spec.region_id, {}), judged.get(spec.region_id),
             cfg=cfg, pixels=pixels[i], background=background,
+            person_body_ref=references.get(f"{spec.person_id}:body"),
         )
     if anchors:
         masks = F.avg_pool2d(torch.from_numpy(pixels)[:, None], _TOKEN_PX).flatten(1)
