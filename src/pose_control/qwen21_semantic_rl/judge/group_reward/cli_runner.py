@@ -16,11 +16,12 @@ import tempfile
 import time
 from typing import Any, Callable, Mapping
 
-from ...config import JudgeConfigSpec, assert_no_secrets, sha256_bytes, sha256_json
+from ...config import JudgeConfigSpec, assert_no_secrets, sha256_json
 from ..backends import BackendError
 from ..gemini_cli import AGY_SHA256
 from .event_validator import EventValidationReport, validate_tool_events
-from .manifest import GROUP_CACHE_NAMESPACE, GROUP_PROTOCOL_VERSION, group_cache_key
+from .manifest import GROUP_CACHE_NAMESPACE, group_cache_key
+from .repair import apply_patch, repair_request, score_issues
 from .rank_compiler import compile_group_rankings
 from .response_validator import GroupValidationReport, validate_group_response
 from .score_compiler import compile_expected_scores
@@ -151,7 +152,7 @@ class GroupCLIRunner:
     ):
         if model not in SUPPORTED_CLI_MODELS:
             raise BackendError(f"unsupported_cli_model:{model}", may_have_billed=False)
-        if reasoning_effort not in SUPPORTED_EFFORTS:
+        if reasoning_effort not in SUPPORTED_EFFORTS or not model.endswith("-"+reasoning_effort):
             raise BackendError(f"unsupported_cli_effort:{reasoning_effort}", may_have_billed=False)
         if not math.isfinite(timeout_s) or timeout_s <= 0:
             raise BackendError("invalid_cli_timeout", may_have_billed=False)
@@ -173,6 +174,30 @@ class GroupCLIRunner:
         if self.expected_cli_sha256 and digest != self.expected_cli_sha256:
             raise BackendError("agy_revision_mismatch", may_have_billed=False)
         return str(self.executable), digest
+
+    def numeric_patch(self, issues):
+        """One text-only session in a fresh empty directory. The visual workspace is never attached."""
+        exe,_=self.resolve_executable()
+        prompt,schema=repair_request(issues)
+        assert_no_secrets(prompt,context="score repair")
+        root=Path(tempfile.mkdtemp(prefix="agy-numeric-",dir=self.staging_root)).resolve()
+        args=[exe,"-p",prompt,"--model",self.model,
+              "--settings",json.dumps(_build_isolation_settings(root)),"--output-format","stream-json",
+              "--json-schema",json.dumps(schema),"--print-timeout","120s","--disable-slash-commands","--sandbox"]
+        try:
+            proc=subprocess.run(args,cwd=root,env=_sanitized_env(),stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=135)
+        except subprocess.TimeoutExpired:
+            raise BackendError("numeric_repair_timeout") from None
+        if proc.returncode:
+            raise BackendError("numeric_repair_failed")
+        events=[json.loads(line,object_pairs_hook=_unique_pairs,parse_constant=_reject_constant)
+                for line in proc.stdout.splitlines() if line.strip()]
+        receipt=validate_tool_events(events,expected_model=self.model,expected_effort=self.reasoning_effort,
+            workspace_root=root,manifest={"required_files":[],"optional_files":[],"metadata_files":[]})
+        if receipt.tool_call_count:
+            raise BackendError("unexpected_repair_tools")
+        return receipt
 
     def run_once(
         self,
@@ -206,8 +231,7 @@ class GroupCLIRunner:
                 prompt_text,
                 "--model",
                 self.model,
-                "--effort",
-                self.reasoning_effort,
+                # The model ID already specifies the effort tier.
                 "--settings",
                 str(settings_path),
                 "--output-format",
@@ -269,15 +293,7 @@ class GroupCLIRunner:
             except Exception:
                 pass
             raise BackendError("agy_group_timeout") from None
-        finally:
-            # Make writable before cleanup on POSIX where files were frozen read-only.
-            for dirpath, _, filenames in os.walk(iso_root):
-                for name in filenames:
-                    try:
-                        os.chmod(Path(dirpath) / name, 0o600)
-                    except OSError:
-                        pass
-            shutil.rmtree(iso_root, ignore_errors=True)
+        # Preserve isolated image copies for auditing. No removal of user media.
 
 
 class GroupRewardJudge:
@@ -309,6 +325,7 @@ class GroupRewardJudge:
                 model=cfg.model,
                 reasoning_effort=cfg.reasoning_effort,
                 timeout_s=cfg.timeout_s,
+                use_sandbox=self.group_cfg.use_sandbox,
                 staging_root=self.cache_root / "staging",
             )
 
@@ -355,9 +372,11 @@ class GroupRewardJudge:
         )
         started = time.perf_counter()
 
+        cache_key = sha256_json([cache_key,self.group_cfg.max_roi_reads,self.group_cfg.repair_scores])
         cached = self._get_cached(cache_key)
         if cached is not None:
             raw_data = cached["validated_response"]
+            original = cached.get("raw_response", raw_data)
             val_report = validate_group_response(
                 raw_data,
                 workspace.manifest,
@@ -382,9 +401,11 @@ class GroupRewardJudge:
                 "cache_key": cache_key,
                 "cache_hit": True,
                 "attempts": 0,
+                "usage": None, "total_usage": {}, "total_latency_s": round(time.perf_counter()-started,3),
+                "attempt_history": [], "sessions": [],
                 "elapsed_s": round(time.perf_counter() - started, 3),
             }
-            _write_json_overwrite(workspace.judge_results / "response_raw.json", raw_data)
+            _write_json_overwrite(workspace.judge_results / "response_raw.json", original)
             _write_json_overwrite(workspace.judge_results / "response_validated.json", raw_data)
             _write_json_overwrite(workspace.judge_results / "metrics.json", metrics)
             return GroupEvaluationResult(
@@ -398,7 +419,7 @@ class GroupRewardJudge:
                 effort=self.cfg.reasoning_effort,
                 session_sha256=cached.get("session_sha256"),
                 usage=None,
-                raw_response=raw_data,
+                raw_response=original,
                 validated_response=raw_data,
                 compiled_scores=compiled_scores,
                 compiled_rankings=compiled_rankings,
@@ -413,9 +434,17 @@ class GroupRewardJudge:
         last_raw: Any = None
         last_metrics: dict[str, Any] = {}
         attempt_history: list[dict[str, Any]] = []
+        sessions=[]
+        total_usage={}
+        def account(kind,attempt,usage,elapsed):
+            sessions.append(dict(kind=kind,attempt=attempt,usage=usage,elapsed_s=elapsed))
+            for key,value in (usage or {}).items():
+                if type(value) is int and value>=0:
+                    total_usage[key]=total_usage.get(key,0)+value
 
         for attempt in range(1, max_attempts + 1):
             prompt = base_prompt
+            repair = None
             if attempt > 1 and last_error:
                 prompt = (
                     base_prompt
@@ -424,7 +453,7 @@ class GroupRewardJudge:
                     + "- 请确保所有必需图片均已通过视觉工具打开，每个可评价区域的 `score_distribution` 五项整数之和严格为 100，"
                     + "`score` 为最大概率项，确认严重缺陷最高 1 分且 2/3/4 分概率为 0，且所有候选在每个排序维度中各出现一次。\n"
                 )
-            events_path = workspace.judge_results / ("events.jsonl" if attempt == 1 else f"events_attempt_{attempt:02d}.jsonl")
+            events_path = workspace.judge_results / f"events_attempt_{attempt:02d}.jsonl"
             stderr_path = workspace.judge_results / ("stderr.log" if attempt == 1 else f"stderr_attempt_{attempt:02d}.log")
             try:
                 if self._custom_executor is not None:
@@ -437,7 +466,11 @@ class GroupRewardJudge:
                         events_log_path=events_path,
                         stderr_log_path=stderr_path,
                     )
+                reported = next((e.get("result") or {} for e in reversed(events) if e.get("event")=="result"), {})
+                account("visual",attempt,reported.get("usage"),elapsed_s)
                 if returncode != 0:
+                    if stderr_path.exists() and b"invalid model selection" in stderr_path.read_bytes():
+                        raise BackendError("cli_invalid_model_selection")
                     raise BackendError(f"agy_exit_code_{returncode}")
 
                 ev_report: EventValidationReport | None = None
@@ -449,7 +482,7 @@ class GroupRewardJudge:
                         workspace_root=iso_ws,
                         manifest=workspace.manifest,
                         require_all_images=self.group_cfg.require_all_images,
-                        allow_roi_recheck=self.group_cfg.allow_roi_recheck,
+                        allow_roi_recheck=self.group_cfg.allow_roi_recheck, max_roi_reads=self.group_cfg.max_roi_reads,
                     )
                     raw_payload = ev_report.raw_result_payload
                 else:
@@ -460,12 +493,25 @@ class GroupRewardJudge:
                     if raw_payload is None:
                         raw_payload = res.get("response")
 
+                assert_no_secrets(raw_payload, context="group reply")
                 last_raw = raw_payload
                 parsed = (
                     json.loads(raw_payload, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
                     if isinstance(raw_payload, str)
                     else raw_payload
                 )
+                _write_json_overwrite(workspace.judge_results/f"response_attempt_{attempt:02d}.json",parsed)
+                if self.group_cfg.repair_scores and ev_report is not None and self.runner is not None and self._custom_executor is None:
+                    issues=score_issues(parsed)
+                    if issues and len(issues)<=4:
+                        receipt=self.runner.numeric_patch(issues)
+                        account("numeric_patch", attempt,receipt.usage,receipt.duration_seconds)
+                        patch=receipt.raw_result_payload
+                        if isinstance(patch,str):
+                            patch=json.loads(patch,object_pairs_hook=_unique_pairs,parse_constant=_reject_constant)
+                        repair=dict(issues=issues,reply=patch,session_sha256=receipt.session_sha256)
+                        _write_json_overwrite(workspace.judge_results/f"repair_attempt_{attempt:02d}.json",repair)
+                        parsed=apply_patch(parsed,issues,patch)
                 val_report = validate_group_response(
                     parsed,
                     workspace.manifest,
@@ -487,7 +533,7 @@ class GroupRewardJudge:
                 compiled_rankings = compile_group_rankings(parsed, workspace.manifest["read_order"])
 
                 # Copy winning attempt events to canonical events.jsonl if retry succeeded.
-                if attempt > 1 and events_path.exists():
+                if events_path.exists():
                     shutil.copyfile(events_path, workspace.judge_results / "events.jsonl")
 
                 metrics = {
@@ -503,6 +549,8 @@ class GroupRewardJudge:
                     "cache_hit": False,
                     "attempts": attempt,
                     "attempt_history": attempt_history,
+                    "sessions":sessions, "total_usage":total_usage,
+                    "numeric_repairs":list(repair["issues"]) if repair else [],
                     "elapsed_s": elapsed_s,
                     "total_latency_s": round(time.perf_counter() - started, 3),
                     "session_sha256": ev_report.session_sha256 if ev_report else None,
@@ -519,7 +567,7 @@ class GroupRewardJudge:
                 _write_json_overwrite(workspace.judge_results / "response_validated.json", parsed)
                 _write_json_overwrite(workspace.judge_results / "metrics.json", metrics)
                 self._put_cached(cache_key, {
-                    "validated_response": parsed,
+                    "validated_response": parsed, "raw_response": raw_payload,
                     "session_sha256": ev_report.session_sha256 if ev_report else None,
                     "metrics": metrics,
                 })
@@ -533,7 +581,7 @@ class GroupRewardJudge:
                     model=self.cfg.model,
                     effort=self.cfg.reasoning_effort,
                     session_sha256=ev_report.session_sha256 if ev_report else None,
-                    usage=ev_report.usage if ev_report else None,
+                    usage=total_usage or None,
                     raw_response=raw_payload,
                     validated_response=parsed,
                     compiled_scores=compiled_scores,
@@ -545,7 +593,7 @@ class GroupRewardJudge:
             except (BackendError, ValueError, TypeError, KeyError, OverflowError) as exc:
                 last_error = exc.code if isinstance(exc, BackendError) else f"{type(exc).__name__}: {exc}"
                 attempt_history.append({"attempt": attempt, "error": last_error})
-                last_metrics = {
+                last_metrics = {  # Include failed sessions in the accounting.
                     "status": "invalid",
                     "error": last_error,
                     "group_id": workspace.group_id,
@@ -555,9 +603,14 @@ class GroupRewardJudge:
                     "cache_key": cache_key,
                     "attempts": attempt,
                     "attempt_history": attempt_history,
+                    "sessions":sessions, "total_usage":total_usage,
                     "total_latency_s": round(time.perf_counter() - started, 3),
                 }
 
+                _write_json_overwrite(workspace.judge_results/f"failure_attempt_{attempt:02d}.json",last_metrics)
+                if isinstance(exc, BackendError) and ("denied" in exc.code or "model" in exc.code or "outside_workspace" in exc.code
+                    or "unexpected_tool" in exc.code or "disallowed_file" in exc.code or "roi_" in exc.code):
+                    break
         # Preserve failed raw output and failure reason; never cache or pass into optimizer.
         _write_json_overwrite(workspace.judge_results / "response_raw.json", {
             "failed": True,
@@ -570,12 +623,12 @@ class GroupRewardJudge:
             error=last_error or "group_evaluation_failed",
             cache_key=cache_key,
             cache_hit=False,
-            attempts=max_attempts,
+            attempts=attempt,
             latency_s=time.perf_counter() - started,
             model=self.cfg.model,
             effort=self.cfg.reasoning_effort,
             session_sha256=None,
-            usage=None,
+            usage=total_usage or None,
             raw_response=last_raw,
             validated_response=None,
             compiled_scores=None,

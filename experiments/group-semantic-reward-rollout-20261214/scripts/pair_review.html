@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双人姿态迁移 · 1344 号同组盲评</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#1d2c2c;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1380px;margin:auto;padding:26px 4vw 64px}header,section{border-top:1px solid #b8c4bd;padding:20px 0}header{border-top:4px solid #174b46}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(25px,4vw,42px);line-height:1.25}h2{font-size:22px}small,.quiet{color:#546b66;font-size:13px}
+.cap{color:#12665b;font-weight:700;letter-spacing:1.5px;margin-bottom:10px} .split{display:grid;grid-template-columns:1fr 1.15fr;gap:26px} .fig{position:relative;overflow:hidden;background:#122425}
+img{display:block;width:100%;height:auto}button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #b6c5bf;padding:6px 12px;border-radius:4px}
+button:hover,button:focus-visible,select:focus{outline:2px solid #1e7762}button[aria-pressed=true]{background:#184e44;color:white;border-color:#184e44}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}.tools .right{margin-left:auto}
+#rail{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:12px 0 22px}#rail button{padding:4px;font-size:13px;white-space:nowrap}#rail img{margin-bottom:5px}#rail b{font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 0}.metrics div{border-left:2px solid #277667;padding-left:12px}strong{display:block;font-size:24px;font-weight:600}
+#photo{cursor:zoom-in}#boxes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}td,th{padding:8px;border-bottom:1px solid #d5dcd6;white-space:nowrap}th{color:#45625b;font-weight:500;background:#e9ede7}td:first-child,th:first-child{text-align:left}#audit td:last-child,#audit th:last-child{white-space:normal;text-align:left}
+tbody tr[data-r],tbody tr[data-id]{cursor:pointer}tr[data-r]:hover,tr[data-id]:hover,tr.selected{background:#d9e9e1}.scroll{overflow-x:auto;margin-bottom:14px}
+.note{padding:13px 16px;background:#ffedd8;border-left:3px solid #c3732b;margin:15px 0}.bad{color:#a3301f;font-weight:600}.ok{color:#156553}
+#evidence{background:white;padding:13px 15px;margin-top:10px}code,pre{overflow-wrap:anywhere;white-space:pre-wrap;font:13px/1.6 Consolas,monospace}
+details{margin:14px 0}summary{cursor:pointer;font-weight:600}dialog{max-width:98vw;max-height:98vh;border:0;padding:8px;background:white}dialog::backdrop{background:#10231fe0}dialog img{width:auto;max-width:94vw;max-height:90vh}
+@media(max-width:930px){.split{grid-template-columns:1fr}#rail{grid-template-columns:repeat(4,1fr)}.metrics{grid-template-columns:1fr 1fr}main{padding:16px}.fig{max-width:600px;margin:auto}td,th{padding:6px}}
+</style>
+<main>
+<header><div class="cap">QWEN IMAGE 2.1　 /　双人姿态迁移　 /　1344</div>
+<h1>挥手、牵手与侧抬腿</h1><p id="subtitle"></p><div class="metrics" id="metrics"></div></header>
+<section><h2>01　同组候选</h2>
+<p class="quiet">按 Gemini 整体排名排列，图下数字为整体期望分（满分 4）。选择一张后可用 ← → 切换，点击大图查看原尺寸。</p>
+<div id="rail"></div>
+<div class="split"><div>
+<div class="tools"><button id="cand">候选</button><button id="src">源图 A</button><button id="pose">目标骨架</button>
+<select id="filter" class="right" aria-label="框筛选"><option value="bad">严重缺陷框</option><option value="all">显示全部框</option><option value="none">关闭框</option></select></div>
+<div class="fig"><img id="photo" alt="当前候选与参考图"><svg id="boxes" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<small>红色为严重，橙色为明显，青色为其他可定位区域。框来自模型，已从补边画布映射至导出图。缺少可信框时留空。</small>
+</div>
+<div><div class="tools"><h2 id="name"></h2><button class="right" id="reset">查看整图判断</button></div>
+<p id="why"></p><div class="note" id="anatomy"></div>
+<div class="scroll"><table><thead><tr><th>区域</th><th>整数</th><th>期望</th><th>优势</th><th>异常类型</th></tr></thead><tbody id="regions"></tbody></table></div>
+<small>选择区域，查看该框、证据和概率分布。优势按 0.05 门槛计算，缺失与未激活的区域分开显示。</small>
+<div id="evidence"></div></div></div>
+</section>
+<section><h2>02　独立指标与盲评排序</h2><div class="scroll"><table><thead><tr><th>候选</th><th>排名</th><th>种子</th><th>整体整数</th><th>整体期望</th><th>全局优势</th><th>姿态 OKS</th><th>身份保持</th><th>服饰保持</th><th>背景保持</th><th>接触期望</th><th>身体异常</th></tr></thead><tbody id="global"></tbody></table></div>
+<p class="quiet">排名由 Gemini 直接给出，允许并列。期望分由模型自报的五档百分比计算，未经过统计校准。背景仅与源图 A 的可靠区域比较。注意严重缺腿的 C04（+1.249）、多出第三臂的 C05（+0.479）与 C01（+0.122）仍获得正向全局优势，而无严重身体缺陷的 C08 因袖口污渍降服饰分而落至 -2.018。</p>
+<div class="note">独立看图复核　种子 42、43、47 的侧抬腿均有明显截短或末端异常；种子 47、49 在抬起大腿上额外出现第三只手臂/手掌。目标骨架中右人双手均位于中心交握处且左腿向右伸展，缓存动作描述中“左手放在抬起的大腿上”的说法缺少清楚的目标帧与目标骨架证据。这里列为输入几何可信度风险，不改写模型的评分，也不能据此认定缺陷由提示词造成。</div>
+<details><summary>查看 9 维度盲评排序矩阵（允许并列）</summary><div class="scroll"><table><thead><tr><th>维度</th><th>排序（好 → 差）</th><th>排除</th><th>依据</th></tr></thead><tbody id="ranks"></tbody></table></div></details>
+<details id="severe_wrap"><summary>查看严重缺陷定位总览图</summary><img id="severe_img" alt="严重缺陷定位总览图"></details>
+</section>
+<section><h2>03　相同评分回执，改变方差门槛</h2>
+<p>每格显示激活区域数 / 非零优势数。每组内部复用原始判断。不同组的素材、推理档位及复查方式不同，不能直接比较模型优劣。</p>
+<div class="scroll"><table><thead><tr><th>组别</th><th>门槛</th><th>整数</th><th>主观概率期望</th><th>期望与 20% 排名</th><th>激活的期望分区域</th></tr></thead><tbody id="floors"></tbody></table></div>
+<details><summary>查看局部优势图与标准差</summary><div class="scroll"><table id="stds"></table></div><img id="heat" alt="八张图的局部优势热图"><p>蓝色为负，红色为正（与 regions.py 一致）。这里显示区域优势，没有进行梯度更新。身体框只用于诊断。</p></details>
+</section>
+<section><h2>04　回执、成本与工作区审计</h2><div id="receipt"></div>
+<div class="scroll"><table id="audit"></table></div>
+<details><summary>查看模型输入指令与完整 SHA256</summary><pre id="prompt"></pre></details>
+<small>Q4_K_M v2.1 手部段落来自目标图 B 的缓存描述。两张输入为源图 A 和目标骨架，Gemini 额外读取每张候选及其无损局部拼图，没有收到 B 图。只验证这一组，不能据此推断训练收益。</small></section>
+</main>
+<dialog id="zoom"><img alt="放大查看"></dialog>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent), m=d.metrics, fmt=(x,k=3)=>x==null?'—':Number(x).toFixed(k),
+text=(id,x)=>$(id).textContent=x, mapping=Object.fromEntries(d.candidates.map(c=>[c.candidate_id,c])), ids=d.order.flat(),
+part=n=>n.replace('p1_p2:interaction','双人交互').replace('p1:','左人 · ').replace('p2:','右人 · ').replace('left_hand','左手').replace('right_hand','右手').replace('body','身体').replace('face','面部').replace('scene:background','背景'),
+esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),bad=r=>r.evaluable&&(r.score<=1||r.gate_records.severe_defect),
+tr=(values,attr='')=>'<tr '+attr+'>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>', rank=id=>1+d.order.slice(0,d.order.findIndex(group=>group.includes(id))).flat().length
+let cur=ids[0],mode='cand',focus=null
+text('subtitle',d.model+'　·　Stage5 Joint U3　·　10 步采样　·　只生成和评分，未训练')
+$('metrics').innerHTML=[['有效候选',ids.length+' / 8'],['必读图片',m.required_files_read_count+' / 18'],['导出尺寸','720 × 960'],['首次回放最大偏差',d.replay]].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('')
+$('rail').innerHTML=ids.map(id=>'<button data-id="'+id+'"><img alt="'+id+'" src="'+mapping[id].image+'"><b>'+id+'</b>　'+fmt(mapping[id].overall_expected_score,2)+'</button>').join('')
+$('global').innerHTML=ids.map(id=>{let c=mapping[id];return tr([id,rank(id),c.seed,c.overall_score,fmt(c.overall_expected_score),(c.global_adv>=0?'+':'')+fmt(c.global_adv,3),fmt(c.rewards.pose,4),fmt(c.rewards.identity,4),fmt(c.rewards.preserve_clothing,4),fmt(c.rewards.background,4),fmt(c.regions.find(r=>r.body_part=='interaction')?.expected_score),c.anatomy_diagnosis.severe_anatomy_defect?'是':'否'],'data-id="'+id+'" class="'+(c.anatomy_diagnosis.severe_anatomy_defect?'bad':'')+'"')}).join('')
+if(d.rankings){$('ranks').innerHTML=Object.entries(d.rankings).map(([dim,info])=>tr([part(dim.replace('overall','整体').replace('anatomy','身体解剖').replace('interaction','双人交互')),info.rank_groups.map(g=>g.length>1?'('+g.join('=')+')':g[0]).join(' > '),(info.excluded||[]).join(', ')||'无','<span style="white-space:normal;text-align:left;display:block">'+esc(info.evidence||'')+'</span>'])).join('')}
+if(d.severe_panel){$('severe_img').src=d.severe_panel}else{$('severe_wrap').style.display='none'}
+function show(id){
+ cur=id;mode='cand';focus=null
+ document.querySelectorAll('[data-id]').forEach(b=>{b.classList.toggle('selected',b.dataset.id==id);b.setAttribute('aria-pressed',String(b.dataset.id==id))})
+ let c=mapping[id]
+ text('name',id+'　种子 '+c.seed+'　排名 '+rank(id)); text('why',c.overall_evidence); text('anatomy',c.anatomy_diagnosis.summary)
+ $('regions').innerHTML=c.regions.map((r,i)=>{let j=d.names.indexOf(r.region_id),on=d.floors['0.05'].E2_group_expected.active_ids.includes(r.region_id);return tr([part(r.region_id),r.score??'—',fmt(r.expected_score,2),on&&c.eligible[r.region_id]=='candidate_geometry'?fmt(c.adv[j],2):on&&c.eligible[r.region_id]=='missing_abnormal'?fmt(c.adv[j],2):'—',esc(r.error_type)],'class="'+(bad(r)?'bad':'')+'" data-r="'+i+'"')}).join('')
+ draw()
+}
+function draw(){
+ const c=mapping[cur],svg=$('boxes'), [h,w]=d.content, [H,W]=d.canvas
+ $('photo').src=mode=='cand'?c.image:mode=='src'?d.source:d.pose
+ ;['cand','src','pose'].forEach(key=>$(key).setAttribute('aria-pressed',String(key==mode)))
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=''
+ document.querySelectorAll('[data-r]').forEach(el=>el.classList.toggle('selected',focus!==null&&+el.dataset.r==focus))
+ const r=c.regions[focus]
+ const dist=r&&r.score_distribution?['0','1','2','3','4'].map(k=>r.score_distribution[k]).join(' / ')+'%':'不可判'
+ const mappedBox=r&&r.bbox?r.bbox.map((v,i)=>Math.round(v*(i%2?H:W)/1000-d.rect[i%2])):null
+ text('evidence',r?part(r.region_id)+'（'+r.visibility+' / '+r.severity+'）　'+r.evidence+'　建议：'+(r.correction_hint||'—')+'　五档概率（0→4）：'+dist+'　画布框[0..1000]：'+(r.bbox?'['+r.bbox.join(', ')+'] → 导出像素['+mappedBox.join(', ')+']':'无')+'　信用状态：'+c.eligible[r.region_id]:c.correction_suggestions.join('　')||'暂无修复建议')
+ if(mode!='cand')return
+ c.regions.forEach((r,i)=>{
+  if(!r.bbox||(focus!=null?i!=focus:($('filter').value=='none'||$('filter').value=='bad'&&!bad(r))))return
+  let [x,y,a,b]=r.bbox.map((v,j)=>v*(j%2?H:W)/1000-d.rect[j%2]),cx=Math.max(0,Math.min(w,x)),cy=Math.max(0,Math.min(h,y)),ca=Math.max(0,Math.min(w,a)),cb=Math.max(0,Math.min(h,b)),color=bad(r)?'#e22c36':r.score==2?'#f98223':'#009f94'
+  svg.innerHTML+='<rect x="'+cx+'" y="'+cy+'" width="'+Math.max(1,ca-cx)+'" height="'+Math.max(1,cb-cy)+'" fill="none" stroke="'+color+'" stroke-width="3"/>'
+  if(focus!==null)svg.innerHTML+='<text paint-order="stroke" stroke="#fff" stroke-width="4" fill="'+color+'" font-weight="700" font-size="20" x="'+Math.max(4,Math.min(cx,w-170))+'" y="'+Math.max(25,cy-7)+'">'+part(r.region_id)+'</text>'
+ })
+}
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{show(b.dataset.id);if(b.tagName=='TR')$('rail').scrollIntoView()})
+$('regions').onclick=e=>{let el=e.target.closest('tr');if(el){focus=+el.dataset.r;mode='cand';draw()}}
+;['cand','src','pose'].forEach(b=>$(b).onclick=()=>{mode=b;draw()})
+$('filter').onchange=()=>{mode='cand';focus=null;draw()}
+$('reset').onclick=()=>show(cur)
+$('photo').onclick=()=>{$('zoom').querySelector('img').src=$('photo').src;$('zoom').showModal()}
+$('zoom').onclick=()=>$('zoom').close()
+document.onkeydown=e=>{if(e.target.tagName!='SELECT'&&!$('zoom').open&&['ArrowLeft','ArrowRight'].includes(e.key))show(ids[(ids.indexOf(cur)+(e.key=='ArrowLeft'?7:1))%8])}
+for(let [name,tab] of [['1344 · High',d.floors],['1351 · XHigh',d.prev]])for(let f of ['0.05','0.03']){
+ let row=tab[f],cols=[row.E1_group_integer,row.E2_group_expected,row['E4_expected_plus_rank_0.2']]
+ $('floors').innerHTML+=tr([name,f,...cols.map(v=>v.active_regions+' / '+v.nonzero_adv_entries),cols[1].active_ids.map(part).join('、')||'无'])
+}
+let x=d.floors['0.05']
+$('stds').innerHTML=tr(['区域','有效数','整数标准差','期望标准差'])+d.names.map((n,i)=>tr([part(n),x.E2_group_expected.valid_counts[i],fmt(x.E1_group_integer.stds[i],4),fmt(x.E2_group_expected.stds[i],4)])).join('')
+$('heat').src=d.heatmap
+let setup=d.startup,usage=m.total_usage||m.usage
+text('receipt','生成与回放 '+fmt(d.duration,1)+' 秒，峰值显存 '+fmt(d.peak/2**30,2)+' GiB，优化器更新 '+d.optimizer_steps+' 步。前期 review01 共 '+setup.attempts+' 次因 CLI 组合参数不支持而失败，耗时 '+fmt(setup.total_latency_s,1)+' 秒，回执用量为 0。修正后 review02 视觉评价 '+m.attempts+' 次成功，工具调用 '+m.tool_call_count+' 次，必读图片 '+m.required_files_read_count+'/'+m.required_files_expected_count+'，额外 ROI '+m.optional_files_read.length+' 张，局部数值复核 '+m.numeric_repairs.length+' 项，告警/排序冲突 0/0，耗时 '+fmt(m.total_latency_s,1)+' 秒。')
+$('audit').innerHTML=tr(['审计项','数值','说明'])+[
+ ['状态 / 模型',m.status+' / '+m.model,'CLI '+m.cli_version+'，无额外 --effort 参数，无代理注入'],
+ ['工作区读取',m.required_files_read_count+' / '+m.required_files_expected_count+' 必读，'+m.optional_files_read.length+' 额外 ROI','工具调用 '+m.tool_call_count+' 次，1 轮独立会话，无越权访问'],
+ ['校验与修复','告警 '+m.validation_warnings.length+' / 冲突 '+m.ranking_conflicts.length+' / 修复 '+m.numeric_repairs.length,'8/8 候选完整有效，optimizer_steps = '+d.optimizer_steps],
+ ['review02 用量',usage.total_tokens+' total（输入 '+usage.input_tokens+' / 输出 '+usage.output_tokens+' / 思考 '+usage.thinking_tokens+'）','缓存读取 '+usage.cache_read_tokens+' tokens，耗时 '+fmt(m.total_latency_s,1)+' 秒'],
+ ['review01 失败记录',setup.attempts+' 次失败（'+fmt(setup.total_latency_s,1)+' 秒，0 tokens）',esc(d.startup_err||setup.error||'agy_exit_code_1')],
+ ['画布与导出映射',d.canvas[1]+'×'+d.canvas[0]+' → '+d.content[1]+'×'+d.content[0],'valid_rect=['+d.rect.join(', ')+']，右侧补边 16px，BBox 按 736 宽无损投影至 720 导出图']
+].map(r=>tr(r)).join('')
+text('prompt',d.prompt+'\n\n父 LoRA SHA256　'+d.parent+'\n策略版本　　　　'+d.policy+'\nManifest SHA256 '+d.manifest_sha+'\nRollout SHA256　'+d.rollout_sha+'\nCLI SHA256　　　'+m.cli_sha256+'\nSession SHA256　'+m.session_sha256+'\nCache Key　　　 '+m.cache_key)
+show(cur)
+</script></html>

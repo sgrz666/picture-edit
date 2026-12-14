@@ -1,6 +1,7 @@
 """Workspace-based Group Semantic Reward Agent package."""
 from __future__ import annotations
 
+from .body_cost_sim import BODY_COST_SIM_SCHEMA, simulate_localized_body_cost
 from .cli_runner import GroupCLIRunner, GroupEvaluationResult, GroupRewardJudge, SUPPORTED_CLI_MODELS
 from .event_validator import EventValidationReport, validate_tool_events
 from .group_schema import GROUP_PRESERVATION, GROUP_SEVERITY, GROUP_VISIBILITY, build_group_schema
@@ -35,6 +36,7 @@ from .score_compiler import (
 from .workspace import GroupWorkspace, build_group_workspace, verify_workspace_integrity
 
 __all__ = [
+    "BODY_COST_SIM_SCHEMA",
     "EventValidationReport",
     "GROUP_CACHE_NAMESPACE",
     "GROUP_PRESERVATION",
@@ -76,6 +78,7 @@ __all__ = [
     "render_evaluation_markdown",
     "render_severe_defects_board",
     "resolve_candidate_mapping",
+    "simulate_localized_body_cost",
     "validate_group_response",
     "validate_score_distribution",
     "validate_tool_events",

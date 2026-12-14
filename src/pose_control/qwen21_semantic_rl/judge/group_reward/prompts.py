@@ -121,7 +121,10 @@ GEMINI_EVALUATION_PROMPT_TEMPLATE = """# GEMINI EVALUATION PROMPT
 
 核对候选编号、人物归属、左右手、评分、概率分布总和为 100、异常描述、BBox 与排序的一致性。
 
-遇到重要冲突时，重新读取对应图片。
+遇到冲突时使用已读图片复核。每张图片只读一次，证据不足时标记不可判，不要反复调用工具。
+对每人分别从髋部追踪到膝、脚，检查画面边缘、地面、身后和旧动作残肢。确认多余、断开或融合肢体时只框异常部分，禁止框整个人。
+输出前逐行检查所有严重项和缺失项。保留视觉判断，严重项分数仅允许 0 或 1，五档概率最后三项必须为 0，前两项合计 100。
+若任一人物有严重身体异常，整体分和整体分布也受同样限制。请用简短中文写证据与修复提示。
 
 最终输出完整结构化 JSON。
 
@@ -417,6 +420,7 @@ def build_judge_prompt_md(
     task_md: str | None = None,
     rubric_md: str | None = None,
     allow_roi_recheck: bool = False,
+    max_roi_reads: int | None = None,
 ) -> str:
     """Instantiate the versioned evaluation prompt from a locked manifest with inlined task & rubric."""
     region_ids = [r["region_id"] for r in manifest["applicable_regions"]]
@@ -429,6 +433,8 @@ def build_judge_prompt_md(
         roi_line = (
             "本次已关闭独立 ROI 目录复查（`detail.png` 已包含全部无损原像素局部裁剪），严禁读取 `roi/` 路径；"
         )
+    if max_roi_reads is not None and allow_roi_recheck:
+        roi_line += f"全组最多额外读取 {max_roi_reads} 张不同的 ROI 图片。"
     inlined_parts: list[str] = []
     if task_md:
         inlined_parts.append("\n---\n\n## 附一、内联原始编辑任务（无需再用工具读取 task.md）\n\n" + task_md.strip())

@@ -104,9 +104,9 @@ judge:
   input_mode: 3
   concurrency: 1
   rpm: 60
-  timeout_s: 900.0
+  timeout_s: 1200.0
   max_retries: 0
-  schema_retries: 2
+  schema_retries: 1
   temperature: 0.0
   max_tokens: 8192
   logprobs: false
@@ -130,6 +130,8 @@ judge:
     order_mode: random
     require_all_images: true
     allow_roi_recheck: false
+    max_roi_reads: 0
+    repair_scores: true
     validate_tool_events: true
     require_evidence: true
     require_bbox: true

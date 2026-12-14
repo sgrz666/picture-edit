@@ -23,7 +23,8 @@
 | [`xhs_vlm_benchmark_compare_zh.html`](xhs_vlm_benchmark_compare_zh.html) | **5 大服务器 VLM 手部描述实测对照**<br>中文译文 + 视觉真值，同图多模型并排 | 同上 | 单文件 HTML，8 张内嵌图 |
 | [`xhs_4b_vs_q4km_compare_zh.html`](xhs_4b_vs_q4km_compare_zh.html) · [`xhs_4b_vs_q4km_compare.html`](xhs_4b_vs_q4km_compare.html) | **Qwen3-VL-4B vs Q4_K_M 同图描述对比**<br>3 对样本左右手指派/接触细节/格式核验，中文版含内嵌图、英文版纯文本 | 同上，服务 `18964`/`18985` | 单文件 HTML ×2 |
 | [`q4km全量任务交接.md`](q4km全量任务交接.md) | **Q4_K_M 手部描述全量结项与 v2.1 规范**<br>9973/9973 对完成、42 张异常重跑、零缺陷复检；模型纯度 100% Q4_K_M，词数中位数 165 | 同上，远端数据盘 | Markdown 结项文档（v2.1） |
-| [`group_semantic_reward_rollout_20261214.html`](group_semantic_reward_rollout_20261214.html) | **Group Semantic Reward Agent 单样本全回路验收看板**<br>GPU2 上 8 候选组 reward/advantage、缺陷与 ODE 评测面板 | `configs/semantic_feedback_rl_group_reward.yaml`<br>`judge/group_reward/` | 单文件 HTML，21 张内嵌 webp |
+| [`group_semantic_reward_rollout_20261214.html`](group_semantic_reward_rollout_20261214.html) | **Group Semantic Reward Agent 单样本全回路验收看板（Pair 1351）**<br>GPU2 上 8 候选组 reward/advantage、缺陷与 ODE 评测面板 | `configs/semantic_feedback_rl_group_reward.yaml`<br>`judge/group_reward/` | 单文件 HTML，21 张内嵌 webp |
+| [`group_semantic_reward_pair1344_20261214.html`](group_semantic_reward_pair1344_20261214.html) | **Group Semantic Reward 第二组冻结盲评与深度 Reward 审计看板（Pair 1344）**<br>原生 720×960 导出与 736×960 画布 BBox 投影、9 维排序、全局优势错配、0.03/0.05 门槛对照与工作区审计 | `score-rollout`（`optimizer_steps=0`）<br>`experiments/group-semantic-reward-rollout-20261214/scripts/build_pair_review.py` | 自包含原生分辨率单文件 HTML |
 
 ---
 

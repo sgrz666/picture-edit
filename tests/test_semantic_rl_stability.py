@@ -237,7 +237,7 @@ def test_default_cli_uses_only_high_and_requires_visual_receipt(monkeypatch, tmp
         return "\n".join(map(json.dumps, events)).encode()
 
     def fake(args, **kw):
-        assert args[args.index("--model") + 1] == gemini_cli.MODEL and args[args.index("--effort") + 1] == "high"
+        assert args[args.index("--model") + 1] == gemini_cli.MODEL and "--effort" not in args
         assert "--continue" not in args and "DEEPSEEK_API_KEY" not in kw["env"]
         return SimpleNamespace(returncode=0, stdout=stream())
 

@@ -1,11 +1,10 @@
 """Group workspace manifest construction, verification, and isolated cache keys."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from ...config import assert_no_secrets, sha256_bytes, sha256_json
+from ...config import assert_no_secrets, sha256_json
 from ..schema import RegionSpec
 
 
@@ -220,6 +219,8 @@ def group_cache_key(
         "protocol_version": manifest["protocol_version"],
         "schema_version": manifest["schema_version"],
         "prompt_version": manifest["prompt_version"],
+        "prompt_sha256": manifest["file_sha256"].get("judge_prompt.md"),
+        "group_id": manifest["group_id"],
         "rubric_version": manifest["rubric_version"],
         "rubric_sha256": rubric_sha256,
         "schema_sha256": schema_sha256,

@@ -361,12 +361,13 @@ def validate_group_response(
                 severe={cid: cand_severe_anatomy[cid] for cid in expected_cids},
                 conflicts=ranking_conflicts,
             )
-        elif dim in expected_regions:
+        elif dim in expected_regions or dim=="interaction":
+            rid = next((key for key, spec in expected_regions.items() if spec["body_part"]=="interaction"),dim) if dim=="interaction" else dim
             dim_scores: dict[str, int] = {}
             dim_severe: dict[str, bool] = {}
             unevaluable_cids: set[str] = set()
             for cid in expected_cids:
-                row = cand_region_map[cid][dim]
+                row = cand_region_map[cid][rid]
                 if not row["evaluable"]:
                     unevaluable_cids.add(cid)
                 else:

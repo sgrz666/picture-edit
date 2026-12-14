@@ -146,6 +146,9 @@ def fuse_score_and_rank_advantages(
             raise ValueError("rank_rewards must match score_rewards shape [G, R]")
         # Enforce identical valid sample set between Score and Rank.
         shared_valid = score_rewards.isfinite() & rank_rewards.isfinite()
+        if score_mode == "expected_rank" and lambda_rank > 0:
+            aligned_scores = torch.where(shared_valid, score_rewards, torch.full_like(score_rewards, math.nan))
+            a_score, score_stats = regional_advantages(aligned_scores, min_valid=min_valid, std_floor=std_floor)
         aligned_rank = torch.where(shared_valid, rank_rewards, torch.full_like(rank_rewards, math.nan))
         a_rank, rank_stats = regional_advantages(aligned_rank, min_valid=min_valid, std_floor=std_floor)
 
@@ -164,7 +167,8 @@ def fuse_score_and_rank_advantages(
         score_active = torch.tensor(score_stats["active_regions"], dtype=torch.bool)
         rank_active = torch.tensor(rank_stats["active_regions"], dtype=torch.bool)
         # Never manufacture gradient from ranking when absolute scores have no effective variation.
-        fused = (1.0 - float(lambda_rank)) * a_score + float(lambda_rank) * torch.where(rank_active[None, :], a_rank, 0.0)
+        fused = torch.where(rank_active[None,:],
+                            (1.0 - float(lambda_rank)) * a_score + float(lambda_rank) * a_rank, a_score)
         a_final = torch.where(score_active[None, :], fused, 0.0)
         active_regions = list(score_stats["active_regions"])
 

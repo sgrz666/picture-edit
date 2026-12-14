@@ -78,6 +78,8 @@ def _adapt_region_row(
             error_type = "merged_hands"
 
     bbox = row["bbox"]
+    if evaluable and legacy_vis != "missing_abnormal" and bbox is None and spec.bbox is None:
+        legacy_vis, error_type, evaluable = "low_resolution", "unassessable", False
     if evaluable and legacy_vis != "missing_abnormal" and bbox is None and spec.bbox is not None:
         # Preserve null bbox provenance without breaking legacy validate_critique; regions.py still intersects with candidate prior.
         legacy_bbox = list(spec.bbox)

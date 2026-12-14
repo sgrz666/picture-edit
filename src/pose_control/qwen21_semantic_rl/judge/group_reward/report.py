@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -114,6 +114,10 @@ def render_evaluation_markdown(
         f"- 协议版本：`{compiled_scores.get('protocol_version')}` | 评分模式：`{compiled_scores.get('score_mode')}`",
         f"- 必读图片核验：`{metrics.get('required_files_read_count')}/{metrics.get('required_files_expected_count')}`"
         f" | 工具调用次数：`{metrics.get('tool_call_count')}` | 耗时：`{metrics.get('elapsed_s')}s`",
+        f"- 视觉尝试 {metrics.get('attempts')} 次，含重试总耗时 {metrics.get('total_latency_s')} 秒，"
+        f"额外 ROI {len(metrics.get('optional_files_read',[]))} 张，数值复核 {len(metrics.get('numeric_repairs',[]))} 项",
+        f"- 已记录总 tokens {(metrics.get('total_usage') or {}).get('total_tokens','未知')}，"
+        f"其中缓存读取另列 {(metrics.get('total_usage') or {}).get('cache_read_tokens','未知')}",
         f"- 会话摘要（SHA256）：`{metrics.get('session_sha256')}` | 缓存命中：`{metrics.get('cache_hit')}`",
         "",
         "## 2. 整体与局部排序矩阵（从优到劣，支持并列）",
@@ -189,6 +193,14 @@ def render_evaluation_markdown(
             "```",
             "",
         ])
+    if reward_summary.get("floor_sensitivity"):
+        lines += ["", "## 6. 同份回执的方差门槛对照", "",
+                  "| 标准差门槛 | 评分口径 | 激活区域数 | 非零优势数 |", "|---|---|---|---|"]
+        for floor, report in reward_summary["floor_sensitivity"].items():
+            for key,label in (("E1_group_integer","整数"),("E2_group_expected","主观期望"),
+                              ("E4_expected_plus_rank_0.2","主观期望与 20% 排名")):
+                row=report[key]
+                lines.append(f"| {floor} | {label} | {row['active_regions']} | {row['nonzero_adv_entries']} |")
     return "\n".join(lines) + "\n"
 
 

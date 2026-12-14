@@ -1,0 +1,104 @@
+# Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
+
+## 1. 实验目的
+
+将 `src/pose_control/qwen21_semantic_rl` 的逐候选语义奖励升级为 **Workspace-based Group Semantic Reward Agent + Expected Reward Compiler + SpatialFlow-GRPO**，并在 `sg` 服务器 **GPU 2** 上用 2026-12-14 全新 Q4_K_M v2.1 重写提示词（`author3_video_rl_vpair_1351_692ecf82`）跑通 1 组 8 候选的完整闭环：生成 → 隔离盲评工作区 → 真实 `agy` CLI（`gemini-4-hydrogen-xhigh`，思考强度 `xhigh`）组级评价 → 期望与排序编译 → 空间信用与全局 GDPO → CUDA SDE Replay → LoRA 梯度更新 → Checkpoint 重载与更新前后固定种子 ODE 评测。
+
+> **模型选型说明**：2026-12-14 实测 `sg` 上 `agy models` 仅提供 Hydrogen 系列（`gemini-4-hydrogen-{low,medium,high,xhigh}`），不提供 `gemini-4-neon-high`。按用户显式指定，本实验配置锁定为 `gemini-4-hydrogen-xhigh` + `reasoning_effort: xhigh`（严禁静默回退到其他模型）。
+
+---
+
+## 2. 里面有什么
+
+### 核心代码与配置
+- `src/pose_control/qwen21_semantic_rl/judge/group_reward/`：完整 16 模块包（含新增 `comparison.py` 同源门槛对照、`repair.py` 冻结证据局部数值修复、`body_cost_sim.py` 只读可审计离线身体缺陷成本模拟）。
+- `src/pose_control/qwen21_semantic_rl/score_rollout.py` & `calibration.py`：无训练独立评分入口 `score-rollout`（全磁盘 SHA256 与 `valid_rect` 绑定）及独立组级人工校准协议 `semantic_group_human_calibration_v1`（保留禁止沿用旧逐候选校准报告的硬门禁）。
+- `configs/semantic_feedback_rl_group_reward.yaml`：独立实验 YAML（不覆盖原 `configs/semantic_feedback_rl.yaml`，`trust_limits: null` 不硬编码未校准 KL 阈值，第一阶段关闭 Correction SFT 与 Velocity Distillation，保留原有全局 GDPO 权重 `0.36/0.32/0.15/0.12/0.05`）。
+- `tests/test_semantic_rl_group_reward.py` & `tests/test_semantic_rl_group_followup.py`：覆盖第 18 节全部 20 项测试、独立组级校准、Trust Gate 回滚、离线身体缺陷成本模拟与 PyTorch autograd 梯度方向回归。
+
+### 本实验目录产物
+- `scripts/run_single_sample_gpu2.sh`：在 GPU 2 上复现全流程的独立启动脚本（构建原生分辨率 `960×736` Catalog → `spatial-rl` 1 步更新 → `eval` 固定种子 `20261214` 更新前后对照）。
+- `scripts/build_pair_review.py` & `scripts/pair_review.html`：冻结样本自包含原生分辨率 HTML 审查看板生成器（已用于生成 `reports/group_semantic_reward_pair1344_20261214.html`，不覆盖原 `1351` 看板）。
+- `output/exp-20261214T141500/`：从 `sg` 拉回的完整轻量验收产物（不含大体积 `.pt`/`.safetensors` 权重，权重与 8 候选全量轨迹保留于远端 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/exp-20261214T141500/`）：
+  - `input/selection_q4km.json`：锁定 Q4_K_M 重写提示词（407 词，SHA256 `e87e130c10627925853d2b672c57d02fb1c34bd1d50073be53fe52ccb2ef95e7`）与源/目标帧 SHA256。
+  - `runs/spatial-rl-u1/run.json`、`update-000001.json`、`batch-0000/global_advantages.json`：CUDA Replay、梯度审计、更新后策略偏移审计及 Checkpoint 重载校验记录。
+  - `runs/spatial-rl-u1/batch-0000/xhs_two_rl_vpair_1351_692ecf82_q4km/judge_workspace/{task.md,rubric.md,judge_prompt.md,manifest.json,schema.json}`：隔离工作区样例（不含任何私有映射或目标 GT）。
+  - `.../private/{candidate_mapping.json,policy_binding.json}`：匿名编号 `C01`–`C08` 反向映射与策略绑定。
+  - `.../judge_results/{response_raw.json,response_validated.json,expected_scores.json,rankings.json,evidence.json,reward.json,evaluation.md,metrics.json,events.jsonl,severe_defects.png}`：真实 Gemini 评价原始输出、校验结果、逐图中文评价报告、排序矩阵、连续 Reward 对照表、工具调用日志与严重缺陷 BBox 可视化。
+  - `.../credit.json`、`.../advantage.png`：空间信用与区域 Advantage 热图。
+  - `runs/eval-before-after/{eval.json,groups/xhs_two_rl_vpair_1351_692ecf82_q4km/preview.png}`：固定种子 `20261214`（20 步 ODE）更新前后对比图与指标。
+
+---
+
+## 3. 关键结论与实测数据（2026-12-14，GPU 2）
+
+### 3.1 权重与输入锁定
+- **父 LoRA 权重**：`/data/shangguanrz/pic-edit-experiments/RL/semantic-feedback-flow-rl/runs/stage5-joint-20261211T135911Z/checkpoint-000003/pytorch_lora_weights.safetensors`（SHA256 `fc81eeb118d2124f21290c7e1e89133ea7278b47a4e4f60a365174e9568217f0`，Stage 2 spatial `checkpoint-000002` → Stage 4 SFT-b → Stage 5 joint `checkpoint-000003`）。
+- **基座清单**：Qwen-Image-2.1（`base_manifest_sha256: 12075ae6...`，Rank 32 / Alpha 32，可训练 LoRA 参数 `83,886,080`）。
+- **画布与提示词**：原生分辨率 `960×736`（`2760` latent tokens）；全新 Q4_K_M v2.1 重写提示词（407 词）。
+
+### 3.2 真实 Gemini 4 Hydrogen XHigh 组级评价实测
+- **执行配置**：`model=gemini-4-hydrogen-xhigh`，`effort=xhigh`，`agy-1.5.30`（SHA256 `54665b3dac...`），开启 `--sandbox` + `--settings` 严格工作区白名单隔离与独立临时副本执行。
+- **工具调用验收**：必读图片 `18/18` 全部核验读取，额外自主复查 `52` 个独立 ROI 文件，共 `75` 次 `read_file` 工具调用（0 越权、0 修改、0 stderr），单次成功会话耗时 `603.6s`（第 1 次因 `C03.p1:body` 严重缺陷上限触发自动重试，第 2 次 `validation_warnings=[]`、`ranking_conflicts=[]` 零告警通过）。
+- **Token 用量**：`input_tokens=178,124`、`output_tokens=91,193`、`thinking_tokens=68,669`、`cache_read_tokens=2,725,781`、`total_tokens=269,317`。
+- **组内区分度与真实视觉检出**：
+  - 整体期望分跨度 `0.350`（`C06`）至 `2.600`（`C08`）：`C08=2.600` > `C03=2.050` > `C07=0.950` > `C04=0.800` > `C02=C05=0.750` > `C01=0.600` > `C06=0.350`。
+  - 准确检出 `C06` 第三条多余腿部（`p1:body` `extra_leg`，期望 `0.250`，精确框 `[0, 645, 295, 835]`）、`C01` `p2:left_hand` 缺失第 5 指（期望 `0.850`）以及多张候选的顶部双腕融合手团。
+  - `p1:face` 全部 8 候选质量接近且无明显缺陷，模型诚实给出全并列（`std=0.0`，未制造虚假梯度）。
+- **E1 / E2 / E4 离线同源编译对照**：
+  - `E1`（整组整数）：`6` 个激活区域、`41` 个非零优势条目；`p2:face` 整数标准差 `0.0827`（仅 1 张 3 分、其余 4 分产生突跳）。
+  - `E2`（整组概率期望，本次训练启用）：`5` 个激活区域（四只手 + 双人交互）、`36` 个非零优势条目，`p2:face` 期望标准差平滑至 `0.0404`（低于 `std_floor=0.05` 自动门控屏蔽微弱噪声）。
+  - `E4`（期望 + `0.2` 局部排序）：与 `E2` 保持一致的 `5` 个激活区域，受零方差与严重缺陷后置门禁保护不产生虚假正信用。
+
+### 3.3 CUDA SDE Replay 与 LoRA 更新实测
+- **有效样本与区域**：`8/8` 有效 Critique，`5` 个激活区域（`p1:left_hand`、`p1:right_hand`、`p2:left_hand`、`p2:right_hand`、`p1_p2:interaction`）。
+- **Replay 一致性**：`first_replay_parity = 0.0`（远优于 `1e-4` 阈值）。
+- **梯度与更新**：`region_loss = 0.102037`，`global_loss = 2.24e-8`，`gradient_norm = 6.409e-4`；梯度审计 `regional/hand = 6.195e-4`、`regional/interaction = 6.559e-5`、`global = 1.192e-4`，手部与交互梯度余弦相似度 `+0.1511`，手部与全局梯度余弦 `-0.0047`（无冲突）。
+- **更新后策略审计（8/8 样本）**：`mean_kl = 4.60e-7`，`sequence_clip_fraction = 0`，`regional_clip_fraction = 0`，`token_clip_fraction = 0.00109`。
+- **权重与重载校验**：冻结基座张量 `frozen_unchanged = true`；LoRA 摘要由 `986969c7...` 更新为 `2538d93f...`；`checkpoint-000001`（`commit_sha256: 9888eda9...`）保存并重载一致；峰值显存 `38.14 GB` allocated / `40.91 GB` reserved（GPU 2 RTX 6000D）。
+- **更新前后固定种子 ODE 对照（`seed=20261214`, 20 步）**：`pose_oks` `0.9890 → 0.9903`（`+0.00124`），`background` `0.6018 → 0.6028`（`+0.00097`）。仅代表 1 步更新链路生效，不作为泛化收益结论。
+
+### 3.4 第二组冻结盲评与深度 Reward 审计（Pair `1344`，`optimizer_steps=0`）
+- **远端实验根**：`/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/pair-review-20261214T114607Z`（样本 `author3_video_rl_vpair_1344_6a7c69ac`，同父 LoRA SHA256 `fc81eeb1...`，原生导出 `720×960` / 内部画布 `736×960`，`valid_rect=[0,0,720,960]`，Seed `42–49`，10 步采样，SDE step 1，CUDA Replay 最大误差 `0.0`，生成与回放耗时 `299.7s`）。
+- **CLI 执行与工作区审计（`review02`）**：`gemini-4-hydrogen-high`（`agy-1.5.30`，不重复传 `--effort high`，未注入失效本地代理 `127.0.0.1:7890`）；`review01` 2 次失败（`125.3s`，0 tokens，错误 `--effort is not supported for model "gemini-4-hydrogen-high"`）；修正后 `review02` 单次成功（`status=ok`，`8/8` 有效，`18/18` 必读图片，`0` 额外 ROI，`18` 次工具调用，`0` 数值修复，`validation_warnings=[]`，`ranking_conflicts=[]`，`421.5s`，`78,533` total tokens，`70,422` cache read tokens）。
+- **两门槛 × 三口径激活对比（`1344` vs `1351`，注意两组素材、模型档位及 ROI 策略均不同，不可直接归因模型优劣）**：
+  - `1344`（High, 0 ROI）：`0.05` 与 `0.03` 门槛下 `E1/E2/E4` 均为 **`3` 激活区域 / `24` 非零优势**（仅激活 `p1:left_hand`、`p2:right_hand`、`p1_p2:interaction`）。
+  - `1351`（XHigh, 52 ROI）：`0.05` 下 `E1=6/41`、`E2=E4=5/36`；`0.03` 下 `E1=6/41`、`E2=E4=6/44`；`1344` total tokens 约为 `1351`（`269,317`）的 `29.2%`，cache read 约为 `1351`（`2,725,781`）的 `2.6%`。
+- **关键信号诊断（为什么只激活 3 个区域 & 全局/局部错配）**：
+  1. **`judge_box_missing` 丢弃洁净 4 分样本**：`1344` 中 Gemini 对无缺陷的 `4` 分区域返回 `bbox=null`，导致 `p1:face`（8/8）、`p2:face`（8/8）、`p1:right_hand`（6/8，仅余 `C02/C08` 2 有效，期望 std `0.0188 < 0.03`）与 `p2:left_hand` 最优项 `C07` 均被标记 `judge_box_missing`。
+  2. **`bbox_outside_prior` 丢弃大腿第三手严重缺陷**：`C01`（seed 47, exp `0.80`, `extra_hand`）与 `C05`（seed 49, exp `0.85`, `extra_hand`）在抬起大腿上长出第三手，其紧框与 SDPose 拉伸的 `p2:left_hand` prior IoU 仅 `0.005` / `0.000`，被门控剔除；余下 5 张全为 3 分（期望 std `0.0122 < 0.03`），导致整组 `p2:left_hand` 失活。
+  3. **严重缺腿/第三臂候选获正向全局优势（Kendall τ 仅 `+0.0714`）**：`C04`（排名第 7，左腿截断 `p2:body=0`）凭最高 `background=0.6187` 与偏高 `pose=0.9588` 反获全组最高 `global_adv=+1.2489`；`C05`（排名第 5，第三臂 `p2:body=1`）获 `global_adv=+0.4793` 且 3 个激活区全正（`+1.17~+1.28`）；`C01`（排名第 8 垫底，缺腿+第三臂）凭最高 `identity=0.7638` 仍获 `global_adv=+0.1218`；而无严重身体缺陷的 `C08`（排名第 4）因袖口污渍降服饰分（`0.75`）跌至 `global_adv=-2.0184`。
+  4. **离线局部身体成本模拟（`simulate_localized_body_cost`，只读 SHA256 核验）**：当前 `separated` 协议下 `protected_token_counts=[0]*8`，`C04`（99 tokens）、`C01`（126 tokens）、`C05`（25 tokens）缺陷框内全部被正向全局优势反向强化（`grad_sum < 0`）；启用离线 `localized_body` 模拟后（`anatomy_weight=0.15`），严格 `ANATOMY_ERRORS` 模式立即将 `C05`（`extra_arm`）翻转为惩罚梯度（`+0.00938`，`reinf=0`），同时暴露 `C01/C04/C06` 因 Gemini 填报泛化 `missing_abnormal` 而非 `missing_leg` 被标为 `anatomy_unassessable` 的 schema 缺口；诊断映射下 4 张严重身体缺陷候选全部转为惩罚（`cost=0.0750`，`reinf=0`），4 张洁净身体保持 `anatomy_control`（`tok=0`）。
+  5. **提示词几何可信度风险**：目标骨架（`target_pose.png`）中右人左右双腕均位于中心交握处（`l_wr norm=(499.3,675.1)`, `r_wr=(478.4,672.7)`），左腿水平向右伸展至 `l_ankle=(850.8,674.8)`，而离线缓存 Q4_K_M 提示词声称“右人左手扶住抬起的大腿”，缺少目标帧与目标骨架几何证据。部分候选同时出现抬腿处第三手/第三臂与左腿截断，此现象列为高优先级输入几何可信度风险（不直接断言因果，待后续对照实验核实）。
+- **可视化交付**：自包含中文 HTML 看板 [`reports/group_semantic_reward_pair1344_20261214.html`](../../reports/group_semantic_reward_pair1344_20261214.html)（已通过真实浏览器交互与坐标投影核验，未覆盖 `1351` 看板）。
+
+---
+
+## 4. 验收状态分层清单
+
+| 验收层级 | 状态 | 依据 |
+| --- | --- | --- |
+| **已实现** | ✅ 完成 | `judge/group_reward/` 全部 13 模块、`config.py` / `logprob_score.py` / `gemini_cli.py` / `spatial_rl.py` / `train_semantic_feedback_rl.py` 集成、独立配置 `configs/semantic_feedback_rl_group_reward.yaml` |
+| **已通过单元测试** | ✅ 完成 | `tests/test_semantic_rl*.py` 全量 410/410 CPU 用例通过（2 CUDA skipped），含 `test_semantic_rl_group_followup.py` 12/12（覆盖 `score-rollout` 哈希绑定、Trust Gate 回滚、独立组级校准、离线身体成本模拟、autograd 梯度方向与零硬编码 KL 阈值） |
+| **已通过真实 Gemini 评价** | ✅ 完成 | 真实 `agy` CLI（`gemini-4-hydrogen-xhigh`, `--effort xhigh`, `--sandbox` + 白名单）单会话读全 18 必读图 + 52 独立 ROI，零警告零冲突输出完整 8 候选期望分布与 9 维排序 |
+| **已通过 CUDA 训练回路** | ✅ 完成 | GPU 2 真实 `960×736` Qwen-Image-2.1 8 候选 SDE Rollout → CUDA SDE Replay（`parity=0`）→ LoRA 梯度更新 → Post-update Audit → Checkpoint 重载与冻结基座核验 |
+| **已验证生成质量收益** | ⏳ 尚未验证 | 本次仅运行 1 组 × 8 候选 × 1 次更新验证完整回路；需后续完成实验一（4 组固定图人工排序 Tau-b 校准）、实验二（3 顺序敏感性）、实验三（2×8×3 Smoke）及实验四（4×8×10 同预算消融）后评估 |
+
+---
+
+## 5. 当前限制与尚未解决的问题
+
+1. **CLI 模型可用性**：`sg` 当前 `agy models` 仅开放 Hydrogen 系列（`gemini-4-hydrogen-{low,medium,high,xhigh}`），尚无 `gemini-4-neon-high`；代码已支持两者配置并禁止静默回退，待 CLI 开放 Neon 后可直接切换。
+2. **单组评价耗时与成本**：`xhigh` 思考模式下模型会主动复查 50+ 个独立 ROI（共 75 次读图，~604s/次），且若首次响应触犯严重缺陷上限会触发重试（本次 2 次共 ~1362s）。后续多组训练可评估：(a) 将 `allow_roi_recheck` 设为仅在 `detail.png` 不清晰时触发或限定 ROI 复查上限；(b) 对比 `gemini-4-hydrogen-high` 与 `xhigh` 的精度/耗时比；(c) 利用多 Group 并发隔离工作区隐藏评价延迟。
+3. **跨区域枚举提示可进一步前移**：`response_validator.py` 与 `reward_adapter.py` 已兼容手部/交互跨区域别名（`merged_hands` / `hand_blob`）及 `partially_visible + normal_occlusion`，但 `Attempt 1` 仍出现一次 `C03.p1:body` 对“明显/严重”上限判断偏差；后续可在 `rubric.md` 中对 `body` 姿态残留与解剖畸变的 `severity` 区分增加 1 行显式示例。
+4. **未执行的多组消融与人工校准**：任务书第 17 节的实验一（4 组 32 图人工 Kendall Tau-b 标定及 E0/E3 独立对比）、实验二（original/reversed/random 3 顺序稳定性 + 同顺序重复方差）、实验三（2×8×3 更新）与实验四（4×8×10 同预算 RL 消融）尚未开展。
+5. **非 SSH 无头凭证依赖**：在 `sg` 无解锁 GNOME Keyring 的环境下，`agy` 依赖 `SSH_CONNECTION` 自动选用文件凭证存储（`~/.gemini/antigravity-cli/antigravity-oauth-token-unified`）；`1344` 实测不额外注入已失效的 `127.0.0.1:7890` 代理后直连稳定完成，脱离 SSH 运行仍需验证服务凭证持久化。
+6. **小规模训练前置条件尚未完全满足（客观结论：暂不具备直接开启小规模 RL 训练的条件）**：
+   - 必须先补齐：(a) **独立组级人工校准**（按 `semantic_group_human_calibration_v1` 对多组样本完成人工标定并锁定 `localized_body` 门限，解决当前 `separated` 协议下严重缺腿/第三臂被正向全局优势反向强化的问题）；(b) **修复 `body` 异常标签与洁净 4 分 `bbox=null` 处理口径**（引导 Gemini 对缺肢使用 `missing_leg`/`missing_arm` 而非泛化 `missing_abnormal`，并评估 `bbox=null` 洁净区是否回退 SDPose prior 参与方差计算，避免 `p1:right_hand` 与 `p2:left_hand` 大量失活）；(c) **建立提示词-目标骨架几何一致性筛查**（过滤类似 `1344` 中与目标骨架手腕位置冲突的缓存提示词）；(d) **按真实多组回放数据标定 `trust_limits`**（不凭空硬编码 KL 阈值）。
+
+---
+
+## 6. 与上下游的关系
+
+- **上游**：`configs/semantic_feedback_rl.yaml`（原逐候选基线）、`experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/`（早期固定单组 CLI 盲评原型）、`/data/shangguanrz/datasets/xiaohognshu(two-rl)/q4km_prompts_v2/`（2026-12-14 Q4_K_M 重写提示词）。
+- **下游**：可直接承接后续固定图人工校准（E0–E4）、顺序敏感性测试（`--order-mode original|reversed|random`）及多组同预算 SpatialFlow-GRPO RL 训练（`--evaluation-mode group_workspace --score-mode expected|expected_rank`）。

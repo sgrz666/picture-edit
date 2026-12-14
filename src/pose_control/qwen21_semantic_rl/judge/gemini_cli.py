@@ -109,6 +109,7 @@ class HydrogenHigh:
             cfg.model not in SUPPORTED_MODELS
             or cfg.model_revision not in (None, expected_rev)
             or cfg.reasoning_effort not in SUPPORTED_EFFORTS
+            or not cfg.model.endswith("-" + cfg.reasoning_effort)
             or cfg.logprobs
             or not cfg.use_json_schema
             or not math.isfinite(cfg.timeout_s)
@@ -155,8 +156,7 @@ class HydrogenHigh:
             instructions,
             "--model",
             self.model,
-            "--effort",
-            self.effort,
+            # The agy model identifier selects High/XHigh directly.
             "--output-format",
             "stream-json",
             "--json-schema",

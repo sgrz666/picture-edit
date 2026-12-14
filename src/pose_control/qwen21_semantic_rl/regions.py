@@ -216,6 +216,9 @@ def _fill_region(
         return math.nan, "judge_region_missing"
     visibility = row["visibility"]
     if cfg.credit_protocol != "legacy":
+        if row.get("bbox_imputed_from_anchor") and visibility != "missing_abnormal":
+            if not (spec.body_part == "body" and cfg.credit_protocol == "localized_body" and row["error_type"] == "none"):
+                return math.nan, "judge_box_missing"
         if cfg.visibility_policy == "review" and spec.body_part in ("left_hand", "right_hand", "face"):
             state = _visibility_state(spec, ref, row, cfg)
             if state == "missing_abnormal":
@@ -245,7 +248,12 @@ def _fill_region(
         if spec.body_part == "body" and row["evaluable"]:
             if row["error_type"] == "none" and row["score"] <= 1:
                 return math.nan, "anatomy_unassessable"
-            return body_defect_region(ref, row["bbox"], [row["error_type"]], pixels=pixels, cfg=cfg)
+            body_errors = [row["error_type"]]
+            group_error = row.get("group_error_type")
+            if group_error in ANATOMY_ERRORS and group_error not in body_errors:
+                body_errors.append(group_error)
+            body_box = None if row.get("bbox_imputed_from_anchor") else row["bbox"]
+            return body_defect_region(ref, body_box, body_errors, pixels=pixels, cfg=cfg)
     if row["evaluable"] is not True or visibility not in ("visible", "partial", "missing_abnormal"):
         return math.nan, visibility
     if not cfg.min_confidence <= row["confidence"] <= 1:

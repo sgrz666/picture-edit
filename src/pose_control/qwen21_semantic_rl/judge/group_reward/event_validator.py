@@ -81,6 +81,7 @@ def validate_tool_events(
     manifest: Mapping[str, Any],
     require_all_images: bool = True,
     allow_roi_recheck: bool = True,
+    max_roi_reads: int | None = None,
 ) -> EventValidationReport:
     """Verify CLI model, session independence, tool allowlist, path containment, and full image coverage."""
     required_files = set(manifest["required_files"])
@@ -167,7 +168,11 @@ def validate_tool_events(
     for call in calls.values():
         if call["state"] != "DONE" or call["error"] or not call["files"]:
             raise BackendError("cli_unverified_read")
+        if max_roi_reads is not None and seen_files.intersection(call["files"], optional_files):
+            raise BackendError("cli_duplicate_roi_read")
         seen_files.update(call["files"])
+        if max_roi_reads is not None and len(seen_files & optional_files)>max_roi_reads:
+            raise BackendError("cli_roi_budget_exceeded")
 
     if require_all_images:
         missing_required = required_files - seen_files

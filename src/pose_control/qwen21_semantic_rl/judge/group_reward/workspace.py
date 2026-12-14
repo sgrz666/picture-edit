@@ -114,6 +114,7 @@ def build_group_workspace(
     candidate_metadata: Sequence[Mapping[str, Any]] | None = None,
     freeze_files: bool = True,
     allow_roi_recheck: bool = False,
+    max_roi_reads: int | None = None,
 ) -> GroupWorkspace:
     """Construct an isolated, blind Group Workspace + private reverse-mapping directory.
 
@@ -267,7 +268,7 @@ def build_group_workspace(
         prelim_manifest,
         task_md=task_md,
         rubric_md=rubric_md,
-        allow_roi_recheck=allow_roi_recheck,
+        allow_roi_recheck=allow_roi_recheck, max_roi_reads=max_roi_reads,
     )
 
     file_digests["task.md"] = _write_text_strict(judge_workspace / "task.md", task_md)

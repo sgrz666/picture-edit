@@ -132,6 +132,8 @@ class GroupRewardConfigSpec:
     order_mode: str = "random"  # original | reversed | random
     require_all_images: bool = True
     allow_roi_recheck: bool = False
+    max_roi_reads: int | None = None
+    repair_scores: bool = False
     validate_tool_events: bool = True
     require_evidence: bool = True
     require_bbox: bool = True
@@ -305,6 +307,8 @@ class SemanticRLConfig:
             raise ValueError("Prompt exploration supports spatial-rl only")
 
     def require_fixed_loop(self):
+        if self.judge.evaluation_mode == "group_workspace":
+            raise ValueError("Use spatial-rl or score-rollout for group scoring, not an unguarded auxiliary update")
         if (self.rl.trust_limits is not None or self.rl.shuffle_pool or self.rl.max_skipped_batches
                 or self.rl.require_visibility_review):
             raise ValueError("Trust limits, visibility gate and cohort sampling require spatial-rl")
@@ -324,6 +328,11 @@ class SemanticRLConfig:
             payload["judge"].pop("evaluation_mode")
             payload["judge"].pop("group_size")
             payload["judge"].pop("group_reward")
+        else:
+            if self.judge.group_reward.max_roi_reads is None:
+                payload["judge"]["group_reward"].pop("max_roi_reads")
+            if not self.judge.group_reward.repair_scores:
+                payload["judge"]["group_reward"].pop("repair_scores")
         for key in ("category_weights", "pose_oks_target"):
             if getattr(self.rl, key) is None:
                 payload["rl"].pop(key)
@@ -440,6 +449,19 @@ class SemanticRLConfig:
             elif self.judge.group_size != self.rl.group_size:
                 raise ValueError("judge.group_size must match rl.group_size in group_workspace mode")
             gr = self.judge.group_reward
+            if self.judge.hand_attributes or self.enable_dynamic_rubric:
+                raise ValueError("Group review uses a static rubric and self-reported score distributions")
+            if (self.judge.backend != "gemini_cli" or not self.judge.model.endswith("-"+self.judge.reasoning_effort)
+                    or self.judge.model_revision != f"{self.judge.model}@agy-1.5.30"):
+                raise ValueError("Pin matching group model, CLI revision and effort")
+            if any(value is not True for value in (gr.require_all_images, gr.workspace_isolation, gr.fresh_session,
+                    gr.validate_tool_events,gr.use_sandbox,gr.strict_anatomy_gate,gr.require_score_distribution)):
+                raise ValueError("Group evaluation requires isolated and fully audited inputs")
+            if type(gr.repair_scores) is not bool or type(gr.allow_roi_recheck) is not bool:
+                raise ValueError("Invalid group repair or ROI settings")
+            if gr.max_roi_reads is not None and (type(gr.max_roi_reads) is not int or gr.max_roi_reads<0
+                    or (gr.max_roi_reads>0 and not gr.allow_roi_recheck)):
+                raise ValueError("Invalid ROI read budget")
             if gr.score_mode not in ("integer", "expected", "rank", "expected_rank"):
                 raise ValueError(f"Unsupported group_reward.score_mode: {gr.score_mode}")
             if gr.order_mode not in ("original", "reversed", "random"):

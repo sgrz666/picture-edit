@@ -186,6 +186,13 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_score_rollout(args):
+    from src.pose_control.qwen21_semantic_rl.score_rollout import score
+    cfg = load_config(args.config)
+    return score(cfg,manifest=args.manifest,group_id=args.group_id,rollout=args.rollout,output=args.output,
+                 device=args.device,sdpose_python=args.sdpose_python)
+
+
 def _cmd_make_synthetic_data(args: argparse.Namespace) -> int:
     from src.pose_control.qwen21_semantic_rl.synthetic_data import make_dataset
 
@@ -652,6 +659,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_rollout.add_argument("--save-all-steps", action="store_true")
     p_rollout.add_argument("--expected-policy-version", help=argparse.SUPPRESS)
     p_rollout.set_defaults(func=_cmd_rollout)
+
+    frozen = sub.add_parser("score-rollout", help="Score a verified saved group without optimization")
+    for name in ("manifest", "rollout", "output"):
+        frozen.add_argument("--"+name, type=Path, required=True)
+    frozen.add_argument("--group-id", required=True)
+    frozen.add_argument("--device", default="cuda:0")
+    frozen.add_argument("--sdpose-python", type=Path, default=SDPOSE_PYTHON)
+    frozen.set_defaults(func=_cmd_score_rollout)
 
     p_synth = sub.add_parser("make-synthetic-data", help="Build the Stage 1 synthetic Qwen and SDPose catalog")
     p_synth.add_argument("--output", required=True, type=Path)
