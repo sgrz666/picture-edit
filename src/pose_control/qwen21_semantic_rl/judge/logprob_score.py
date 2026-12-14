@@ -130,6 +130,12 @@ def attach_expected_scores(text: str, logprobs: Sequence[Mapping], critique: dic
 
     for row in result["regions"]:
         score = row["score"] if row["evaluable"] else None
+        # Never clobber continuous expected scores already compiled from self-reported distributions.
+        if (
+            row.get("score_source") == "self_reported_probability_expectation"
+            and row.get("score_value") is not None
+        ):
+            continue
         row["score_value"] = None if score is None else float(score)
         row["score_source"] = "discrete"
 

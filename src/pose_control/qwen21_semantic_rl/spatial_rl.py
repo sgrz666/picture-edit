@@ -112,7 +112,7 @@ def judge_block_reason(critiques, policy):
 
 def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
                 prompt_bank=None, schedule_index=0, candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
-                target_canvas: CanvasSpec | None = None, source_canvas: CanvasSpec | None = None):
+                target_canvas: CanvasSpec | None = None, source_canvas: CanvasSpec | None = None, group_judge=None):
     """Sample, judge and credit one rollout group.
 
     ``candidate_prefix`` prefixes reported candidate IDs, ``foreground`` supplies segmented
@@ -143,8 +143,12 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     support = None if target.background is None else target.background.support
     budget_before = client.ledger.summary() if client.ledger is not None else None
     separated = cfg.region.credit_protocol != "legacy"
-    rubric = generate_rubric(client, source, pose, task_prompt(group), anchors, dynamic=cfg.enable_dynamic_rubric,
-                             prompt_version=separated_version(cfg.judge) if separated else PROMPT_VERSION)
+    group_mode = cfg.judge.evaluation_mode == "group_workspace"
+    rubric = generate_rubric(
+        client, source, pose, task_prompt(group), anchors,
+        dynamic=(False if group_mode else cfg.enable_dynamic_rubric),
+        prompt_version=separated_version(cfg.judge) if separated else PROMPT_VERSION,
+    )
     def encode(text):
         value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
                                  target_hw=hw, base_sha256=base_sha)
@@ -206,7 +210,87 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
 
     matched = [match_candidate(group["target_people"], d["people"], anchors, hw=hw, cfg=cfg.region)
                for d in detections]
-    if isinstance(rubric, RubricLock):
+    group_eval = None
+    group_workspace = None
+    ordered_cids = None
+    if group_mode:
+        from .judge.group_reward import (
+            GroupRewardJudge,
+            adapt_group_to_critiques,
+            build_group_workspace,
+            compile_expected_scores,
+            fuse_score_and_rank_advantages,
+            rank_reward_tensor_for_regions,
+            write_group_artifacts,
+        )
+        gcfg = cfg.judge.group_reward
+        _write_json(directory / "rubric.json", asdict(rubric) if isinstance(rubric, RubricLock) else rubric.record())
+        rubric_criteria = rubric.criteria.get("criteria") if isinstance(rubric, RubricLock) else None
+        preserve_constraints = rubric.criteria.get("preserve_constraints", []) if isinstance(rubric, RubricLock) else []
+        person_count = len(group["target_people"]) if group.get("target_people") else len({
+            s.person_id for s in anchors if s.person_id.startswith("p") and s.person_id[1:].isdigit()
+        })
+        person_count = max(1, min(2, person_count))
+        group_workspace = build_group_workspace(
+            directory,
+            group_id=group["group_id"],
+            original_prompt=task_prompt(group),
+            source=source,
+            pose=pose,
+            candidate_assets=assets,
+            anchors=anchors,
+            matched_references=matched,
+            hw=hw,
+            policy_version=policy,
+            person_count=person_count,
+            person_mapping=pairs,
+            rubric_criteria=rubric_criteria,
+            preserve_constraints=preserve_constraints,
+            rubric_version=gcfg.protocol,
+            allowed_upload_classes=cfg.judge.allowed_upload_classes,
+            external=True,
+            randomize_candidate_ids=gcfg.randomize_candidate_ids,
+            order_mode=gcfg.order_mode,
+            candidate_metadata=[
+                {"seed": r.seed if hasattr(r, "seed") else seed + idx, "candidate_index": idx}
+                for idx, r in enumerate(rollouts)
+            ],
+            freeze_files=gcfg.workspace_isolation,
+            allow_roi_recheck=gcfg.allow_roi_recheck,
+        )
+        active_group_judge = group_judge if group_judge is not None else GroupRewardJudge(cfg.judge)
+        group_eval = active_group_judge.evaluate_group(group_workspace)
+        if group_eval.status == "ok" and group_eval.compiled_scores is not None and group_eval.compiled_rankings is not None:
+            critiques, ordered_cids = adapt_group_to_critiques(
+                group_eval.compiled_scores,
+                group_eval.compiled_rankings,
+                candidate_mapping=group_workspace.candidate_mapping,
+                anchors=anchors,
+                rubric_sha256=group_workspace.rubric_sha256,
+                cache_key=group_eval.cache_key,
+                cache_hit=group_eval.cache_hit,
+                latency_s=group_eval.latency_s,
+                attempts=group_eval.attempts,
+                usage=group_eval.usage,
+                expected_asset_shas=[a.sha256 for a in assets],
+                preserve_constraints=preserve_constraints,
+            )
+            repeats = [[result] for result in critiques]
+            provenance["group_reward"] = {
+                "protocol": gcfg.protocol,
+                "score_mode": gcfg.score_mode,
+                "rank_advantage_weight": gcfg.rank_advantage_weight,
+                "cache_key": group_eval.cache_key,
+                "cache_hit": group_eval.cache_hit,
+                "session_sha256": group_eval.session_sha256,
+                "model": group_eval.model,
+                "effort": group_eval.effort,
+            }
+        else:
+            critiques = [JudgeResult("invalid", None, group_eval.error or "group_eval_failed",
+                                     group_workspace.rubric_sha256, group_eval.cache_key)] * len(images)
+            repeats = [[result] for result in critiques]
+    elif isinstance(rubric, RubricLock):
         _write_json(directory / "rubric.json", asdict(rubric))
         critiques = client.evaluate_many([
             lambda asset=asset, ref=ref: critique_image(client, rubric, asset, source=source, pose=pose,
@@ -257,7 +341,94 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
 
     scores = torch.stack([credit.scores for credit in credits])
     masks = torch.stack([credit.masks for credit in credits])
-    advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    if group_mode and group_eval is not None and group_eval.status == "ok" and ordered_cids is not None:
+        gcfg = cfg.judge.group_reward
+        rank_tensor = rank_reward_tensor_for_regions(
+            group_eval.compiled_rankings, credits[0].region_ids, ordered_cids
+        )
+        severe_for_fusion = (
+            torch.tensor([severe_regions(c.data, credits[0].region_ids) for c in critiques], dtype=torch.bool)
+            if separated or gcfg.strict_anatomy_gate
+            else None
+        )
+        advantage, stats = fuse_score_and_rank_advantages(
+            scores,
+            rank_tensor,
+            score_mode=gcfg.score_mode,
+            lambda_rank=gcfg.rank_advantage_weight,
+            min_valid=cfg.region.min_valid,
+            std_floor=cfg.region.std_floor,
+            severe_mask=severe_for_fusion,
+        )
+        # Compile offline E1 (integer) / E2 (expected) / E4 (expected + rank) comparison from the SAME group output.
+        int_compiled = compile_expected_scores(
+            group_eval.validated_response, score_mode="integer",
+            strict_anatomy_gate=gcfg.strict_anatomy_gate, protocol_version=gcfg.protocol,
+        )
+        int_critiques, _ = adapt_group_to_critiques(
+            int_compiled, group_eval.compiled_rankings, candidate_mapping=group_workspace.candidate_mapping,
+            anchors=anchors, rubric_sha256=group_workspace.rubric_sha256, cache_key=group_eval.cache_key,
+            cache_hit=True, latency_s=0.0, attempts=0, usage=None,
+        )
+        int_scores = torch.stack([
+            build_spatial_credit(anchors, matched[idx], ic.data, hw=hw, cfg=cfg.region, background_support=support).scores
+            for idx, ic in enumerate(int_critiques)
+        ])
+        e1_adv, e1_stats = fuse_score_and_rank_advantages(
+            int_scores, rank_tensor, score_mode="integer", lambda_rank=0.0,
+            min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor, severe_mask=severe_for_fusion,
+        )
+        e2_adv, e2_stats = fuse_score_and_rank_advantages(
+            scores, rank_tensor, score_mode="expected", lambda_rank=0.0,
+            min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor, severe_mask=severe_for_fusion,
+        )
+        e4_adv, e4_stats = fuse_score_and_rank_advantages(
+            scores, rank_tensor, score_mode="expected_rank", lambda_rank=0.2,
+            min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor, severe_mask=severe_for_fusion,
+        )
+        ablation_summary = {
+            "region_ids": list(credits[0].region_ids),
+            "E1_group_integer": {
+                "active_regions": int(sum(e1_stats["active_regions"])),
+                "stds": e1_stats["std"],
+                "nonzero_adv_entries": int((e1_adv != 0).sum().item()),
+            },
+            "E2_group_expected": {
+                "active_regions": int(sum(e2_stats["active_regions"])),
+                "stds": e2_stats["std"],
+                "nonzero_adv_entries": int((e2_adv != 0).sum().item()),
+            },
+            "E4_expected_plus_rank_0.2": {
+                "active_regions": int(sum(e4_stats["active_regions"])),
+                "stds": e4_stats["std"],
+                "nonzero_adv_entries": int((e4_adv != 0).sum().item()),
+            },
+        }
+        write_group_artifacts(
+            group_workspace.judge_results,
+            compiled_scores=group_eval.compiled_scores,
+            compiled_rankings=group_eval.compiled_rankings,
+            candidate_mapping=group_workspace.candidate_mapping,
+            reward_summary={
+                "schema": "group_reward_summary_v1",
+                "group_id": group["group_id"],
+                "policy_version": policy,
+                "score_mode": gcfg.score_mode,
+                "lambda_rank": gcfg.rank_advantage_weight,
+                "region_ids": list(credits[0].region_ids),
+                "ordered_anonymous_ids": ordered_cids,
+                "scores": [[None if not math.isfinite(v) else float(v) for v in row] for row in scores.tolist()],
+                "rank_rewards": [[None if not math.isfinite(v) else float(v) for v in row] for row in rank_tensor.tolist()],
+                "advantage": advantage.tolist(),
+                "region_statistics": stats,
+                "global_rewards": global_rewards,
+                "ablation_e1_e2_e4": ablation_summary,
+            },
+            metrics=group_eval.metrics,
+            candidate_images_by_cid={cid: images[idx] for idx, cid in enumerate(ordered_cids)},
+        )
+    else:
+        advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
     if cfg.judge.hand_attributes:
         from .category_credit import hand_diagnostics
         stats["hand_attributes"] = hand_diagnostics(critiques)
@@ -677,6 +848,7 @@ def run_spatial_rl(
     sdpose_python: Path,
     updates: int,
     resume: Path | None = None,
+    group_judge=None,
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
 
@@ -732,6 +904,10 @@ def run_spatial_rl(
     print("Verifying frozen Qwen tensors before spatial RL", flush=True)
     frozen_before = _frozen_digest(pipe)
     client = JudgeClient(cfg.judge)
+    active_group_judge = group_judge
+    if active_group_judge is None and cfg.judge.evaluation_mode == "group_workspace":
+        from .judge.group_reward import GroupRewardJudge
+        active_group_judge = GroupRewardJudge(cfg.judge)
     usage_before = client.ledger.summary() if client.ledger is not None else None
     final_step = step + updates
     updates_log, training_groups = [], []
@@ -749,6 +925,7 @@ def run_spatial_rl(
                     pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=policy,
                     number=group_number, seed=cfg.seed + group_number * cfg.rl.group_size,
                     prompt_bank=banks.get(group["group_id"]), schedule_index=batch_index,
+                    group_judge=active_group_judge,
                 )
                 batches.append(batch)
                 rewards.append(scores)

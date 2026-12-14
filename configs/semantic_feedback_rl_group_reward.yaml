@@ -1,0 +1,207 @@
+# Workspace-based Group Semantic Reward Agent + Expected Reward Compiler + SpatialFlow-GRPO
+# 独立实验配置：不覆盖主配置 configs/semantic_feedback_rl.yaml
+# CLI 模型按低额度高性价比默认锁定为 Hydrogen High（可经 --judge-model / --judge-effort 切回 xhigh）
+
+model_path: /data/shangguanrz/pic-edit-models/Qwen-Image-2.1
+base_sha256_file: /data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256
+base_manifest_sha256: 12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139
+models_root: /data/shangguanrz/pic-edit-models/repo-models
+output_root: /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl
+
+train_lora: true
+enable_native_adapter: false
+judge_backend: gemini_cli
+enable_dynamic_rubric: false
+enable_spatial_rl: true
+# 第一阶段关闭 Correction SFT 与 Velocity Distillation
+enable_semantic_correction: false
+enable_correction_sft: false
+enable_velocity_distillation: false
+enable_on_policy_distillation: false
+enable_temporal_credit: false
+rollout_group_size: 8
+prompt_exploration:
+  enabled: false
+  mode: mixed_2_2_2_2
+  evidence_mode: deployment-compatible
+  prompt_bank_path: null
+max_correction_rounds: 1
+enable_reference_kl: true
+seed: 42
+eval_seed: 20261214
+
+lora:
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  target_modules:
+    - attn.to_q
+    - attn.to_k
+    - attn.to_v
+    - attn.to_out.0
+    - img_mlp.proj
+    - img_mlp.gate_layer
+    - img_mlp.out
+  include_text_stream: false
+  init_from: null
+  init_sha256: null
+  adapter_name: semantic_rl
+
+rl:
+  lr: 1.0e-5
+  weight_decay: 0.0
+  group_size: 8
+  groups_per_update: 1
+  steps: 10
+  eval_steps: 20
+  sde_steps: [1, 2, 3]
+  sde_mode: cycle
+  sde_window: null
+  noise_level: 0.7
+  clip: 1.0e-3
+  beta_kl: 1.0e-3
+  replay_epochs: 1
+  max_grad: 1.0
+  precision: bf16
+  resolution: 512
+  gradient_checkpointing: true
+  save_every: 1
+  replay_tolerance: 1.0e-4
+  region_objective: spatialflow_paper
+  lambda_region: 1.0
+  lambda_global: 0.5
+  # 保留现有独立保持性全局 GDPO 权重（不调整）
+  global_weights:
+    pose: 0.36
+    identity: 0.32
+    preserve_clothing: 0.15
+    background: 0.12
+    person_count: 0.05
+  category_weights: null
+  pose_oks_target: null
+  spatialflow_beta: 0.7
+  spatialflow_tau: 0.01
+  spatialflow_alpha_max: 0.5
+  spatialflow_warmup_steps: 0
+  gradient_diagnostics: true
+  localize_rewards: true
+  severe_mix: preserve_negative
+  masked_min_valid: null
+  shuffle_pool: false
+  max_skipped_batches: 0
+  trust_limits: null
+  require_visibility_review: false
+  post_update_samples: 8
+  save_all_step_latents: false
+
+judge:
+  backend: gemini_cli
+  hand_attributes: false
+  model: gemini-4-hydrogen-high
+  model_revision: gemini-4-hydrogen-high@agy-1.5.30
+  base_url: ""
+  local_model_path: null
+  input_mode: 3
+  concurrency: 1
+  rpm: 60
+  timeout_s: 900.0
+  max_retries: 0
+  schema_retries: 2
+  temperature: 0.0
+  max_tokens: 8192
+  logprobs: false
+  top_logprobs: 5
+  reasoning_effort: high
+  use_json_schema: true
+  crop_margin: 0.25
+  cache_root: /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/group-judge-cache
+  allowed_upload_classes: null
+  receipt_root: null
+  repeat_count: 1
+  repeat_max_score: 2
+  repeat_max_candidates: 4
+  evaluation_mode: group_workspace
+  group_size: 8
+  group_reward:
+    protocol: group-semantic-reward-v1
+    workspace_isolation: true
+    fresh_session: true
+    randomize_candidate_ids: true
+    order_mode: random
+    require_all_images: true
+    allow_roi_recheck: false
+    validate_tool_events: true
+    require_evidence: true
+    require_bbox: true
+    allow_null_bbox: true
+    require_score_distribution: true
+    probability_unit: percent
+    require_overall_ranking: true
+    require_regional_rankings: true
+    allow_ties: true
+    score_mode: expected
+    rank_advantage_weight: 0.0
+    strict_anatomy_gate: true
+    enable_overall_rank_reward: false
+    use_sandbox: true
+  budget:
+    max_total_tokens: 30000000
+    max_cost_cny: 150.0
+  on_invalid_policy: skip_group
+
+region:
+  credit_protocol: separated
+  visibility_policy: review
+  min_valid: 4
+  std_floor: 0.05
+  min_confidence: 0.5
+  dilate: 0.15
+  soft_sigma_px: 8.0
+  min_hand_joints: 8
+  min_hand_diagonal_px: 24.0
+  min_face_joints: 3
+  interaction_proximity_ratio: 0.08
+  bbox_iou_threshold: 0.10
+  bbox_prior_expand: 1.5
+
+correction:
+  mode: image_conditioned
+  max_rounds: 1
+  min_target_score_gain: 0.75
+  max_overall_drop: 0.25
+  min_confidence: 0.6
+  max_pose_oks_drop: 0.03
+  max_id_cos_drop: 0.03
+  max_bg_drop: 0.03
+
+sft:
+  mode: feedback_free
+  weighting: region_balanced_v1
+  lr: 1.0e-5
+  weight_decay: 0.0
+  max_grad: 1.0
+  region_weights:
+    global: 0.10
+    hands: 0.35
+    face: 0.20
+    body: 0.25
+    background: 0.10
+
+distill:
+  mode: offline
+  error_alpha: 2.0
+  require_teacher_evidence: true
+  teacher_update_mode: frozen
+  ema_decay: 0.999
+  periodic_update_steps: 50
+  lr: 1.0e-5
+  max_grad: 1.0
+
+joint:
+  schedule: alternating
+  cycle: [rl, sft, distill]
+  lambda_rl: 1.0
+  lambda_distill: 0.5
+  lambda_sft: 0.25
+  beta_kl: 1.0e-3
+  max_aux_grad_ratio: 2.0

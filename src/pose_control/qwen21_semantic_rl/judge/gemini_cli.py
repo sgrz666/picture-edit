@@ -13,11 +13,19 @@ from ..config import assert_no_secrets, sha256_bytes
 from .backends import BackendError, JudgeReply
 
 MODEL = "gemini-4-hydrogen-high"
+SUPPORTED_MODELS = frozenset((
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-low",
+    "gemini-4-neon-high",
+))
+SUPPORTED_EFFORTS = frozenset(("low", "medium", "high", "xhigh", "max"))
 REVISION = MODEL + "@agy-1.5.30"
 AGY_SHA256 = "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78"
 
 
-def _validate_events(stdout, files):
+def _validate_events(stdout, files, *, expected_model=MODEL, expected_effort="high"):
     init = result = None
     calls = {}
     for line in stdout.splitlines():
@@ -47,11 +55,11 @@ def _validate_events(stdout, files):
         entry["files"].update(
             name for name in files if re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w.-])", parameters)
         )
-    if not init or init.get("model") != MODEL or init.get("effort") not in (None, "high"):
+    if not init or init.get("model") != expected_model or init.get("effort") not in (None, expected_effort):
         raise BackendError("cli_model_mismatch")
     if (
         not result
-        or result.get("model") not in (None, MODEL)
+        or result.get("model") not in (None, expected_model)
         or result.get("status") != "SUCCESS"
         or result.get("num_turns") != 1
         or not result.get("conversation_id")
@@ -73,7 +81,7 @@ def _validate_events(stdout, files):
     usage = result.get("usage") or {}
     return JudgeReply(
         text=text,
-        model=MODEL,
+        model=expected_model,
         usage=dict(
             prompt_tokens=usage.get("input_tokens"),
             completion_tokens=usage.get("output_tokens"),
@@ -96,16 +104,20 @@ class HydrogenHigh:
     revision = REVISION
 
     def __init__(self, cfg):
+        expected_rev = f"{cfg.model}@agy-1.5.30"
         if (
-            cfg.model != MODEL
-            or cfg.model_revision not in (None, REVISION)
-            or cfg.reasoning_effort != "high"
+            cfg.model not in SUPPORTED_MODELS
+            or cfg.model_revision not in (None, expected_rev)
+            or cfg.reasoning_effort not in SUPPORTED_EFFORTS
             or cfg.logprobs
             or not cfg.use_json_schema
             or not math.isfinite(cfg.timeout_s)
             or cfg.timeout_s <= 0
         ):
             raise BackendError("invalid_hydrogen_high_config", may_have_billed=False)
+        self.model = cfg.model
+        self.effort = cfg.reasoning_effort
+        self.revision = expected_rev
         self.exe = Path.home() / ".local/bin/agy"
         self.root = Path(cfg.cache_root) / "sessions"
         self.timeout = cfg.timeout_s
@@ -142,9 +154,9 @@ class HydrogenHigh:
             "-p",
             instructions,
             "--model",
-            MODEL,
+            self.model,
             "--effort",
-            "high",
+            self.effort,
             "--output-format",
             "stream-json",
             "--json-schema",
@@ -173,7 +185,7 @@ class HydrogenHigh:
                 raise BackendError("agy_failed")
             if any((folder / name).read_bytes() != data for name, data in files.items()):
                 raise BackendError("cli_input_changed")
-            return _validate_events(proc.stdout, files)
+            return _validate_events(proc.stdout, files, expected_model=self.model, expected_effort=self.effort)
         except subprocess.TimeoutExpired:
             raise BackendError("agy_timeout") from None
         except (OSError, ValueError, TypeError, KeyError, AttributeError):

@@ -1,0 +1,586 @@
+"""Group-level Gemini CLI runner with isolated runtime permissions, event auditing, and caching."""
+from __future__ import annotations
+
+from contextlib import closing
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import subprocess
+import tempfile
+import time
+from typing import Any, Callable, Mapping
+
+from ...config import JudgeConfigSpec, assert_no_secrets, sha256_bytes, sha256_json
+from ..backends import BackendError
+from ..gemini_cli import AGY_SHA256
+from .event_validator import EventValidationReport, validate_tool_events
+from .manifest import GROUP_CACHE_NAMESPACE, GROUP_PROTOCOL_VERSION, group_cache_key
+from .rank_compiler import compile_group_rankings
+from .response_validator import GroupValidationReport, validate_group_response
+from .score_compiler import compile_expected_scores
+from .workspace import GroupWorkspace, verify_workspace_integrity
+
+
+SUPPORTED_CLI_MODELS = frozenset((
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-low",
+    "gemini-4-neon-high",
+))
+SUPPORTED_EFFORTS = frozenset(("low", "medium", "high", "xhigh", "max"))
+
+_DENIED_TOOLS = (
+    "run_command",
+    "write_file",
+    "edit_file",
+    "search_web",
+    "invoke_subagent",
+    "define_subagent",
+    "manage_subagents",
+    "run_workflow",
+    "schedule",
+    "swarm",
+    "send_message",
+    "manage_task",
+    "ask_question",
+    "browser_click_element",
+    "browser_drag_pixel_to_pixel",
+    "browser_get_dom",
+    "browser_get_network_request",
+    "browser_input",
+    "browser_list_network_requests",
+    "browser_mouse_down",
+    "browser_mouse_up",
+    "browser_move_mouse",
+    "browser_press_key",
+    "browser_refresh_page",
+    "browser_resize_window",
+    "browser_scroll",
+    "browser_wait",
+)
+
+
+@dataclass(frozen=True)
+class GroupEvaluationResult:
+    status: str
+    error: str | None
+    cache_key: str
+    cache_hit: bool
+    attempts: int
+    latency_s: float
+    model: str
+    effort: str
+    session_sha256: str | None
+    usage: dict[str, Any] | None
+    raw_response: dict[str, Any] | str | None
+    validated_response: dict[str, Any] | None
+    compiled_scores: dict[str, Any] | None
+    compiled_rankings: dict[str, Any] | None
+    event_report: EventValidationReport | None
+    validation_report: GroupValidationReport | None
+    metrics: dict[str, Any]
+
+
+def _unique_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON key: {k!r}")
+        out[k] = v
+    return out
+
+
+def _reject_constant(val):
+    raise ValueError(f"Non-finite JSON constant: {val!r}")
+
+
+def _write_json_overwrite(path: Path, payload: Any) -> None:
+    assert_no_secrets(payload, context=path.name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def _build_isolation_settings(isolated_workspace: Path) -> dict[str, Any]:
+    """Construct strict per-session CLI settings allowing ONLY reads inside isolated_workspace."""
+    ws_posix = isolated_workspace.resolve().as_posix()
+    return {
+        "toolPermission": "request-review",
+        "permissions": {
+            "allow": [
+                f"read_file({ws_posix}/**)",
+                f"view_file({ws_posix}/**)",
+            ],
+            "deny": list(_DENIED_TOOLS),
+        },
+    }
+
+
+def _sanitized_env(*, preserve_gemini_api_key: bool = False) -> dict[str, str]:
+    env: dict[str, str] = {}
+    for k, v in os.environ.items():
+        if preserve_gemini_api_key and k == "GEMINI_API_KEY":
+            env[k] = v
+            continue
+        if re.search(r"API_KEY|PASSWORD|SECRET|ACCESS_TOKEN|CREDENTIAL", k, re.I):
+            continue
+        env[k] = v
+    return env
+
+
+class GroupCLIRunner:
+    """Executes one fresh, isolated Antigravity CLI session per GroupWorkspace."""
+
+    def __init__(
+        self,
+        *,
+        model: str,
+        reasoning_effort: str,
+        timeout_s: float = 900.0,
+        executable: Path | None = None,
+        expected_cli_sha256: str | None = AGY_SHA256,
+        cli_version: str = "agy-1.5.30",
+        use_sandbox: bool = True,
+        staging_root: Path | None = None,
+    ):
+        if model not in SUPPORTED_CLI_MODELS:
+            raise BackendError(f"unsupported_cli_model:{model}", may_have_billed=False)
+        if reasoning_effort not in SUPPORTED_EFFORTS:
+            raise BackendError(f"unsupported_cli_effort:{reasoning_effort}", may_have_billed=False)
+        if not math.isfinite(timeout_s) or timeout_s <= 0:
+            raise BackendError("invalid_cli_timeout", may_have_billed=False)
+        self.model = model
+        self.reasoning_effort = reasoning_effort
+        self.timeout_s = float(timeout_s)
+        self.executable = executable or (Path.home() / ".local/bin/agy")
+        self.expected_cli_sha256 = expected_cli_sha256
+        self.cli_version = cli_version
+        self.use_sandbox = use_sandbox
+        self.staging_root = staging_root
+
+    def resolve_executable(self) -> tuple[str, str]:
+        try:
+            with self.executable.open("rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+        except OSError:
+            raise BackendError("agy_unavailable", may_have_billed=False) from None
+        if self.expected_cli_sha256 and digest != self.expected_cli_sha256:
+            raise BackendError("agy_revision_mismatch", may_have_billed=False)
+        return str(self.executable), digest
+
+    def run_once(
+        self,
+        workspace: GroupWorkspace,
+        *,
+        prompt_text: str,
+        events_log_path: Path,
+        stderr_log_path: Path,
+    ) -> tuple[list[dict[str, Any]], int, float, Path]:
+        """Run one isolated CLI session inside a temp mirror of judge_workspace (no parent private/ dir)."""
+        exe, _ = self.resolve_executable()
+        assert_no_secrets([prompt_text, workspace.schema], context="group_cli_input")
+        verify_workspace_integrity(workspace)
+
+        if self.staging_root is not None:
+            self.staging_root.mkdir(parents=True, exist_ok=True)
+        iso_root = Path(tempfile.mkdtemp(prefix="agy-group-iso-", dir=self.staging_root)).resolve()
+        iso_ws = iso_root / "judge_workspace"
+        try:
+            shutil.copytree(workspace.judge_workspace, iso_ws)
+            verify_workspace_integrity(workspace, root_override=iso_ws)
+
+            settings_path = iso_root / "settings.json"
+            settings_path.write_text(
+                json.dumps(_build_isolation_settings(iso_ws), ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            args = [
+                exe,
+                "-p",
+                prompt_text,
+                "--model",
+                self.model,
+                "--effort",
+                self.reasoning_effort,
+                "--settings",
+                str(settings_path),
+                "--output-format",
+                "stream-json",
+                "--json-schema",
+                str(iso_ws / "schema.json"),
+                "--print-timeout",
+                f"{math.ceil(self.timeout_s)}s",
+                "--disable-slash-commands",
+            ]
+            if self.use_sandbox:
+                args.append("--sandbox")
+
+            events_log_path.parent.mkdir(parents=True, exist_ok=True)
+            started = time.monotonic()
+            events: list[dict[str, Any]] = []
+            with events_log_path.open("w", encoding="utf-8") as ev_out, stderr_log_path.open("wb") as err_out:
+                proc = subprocess.Popen(
+                    args,
+                    cwd=iso_ws,
+                    env=_sanitized_env(),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=err_out,
+                )
+                assert proc.stdout is not None
+                for raw_line in proc.stdout:
+                    decoded = raw_line.decode("utf-8", errors="replace").strip()
+                    if not decoded:
+                        continue
+                    try:
+                        event = json.loads(decoded)
+                    except ValueError:
+                        continue
+                    events.append(event)
+                    step = event.get("step_update") or {}
+                    info = step.get("tool_info") or {}
+                    record = {
+                        "elapsed_s": round(time.monotonic() - started, 3),
+                        "event": event.get("event"),
+                        "step_index": step.get("step_index"),
+                        "step_type": step.get("step_type"),
+                        "state": step.get("state"),
+                        "tool_name": step.get("tool_name"),
+                        "parameters": info.get("parameters") if step.get("step_type") == "tool" else None,
+                        "error": info.get("error") if step.get("step_type") == "tool" else None,
+                    }
+                    ev_out.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    ev_out.flush()
+                returncode = proc.wait(timeout=self.timeout_s + 30)
+            elapsed = round(time.monotonic() - started, 3)
+
+            # Verify no file inside the isolated workspace was modified or created during execution.
+            verify_workspace_integrity(workspace, root_override=iso_ws)
+            return events, returncode, elapsed, iso_ws
+        except subprocess.TimeoutExpired:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            raise BackendError("agy_group_timeout") from None
+        finally:
+            # Make writable before cleanup on POSIX where files were frozen read-only.
+            for dirpath, _, filenames in os.walk(iso_root):
+                for name in filenames:
+                    try:
+                        os.chmod(Path(dirpath) / name, 0o600)
+                    except OSError:
+                        pass
+            shutil.rmtree(iso_root, ignore_errors=True)
+
+
+class GroupRewardJudge:
+    """Workspace-based Group Semantic Reward Agent with isolated caching, event auditing, and compilers."""
+
+    def __init__(
+        self,
+        cfg: JudgeConfigSpec,
+        *,
+        runner: GroupCLIRunner | None = None,
+        custom_executor: Callable[[GroupWorkspace, str, Path, Path], tuple[list[dict[str, Any]], int, float, Path]] | None = None,
+    ):
+        self.cfg = cfg
+        self.group_cfg = cfg.group_reward
+        self.cache_root = Path(cfg.cache_root) / GROUP_CACHE_NAMESPACE
+        self.cache_root.mkdir(parents=True, exist_ok=True)
+        # Strictly separate SQLite DB from legacy per-candidate `responses.sqlite3`!
+        self.cache_path = self.cache_root / "group_responses.sqlite3"
+        with closing(self._cache_conn()) as conn, conn:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS group_responses (key TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+            )
+        if custom_executor is not None:
+            self.runner = runner
+            self._custom_executor = custom_executor
+        else:
+            self._custom_executor = None
+            self.runner = runner or GroupCLIRunner(
+                model=cfg.model,
+                reasoning_effort=cfg.reasoning_effort,
+                timeout_s=cfg.timeout_s,
+                staging_root=self.cache_root / "staging",
+            )
+
+    def _cache_conn(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.cache_path, timeout=20)
+
+    def _get_cached(self, key: str) -> dict[str, Any] | None:
+        with closing(self._cache_conn()) as conn:
+            row = conn.execute("SELECT payload FROM group_responses WHERE key = ?", (key,)).fetchone()
+        if row is None:
+            return None
+        cached = json.loads(row[0])
+        assert_no_secrets(cached, context="cached_group_judge_response")
+        return cached
+
+    def _put_cached(self, key: str, payload: Mapping[str, Any]) -> None:
+        assert_no_secrets(payload, context="cached_group_judge_response")
+        serialized = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+        with closing(self._cache_conn()) as conn, conn:
+            conn.execute("INSERT OR IGNORE INTO group_responses(key, payload) VALUES (?, ?)", (key, serialized))
+
+    def _cli_identity(self) -> tuple[str, str]:
+        if self.runner is not None:
+            if self._custom_executor is None:
+                _, sha = self.runner.resolve_executable()
+            else:
+                sha = self.runner.expected_cli_sha256 or ("0" * 64)
+            return self.runner.cli_version, sha
+        return "custom-runner", "0" * 64
+
+    def evaluate_group(self, workspace: GroupWorkspace) -> GroupEvaluationResult:
+        """Evaluate one frozen GroupWorkspace end-to-end with strict verification and bounded retries."""
+        verify_workspace_integrity(workspace)
+        cli_version, cli_sha = self._cli_identity()
+        cache_key = group_cache_key(
+            model=self.cfg.model,
+            reasoning_effort=self.cfg.reasoning_effort,
+            cli_version=cli_version,
+            cli_sha256=cli_sha,
+            manifest=workspace.manifest,
+            policy_version=workspace.policy_version,
+            schema_sha256=workspace.schema_sha256,
+            rubric_sha256=workspace.rubric_sha256,
+        )
+        started = time.perf_counter()
+
+        cached = self._get_cached(cache_key)
+        if cached is not None:
+            raw_data = cached["validated_response"]
+            val_report = validate_group_response(
+                raw_data,
+                workspace.manifest,
+                require_evidence=self.group_cfg.require_evidence,
+                require_bbox=self.group_cfg.require_bbox,
+                allow_null_bbox=self.group_cfg.allow_null_bbox,
+                require_score_distribution=self.group_cfg.require_score_distribution,
+                require_overall_ranking=self.group_cfg.require_overall_ranking,
+                require_regional_rankings=self.group_cfg.require_regional_rankings,
+                allow_ties=self.group_cfg.allow_ties,
+                strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
+            )
+            compiled_scores = compile_expected_scores(
+                raw_data,
+                score_mode=self.group_cfg.score_mode,
+                strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
+                protocol_version=self.group_cfg.protocol,
+            )
+            compiled_rankings = compile_group_rankings(raw_data, workspace.manifest["read_order"])
+            metrics = {
+                **cached.get("metrics", {}),
+                "cache_key": cache_key,
+                "cache_hit": True,
+                "attempts": 0,
+                "elapsed_s": round(time.perf_counter() - started, 3),
+            }
+            _write_json_overwrite(workspace.judge_results / "response_raw.json", raw_data)
+            _write_json_overwrite(workspace.judge_results / "response_validated.json", raw_data)
+            _write_json_overwrite(workspace.judge_results / "metrics.json", metrics)
+            return GroupEvaluationResult(
+                status="ok",
+                error=None,
+                cache_key=cache_key,
+                cache_hit=True,
+                attempts=0,
+                latency_s=time.perf_counter() - started,
+                model=self.cfg.model,
+                effort=self.cfg.reasoning_effort,
+                session_sha256=cached.get("session_sha256"),
+                usage=None,
+                raw_response=raw_data,
+                validated_response=raw_data,
+                compiled_scores=compiled_scores,
+                compiled_rankings=compiled_rankings,
+                event_report=None,
+                validation_report=val_report,
+                metrics=metrics,
+            )
+
+        base_prompt = (workspace.judge_workspace / "judge_prompt.md").read_text(encoding="utf-8")
+        max_attempts = 1 + max(0, int(self.cfg.schema_retries))
+        last_error: str | None = None
+        last_raw: Any = None
+        last_metrics: dict[str, Any] = {}
+        attempt_history: list[dict[str, Any]] = []
+
+        for attempt in range(1, max_attempts + 1):
+            prompt = base_prompt
+            if attempt > 1 and last_error:
+                prompt = (
+                    base_prompt
+                    + "\n\n## 上次校验失败提示（仅用于修正格式/完整性，不得改变客观评价标准）\n"
+                    + f"- 失败原因：{last_error}\n"
+                    + "- 请确保所有必需图片均已通过视觉工具打开，每个可评价区域的 `score_distribution` 五项整数之和严格为 100，"
+                    + "`score` 为最大概率项，确认严重缺陷最高 1 分且 2/3/4 分概率为 0，且所有候选在每个排序维度中各出现一次。\n"
+                )
+            events_path = workspace.judge_results / ("events.jsonl" if attempt == 1 else f"events_attempt_{attempt:02d}.jsonl")
+            stderr_path = workspace.judge_results / ("stderr.log" if attempt == 1 else f"stderr_attempt_{attempt:02d}.log")
+            try:
+                if self._custom_executor is not None:
+                    events, returncode, elapsed_s, iso_ws = self._custom_executor(workspace, prompt, events_path, stderr_path)
+                else:
+                    assert self.runner is not None
+                    events, returncode, elapsed_s, iso_ws = self.runner.run_once(
+                        workspace,
+                        prompt_text=prompt,
+                        events_log_path=events_path,
+                        stderr_log_path=stderr_path,
+                    )
+                if returncode != 0:
+                    raise BackendError(f"agy_exit_code_{returncode}")
+
+                ev_report: EventValidationReport | None = None
+                if self.group_cfg.validate_tool_events:
+                    ev_report = validate_tool_events(
+                        events,
+                        expected_model=self.cfg.model,
+                        expected_effort=self.cfg.reasoning_effort,
+                        workspace_root=iso_ws,
+                        manifest=workspace.manifest,
+                        require_all_images=self.group_cfg.require_all_images,
+                        allow_roi_recheck=self.group_cfg.allow_roi_recheck,
+                    )
+                    raw_payload = ev_report.raw_result_payload
+                else:
+                    res = next((e["result"] for e in reversed(events) if e.get("event") == "result"), None)
+                    if res is None:
+                        raise BackendError("cli_missing_result")
+                    raw_payload = res.get("structured_output")
+                    if raw_payload is None:
+                        raw_payload = res.get("response")
+
+                last_raw = raw_payload
+                parsed = (
+                    json.loads(raw_payload, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
+                    if isinstance(raw_payload, str)
+                    else raw_payload
+                )
+                val_report = validate_group_response(
+                    parsed,
+                    workspace.manifest,
+                    require_evidence=self.group_cfg.require_evidence,
+                    require_bbox=self.group_cfg.require_bbox,
+                    allow_null_bbox=self.group_cfg.allow_null_bbox,
+                    require_score_distribution=self.group_cfg.require_score_distribution,
+                    require_overall_ranking=self.group_cfg.require_overall_ranking,
+                    require_regional_rankings=self.group_cfg.require_regional_rankings,
+                    allow_ties=self.group_cfg.allow_ties,
+                    strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
+                )
+                compiled_scores = compile_expected_scores(
+                    parsed,
+                    score_mode=self.group_cfg.score_mode,
+                    strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
+                    protocol_version=self.group_cfg.protocol,
+                )
+                compiled_rankings = compile_group_rankings(parsed, workspace.manifest["read_order"])
+
+                # Copy winning attempt events to canonical events.jsonl if retry succeeded.
+                if attempt > 1 and events_path.exists():
+                    shutil.copyfile(events_path, workspace.judge_results / "events.jsonl")
+
+                metrics = {
+                    "status": "ok",
+                    "protocol_version": self.group_cfg.protocol,
+                    "group_id": workspace.group_id,
+                    "policy_version": workspace.policy_version,
+                    "model": self.cfg.model,
+                    "reasoning_effort": self.cfg.reasoning_effort,
+                    "cli_version": cli_version,
+                    "cli_sha256": cli_sha,
+                    "cache_key": cache_key,
+                    "cache_hit": False,
+                    "attempts": attempt,
+                    "attempt_history": attempt_history,
+                    "elapsed_s": elapsed_s,
+                    "total_latency_s": round(time.perf_counter() - started, 3),
+                    "session_sha256": ev_report.session_sha256 if ev_report else None,
+                    "num_turns": ev_report.num_turns if ev_report else None,
+                    "tool_call_count": ev_report.tool_call_count if ev_report else None,
+                    "required_files_read_count": len(ev_report.required_files_read) if ev_report else None,
+                    "required_files_expected_count": len(workspace.manifest["required_files"]),
+                    "optional_files_read": list(ev_report.optional_files_read) if ev_report else [],
+                    "usage": ev_report.usage if ev_report else None,
+                    "validation_warnings": list(val_report.warnings),
+                    "ranking_conflicts": list(val_report.ranking_conflicts),
+                }
+                _write_json_overwrite(workspace.judge_results / "response_raw.json", raw_payload)
+                _write_json_overwrite(workspace.judge_results / "response_validated.json", parsed)
+                _write_json_overwrite(workspace.judge_results / "metrics.json", metrics)
+                self._put_cached(cache_key, {
+                    "validated_response": parsed,
+                    "session_sha256": ev_report.session_sha256 if ev_report else None,
+                    "metrics": metrics,
+                })
+                return GroupEvaluationResult(
+                    status="ok",
+                    error=None,
+                    cache_key=cache_key,
+                    cache_hit=False,
+                    attempts=attempt,
+                    latency_s=time.perf_counter() - started,
+                    model=self.cfg.model,
+                    effort=self.cfg.reasoning_effort,
+                    session_sha256=ev_report.session_sha256 if ev_report else None,
+                    usage=ev_report.usage if ev_report else None,
+                    raw_response=raw_payload,
+                    validated_response=parsed,
+                    compiled_scores=compiled_scores,
+                    compiled_rankings=compiled_rankings,
+                    event_report=ev_report,
+                    validation_report=val_report,
+                    metrics=metrics,
+                )
+            except (BackendError, ValueError, TypeError, KeyError, OverflowError) as exc:
+                last_error = exc.code if isinstance(exc, BackendError) else f"{type(exc).__name__}: {exc}"
+                attempt_history.append({"attempt": attempt, "error": last_error})
+                last_metrics = {
+                    "status": "invalid",
+                    "error": last_error,
+                    "group_id": workspace.group_id,
+                    "policy_version": workspace.policy_version,
+                    "model": self.cfg.model,
+                    "reasoning_effort": self.cfg.reasoning_effort,
+                    "cache_key": cache_key,
+                    "attempts": attempt,
+                    "attempt_history": attempt_history,
+                    "total_latency_s": round(time.perf_counter() - started, 3),
+                }
+
+        # Preserve failed raw output and failure reason; never cache or pass into optimizer.
+        _write_json_overwrite(workspace.judge_results / "response_raw.json", {
+            "failed": True,
+            "error": last_error,
+            "raw_payload": last_raw,
+        })
+        _write_json_overwrite(workspace.judge_results / "metrics.json", last_metrics)
+        return GroupEvaluationResult(
+            status="invalid",
+            error=last_error or "group_evaluation_failed",
+            cache_key=cache_key,
+            cache_hit=False,
+            attempts=max_attempts,
+            latency_s=time.perf_counter() - started,
+            model=self.cfg.model,
+            effort=self.cfg.reasoning_effort,
+            session_sha256=None,
+            usage=None,
+            raw_response=last_raw,
+            validated_response=None,
+            compiled_scores=None,
+            compiled_rankings=None,
+            event_report=None,
+            validation_report=None,
+            metrics=last_metrics,
+        )

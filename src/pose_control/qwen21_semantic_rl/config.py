@@ -124,6 +124,31 @@ class JudgeBudgetSpec:
 
 
 @dataclass
+class GroupRewardConfigSpec:
+    protocol: str = "group-semantic-reward-v1"
+    workspace_isolation: bool = True
+    fresh_session: bool = True
+    randomize_candidate_ids: bool = True
+    order_mode: str = "random"  # original | reversed | random
+    require_all_images: bool = True
+    allow_roi_recheck: bool = False
+    validate_tool_events: bool = True
+    require_evidence: bool = True
+    require_bbox: bool = True
+    allow_null_bbox: bool = True
+    require_score_distribution: bool = True
+    probability_unit: str = "percent"
+    require_overall_ranking: bool = True
+    require_regional_rankings: bool = True
+    allow_ties: bool = True
+    score_mode: str = "expected"  # integer | expected | rank | expected_rank
+    rank_advantage_weight: float = 0.0
+    strict_anatomy_gate: bool = True
+    enable_overall_rank_reward: bool = False
+    use_sandbox: bool = True
+
+
+@dataclass
 class JudgeConfigSpec:
     backend: str = "gemini_cli"
     model: str = "gemini-4-hydrogen-high"
@@ -131,6 +156,9 @@ class JudgeConfigSpec:
     base_url: str = ""
     local_model_path: str | None = None
     hand_attributes: bool = False
+    evaluation_mode: str = "per_candidate"  # per_candidate | group_workspace
+    group_size: int | None = None
+    group_reward: GroupRewardConfigSpec = field(default_factory=GroupRewardConfigSpec)
     input_mode: int = 3  # 1: gen only, 2: gen+crops, 3: src+pose+gen+crops, 4: +interaction_ref
     concurrency: int = 1
     rpm: int = 60
@@ -292,6 +320,10 @@ class SemanticRLConfig:
                 payload["rl"].pop(key)
         if not self.judge.hand_attributes:
             payload["judge"].pop("hand_attributes")
+        if self.judge.evaluation_mode == "per_candidate":
+            payload["judge"].pop("evaluation_mode")
+            payload["judge"].pop("group_size")
+            payload["judge"].pop("group_reward")
         for key in ("category_weights", "pose_oks_target"):
             if getattr(self.rl, key) is None:
                 payload["rl"].pop(key)
@@ -400,6 +432,24 @@ class SemanticRLConfig:
             raise ValueError("Unknown judge.on_invalid_policy")
         if self.judge.input_mode not in (1, 2, 3, 4):
             raise ValueError("judge.input_mode must be in {1, 2, 3, 4}")
+        if self.judge.evaluation_mode not in ("per_candidate", "group_workspace"):
+            raise ValueError(f"Unsupported judge.evaluation_mode: {self.judge.evaluation_mode}")
+        if self.judge.evaluation_mode == "group_workspace":
+            if self.judge.group_size is None:
+                self.judge.group_size = self.rl.group_size
+            elif self.judge.group_size != self.rl.group_size:
+                raise ValueError("judge.group_size must match rl.group_size in group_workspace mode")
+            gr = self.judge.group_reward
+            if gr.score_mode not in ("integer", "expected", "rank", "expected_rank"):
+                raise ValueError(f"Unsupported group_reward.score_mode: {gr.score_mode}")
+            if gr.order_mode not in ("original", "reversed", "random"):
+                raise ValueError(f"Unsupported group_reward.order_mode: {gr.order_mode}")
+            if gr.probability_unit != "percent":
+                raise ValueError("group_reward.probability_unit must be 'percent'")
+            if type(gr.rank_advantage_weight) not in (int, float) or not 0.0 <= float(gr.rank_advantage_weight) <= 1.0:
+                raise ValueError("group_reward.rank_advantage_weight must lie in [0, 1]")
+            if self.judge.logprobs:
+                raise ValueError("group_workspace mode uses self-reported probability distributions, not token logprobs")
         if self.correction.mode not in ("prompt_only", "image_conditioned", "mask_guided"):
             raise ValueError(f"Unsupported correction.mode: {self.correction.mode}")
         if self.sft.mode not in ("feedback_conditioned", "feedback_free"):
@@ -421,6 +471,8 @@ def _merge_dataclass(cls, raw: dict[str, Any] | None):
         val = raw[name]
         if name == "budget" and isinstance(val, dict):
             kwargs[name] = JudgeBudgetSpec(**val)
+        elif name == "group_reward" and isinstance(val, dict):
+            kwargs[name] = GroupRewardConfigSpec(**val)
         else:
             kwargs[name] = val
     return cls(**kwargs)

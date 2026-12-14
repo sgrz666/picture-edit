@@ -322,6 +322,19 @@ def _spatial_options(cfg, args):
         cfg.rl.groups_per_update = args.groups_per_update
     if args.gradient_diagnostics:
         cfg.rl.gradient_diagnostics = True
+    if getattr(args, "evaluation_mode", None):
+        cfg.judge.evaluation_mode = args.evaluation_mode
+    if getattr(args, "score_mode", None):
+        cfg.judge.group_reward.score_mode = args.score_mode
+    if getattr(args, "rank_advantage_weight", None) is not None:
+        cfg.judge.group_reward.rank_advantage_weight = args.rank_advantage_weight
+    if getattr(args, "order_mode", None):
+        cfg.judge.group_reward.order_mode = args.order_mode
+    if getattr(args, "judge_model", None):
+        cfg.judge.model = args.judge_model
+        cfg.judge.model_revision = f"{args.judge_model}@agy-1.5.30"
+    if getattr(args, "judge_effort", None):
+        cfg.judge.reasoning_effort = args.judge_effort
     cfg.validate()
 
 
@@ -714,6 +727,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_spatial.add_argument("--gradient-diagnostics", action="store_true")
     p_spatial.add_argument("--prompt-bank", type=Path)
     p_spatial.add_argument("--prompt-mode", choices=("original_only", "single_rewrite", "mixed_2_2_2_2", "mixed_2_6"))
+    p_spatial.add_argument("--evaluation-mode", choices=("per_candidate", "group_workspace"))
+    p_spatial.add_argument("--score-mode", choices=("integer", "expected", "rank", "expected_rank"))
+    p_spatial.add_argument("--rank-advantage-weight", type=float)
+    p_spatial.add_argument("--order-mode", choices=("original", "reversed", "random"))
+    p_spatial.add_argument("--judge-model")
+    p_spatial.add_argument("--judge-effort", choices=("low", "medium", "high", "xhigh", "max"))
     p_spatial.set_defaults(func=_cmd_spatial_rl)
 
     p_correct = sub.add_parser("correct", help="Run one Teacher correction and verify its quality gate")

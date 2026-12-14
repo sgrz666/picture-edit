@@ -22,7 +22,8 @@
 | [`xhs_pair001_full_prompt_chain.html`](xhs_pair001_full_prompt_chain.html) | **pair_001 四段 prompt 链路**<br>q4km 指令 → 手部描述 → Qwen 模板 → 生成 prompt | 同上 | 单文件 HTML，2 张内嵌图 |
 | [`xhs_vlm_benchmark_compare_zh.html`](xhs_vlm_benchmark_compare_zh.html) | **5 大服务器 VLM 手部描述实测对照**<br>中文译文 + 视觉真值，同图多模型并排 | 同上 | 单文件 HTML，8 张内嵌图 |
 | [`xhs_4b_vs_q4km_compare_zh.html`](xhs_4b_vs_q4km_compare_zh.html) · [`xhs_4b_vs_q4km_compare.html`](xhs_4b_vs_q4km_compare.html) | **Qwen3-VL-4B vs Q4_K_M 同图描述对比**<br>3 对样本左右手指派/接触细节/格式核验，中文版含内嵌图、英文版纯文本 | 同上，服务 `18964`/`18985` | 单文件 HTML ×2 |
-| [`q4km全量任务交接.md`](q4km全量任务交接.md) | **9973 对全量 q4km 撰写交接**<br>目标/资产/脚本/坑/进度（36 对产出、3 对 FAILED）/4 项待决策 | 同上，远端数据盘 | Markdown 交接文档 |
+| [`q4km全量任务交接.md`](q4km全量任务交接.md) | **Q4_K_M 手部描述全量结项与 v2.1 规范**<br>9973/9973 对完成、42 张异常重跑、零缺陷复检；模型纯度 100% Q4_K_M，词数中位数 165 | 同上，远端数据盘 | Markdown 结项文档（v2.1） |
+| [`group_semantic_reward_rollout_20261214.html`](group_semantic_reward_rollout_20261214.html) | **Group Semantic Reward Agent 单样本全回路验收看板**<br>GPU2 上 8 候选组 reward/advantage、缺陷与 ODE 评测面板 | `configs/semantic_feedback_rl_group_reward.yaml`<br>`judge/group_reward/` | 单文件 HTML，21 张内嵌 webp |
 
 ---
 
