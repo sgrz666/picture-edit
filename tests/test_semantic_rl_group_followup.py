@@ -806,3 +806,123 @@ def test_extra_hand_within_person_and_severe_protection_tokens_shield_positive_g
     csv_out = tmp_path / "blind_template.csv"
     summary = export_group_calibration_template([ws.group_dir], csv_out)
     assert csv_out.is_file() and summary["rows"] == 8 * len(ws.manifest["applicable_regions"])
+
+
+def test_judge_overall_global_weight_and_independent_gemini_calibration(tmp_path):
+    from dataclasses import replace
+    from src.pose_control.qwen21_semantic_rl.advantage import global_advantages
+    from src.pose_control.qwen21_semantic_rl.calibration import (
+        GROUP_GEMINI_SCHEMA,
+        calibrate_group_with_gemini,
+        validate_body_calibration,
+    )
+    from src.pose_control.qwen21_semantic_rl.config import SemanticRLConfig, sha256_bytes
+    from src.pose_control.qwen21_semantic_rl.rewards import judge_reward_dimensions
+
+    # 1. `judge_overall` is allowed in group_workspace separated mode, forbidden in per_candidate separated mode.
+    gcfg = config()
+    gcfg.validate()
+    assert gcfg.rl.global_weights["judge_overall"] == 0.50
+
+    legacy_sep = SemanticRLConfig()
+    legacy_sep.region.credit_protocol = "separated"
+    legacy_sep.rl.global_weights = {"judge_overall": 0.5, "pose": 0.5}
+    with pytest.raises(ValueError, match="Separated rewards exclude"):
+        legacy_sep.validate()
+
+    # Continuous expected overall_score_value flows into judge_overall and aligns global_advantages.
+    j_good = judge_reward_dimensions({"overall": 3, "overall_score_value": 3.2, "preservation": {}, "regions": []})
+    j_bad = judge_reward_dimensions({"overall": 0, "overall_score_value": 0.2, "preservation": {}, "regions": []})
+    assert j_good["judge_overall"] == pytest.approx(0.8) and j_bad["judge_overall"] == pytest.approx(0.05)
+    g_vals, _ = global_advantages(
+        [
+            [
+                {"judge_overall": 0.80, "identity": 0.68, "pose": 0.98, "preserve_clothing": 1.0, "background": 0.59, "person_count": 1.0},
+                {"judge_overall": 0.05, "identity": 0.72, "pose": 0.96, "preserve_clothing": 1.0, "background": 0.62, "person_count": 1.0},
+            ]
+        ],
+        gcfg.rl.global_weights,
+        mode="gdpo-guarded",
+    )
+    assert g_vals[0, 0].item() > 0 and g_vals[0, 1].item() < 0
+
+    # 2. Independent Gemini adjudicator calibration (disjoint session_sha256, different anonymous ID order).
+    anchors = _dual_anchors()
+    src = _make_asset(tmp_path, "src", (60, 10, 25))
+    pose = _make_asset(tmp_path, "pose", (70, 110, 80))
+    assets = [_make_asset(tmp_path, f"cand{i}", (15 + i * 10, 50, 120)) for i in range(8)]
+    ws_target = build_group_workspace(
+        tmp_path / "target_grp", group_id="cal-g1", original_prompt="Hold hands",
+        source=src, pose=pose, candidate_assets=assets, anchors=anchors,
+        matched_references=[_matched_for_anchors(anchors)] * 8, hw=(320, 256),
+        policy_version="p1", person_count=2, order_mode="original", freeze_files=False,
+        allow_roi_recheck=False, max_roi_reads=0,
+    )
+    ws_adj = build_group_workspace(
+        tmp_path / "adj_grp", group_id="cal-g1", original_prompt="Hold hands",
+        source=src, pose=pose, candidate_assets=assets, anchors=anchors,
+        matched_references=[_matched_for_anchors(anchors)] * 8, hw=(320, 256),
+        policy_version="p1", person_count=2, order_mode="reversed", freeze_files=False,
+        allow_roi_recheck=True, max_roi_reads=4,
+    )
+
+    def _write_eval(ws_obj, *, model, effort, session_sha, defect_true_idx):
+        resp = _make_valid_group_response(ws_obj.manifest)
+        cid_for_idx = next(cid for cid, e in ws_obj.candidate_mapping.items() if e["true_index"] == defect_true_idx)
+        cand = next(c for c in resp["candidates"] if c["candidate_id"] == cid_for_idx)
+        body = next(r for r in cand["regions"] if r["region_id"] == "p1:body")
+        body.update(error_type="extra_arm", severity="severe", score=1, bbox=[200, 300, 320, 420])
+        (ws_obj.judge_results / "response_validated.json").write_text(json.dumps(resp), encoding="utf-8")
+        (ws_obj.judge_results / "metrics.json").write_text(
+            json.dumps(
+                {
+                    "status": "ok",
+                    "group_id": ws_obj.group_id,
+                    "model": model,
+                    "reasoning_effort": effort,
+                    "cli_version": "agy-1.5.30",
+                    "protocol_version": gcfg.judge.group_reward.protocol,
+                    "session_sha256": session_sha,
+                    "required_files_read_count": len(ws_obj.manifest["required_files"]),
+                    "required_files_expected_count": len(ws_obj.manifest["required_files"]),
+                    "validation_warnings": [],
+                    "ranking_conflicts": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    _write_eval(ws_target, model="gemini-4-hydrogen-high", effort="high", session_sha="1" * 64, defect_true_idx=0)
+    _write_eval(ws_adj, model="gemini-4-hydrogen-xhigh", effort="xhigh", session_sha="1" * 64, defect_true_idx=0)
+    # Same session_sha256 must be rejected (no self-rubber-stamping).
+    with pytest.raises(ValueError, match="self-grading"):
+        calibrate_group_with_gemini([ws_target.group_dir], [ws_adj.group_dir], cfg=gcfg)
+
+    # Disjoint adjudicator session succeeds even with reversed anonymous IDs.
+    _write_eval(ws_adj, model="gemini-4-hydrogen-xhigh", effort="xhigh", session_sha="2" * 64, defect_true_idx=0)
+    rep = calibrate_group_with_gemini(
+        [ws_target.group_dir],
+        [ws_adj.group_dir],
+        limits={"min_per_class": 1, "precision": 0.8, "recall": 0.8, "mean_iou": 0.5},
+        cfg=gcfg,
+        manifest_sha256s=["e" * 64],
+    )
+    assert rep["schema"] == GROUP_GEMINI_SCHEMA and rep["approved"] is True
+    assert rep["calibration_authority"] == "gemini_adjudicator"
+    assert rep["anatomy"]["precision"] == 1.0 and rep["anatomy"]["recall"] == 1.0
+
+    cal_path = tmp_path / "gemini_cal.json"
+    cal_path.write_text(json.dumps(rep), encoding="utf-8")
+    gcfg.region = replace(
+        gcfg.region,
+        credit_protocol="localized_body",
+        calibration_authority="gemini_adjudicator",
+        calibration_path=str(cal_path),
+        calibration_sha256=sha256_bytes(cal_path.read_bytes()),
+    )
+    validate_body_calibration(gcfg)
+
+    # Human-only authority still rejects Gemini-adjudicated calibration reports.
+    gcfg.region = replace(gcfg.region, calibration_authority="human")
+    with pytest.raises(ValueError, match="independent group calibration"):
+        validate_body_calibration(gcfg)

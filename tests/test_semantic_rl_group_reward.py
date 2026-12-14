@@ -662,8 +662,14 @@ def test_17_18_19_20_configs_legacy_signature_and_group_yaml():
     assert not group_cfg.enable_correction_sft
     assert not group_cfg.enable_velocity_distillation
     assert group_cfg.rl.global_weights == {
-        "pose": 0.36, "identity": 0.32, "preserve_clothing": 0.15, "background": 0.12, "person_count": 0.05
+        "judge_overall": 0.50,
+        "identity": 0.20,
+        "pose": 0.12,
+        "preserve_clothing": 0.10,
+        "background": 0.05,
+        "person_count": 0.03,
     }
+    assert group_cfg.region.calibration_authority == "gemini_adjudicator"
 
 
 def test_21_real_gemini_cross_region_hand_interaction_aliases_and_partial_occlusion(tmp_path):

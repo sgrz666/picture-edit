@@ -206,6 +206,7 @@ class RegionConfigSpec:
     visibility_policy: str = "review"  # review | historical_zero
     calibration_path: str | None = None
     calibration_sha256: str | None = None
+    calibration_authority: str = "human"  # human | gemini_adjudicator
 
 
 @dataclass
@@ -348,6 +349,8 @@ class SemanticRLConfig:
         for key in ("calibration_path", "calibration_sha256"):
             if payload["region"][key] is None:
                 payload["region"].pop(key)
+        if payload["region"]["calibration_authority"] == "human":
+            payload["region"].pop("calibration_authority")
         assert_no_secrets(payload, context="SemanticRLConfig")
         return payload
 
@@ -419,8 +422,14 @@ class SemanticRLConfig:
             self.rl.sde_steps = list(SDE_WINDOWS[self.rl.sde_window])
         if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
             raise ValueError("Unknown region.credit_protocol")
+        if self.region.calibration_authority not in ("human", "gemini_adjudicator"):
+            raise ValueError("Unknown region.calibration_authority")
+        if self.region.calibration_authority == "gemini_adjudicator" and self.judge.evaluation_mode != "group_workspace":
+            raise ValueError("gemini_adjudicator calibration requires group_workspace mode")
         if self.region.credit_protocol != "legacy":
             forbidden = {"overall", "judge_body", "anatomy", "judge_background", "preserve_background"}
+            if self.judge.evaluation_mode != "group_workspace":
+                forbidden.add("judge_overall")
             if any(self.rl.global_weights.get(k, 0) for k in forbidden):
                 raise ValueError("Separated rewards exclude gated overall, whole-body and VLM background costs")
         if type(self.rl.groups_per_update) is not int or self.rl.groups_per_update < 1:

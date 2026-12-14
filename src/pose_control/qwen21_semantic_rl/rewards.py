@@ -38,6 +38,11 @@ def judge_reward_dimensions(data: dict | None) -> dict[str, float | None]:
             groups[_JUDGE_PARTS[row["body_part"]]].append(float(value) / 4)
     return {
         "overall": None if data is None else float(data["overall"]) / 4,
+        "judge_overall": (
+            None
+            if data is None
+            else float(data.get("overall_score_value", data["overall"])) / 4
+        ),
         **{f"judge_{name}": mean(values) if values else None for name, values in groups.items()},
         **{f"preserve_{name}": None if preservation.get(name) is None else float(preservation[name]) / 4
            for name in ("pose", "identity", "clothing", "background")},

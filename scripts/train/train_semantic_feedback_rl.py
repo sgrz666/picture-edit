@@ -196,6 +196,7 @@ def _cmd_score_rollout(args):
 def _cmd_calibrate_group(args):
     from src.pose_control.qwen21_semantic_rl.calibration import (
         calibrate_group,
+        calibrate_group_with_gemini,
         export_group_calibration_template,
     )
     from src.pose_control.qwen21_semantic_rl.config import sha256_bytes
@@ -204,8 +205,8 @@ def _cmd_calibrate_group(args):
         summary = export_group_calibration_template(args.group_dir, args.export_template)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
-    if args.ratings is None or args.output is None:
-        raise ValueError("Provide either --export-template or both --ratings and --output")
+    if args.output is None or (args.ratings is None and not args.adjudicator_group_dir):
+        raise ValueError("Provide --export-template, or --output with either --ratings or --adjudicator-group-dir")
     cfg = load_config(args.config)
     limits = None
     if args.min_per_class is not None:
@@ -215,13 +216,22 @@ def _cmd_calibrate_group(args):
             recall=args.min_recall,
             mean_iou=args.min_iou,
         )
-    report = calibrate_group(
-        args.group_dir,
-        args.ratings,
-        limits=limits,
-        cfg=cfg,
-        manifest_sha256s=args.manifest_sha256 or (),
-    )
+    if args.adjudicator_group_dir:
+        report = calibrate_group_with_gemini(
+            args.group_dir,
+            args.adjudicator_group_dir,
+            limits=limits,
+            cfg=cfg,
+            manifest_sha256s=args.manifest_sha256 or (),
+        )
+    else:
+        report = calibrate_group(
+            args.group_dir,
+            args.ratings,
+            limits=limits,
+            cfg=cfg,
+            manifest_sha256s=args.manifest_sha256 or (),
+        )
     payload = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(payload)
@@ -720,6 +730,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Export blind human-rating CSV or generate signed semantic_group_human_calibration_v1 report",
     )
     p_cal_grp.add_argument("--group-dir", type=Path, action="append", required=True)
+    p_cal_grp.add_argument("--adjudicator-group-dir", type=Path, action="append", default=[])
     p_cal_grp.add_argument("--export-template", type=Path, default=None)
     p_cal_grp.add_argument("--ratings", type=Path, default=None)
     p_cal_grp.add_argument("--output", type=Path, default=None)

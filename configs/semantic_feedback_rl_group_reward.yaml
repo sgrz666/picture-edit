@@ -70,13 +70,14 @@ rl:
   region_objective: spatialflow_paper
   lambda_region: 1.0
   lambda_global: 0.5
-  # 保留现有独立保持性全局 GDPO 权重（不调整）
+  # 组级全局 GDPO 权重：提高 Gemini 连续整体期望分权重，降低已收敛的 pose 与易噪 background 权重
   global_weights:
-    pose: 0.36
-    identity: 0.32
-    preserve_clothing: 0.15
-    background: 0.12
-    person_count: 0.05
+    judge_overall: 0.50
+    identity: 0.20
+    pose: 0.12
+    preserve_clothing: 0.10
+    background: 0.05
+    person_count: 0.03
   category_weights: null
   pose_oks_target: null
   spatialflow_beta: 0.7
@@ -154,6 +155,7 @@ judge:
 region:
   credit_protocol: separated
   visibility_policy: review
+  calibration_authority: gemini_adjudicator
   min_valid: 4
   std_floor: 0.05
   min_confidence: 0.5
