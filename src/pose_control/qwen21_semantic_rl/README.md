@@ -103,6 +103,27 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 `replay-*.json` 中 `raw_region_losses` 是独立 PPO 项，`region_losses` 是混合和加权后的各区域贡献，逐转移求和可还原 `region_loss`，尚未乘外层损失系数。`--gradient-diagnostics` 或 `rl.gradient_diagnostics: true` 额外记录 LoRA 梯度范数和两两余弦，零范数对应空值。`isolated/` 为单个全局奖励的独立探针，不参与更新。诊断需要额外反向求导和 CPU 内存，默认关闭。
 
+### 姿态保持与局部类别消融
+
+以下开关适用于 `spatial-rl`。未传时沿用原配置和旧签名。等预算对照建议一次只改一个变量，使用相同的 `--profile spatialflow`、父权重、清单、顺序、种子和留出评估。
+
+| 开关 | 作用 |
+|---|---|
+| `--reward-profile preservation` | 只改全局权重。姿态 20%、身份 40%、衣着 20%、源图 A 背景 15%、人数 5% |
+| `--pose-oks-target <达标值>` | 在 GDPO 标准化前把 OKS 截为 min(实测值, 达标值)。达标候选彼此同分，原值记入 `global_details.raw_pose_oks`。不指定时不开启，达标值要用独立评估确定 |
+| `--area-beta 0` | 只改 SpatialFlow 面积指数。0 为等权，原版为 0.7。可用 0.25 测试温和的面积倾斜 |
+| `--reward-profile balanced` | 使用上述全局权重，并把局部预算固定为手 40%、脸 20%、交互 25%、身体异常 15%。默认面积指数为 0，可另传 `--area-beta` |
+| `--hand-attributes` | 启用五项手部属性协议。可以单独比较离散分和细分属性，`judge-test` 也支持该参数 |
+| `--reviewed-updates` | SpatialFlow 下开启 Masked GDPO（最低有效数取 `region.min_valid`）、严重缺陷负优势保留、全组更新后审计及待复核批次拦截。Trust Region 回滚仍需另传已标定的 `--trust-limits` |
+
+**局部预算**　在每个候选内，先将一类预算均分给该类有有效信号的人，再在各人内部按有效区域均分。若开启非零面积指数，面积只影响同人同类内各区域的相对权重。四只手均有效时各占 10%，仅剩一只有效手时它占 40%。缺失、证据不足或组内无方差的类别不把预算转给其他类。局部损失仍乘 `lambda_region`，这些百分比不代表最终参数梯度占比。
+
+类别版保留归一化重叠掩码、区域概率比、混合优势和严重 token 保护，直接聚合各 ROI 的 PPO 项，不再跨类别重新平均重叠槽位的优势。因而它是单独的聚合变体。要隔离面积影响，使用原空间融合加 `--area-beta` 对照。查看 `credit.json` 的 `region_statistics.categories`、`region_weights`、`unused_weight` 和 `replay-*.json` 的逐转移贡献。
+
+**局部人体成本**　普通 `spatialflow` 不使用身体 15%，其余三类最多使用 85%。仅 `--profile spatialflow-body --reward-profile balanced` 或等价配置使用直接成本。启动前必须通过与评分版本匹配的人工定位校准。确认并定位的异常框单独使用固定 −1 的裁剪策略项，不做相对标准化，不与全局优势混合。按目标人数分摊预算，双人中一人有局部异常时使用 7.5%，两人均有时使用 15%。没有可用异常框时成本为零。整组同样畸形仍保留局部信号，正常人没有正向补偿。记录见 `region_statistics.anatomy_cost` 和回放中的 `anatomy_cost`。旧版 `spatialflow-body` 仍可单独复现相对奖励。
+
+**手部属性**　新协议 `semantic-feedback-hand-attributes-v3` 保留 0–4 整数严重度。手指数量与拓扑、掌腕连接、形态与融合、姿态与接触、局部纹理按 30%、25%、25%、15%、5% 加权。每个可判项目都要求整数分和可见证据。未知项为 null，其份额沿用整数分，不抬高其他项目权重。严重异常综合分至多 1，原始 0 分不提高。手整体不可判时不构造细分分数。手部严重度仍用于重复复核与门禁。每只手的可用属性数、原始和综合分档数见 `region_statistics.hand_attributes`。旧协议校准报告不能直接用于新协议。
+
 ### 严重缺陷、可见性与更新后复查
 
 确认严重缺陷且有可靠定位时，在方差筛选前记录对应 token。先限制区域正优势，混合后再次限制。重叠位置在融合前排除正向贡献，独立全局正向项也排除这些 token，负向项保留原支持区域。方差过低时门禁仍有效。未校准的整人结构诊断不产生全身掩码。共享参数和 Reference KL 仍可能改变这个区域。查看 `credit.json` 的 `visibility_states` 与 `region_statistics`，以及回放记录中的 `post_mix_suppressed`、`protected_token_counts` 和正负方向的概率比。

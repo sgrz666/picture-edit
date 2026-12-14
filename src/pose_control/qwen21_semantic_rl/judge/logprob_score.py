@@ -133,6 +133,11 @@ def attach_expected_scores(text: str, logprobs: Sequence[Mapping], critique: dic
         row["score_value"] = None if score is None else float(score)
         row["score_source"] = "discrete"
 
+        if row.get("hand_attributes") is not None:
+            from .schema import hand_value
+            row["score_value"] = hand_value(row)
+            row["score_source"] = "hand_attributes"
+            continue
         position = offsets.get(row["region_id"])
         if position is None or score != position[0] or position[1] not in tokens:
             continue

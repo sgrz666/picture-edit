@@ -113,6 +113,8 @@ class RLConfigSpec:
     shuffle_pool: bool = False
     max_skipped_batches: int = 0
     require_visibility_review: bool = False
+    category_weights: dict[str, float] | None = None
+    pose_oks_target: float | None = None
 
 
 @dataclass
@@ -128,6 +130,7 @@ class JudgeConfigSpec:
     model_revision: str | None = None
     base_url: str = ""
     local_model_path: str | None = None
+    hand_attributes: bool = False
     input_mode: int = 3  # 1: gen only, 2: gen+crops, 3: src+pose+gen+crops, 4: +interaction_ref
     concurrency: int = 1
     rpm: int = 60
@@ -287,6 +290,11 @@ class SemanticRLConfig:
                     "max_skipped_batches", "require_visibility_review"):
             if getattr(self.rl, key) == getattr(RLConfigSpec, key):
                 payload["rl"].pop(key)
+        if not self.judge.hand_attributes:
+            payload["judge"].pop("hand_attributes")
+        for key in ("category_weights", "pose_oks_target"):
+            if getattr(self.rl, key) is None:
+                payload["rl"].pop(key)
         if not self.rl.gradient_diagnostics:
             payload["rl"].pop("gradient_diagnostics")
         for key, default in (("localize_rewards", True), ("post_update_samples", 0), ("sde_window", None)):
@@ -327,6 +335,25 @@ class SemanticRLConfig:
             raise ValueError("Unknown visibility policy")
         if type(self.rl.localize_rewards) is not bool or type(self.rl.post_update_samples) is not int or not 0 <= self.rl.post_update_samples <= self.rl.group_size:
             raise ValueError("Invalid reward localization or post-update sample count")
+        if type(self.judge.hand_attributes) is not bool or (self.judge.hand_attributes and
+                (self.region.credit_protocol == "legacy" or self.judge.logprobs)):
+            raise ValueError("Hand attributes require separated discrete scoring")
+        if self.rl.pose_oks_target is not None and (type(self.rl.pose_oks_target) not in (int, float)
+                                                  or not 0 < self.rl.pose_oks_target <= 1):
+            raise ValueError("Invalid pose OKS target")
+        if type(self.rl.spatialflow_beta) not in (int, float) or not 0 <= self.rl.spatialflow_beta <= 1:
+            raise ValueError("Invalid area exponent")
+        weights = self.rl.category_weights
+        if weights is not None:
+            if (not isinstance(weights, dict) or set(weights) != {"hand", "face", "interaction", "anatomy"}
+                    or any(type(w) not in (int, float) or not 0 < w <= 1 for w in weights.values())
+                    or abs(sum(weights.values()) - 1.) > 1e-8):
+                raise ValueError("Expected four positive category weights summing to one")
+            if (self.region.credit_protocol == "legacy" or self.region.visibility_policy != "review"
+                    or self.rl.lambda_region <= 0):
+                raise ValueError("Category weights need reviewed regional credit")
+            if self.region.credit_protocol == "localized_body" and not self.rl.localize_rewards:
+                raise ValueError("Anatomy cost requires localized credit")
         if self.rl.severe_mix not in ("clip", "preserve_negative"):
             raise ValueError("Unknown severe credit mixing rule")
         if self.rl.severe_mix == "preserve_negative" and (self.region.credit_protocol == "legacy"

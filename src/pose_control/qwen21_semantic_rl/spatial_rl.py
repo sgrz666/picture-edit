@@ -27,7 +27,7 @@ from .gradient_audit import GradientAudit
 from .judge.auth import ImageAsset
 from .judge.client import JudgeClient, JudgeResult
 from .judge.critique import critique_image, matched_crops
-from .judge.prompts import ANATOMY_VERSION, PROMPT_VERSION
+from .judge.prompts import separated_version, PROMPT_VERSION
 from .judge.rubric import RubricLock, generate_rubric
 from .judge.schema import ANATOMY_ERRORS
 from .judge_study import POSE_UPLOAD_CLASS, _asset, _verified_bytes, content_class, load_study_manifest
@@ -144,7 +144,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     budget_before = client.ledger.summary() if client.ledger is not None else None
     separated = cfg.region.credit_protocol != "legacy"
     rubric = generate_rubric(client, source, pose, task_prompt(group), anchors, dynamic=cfg.enable_dynamic_rubric,
-                             prompt_version=ANATOMY_VERSION if separated else PROMPT_VERSION)
+                             prompt_version=separated_version(cfg.judge) if separated else PROMPT_VERSION)
     def encode(text):
         value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
                                  target_hw=hw, base_sha256=base_sha)
@@ -228,6 +228,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         values, detail = score_global_rewards(image, people, target, bank, judge_data=structured,
                                                min_confidence=cfg.region.min_confidence,
                                                masked_identity=cfg.rl.masked_min_valid is not None)
+        if cfg.rl.pose_oks_target is not None and values.get("pose") is not None:
+            detail["raw_pose_oks"] = values["pose"]
+            values["pose"] = min(values["pose"], cfg.rl.pose_oks_target)
         credits.append(credit)
         global_rewards.append(values)
         render_region_masks(
@@ -255,6 +258,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     scores = torch.stack([credit.scores for credit in credits])
     masks = torch.stack([credit.masks for credit in credits])
     advantage, stats = regional_advantages(scores, min_valid=cfg.region.min_valid, std_floor=cfg.region.std_floor)
+    if cfg.judge.hand_attributes:
+        from .category_credit import hand_diagnostics
+        stats["hand_attributes"] = hand_diagnostics(critiques)
     severe, protected = None, None
     reviews = []
     if separated:
@@ -291,8 +297,13 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         stats["suppressed"] = suppressed.tolist()
         # Body controls participate in statistics only; no person-wide positive credit.
         stats["credit_protocol"] = cfg.region.credit_protocol
+    if cfg.rl.category_weights is not None:
+        from .category_credit import activate_cost, coverage
+        activate_cost(credits[0].region_ids, credits, advantage, stats, cfg)
     active = torch.tensor(stats["active_regions"], dtype=torch.bool)
     masks = masks * active.view(1, -1, 1)
+    if cfg.rl.category_weights is not None:
+        stats.update(coverage(credits[0].region_ids, scores, masks, cfg.rl))
     with (directory / "credit.pt").open("xb") as stream:
         torch.save({"scores": scores, "masks": masks, **(
             {"severe_regions": severe, "severe_tokens": protected} if severe is not None else {})}, stream)
@@ -408,6 +419,13 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
     suppressed = meta["region_statistics"].get("suppressed")
     if suppressed is not None:
         advantage = advantage.masked_fill(torch.tensor(suppressed, dtype=torch.bool), 0.)
+    if cfg.rl.category_weights is not None:
+        recorded = meta["region_statistics"]
+        costs = torch.tensor(recorded["anatomy_cost"], dtype=torch.bool)
+        advantage = advantage.masked_fill(costs, -1.)
+        if not torch.equal(advantage, torch.tensor(meta["advantage"], dtype=advantage.dtype)):
+            raise ValueError("Saved category credit differs")
+        stats = recorded
     images = []
     for candidate in meta["candidates"]:
         directory = group_dir / candidate["candidate"]
@@ -510,6 +528,7 @@ def iter_spatial_transition_losses(
                 region, global_loss = spatial_policy_loss(
                     logp, old_logp, masks, regional, global_value,
                     cfg=cfg.rl, update_index=update_index, diagnostics=terms, live_terms=live,
+                    region_ids=batch.region_ids,
                     severe_regions=None if batch.severe_regions is None else batch.severe_regions[i:i+1],
                     severe_tokens=None if batch.severe_tokens is None else batch.severe_tokens[i:i+1],
                 )
@@ -520,6 +539,7 @@ def iter_spatial_transition_losses(
                         "batch": batch_index, "candidate": i, "step_index": row.step_index,
                         **{key: terms[key][0].tolist() for key in ("mixed_advantages", "post_mix_suppressed",
                             "protected_token_counts", "positive_ratios", "negative_ratios")},
+                        **{key: terms[key][0].tolist() for key in ("region_weights", "anatomy_cost") if key in terms},
                         "region_ratios": terms["region_ratios"][0].tolist(),
                         "raw_region_losses": terms["raw_region_losses"][0].tolist(),
                         "region_losses": terms["region_losses"][0].tolist(),
@@ -539,13 +559,13 @@ def has_policy_signal(batches, cfg, update_index):
     for batch in batches:
         if batch.global_advantage is None:
             raise ValueError("Missing global advantage")
-        if getattr(batch, "severe_tokens", None) is not None and batch.severe_tokens.any():
+        if cfg.category_weights is not None or (getattr(batch, "severe_tokens", None) is not None and batch.severe_tokens.any()):
             # A low-variance or fully protected batch can have nonzero raw advantages but zero gradient.
             with torch.enable_grad():
                 delta = torch.zeros_like(batch.masks[:, 0, :], requires_grad=True)
                 local, whole = spatial_policy_loss(delta, torch.zeros_like(delta), batch.masks,
                     batch.advantages, batch.global_advantage, cfg=cfg, update_index=update_index,
-                    severe_regions=batch.severe_regions, severe_tokens=batch.severe_tokens)
+                    severe_regions=batch.severe_regions, severe_tokens=batch.severe_tokens, region_ids=batch.region_ids)
                 grad, = torch.autograd.grad(cfg.lambda_region * local + cfg.lambda_global * whole, delta)
                 if grad.any():
                     return True

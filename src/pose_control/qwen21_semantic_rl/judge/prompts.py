@@ -2,6 +2,21 @@
 
 PROMPT_VERSION = "semantic-feedback-v1"
 ANATOMY_VERSION = "semantic-feedback-separated-v2"
+HAND_VERSION = "semantic-feedback-hand-attributes-v3"
+HAND_PROMPT = """
+Retain the independent integer severity score. For each evaluable visible or partially visible hand
+also fill hand_attributes. Score each observable attribute on the same integer scale (4 normal,
+0 broken), with short concrete evidence from that hand. Check digit count and topology (topology),
+palm to wrist continuity (wrist), digit shape and fusion (shape), intended pose and contact
+(pose_contact), and local texture clarity (texture). A naturally hidden digit is not missing.
+Set an unverifiable attribute to null. Do not infer hidden anatomy or force a ranking.
+Use null for the entire hand_attributes field on other body parts and unavailable or missing hands.
+"""
+
+
+def separated_version(judge):
+    return HAND_VERSION if judge.hand_attributes else ANATOMY_VERSION
+
 ANATOMY_PROMPT = """
 Independently check each person's arms and legs from shoulder or hip to hand or foot. Count
 visible feet and unattached remnants, including both image edges. For a severe body defect,

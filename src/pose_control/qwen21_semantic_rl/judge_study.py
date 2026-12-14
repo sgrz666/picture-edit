@@ -158,6 +158,12 @@ def _fixture_response(*, prompt, images, schema_name, schema):
             "error_type": ("none" if score == 4 else "other") if evaluable else "unassessable",
             "visual_evidence": "Offline fixture", "diagnosis": "", "correction_prompt": "", "preserve_constraints": [],
         })
+    if "hand_attributes" in schema["properties"]["regions"]["items"]["properties"]:
+        from .judge.schema import HAND_WEIGHTS
+        for row in rows:
+            row["hand_attributes"] = ({key: {"score": row["score"], "evidence": "fixture"}
+                                      for key in HAND_WEIGHTS}
+                                      if row["evaluable"] and row["body_part"].endswith("_hand") else None)
     return {"regions": rows, "overall": seed % 5, "preservation": dict.fromkeys(
         ("pose", "identity", "clothing", "background"), None), "summary": "Offline fixture"}
 
@@ -184,8 +190,8 @@ def run_study(
     from .study_pose import build_anchors, match_candidate
 
     if cfg.region.credit_protocol != "legacy" and prompt_version == PROMPT_VERSION:
-        from .judge.prompts import ANATOMY_VERSION
-        prompt_version = ANATOMY_VERSION
+        from .judge.prompts import separated_version
+        prompt_version = separated_version(cfg.judge)
     if repeats < 2:
         raise ValueError("Repeatability requires at least two independent calls")
     manifest = load_study_manifest(manifest_path, cfg)

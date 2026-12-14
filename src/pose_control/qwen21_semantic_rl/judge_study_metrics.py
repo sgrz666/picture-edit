@@ -95,7 +95,7 @@ def _collect_regions(candidate: _Candidate, data: dict, repeat: int) -> None:
             source = raw.get("score_source")
             if effective is None:
                 effective, source = float(score), "discrete"
-            if source not in ("discrete", "logprob_expected"):
+            if source not in ("discrete", "logprob_expected", "hand_attributes"):
                 source = "unspecified"
             region.effective_scores.append(effective)
             region.score_sources[source] += 1
@@ -415,7 +415,7 @@ def render_study_summary(summary: dict) -> str:
         "",
         "训练分优先使用 `score_value`，缺失时沿用整数分。"
         f"可评估评分中，logprob 期望分 {sources.get('logprob_expected', 0)} 次，整数分 {sources.get('discrete', 0)} 次，"
-        f"来源未标注 {sources.get('unspecified', 0)} 次。",
+        f"手部属性加权分 {sources.get('hand_attributes', 0)} 次，来源未标注 {sources.get('unspecified', 0)} 次。",
         "", "## 两两二次加权 Cohen κ", "",
         "同一候选图和区域在两次重复中均有可评估整数分时才进入配对。",
         "", "| 重复序号 | 配对数 | 组合总数 | κ |", "| --- | ---: | ---: | ---: |",

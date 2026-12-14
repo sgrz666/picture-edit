@@ -8,7 +8,7 @@ from typing import Mapping
 
 from .auth import Crop, ImageAsset
 from .client import JudgeClient, JudgeResult
-from .prompts import ANATOMY_PROMPT, ANATOMY_VERSION, CRITIQUE_PROMPT_V1
+from .prompts import ANATOMY_PROMPT, ANATOMY_VERSION, CRITIQUE_PROMPT_V1, HAND_PROMPT, HAND_VERSION
 from .rubric import RubricLock
 from .schema import critique_schema, validate_box, validate_critique
 
@@ -24,7 +24,7 @@ def _crop_bounds(box: tuple[int, int, int, int], margin: float) -> tuple[int, in
 
 def matched_crops(rubric, references):
     """Use the same candidate geometry for calibration, rollout, repeats and corrections."""
-    if rubric.prompt_version != ANATOMY_VERSION:
+    if rubric.prompt_version not in (ANATOMY_VERSION, HAND_VERSION):
         return None
     return {key: row["bbox_1000"] for key, row in references.items()
             if row.get("matched") and row.get("detectable") and row.get("bbox_1000") is not None}
@@ -58,7 +58,8 @@ def critique_image(
             raise ValueError("Interaction reference must match the locked rubric")
         images.append(interaction)
     images.append(generated)
-    anatomy = rubric.prompt_version == ANATOMY_VERSION
+    granular = rubric.prompt_version == HAND_VERSION
+    anatomy = granular or rubric.prompt_version == ANATOMY_VERSION
     if mode >= 2 and anatomy:
         from io import BytesIO
         from PIL import Image
@@ -82,11 +83,11 @@ def critique_image(
                 images.append(Crop(generated, spec.region_id, _crop_bounds(bbox, client.cfg.crop_margin)))
     payload = {"rubric": rubric.criteria, "original_prompt": rubric.original_prompt,
                "regions": [asdict(r) for r in rubric.regions]}
-    instructions = CRITIQUE_PROMPT_V1 + (ANATOMY_PROMPT if anatomy else "")
+    instructions = CRITIQUE_PROMPT_V1 + (ANATOMY_PROMPT if anatomy else "") + (HAND_PROMPT if granular else "")
     return client.evaluate(
         instructions + "\n" + json.dumps(payload, ensure_ascii=False),
-        images, schema_name="critique", schema=critique_schema(anatomy),
-        validator=lambda result: validate_critique(result, rubric.regions),
+        images, schema_name="critique", schema=critique_schema(anatomy, granular),
+        validator=lambda result: validate_critique(result, rubric.regions, hand_attributes=granular),
         mode=mode, rubric_sha=rubric.sha256, repeat_index=repeat_index,
         score_logprobs=True, prompt_version=rubric.prompt_version,
     )

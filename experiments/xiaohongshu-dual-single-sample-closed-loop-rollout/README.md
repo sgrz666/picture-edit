@@ -8,6 +8,12 @@
 
 历史 `replay_strict_spatial.py` 显式保持原评分规则。新协议的遮挡处理、人体异常框人工校准、空间奖励和留出集入口见[空间 RL 说明](../../src/pose_control/qwen21_semantic_rl/README.md#空间-rl)。本次代码修改未重跑下列结果。
 
+## 同图逐张评分与 18 图盲评一致性
+
+[compare_hydrogen_modes.py](scripts/compare_hydrogen_modes.py) 只读取存档，不调用 agy。设置 `PYTHONPATH=.` 后，传 `--study <同批8图的Hydrogen逐张judge-test目录> --blind <strict目录下的agy-20261213T134620> --output <新报告.json>`。按源图、姿态图和候选 SHA256 对齐，核对首次独立评分、Rubric、模型及组级回执。手、脸、交互和身体分别统计原始整数分的同分率、平均绝对误差、二次加权 κ、严重程度分歧数和漏评数。
+
+两种评审的提示词、裁剪呈现与会话粒度均有差异，指标描述整套流程的一致性。没有人工真值时不能据此判断谁更准确。原来的逐张 DeepSeek、Qwen 记录和另一批修复候选不能替代同八图的 Hydrogen 记录。
+
 ## 原图尺寸回归
 
 [720 × 960 原尺寸结果](output/native-size-20261213T155500/results/groups/xhs_two_rl_vpair_1351_692ecf82/native.png) · [评估记录](output/native-size-20261213T155500/results/eval.json)

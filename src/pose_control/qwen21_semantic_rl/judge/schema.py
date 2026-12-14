@@ -60,13 +60,22 @@ CRITIQUE_SCHEMA = _object({
 })
 
 
-def critique_schema(anatomy: bool):
+HAND_WEIGHTS = {"topology": .30, "wrist": .25, "shape": .25, "pose_contact": .15, "texture": .05}
+_ATTRIBUTE = _object({"score": _SCORE, "evidence": _TEXT})
+_HAND_SCHEMA = _object({k: {"anyOf": [_ATTRIBUTE, {"type":"null"}]} for k in HAND_WEIGHTS})
+
+
+def critique_schema(anatomy: bool, hand_attributes=False):
     if not anatomy:
         return CRITIQUE_SCHEMA
     from copy import deepcopy
 
     schema = deepcopy(CRITIQUE_SCHEMA)
     schema["properties"]["regions"]["items"]["properties"]["error_type"]["enum"] = list(ERRORS)
+    if hand_attributes:
+        region = schema["properties"]["regions"]["items"]
+        region["properties"]["hand_attributes"] = {"anyOf": [_HAND_SCHEMA, {"type":"null"}]}
+        region["required"].append("hand_attributes")
     return schema
 
 
@@ -129,7 +138,33 @@ def validate_rubric(data: dict) -> None:
     _text_list(data["preserve_constraints"])
 
 
-def validate_critique(data: dict, expected: tuple[RegionSpec, ...] = ()) -> None:
+def validate_attributes(row):
+    attrs = row["hand_attributes"]
+    if (row["body_part"] not in ("left_hand", "right_hand") or not row["evaluable"]
+            or row["visibility"] not in ("visible", "partial") or row["error_type"] == "missing_hand"):
+        if attrs is not None:
+            raise ValueError("Attributes require a visible hand")
+        return
+    _fields(attrs, _HAND_SCHEMA)
+    for item in attrs.values():
+        if item is not None:
+            _fields(item, _ATTRIBUTE)
+            _score(item["score"])
+            _text(item["evidence"], required=True, limit=300)
+
+
+def hand_value(row):
+    """Unknown attributes retain the integer assessment, without redistributing their weight."""
+    from .strict import SEVERE
+    base, attrs = row["score"], row["hand_attributes"]
+    score = math.fsum(w * (attrs[k]["score"] if attrs[k] is not None else base)
+                      for k, w in HAND_WEIGHTS.items())
+    if base <= 1 or row["error_type"] in SEVERE:
+        return min(score, float(base), 1.)
+    return score
+
+
+def validate_critique(data: dict, expected: tuple[RegionSpec, ...] = (), *, hand_attributes=False) -> None:
     _fields(data, CRITIQUE_SCHEMA)
     _score(data["overall"])
     _fields(data["preservation"], CRITIQUE_SCHEMA["properties"]["preservation"])
@@ -143,7 +178,13 @@ def validate_critique(data: dict, expected: tuple[RegionSpec, ...] = ()) -> None
     if not isinstance(data["regions"], list) or not 1 <= len(data["regions"]) <= 16:
         raise ValueError("Expected a list of scored regions")
     for row in data["regions"]:
-        _fields(row, _REGION_SCHEMA)
+        if hand_attributes:
+            if not isinstance(row, dict) or "hand_attributes" not in row:
+                raise ValueError("Missing hand attributes")
+            _fields({k:v for k,v in row.items() if k != "hand_attributes"}, _REGION_SCHEMA)
+            validate_attributes(row)
+        else:
+            _fields(row, _REGION_SCHEMA)
         region_id, person_id = row["region_id"], row["person_id"]
         for value in (region_id, person_id):
             _text(value, required=True, limit=80)

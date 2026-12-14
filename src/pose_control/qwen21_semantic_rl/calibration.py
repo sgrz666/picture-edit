@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import mean
 
 from .config import assert_no_secrets, sha256_bytes, sha256_json
-from .judge.prompts import ANATOMY_VERSION
+from .judge.prompts import ANATOMY_VERSION, HAND_VERSION, HAND_PROMPT, separated_version
 from .judge.schema import ANATOMY_ERRORS, VISIBILITY, validate_box
 from .judge_study_metrics import _weighted_kappa
 from .regions import _iou
@@ -20,7 +20,7 @@ SCHEMA = "semantic_human_calibration_v1"
 
 def judge_signature(cfg):
     from .judge.prompts import ANATOMY_PROMPT, CRITIQUE_PROMPT_V1, RUBRIC_PROMPT_V1
-    from .judge.schema import critique_schema
+    from .judge.schema import critique_schema, HAND_WEIGHTS
 
     keys = (
         "base_url",
@@ -39,8 +39,9 @@ def judge_signature(cfg):
     return sha256_json(
         dict(
             judge={k: getattr(cfg.judge, k) for k in keys},
-            instructions=[RUBRIC_PROMPT_V1, CRITIQUE_PROMPT_V1, ANATOMY_PROMPT],
-            schema=critique_schema(True),
+            instructions=[RUBRIC_PROMPT_V1, CRITIQUE_PROMPT_V1, ANATOMY_PROMPT]
+                + ([HAND_PROMPT, HAND_WEIGHTS] if cfg.judge.hand_attributes else []),
+            schema=critique_schema(True, cfg.judge.hand_attributes),
             dynamic=cfg.enable_dynamic_rubric,
         )
     )
@@ -202,7 +203,7 @@ def calibrate(study: Path, ratings: Path, limits: dict | None = None):
         and not meta["failure"]
         and meta["gate"]["passed"] is True
         and not meta["missing_rows"]
-        and meta["prompt_version"] == ANATOMY_VERSION,
+        and meta["prompt_version"] in (ANATOMY_VERSION, HAND_VERSION),
         **{
             k: meta[k]
             for k in (
@@ -232,7 +233,7 @@ def validate_body_calibration(cfg, manifests=()):
         doc.get("schema") != SCHEMA
         or doc.get("approved") is not True
         or doc.get("judge_signature") != judge_signature(cfg)
-        or doc.get("prompt_version") != ANATOMY_VERSION
+        or doc.get("prompt_version") != separated_version(cfg.judge)
         or doc.get("backend") != cfg.judge.backend
         or cfg.judge.backend == "mock"
         or not cfg.judge.model_revision

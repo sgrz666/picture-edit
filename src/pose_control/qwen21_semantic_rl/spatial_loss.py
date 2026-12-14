@@ -75,6 +75,7 @@ def spatial_policy_loss(
     live_terms: dict | None = None,
     severe_regions: torch.Tensor | None = None,
     severe_tokens: torch.Tensor | None = None,
+    region_ids: tuple[str, ...] = (),
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return separate scalar regional and global PPO losses for target tokens.
 
@@ -145,9 +146,23 @@ def spatial_policy_loss(
         mixed = torch.where(blocked, negative, mixed)
     elif cfg.severe_mix != "clip":
         raise ValueError("Unknown severe credit mixing rule")
+    weights = None
+    cost_mask = torch.zeros_like(present)
+    if cfg.category_weights is not None:
+        from .category_credit import category_weights, key
+        weights = category_weights(areas, region_ids, cfg)
+        cost_mask = present & torch.tensor([key(n)[1] == "anatomy" for n in region_ids],
+                                          dtype=torch.bool, device=device)[None, :]
+        if (cost_mask & (~blocked | (advantages != -1))).any():
+            raise ValueError("Anatomy cost requires a confirmed local defect")
+        # No global mixing, relative ranking or positive control term for anatomy.
+        mixed = mixed.masked_fill(cost_mask, -1.)
     region_ratios = torch.where(mixed > 0, positive_ratios, negative_ratios)
     raw = _clipped_policy(negative_ratios, advantages, cfg.clip) * present
-    if cfg.region_objective == "region_proxy":
+    if weights is not None:
+        # Keep independent ROI ratios: cross-category slot averaging would change the budgets.
+        contributions = weights * _clipped_policy(region_ratios, mixed, cfg.clip)
+    elif cfg.region_objective == "region_proxy":
         terms = _clipped_policy(region_ratios, mixed, cfg.clip) * present
         contributions = _divide_nonempty(terms, present.sum(dim=-1, keepdim=True))
     elif cfg.region_objective == "spatialflow_paper":
@@ -159,6 +174,9 @@ def spatial_policy_loss(
         live_terms["global_ratio"] = global_ratio
         live_terms["contributions"] = contributions
     if diagnostics is not None:
+        if weights is not None:
+            diagnostics.update(region_weights=weights.detach(),
+                               anatomy_cost=(contributions * cost_mask).sum(-1).detach())
         diagnostics.update(
             mixed_advantages=mixed.detach(), post_mix_suppressed=(suppressed & present).detach(),
             protected_token_counts=protected.sum(-1), positive_ratios=positive_ratios.detach(),

@@ -205,6 +205,9 @@ def _cmd_judge_test(args: argparse.Namespace) -> int:
     cfg = load_config(args.config)
     if args.concurrency is not None:
         cfg.judge.concurrency = args.concurrency
+    if args.hand_attributes:
+        cfg.judge.hand_attributes = True
+        cfg.validate()
     result = run_study(
         cfg, manifest_path=args.manifest, output=args.output, repeats=args.repeats,
         mock=args.mock,
@@ -271,6 +274,27 @@ def _spatial_options(cfg, args):
         cfg.rl.lambda_global = 1.0 if args.profile == "global" else 0.5
         cfg.rl.spatialflow_warmup_steps = 0
         cfg.rl.replay_epochs = 1
+    if args.reward_profile:
+        cfg.rl.global_weights = dict(pose=.20, identity=.40, preserve_clothing=.20, background=.15, person_count=.05)
+        if args.reward_profile == "balanced":
+            cfg.rl.category_weights = dict(hand=.40, face=.20, interaction=.25, anatomy=.15)
+            cfg.rl.spatialflow_beta = 0.
+        else:
+            cfg.rl.category_weights = None
+    if args.pose_oks_target is not None:
+        cfg.rl.pose_oks_target = args.pose_oks_target
+    if args.area_beta is not None:
+        cfg.rl.spatialflow_beta = args.area_beta
+    if args.hand_attributes:
+        cfg.judge.hand_attributes = True
+    if args.reviewed_updates:
+        if (args.profile == "global" or args.severe_mix == "clip" or
+                args.post_update_samples not in (None, cfg.rl.group_size)):
+            raise ValueError("Reviewed updates require full-cohort audits and negative-only SpatialFlow credit")
+        cfg.rl.masked_min_valid = cfg.region.min_valid
+        cfg.rl.severe_mix = "preserve_negative"
+        cfg.rl.post_update_samples = cfg.rl.group_size
+        cfg.rl.require_visibility_review = True
     if args.severe_mix:
         cfg.rl.severe_mix=args.severe_mix
     if args.masked_min_valid is not None:
@@ -632,6 +656,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_judge.add_argument("--repeats", type=int, default=3)
     p_judge.add_argument("--concurrency", type=int)
     p_judge.add_argument("--mock", action="store_true")
+    p_judge.add_argument("--hand-attributes", action="store_true")
     p_judge.set_defaults(func=_cmd_judge_test)
 
     p_review = sub.add_parser("review-visibility", help="Verify independent detector-miss annotations offline")
@@ -671,6 +696,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_spatial.add_argument("--init-lora", type=Path)
     p_spatial.add_argument("--init-sha")
     p_spatial.add_argument("--profile", choices=("global", "global-gdpo", "region-proxy", "spatialflow", "spatialflow-body"))
+    p_spatial.add_argument("--reward-profile", choices=("preservation", "balanced"))
+    p_spatial.add_argument("--pose-oks-target", type=float)
+    p_spatial.add_argument("--area-beta", type=float)
+    p_spatial.add_argument("--hand-attributes", action="store_true")
+    p_spatial.add_argument("--reviewed-updates", action="store_true")
     p_spatial.add_argument("--sde-window", choices=("early", "middle", "late", "spread"))
     p_spatial.add_argument("--post-update-samples", type=int, help="Old-policy candidates to recheck per group")
     p_spatial.add_argument("--severe-mix", choices=("clip","preserve_negative"))

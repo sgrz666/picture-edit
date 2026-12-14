@@ -147,6 +147,9 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
         cfg.rl.steps = 10
         cfg.rl.sde_window = window
         cfg.rl.region_objective = "spatialflow_paper"
+        cfg.rl.category_weights = {"hand":.40, "face":.20, "interaction":.25, "anatomy":.15}
+        cfg.rl.pose_oks_target = .93
+        cfg.judge.hand_attributes = True
         cfg.validate()
     detection = iter([not window] + [True] * 7)
     cfg.judge.cache_root = str(tmp_path / "cache")
@@ -201,7 +204,7 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
         return _fixture_response(**kw)
 
     folder = tmp_path / "group"
-    batch, _ = rl._make_group(
+    batch, rewards = rl._make_group(
         pipe,
         cfg,
         group,
@@ -222,6 +225,10 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
     assert meta["region_statistics"]["valid_counts"] == ([7] if window else [8])
     if window:
         from src.pose_control.qwen21_semantic_rl.regions import review_visibility
+        assert all(r["pose"]==.93 for r in rewards)
+        assert all(c["global_details"]["raw_pose_oks"]==1. for c in meta["candidates"])
+        assert meta["region_statistics"]["categories"]["face"]["scored_candidates"]==7
+        assert meta["region_statistics"]["categories"]["anatomy"]["active_candidates"]==0
 
         assert meta["sde_steps"] == [7] and all(len(r.replay) == 1 for r in batch.rollouts)
         (pending,) = json.loads((folder / "visibility_review.json").read_bytes())["pending"]

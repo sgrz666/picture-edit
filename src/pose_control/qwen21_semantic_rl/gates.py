@@ -6,7 +6,7 @@ import math
 from statistics import median
 
 from .config import CorrectionConfigSpec
-from .judge.schema import ANATOMY_ERRORS, validate_critique
+from .judge.schema import ANATOMY_ERRORS, validate_critique, hand_value
 from .judge.strict import SEVERE
 
 
@@ -40,12 +40,16 @@ def _validated_regions(payload: dict) -> dict:
         if not isinstance(row, dict):
             raise ValueError("Expected a Judge region object")
         wire.append({key: value for key, value in row.items() if key not in ("score_value", "score_source")})
-    validate_critique({**payload, "regions": wire})
+    validate_critique({**payload, "regions": wire}, hand_attributes=any("hand_attributes" in r for r in wire))
 
     for row in payload["regions"]:
         value, source = row.get("score_value"), row.get("score_source")
         if value is not None and (not row["evaluable"] or not _finite_number(value, 0.0, 4.0)):
             raise ValueError("Invalid effective Judge region score")
+        if row.get("hand_attributes") is not None:
+            if source != "hand_attributes" or value != hand_value(row):
+                raise ValueError("Unbound hand attribute score")
+            continue
         if (source not in (None, "discrete", "logprob_expected")
                 or (source == "discrete" and value is not None and value != row["score"])
                 or (source == "logprob_expected" and value is None)):

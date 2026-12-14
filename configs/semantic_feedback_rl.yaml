@@ -77,6 +77,9 @@ rl:
     # 严重结构判定只用于质量门禁，姿态、身份、源图背景等独立聚合
     preserve_clothing: 0.15
     person_count: 0.05
+  # --reward-profile balanced 启用固定类别预算与类内等权。基线保留原参数。
+  category_weights: null
+  pose_oks_target: null
   spatialflow_beta: 0.7
   spatialflow_tau: 0.01
   spatialflow_alpha_max: 0.5
@@ -94,6 +97,7 @@ rl:
 
 judge:
   backend: gemini_cli
+  hand_attributes: false  # --hand-attributes 使用五项可见证据细分手部评分
   model: gemini-4-hydrogen-high
   model_revision: gemini-4-hydrogen-high@agy-1.5.30
   base_url: ""
