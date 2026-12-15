@@ -96,7 +96,9 @@ def main(args):
                 raise ValueError("Prior study used a different selection")
             judge.tokens += sum(json.loads(path.read_bytes())["total_usage"].get("total_tokens", 0)
                                 for path in prior.glob("group-*/**/judge_results/usage.json"))
+        judge.tokens += sum(json.loads(path.read_bytes())["tokens"] for path in args.diagnostic_usage)
         _write_json(output / "previous_usage.json", {"tokens": judge.tokens,
+                                                      "diagnostics": [str(p.resolve()) for p in args.diagnostic_usage],
                                                       "runs": [str(p.resolve()) for p in args.prior]})
     options = dict(variants())
     records = {name: [] for name in options}
@@ -152,4 +154,5 @@ if __name__ == "__main__":
     parser.add_argument("--student-sha", required=True)
     parser.add_argument("--teacher-sha", required=True)
     parser.add_argument("--prior", type=Path, action="append", help="Carry metered usage from an interrupted study")
+    parser.add_argument("--diagnostic-usage", type=Path, action="append", default=[])
     main(parser.parse_args())

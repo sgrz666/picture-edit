@@ -27,7 +27,8 @@ from .teacher_evaluation import paired_summary, require_evidence
 
 
 def _protocol(cfg, options, teachers, evaluator):
-    return {"method": options.method, "regional": options.regional, "teacher_checkpoint_sha256": teachers.sha256,
+    return {"method": options.method, "regional": options.regional, "comparison": "same_workspace_y0_v1",
+            "teacher_checkpoint_sha256": teachers.sha256,
             "teacher_policy_version": teachers.version, "student_sha256": cfg.lora.init_sha256,
             "base_sha256": cfg.base_manifest_sha256, "adapter": sha256_json(asdict(cfg.lora)),
             "evaluator": sha256_json(evaluator), "judge": sha256_json(asdict(cfg.judge)),

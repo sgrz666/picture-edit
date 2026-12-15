@@ -43,6 +43,12 @@ Stage 2 spatial → Stage 4 SFT-B → Stage 5 joint → 分组 RL 0、1、2、3 
 
 实验根执行 `python3 sscd_progress.py E23b` 可查看已完成组的通过数、有效比较数、连续改善中位数和失败原因。脚本不写训练证据。相同案例只统计一次 A0、A1、A5 和 Corrector。
 
+### 同组盲评复核
+
+第 2 组 `author3_video_rl_vpair_1291_68fa2396` 首次评分时 Y0 左手为 0.85，晚期残差三档均为 3.80，服饰从 4 降至 3。实际手框内的 RGB 平均绝对差仅为 0.478、0.620、0.745（8 位像素）。使用相同四张图和相同 rubric，将原图和三张干预图放入一个匿名工作区后，四张图的手部均为 2.90，服饰均为 3。原先的 2.95 分增益未复现。这一次复核无法区分分组上下文与 Judge 随机波动的贡献。
+
+[复核摘要](../output/sscd-v2-20261215/paired-1.json) 保存逐图 SHA 与误差；服务器 `paired-1/paired` 保留盲评原始回执。复现用 `scripts/sscd_same_group.py --run ../E23b --index 1 --window late --pilot "$pilot" --sdpose-python "$sd" --output ../paired-new`。该诊断消耗 70,077 tokens。正式流程改为 `same_workspace_y0_v1`，每个比较工作区都加入匿名 Y0。原始 8 张诊断只用于选区与纠错条件。禁止将 E23b 旧协议与新结果合并。
+
 ## 使用
 
 在实验根目录运行，使用独立新目录。已有的输入及核验脚本保留在服务器。本例固定上面的权重和筛选清单，重训产物按实际 SHA 另做绑定。

@@ -332,6 +332,9 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
 
     def review(self, assets, directory):
         refs = {TARGET: {"matched": True, "detectable": True, "bbox_1000": [40, 50, 400, 500]}}
+        if directory.parent.name == "E3-late":
+            assert assets[0].path.parent.name.isnumeric()
+            return [Review(a, "d"*64, _critique(3), refs, [], {"cache_key": "same-group"}) for a in assets]
         return [Review(a, "d"*64, _critique(4 if a.path.parent.name.startswith(("corrector-", "intervention"))
                                            else 1), refs, [], {}) for a in assets]
 
@@ -366,6 +369,9 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
     assert len(cases) == 12 and len({r["rollout_id"] for r in cases.values()}) == 1
     for name, item in cases.items():
         trace = item["arms"]["intervention"]["sampler"]
+        if variants[name].timing.window == "late":
+            assert item["arms"]["intervention"]["gate"]["target"]["delta"] == 0
+            assert not item["arms"]["intervention"]["gate"]["passed"]
         assert trace["method"] == variants[name].method
         assert trace["gamma"] == variants[name].gamma
         assert trace["intervention_indices"] == [dict(early=1, middle=2, late=3)[variants[name].timing.window]]

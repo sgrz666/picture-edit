@@ -176,7 +176,13 @@ class CorrectionGroup:
     def score_repairs(self, f, candidates, directory):
         before = self.independent(f, f.review)
         results = defaultdict(list)
-        reviews = self.review([c.image for c in candidates], directory / "review")
+        # Keep the diagnostic critique for prompt/mask construction. Estimate gain within a
+        # single blinded session so a change of comparison group cannot masquerade as repair.
+        control, *reviews = self.review([f.review.image, *(c.image for c in candidates)], directory / "review")
+        if control.image != f.review.image or control.rubric_sha256 != f.review.rubric_sha256:
+            raise ValueError("Paired baseline must match the original rollout and rubric")
+        paired_before = {"image_sha256": control.image.sha256, "critique_sha256": sha256_json(control.critique),
+                         "rubric_sha256": control.rubric_sha256, "cache_key": control.receipt.get("cache_key")}
         # Keep one fixed Y0 crop across all paired arms, including detector misses.
         box = bbox_to_pixels(f.region["bbox"], *self.hw[::-1])
         for item in (f.review, *reviews):
@@ -184,8 +190,11 @@ class CorrectionGroup:
             save_generated(crop, _read_image(item.image).crop(box), None)
         for c, review in zip(candidates, reviews, strict=True):
             after = self.independent(f, review)
-            gate = correction_gate(f.review, review, f.region["region_id"], before, after, self.cfg.correction)
+            if review.image != c.image or review.receipt.get("cache_key") != paired_before["cache_key"]:
+                raise ValueError("Correction and baseline must be reviewed in one workspace")
+            gate = correction_gate(control, review, f.region["region_id"], before, after, self.cfg.correction)
             results[c.arm].append({"arm": c.arm, "feedback_binding": f.binding, "image": _asset_record(c.image),
+                                   "paired_before": paired_before,
                                    "budget_sha256": c.budget, "sampler": c.trace, "gate": gate,
                                    "independent_before": before, "independent_after": after,
                                    "critique_sha256": sha256_json(review.critique)})

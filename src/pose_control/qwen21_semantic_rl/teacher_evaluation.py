@@ -91,6 +91,10 @@ def paired_summary(cases):
         seen.add(case["rollout_id"])
         arms = case["arms"]
         paired = [arms[name] for name in (*CONTROLS, "corrector")]
+        if (any(r["paired_before"] != paired[0]["paired_before"] for r in paired)
+                or any(r["paired_before"]["image_sha256"] != case["final_image_sha256"]
+                       or r["paired_before"]["rubric_sha256"] != case["rubric_sha256"] for r in arms.values())):
+            raise ValueError("Expected Y0 in each blinded comparison workspace")
         if (len({r["budget_sha256"] for r in paired}) != 1
                 or any(r["feedback_binding"] != case["binding"] or name != r["arm"] for name, r in arms.items())):
             raise ValueError("Unpaired correction budget or feedback")

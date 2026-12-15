@@ -1,0 +1,50 @@
+{
+  "diagnostic_only": true,
+  "group": "author3_video_rl_vpair_1291_68fa2396",
+  "rollout_id": "a9029d6192d3ad5e429c99b640ce663492254bfbe16046319e821646267a9e5f",
+  "region": "p1:left_hand",
+  "rubric_sha256": "c4c4442245cbe67caaf787a812341be7833760f751539f24de4348a8c6720ef3",
+  "tokens": 70077,
+  "images": {
+    "original": {
+      "sha256": "bf4b81f71c717151a0d39d74185497bb3df08cc3042db0460ad9b07bb95a707c",
+      "target_score": 2.9,
+      "confidence": 0.9,
+      "error": "hand_blur",
+      "visibility": "visible",
+      "clothing": 3,
+      "roi_mae": 0.0,
+      "outside_mae": 0.0
+    },
+    "residual-late-0.25": {
+      "sha256": "0f5dcbf1de13f370de7ff85cbef13bc427377034b77b3ee034311119b05fd4ae",
+      "target_score": 2.9,
+      "confidence": 0.9,
+      "error": "hand_blur",
+      "visibility": "visible",
+      "clothing": 3,
+      "roi_mae": 0.47833333333333333,
+      "outside_mae": 0.23046954746512419
+    },
+    "residual-late-0.5": {
+      "sha256": "55d7cfcce6c04738ac2b584833185d2d5db182778c25820dd64429ea4df0e6c6",
+      "target_score": 2.9,
+      "confidence": 0.9,
+      "error": "hand_blur",
+      "visibility": "visible",
+      "clothing": 3,
+      "roi_mae": 0.6202777777777778,
+      "outside_mae": 0.2312398397036029
+    },
+    "residual-late-1.0": {
+      "sha256": "28ddca4d3feafb07f735b5ce7686d1ba7cdb7cf64cc9d56a554df3cf271e31a6",
+      "target_score": 2.9,
+      "confidence": 0.9,
+      "error": "hand_blur",
+      "visibility": "visible",
+      "clothing": 3,
+      "roi_mae": 0.7447222222222222,
+      "outside_mae": 0.235384768061699
+    }
+  }
+}

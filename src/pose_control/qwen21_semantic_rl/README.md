@@ -195,6 +195,8 @@ python "$cli" --config "$CFG" distill-v2 "${common[@]}" --manifest "$TRAIN" --gr
   --teacher-evidence "$STUDY/teacher_evidence.json" --review "$HUMAN_REVIEW" --updates "$UPDATES"
 ```
 
+**配对评分**。原始 8 张盲评只用于选择目标和生成反馈。修正或速度干预时，把本例 Y0 和待比较图一起匿名送评，使用同次评审的 Y0 分计算改善。原始反馈仍与轨迹绑定。评估和训练使用 `same_workspace_y0_v1` 签名，旧的分批评分不能用于放行。
+
 **目标与时间步**。每次只选一种方法。所有查询共用 Student 的实际 latent、timestep 与 CFG 1.0。
 
 | `--method` | 监督 |
