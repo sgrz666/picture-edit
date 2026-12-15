@@ -1,5 +1,17 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## GPU 1 从第 1 步恢复，目标累计 50 次有效更新
+
+本次在 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0348Z` 运行。SSH 登录 sg 后进入该目录，执行 `python3 pilot_status.py` 查看已提交步数，`tail -f train.log` 查看训练和联网等待。第 1 步来自原目录。确认恢复可查 `to-05/transition.json`，首次新权重为 `to-05/checkpoint-000002/.commit.json`。完成第 50 步双种子评测后才产生 `completed-50.json`。
+
+原任务在第 6 组中止。Gemini 把 `group_semantic_reward_v1` 写成了 `group_semantic-reward-v1`，C03 的 detail.png 被拒读。新任务把评审工作区放在更短的独立目录，读图指令逐行附上相对路径。仍核对 SHA、18 张图片、工具事件和目录边界，拒读即停。sg 上的 agy 自动升级到 1.5.31，本轮固定原 agy 1.5.30 的副本和 SHA256 `54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78`。服务器直连和共享代理在启动时均超时。CLI 在 sg 执行，当前用 SSH 转发的 127.0.0.1:17897 联网，依赖本机在线。缓存未命中时先检查模型列表，最多检查 72 次，间隔 240 秒，单次超时 60 秒。评审中途断网仍可能停机。
+
+原训练 5 组中成功 1 次，4 次 KL 超限。原临时上限来自 SDE 1。根据 `flow_sde.transition_tokens`，固定 velocity 变化量时 KL 与 `|Δσ| × (1−σ)/σ` 成正比。对原 5 组日程，取各步相对第 1 步的最小比例的平方根缩放上限。SDE 1/2/3 的逐候选上限依次为 1.122e−6、1.784e−6、2.489e−6。平方根是探索性折中。按旧记录重算，5 组有 4 组过 KL 线，不能据此推断实际更新收益。0 个激活区的组中手部最高标准差仅 0.01654，保留 0.05 方差门，跳过没有手部或交互有效优势的组。续训合计容许 12 个跳过或回滚批次，超限停止。
+
+复现时在原任务同级创建新的时间戳目录，放入本提交的 src、configs、scripts/audit/sdpose_prompt_geom_audit.py 和本实验 scripts 下的 pilot*.py、resume_49.py。将 conditions 链接到原任务同名目录，bin/agy 放已核验的原 CLI。使用下文的 Qwen21 环境、GPU 1 及可用的 SSH 网络环境，运行 `nohup python -u resume_49.py >train.log 2>&1 </dev/null & echo $! >train.pid`。脚本仅适用于这次指定的第 1 步续训，不能在已有输出目录重复运行。
+
+原 `checkpoint-000001` 的 LoRA SHA256 为 `6bbc4270dcbf96d05c907728cdd2c31469c51a454b731b828698dec92f2d68e4`，training.pt SHA256 为 `13313766af781d98f2313ddc69b44a5e0b79aad2b99e89d5d370bfd28c367c87`。按旧签名恢复优化器、参考权重和 RNG，恢复时 LR 为 1e−5。未提交的 4 次回滚不计入续训。新签名仅允许改变训练门槛、跳过预算与缓存目录。按 4、15、30 步增量继续，沿用 37 对训练、32 对留出和原 ODE 检查。复制原响应库后只复用完整命中项，累计用量从 631474 tokens 算起。
+
 ## GPU 1 探索训练（上限 50 次有效更新）
 
 启动时锁定训练 37 对与留出 32 对，各来自 31 个不同 note，跨集合图像 SHA 交集为 0。69 对全部通过 SDPose 几何复查。[冻结回归](output/gpu1-u50-20261214T170410Z/regression_full.json) 和 [KL 校准](output/gpu1-u50-20261214T170410Z/trust.json) 只记录开跑前检查。服务器快照实际执行的 `pilot_pool_v2.py`、`pilot_regression_full.py`、`pilot_queue_lf.sh` 分别对应本目录 scripts 下的 `pilot_pool.py`、`pilot_regression.py`、`pilot_queue.sh`。原 `pilot.log` 记录首次入口换行符故障，正式日志为 `train.log`。

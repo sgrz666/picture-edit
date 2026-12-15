@@ -101,18 +101,21 @@ def main():
     if sys.argv[1:] == ['--check']:
         return
     assert not sys.argv[1:]
-    common = dict(device='cuda:0', sdpose_python=sd)
     seeds = [cfg.eval_seed, cfg.eval_seed+1]
     save('plan.json', dict(config=cfg.to_dict(), steps=[5,20,50], seeds=seeds,
         manifest_sha256=[read(p)['manifest_sha256'] for p in manifests], pool=pool))
-    previous, resume = 0, None
+    run_stages(cfg, judge, train, hold, seeds, parent)
+
+def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=None, source_cfg=None):
+    common = dict(device='cuda:0', sdpose_python=sd)
     arms = [('parent', parent, parent_sha)]
     for stop in (5,20,50):
         out = Path(f'to-{stop:02d}').resolve()
         room()
         print('Starting updates', previous+1, 'through', stop)
         report = run_spatial_rl(cfg, **common, **inputs(train), output=out, updates=stop-previous,
-                                resume=resume, group_judge=judge)
+                                resume=resume, group_judge=judge, resume_cfg=source_cfg)
+        source_cfg = None
         release()
         logs = report['optimizer_updates']
         assert report['frozen_unchanged'] and report['checkpoint']['reloaded']

@@ -110,6 +110,7 @@ class RLConfigSpec:
     severe_mix: str = "clip"
     masked_min_valid: int | None = None
     trust_limits: dict | None = None
+    require_hand_signal: bool = False
     shuffle_pool: bool = False
     max_skipped_batches: int = 0
     require_visibility_review: bool = False
@@ -319,7 +320,7 @@ class SemanticRLConfig:
         if not self.prompt_exploration.enabled:
             payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
-        for key in ("severe_mix", "masked_min_valid", "trust_limits", "shuffle_pool",
+        for key in ("severe_mix", "masked_min_valid", "trust_limits", "require_hand_signal", "shuffle_pool",
                     "max_skipped_batches", "require_visibility_review"):
             if getattr(self.rl, key) == getattr(RLConfigSpec, key):
                 payload["rl"].pop(key)
@@ -412,6 +413,11 @@ class SemanticRLConfig:
         if self.rl.require_visibility_review and (self.region.credit_protocol == "legacy"
                                                  or self.region.visibility_policy != "review"):
             raise ValueError("Visibility review requires reviewed regional scores")
+        if type(self.rl.require_hand_signal) is not bool or (
+            self.rl.require_hand_signal and (self.judge.evaluation_mode != "group_workspace"
+                                             or self.rl.groups_per_update != 1 or self.rl.lambda_region <= 0)
+        ):
+            raise ValueError("Hand signal filtering requires one spatial group per update")
         if self.rl.trust_limits is not None:
             from .policy_audit import validate_limits
             validate_limits(self.rl)

@@ -880,6 +880,28 @@ def check_group_training(cfg):
         raise ValueError("Group policy updates require the isolated DiT LoRA profile")
 
 
+def _check_pilot_transition(old, new):
+    """Allow a separately signed pilot to change only the audited gates and cache location."""
+    old.validate()
+    check_group_training(old)
+    check_group_training(new)
+    left, right = old.to_dict(), new.to_dict()
+    if old.judge.evaluation_mode != "group_workspace" or not new.rl.require_hand_signal:
+        raise ValueError("Expected a gated group pilot")
+    for doc in (left, right):
+        doc["judge"].pop("cache_root", None)
+        for key in ("trust_limits", "max_skipped_batches", "require_hand_signal"):
+            doc["rl"].pop(key, None)
+    if left != right:
+        raise ValueError("Pilot transition changed a locked training variable")
+
+
+def _has_hand_signal(batch):
+    return any((name.endswith("_hand") or name.endswith(":interaction"))
+               and bool(((batch.masks[:, j].sum(-1) > 0) & (batch.advantages[:, j] != 0)).any())
+               for j, name in enumerate(batch.region_ids))
+
+
 def run_spatial_rl(
     cfg: SemanticRLConfig,
     *,
@@ -891,6 +913,7 @@ def run_spatial_rl(
     updates: int,
     resume: Path | None = None,
     group_judge=None,
+    resume_cfg: SemanticRLConfig | None = None,
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
 
@@ -899,6 +922,10 @@ def run_spatial_rl(
     from .calibration import validate_body_calibration
     cfg.validate()
     check_group_training(cfg)
+    if resume_cfg is not None:
+        if resume is None:
+            raise ValueError("Pilot transition requires a committed checkpoint")
+        _check_pilot_transition(resume_cfg, cfg)
     validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
     if cfg.rl.shuffle_pool and len(selected) < cfg.rl.groups_per_update:
@@ -928,7 +955,8 @@ def run_spatial_rl(
     reference = FrozenReference(active, storage_device="cpu") if cfg.enable_reference_kl else None
     step, batch_index, skipped, parent = 0, 0, 0, None
     if resume is not None:
-        restored = load_checkpoint(resume, transformer, optimizer, cfg=cfg, base_sha256=base_sha, reference=reference)
+        restored = load_checkpoint(resume, transformer, optimizer, cfg=resume_cfg or cfg,
+                                   base_sha256=base_sha, reference=reference)
         step, batch_index = int(restored["step"]), int(restored["extra"]["next_batch_index"])
         skipped = restored["extra"].get("skipped_batches", 0)
         if (any(restored["extra"].get(k) != v for k, v in binding.items())
@@ -937,6 +965,9 @@ def run_spatial_rl(
                 or restored["policy_version"] != _policy_version(transformer, base_sha, step)):
             raise ValueError("Prompt Bank, group order, budget or policy changed on resume")
         parent = {"commit_sha256": restored["commit_sha256"], "step": step, "path": str(resume)}
+        if resume_cfg is not None:
+            _write_json(output / "transition.json", dict(parent=parent, old=resume_cfg.signature(),
+                        new=cfg.signature(), next_batch_index=batch_index))
     if binding and resume is None:
         initial = output / "checkpoint-000000"
         marker = save_checkpoint(initial, transformer, optimizer, cfg=cfg, step=0, base_sha256=base_sha,
@@ -985,6 +1016,8 @@ def run_spatial_rl(
             reason = None
             if cfg.rl.require_visibility_review and any(b.pending_reviews for b in batches):
                 reason = "pending_visibility_review"
+            elif cfg.rl.require_hand_signal and not _has_hand_signal(batches[0]):
+                reason = "no_hand_or_interaction_signal"
             elif not has_policy_signal(batches, cfg.rl, step):
                 reason = "no_policy_signal"
             if reason:
