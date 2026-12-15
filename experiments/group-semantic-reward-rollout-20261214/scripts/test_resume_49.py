@@ -40,8 +40,9 @@ def test_step_kl(step,ok):
     opt = torch.optim.AdamW([x],lr=.1)
     x.sum().backward()
     def audit():
-        return dict(records=[dict(kl=1.5,step=step,regions={},token_ratio_min=1.,
-                         token_ratio_max=1.,sequence_ratio=1.,token_clip_fraction=0.)])
+        return dict(records=[dict(batch=b,candidate=i,kl=1.5,step=step,regions={},token_ratio_min=1.,
+                         token_ratio_max=1.,sequence_ratio=1.,token_clip_fraction=0.)
+                        for b in range(new.rl.groups_per_update) for i in range(new.rl.group_size)])
     if ok is None:
         with pytest.raises(RuntimeError,match='uncalibrated'):
             guarded_step(opt,[x],new.rl,audit)
@@ -84,4 +85,4 @@ def test_relative_read_and_rejection(tmp_path,monkeypatch):
         returncode=0,stdout=b'gemini-4-hydrogen-high  Gemini'))
     monkeypatch.setattr(GroupCLIRunner,'run_once',lambda self,w,**kw:kw['prompt_text'])
     text=runner.run_once(SimpleNamespace(manifest={'required_files':[image]}),prompt_text='task')
-    assert text.endswith(image) and str(tmp_path) not in text
+    assert text == 'task'  # Actual paths are bound later, when the isolated copy exists.

@@ -44,3 +44,19 @@ def test_reject_writable_parent(tmp_path):
     binary.chmod(0o555)
     with pytest.raises(RuntimeError,match='read-only'):
         job.verify_binary(binary)
+
+
+def test_numeric_refresh_survives_route_outage(monkeypatch):
+    runner=job.RoutingRunner(model='gemini-4-hydrogen-high',reasoning_effort='high')
+    runner.chosen=('shared','old')
+    routes=iter([None,('server','fresh')])
+    monkeypatch.setattr(job,'available',lambda *args,**kwargs: next(routes))
+    monkeypatch.setattr(job.GroupCLIRunner,'numeric_patch',lambda self,issues:os.environ['HTTPS_PROXY'])
+    with pytest.raises(job.BackendError,match='network'):
+        runner.numeric_patch({})
+    assert runner.numeric_patch({})=='fresh'
+
+
+def test_no_desktop_dependency(monkeypatch,tmp_path):
+    monkeypatch.setattr(job,'profile',tmp_path/'absent')
+    assert 'desktop' not in dict(job.routes())

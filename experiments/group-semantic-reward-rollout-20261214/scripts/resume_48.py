@@ -9,6 +9,7 @@ import yaml
 
 from pilot_50 import PilotJudge, inputs, run_stages, room, save
 from pilot_trust import check, read, parent_sha
+from src.pose_control.qwen21_semantic_rl.judge.backends import BackendError
 from src.pose_control.qwen21_semantic_rl.config import load_config, sha256_bytes
 from src.pose_control.qwen21_semantic_rl.judge.group_reward.cli_runner import GroupCLIRunner
 from src.pose_control.qwen21_semantic_rl.judge.gemini_cli import AGY_SHA256
@@ -30,7 +31,6 @@ def routes():
         assert data['port'] == 18693 and data['allow-lan'] is False
         yield 'server', 'http://'+data['authentication'][0]+'@127.0.0.1:18693'
     yield 'shared', 'http://127.0.0.1:7890'
-    yield 'desktop', 'http://127.0.0.1:17897'
 
 
 @contextmanager
@@ -60,10 +60,10 @@ def verify_binary(p):
             raise RuntimeError('Unexpected agy version')
 
 
-def available(model):
+def available(model, *, prefer_last=None):
     probe = Path('probe/agy').resolve()
     verify_binary(probe)
-    for name, url in routes():
+    for name, url in sorted(routes(), key=lambda route: route[0] == prefer_last):
         with network(url):
             try:
                 for host in ('oauth2.googleapis.com','cloudcode-pa.googleapis.com'):
@@ -87,28 +87,45 @@ def available(model):
 
 class RoutingRunner(GroupCLIRunner):
     chosen = None
+    failed_route = None
 
     def run_once(self,workspace,*,prompt_text,**kwargs):
         deadline=time.monotonic()+6*3600
         while time.monotonic()<deadline:
-            self.chosen=available(self.model)
+            self.chosen=available(self.model, prefer_last=self.failed_route)
             if self.chosen:
                 break
             print('Waiting for server CLI access',flush=True)
             time.sleep(180)
         else:
             raise RuntimeError('No route to judge within six hours')
-        guide = ('Use the relative read_file paths below verbatim from the current working directory. '
-                 'Do not reconstruct or prepend any absolute directory.\n')
-        guide += '\n'.join(workspace.manifest['required_files'])
-        with network(self.chosen[1]):
-            return super().run_once(workspace,prompt_text=prompt_text+'\n'+guide,**kwargs)
+        try:
+            with network(self.chosen[1]):
+                response=super().run_once(workspace, prompt_text=prompt_text, **kwargs)
+        except BackendError as exc:
+            if exc.retryable:
+                self.failed_route=self.chosen[0]
+            raise
+        self.failed_route=None
+        return response
 
     def numeric_patch(self,issues):
         if self.chosen is None:
             raise RuntimeError('No audited connection for numeric patch')
-        with network(self.chosen[1]):
-            return super().numeric_patch(issues)
+        # The long visual session may outlive its network connection.
+        selected = available(self.model, prefer_last=self.failed_route)
+        if selected is None:
+            raise BackendError("numeric_repair_network_unavailable", retryable=True)
+        self.chosen = selected
+        try:
+            with network(selected[1]):
+                receipt=super().numeric_patch(issues)
+        except BackendError as exc:
+            if exc.retryable:
+                self.failed_route=selected[0]
+            raise
+        self.failed_route=None
+        return receipt
 
 
 def main():

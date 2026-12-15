@@ -7,7 +7,7 @@ from typing import Any, Mapping, Sequence
 from .manifest import GROUP_PROTOCOL_VERSION
 
 
-GROUP_PROMPT_VERSION = GROUP_PROTOCOL_VERSION
+GROUP_PROMPT_VERSION = GROUP_PROTOCOL_VERSION + "-absolute-reads-v2"
 
 # Section 7 authoritative prompt template (protocol: group-semantic-reward-v1).
 # Only Group ID, candidate count/order, and applicable region/file listings are substituted.
@@ -53,7 +53,7 @@ GEMINI_EVALUATION_PROMPT_TEMPLATE = """# GEMINI EVALUATION PROMPT
 **读图效率与工具约束（必须遵守）**：
 
 1. **不要浪费轮次读取文本元数据文件**：不要调用工具读取 `task.md`、`rubric.md`、`manifest.json` 或 `schema.json`（完整内容已附在下方）。
-2. **仅读取必须的图片并尽量批量并行调用 `read_file`**：
+2. **仅读取必须的图片并尽量批量并行调用 `read_file`**。Path 必须逐字复制本次清单中的完整绝对路径，禁止手拼目录：
    - 第 1 批并行读取：`references/source.png`、`references/target_pose.png`。
    - 随后按每批 4 个候选（每次最多 8 张图）并行读取 `full.png` 与 `detail.png`（例如第 2 批 `C01–C04`，第 3 批 `C05–C08`），尽量在 **3 轮并行工具调用内**读完全部 {required_image_count} 张必需图片。
 3. **禁止冗余重读与越权操作**：{roi_recheck_policy_line}禁止重复读取同一张已看过的图片；禁止执行命令、访问网络、访问历史会话、修改文件或访问当前工作区之外的资源。
@@ -125,7 +125,10 @@ GEMINI_EVALUATION_PROMPT_TEMPLATE = """# GEMINI EVALUATION PROMPT
 对每人分别从髋部追踪到膝、脚，检查画面边缘、地面、身后和旧动作残肢。确认多余、断开或融合肢体时只框异常部分，禁止框整个人。
 身体区域确认缺腿、截肢、缺臂或足部脱落时，优先使用具体解剖标签（如 `missing_leg`、`missing_arm`、`detached_foot`）并框出残肢/异常位置，而非笼统填 `missing_abnormal`。
 输出前逐行检查所有严重项和缺失项。保留视觉判断，严重项分数仅允许 0 或 1，五档概率最后三项必须为 0，前两项合计 100。
-若任一人物有严重身体异常，整体分和整体分布也受同样限制。请用简短中文写证据与修复提示。
+若 anatomy_diagnosis.severe_anatomy_defect=true 或任一 body 区域命中严重规则，overall_score 只能为 0 或 1，overall_distribution 的 2、3、4 档必须全为 0。
+以下判定优先于 2 分的一般描述，不能靠把 severity 改成 obvious 来取消上限：
+{severity_caps}
+请用简短中文写证据与修复提示。
 
 最终输出完整结构化 JSON。
 
@@ -442,7 +445,15 @@ def build_judge_prompt_md(
     if rubric_md:
         inlined_parts.append("\n---\n\n## 附二、内联固定视觉评价细则（无需再用工具读取 rubric.md）\n\n" + rubric_md.strip())
     inlined_block = ("\n".join(inlined_parts) + "\n") if inlined_parts else ""
+    from ..strict import SEVERE
+    from .response_validator import _UNCONDITIONAL_SEVERE
     replacements = {
+        "{severity_caps}": (
+            "不论 severity，以下 error_type 均限 0/1 分：" + "、".join(sorted(_UNCONDITIONAL_SEVERE))
+            + "。以下类型在 severity 不为 none 或 minor 时也限 0/1 分："
+            + "、".join(sorted(SEVERE - _UNCONDITIONAL_SEVERE))
+            + "。例：merged_hands 即使标为 obvious，手部和交互项仍须各自满足上限。"
+        ),
         "{protocol_version}": str(manifest["protocol_version"]),
         "{schema_version}": str(manifest["schema_version"]),
         "{group_id}": str(manifest["group_id"]),

@@ -135,6 +135,71 @@ def _sanitized_env(*, preserve_gemini_api_key: bool = False) -> dict[str, str]:
     return env
 
 
+def _absolute_prompt(prompt, root, manifest):
+    """Only the runner knows the temporary path. Never give the judge the source tree."""
+    root = root.resolve()
+    paths = []
+    for rel in manifest["required_files"]:
+        path = (root / rel).resolve()
+        if not path.is_relative_to(root) or path.relative_to(root).as_posix() != rel:
+            raise ValueError("Invalid isolated image path")
+        absolute = path.as_posix()
+        paths.append(absolute)
+        prompt = prompt.replace(f"`{rel}`", f"`{absolute}`")
+    return (prompt + "\nUse only these exact absolute Path arguments for required read_file calls, "
+            "without abbreviating or rebuilding the directory:\n" + "\n".join(paths))
+
+
+def _run_stream(args, cwd, timeout):
+    # Iterating a PIPE before calling wait(timeout=...) can block forever on a silent CLI.
+    try:
+        return subprocess.run(args, cwd=cwd, env=_sanitized_env(), stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as exc:
+        # A timeout cannot turn an already denied tool action into a retry.
+        partial = exc.stdout or b""
+        events = _events(partial[:partial.rfind(b"\n")+1])
+        diagnostic = _exit_error(subprocess.CompletedProcess([], -1, stderr=exc.stderr or b""), events, "cli")
+        if diagnostic.code == "cli_denied_actions" or "_denied_" in diagnostic.code:
+            raise diagnostic from None
+        raise BackendError("agy_group_timeout", retryable=True, usage=diagnostic.usage) from None
+
+
+def _events(stdout):
+    events = []
+    for line in stdout.splitlines():
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
+        except ValueError:
+            raise BackendError("cli_malformed_event") from None
+        if not isinstance(event, dict):
+            raise BackendError("cli_malformed_event")
+        events.append(event)
+    return events
+
+
+def _exit_error(proc, events, stage):
+    # Persist codes only. Stderr may include URLs, credentials, or prompt content.
+    message = proc.stderr.lower()
+    usage = next(((e.get("result") or {}).get("usage") for e in reversed(events)
+                  if e.get("event") == "result"), None)
+    if any((e.get("result") or {}).get("denied_actions") or
+           ((e.get("step_update") or {}).get("tool_info") or {}).get("error") for e in events):
+        return BackendError("cli_denied_actions", usage=usage)
+    for kind, phrases in (
+        ("denied", (b"denied", b"permission", b"forbidden", b"sandbox")),
+        ("model", (b"invalid model", b"unsupported model")),
+        ("auth", (b"sign in", b"unauthorized", b"invalid_grant")),
+        ("quota", (b"quota", b"rate limit", b"resource_exhausted", b"429")),
+        ("network", (b"timeout", b"timed out", b"connection", b"deadline exceeded", b"eof", b"unavailable")),
+    ):
+        if any(word in message for word in phrases):
+            return BackendError(f"{stage}_{kind}_exit_{proc.returncode}", retryable=kind == "network", usage=usage)
+    return BackendError(f"{stage}_exit_{proc.returncode}", usage=usage)
+
+
 class GroupCLIRunner:
     """Executes one fresh, isolated Antigravity CLI session per GroupWorkspace."""
 
@@ -176,28 +241,41 @@ class GroupCLIRunner:
         return str(self.executable), digest
 
     def numeric_patch(self, issues):
-        """One text-only session in a fresh empty directory. The visual workspace is never attached."""
-        exe,_=self.resolve_executable()
-        prompt,schema=repair_request(issues)
-        assert_no_secrets(prompt,context="score repair")
-        root=Path(tempfile.mkdtemp(prefix="agy-numeric-",dir=self.staging_root)).resolve()
-        args=[exe,"-p",prompt,"--model",self.model,
-              "--settings",json.dumps(_build_isolation_settings(root)),"--output-format","stream-json",
-              "--json-schema",json.dumps(schema),"--print-timeout","120s","--disable-slash-commands","--sandbox"]
+        """Text-only correction in a fresh empty cwd using the same CLI flags as vision."""
+        exe, _ = self.resolve_executable()
+        prompt, schema = repair_request(issues)
+        assert_no_secrets(prompt, context="score repair")
+        root = Path(tempfile.mkdtemp(prefix="agy-numeric-", dir=self.staging_root)).resolve()
+        cwd = root / "empty"
+        cwd.mkdir()
+        settings = _build_isolation_settings(cwd)
+        settings["permissions"]["allow"] = []
+        settings["permissions"]["deny"].extend(["read_file", "view_file"])
+        _write_json_overwrite(root / "settings.json", settings)
+        _write_json_overwrite(root / "schema.json", schema)
+        limit = min(300, math.ceil(self.timeout_s))
+        args = [exe, "-p", prompt, "--model", self.model, "--settings", str(root / "settings.json"),
+                "--output-format", "stream-json", "--json-schema", str(root / "schema.json"),
+                "--print-timeout", f"{limit}s", "--disable-slash-commands", "--sandbox"]
         try:
-            proc=subprocess.run(args,cwd=root,env=_sanitized_env(),stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=135)
-        except subprocess.TimeoutExpired:
-            raise BackendError("numeric_repair_timeout") from None
-        if proc.returncode:
-            raise BackendError("numeric_repair_failed")
-        events=[json.loads(line,object_pairs_hook=_unique_pairs,parse_constant=_reject_constant)
-                for line in proc.stdout.splitlines() if line.strip()]
-        receipt=validate_tool_events(events,expected_model=self.model,expected_effort=self.reasoning_effort,
-            workspace_root=root,manifest={"required_files":[],"optional_files":[],"metadata_files":[]})
-        if receipt.tool_call_count:
+            proc = _run_stream(args, cwd, limit + 15)
+        except BackendError as exc:
+            if exc.code == "agy_group_timeout":
+                raise BackendError("numeric_repair_timeout", retryable=True, usage=exc.usage) from None
+            raise
+        events = _events(proc.stdout)
+        if any((e.get("step_update") or {}).get("step_type") == "tool" for e in events):
             raise BackendError("unexpected_repair_tools")
-        return receipt
+        if proc.returncode:
+            raise _exit_error(proc, events, "numeric_repair")
+        try:
+            return validate_tool_events(events, expected_model=self.model, expected_effort=self.reasoning_effort,
+                workspace_root=cwd, manifest={"required_files": [], "optional_files": [], "metadata_files": []})
+        except BackendError as exc:
+            usage = next(((e.get("result") or {}).get("usage") for e in reversed(events)
+                          if e.get("event") == "result"), None)
+            raise BackendError(exc.code, usage=usage, retryable=exc.code in
+                               {"cli_missing_result", "cli_invalid_response_payload"}) from None
 
     def run_once(
         self,
@@ -228,7 +306,7 @@ class GroupCLIRunner:
             args = [
                 exe,
                 "-p",
-                prompt_text,
+                _absolute_prompt(prompt_text, iso_ws, workspace.manifest),
                 "--model",
                 self.model,
                 # The model ID already specifies the effort tier.
@@ -247,53 +325,31 @@ class GroupCLIRunner:
 
             events_log_path.parent.mkdir(parents=True, exist_ok=True)
             started = time.monotonic()
-            events: list[dict[str, Any]] = []
-            with events_log_path.open("w", encoding="utf-8") as ev_out, stderr_log_path.open("wb") as err_out:
-                proc = subprocess.Popen(
-                    args,
-                    cwd=iso_ws,
-                    env=_sanitized_env(),
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE,
-                    stderr=err_out,
-                )
-                assert proc.stdout is not None
-                for raw_line in proc.stdout:
-                    decoded = raw_line.decode("utf-8", errors="replace").strip()
-                    if not decoded:
-                        continue
-                    try:
-                        event = json.loads(decoded)
-                    except ValueError:
-                        continue
-                    events.append(event)
+            proc = _run_stream(args, iso_ws, self.timeout_s + 30)
+            events = _events(proc.stdout)
+            with events_log_path.open("x", encoding="utf-8") as ev_out:
+                for event in events:
                     step = event.get("step_update") or {}
                     info = step.get("tool_info") or {}
                     record = {
-                        "elapsed_s": round(time.monotonic() - started, 3),
                         "event": event.get("event"),
                         "step_index": step.get("step_index"),
                         "step_type": step.get("step_type"),
                         "state": step.get("state"),
                         "tool_name": step.get("tool_name"),
                         "parameters": info.get("parameters") if step.get("step_type") == "tool" else None,
-                        "error": info.get("error") if step.get("step_type") == "tool" else None,
+                        "error": bool(info.get("error")),
                     }
+                    assert_no_secrets(record, context="group event")
                     ev_out.write(json.dumps(record, ensure_ascii=False) + "\n")
-                    ev_out.flush()
-                returncode = proc.wait(timeout=self.timeout_s + 30)
-            elapsed = round(time.monotonic() - started, 3)
-
-            # Verify no file inside the isolated workspace was modified or created during execution.
+            if proc.returncode:
+                error = _exit_error(proc, events, "visual")
+                stderr_log_path.write_text(error.code, encoding="utf-8")
+                raise error
+            return events, proc.returncode, round(time.monotonic() - started, 3), iso_ws
+        finally:
             verify_workspace_integrity(workspace, root_override=iso_ws)
-            return events, returncode, elapsed, iso_ws
-        except subprocess.TimeoutExpired:
-            try:
-                proc.kill()
-            except Exception:
-                pass
-            raise BackendError("agy_group_timeout") from None
-        # Preserve isolated image copies for auditing. No removal of user media.
+
 
 
 class GroupRewardJudge:
@@ -308,6 +364,7 @@ class GroupRewardJudge:
     ):
         self.cfg = cfg
         self.group_cfg = cfg.group_reward
+        self.tokens = 0
         self.cache_root = Path(cfg.cache_root) / GROUP_CACHE_NAMESPACE
         self.cache_root.mkdir(parents=True, exist_ok=True)
         # Strictly separate SQLite DB from legacy per-candidate `responses.sqlite3`!
@@ -355,6 +412,47 @@ class GroupRewardJudge:
                 sha = self.runner.expected_cli_sha256 or ("0" * 64)
             return self.runner.cli_version, sha
         return "custom-runner", "0" * 64
+
+    def _budget(self):
+        if self.tokens >= self.cfg.budget.max_total_tokens:
+            raise RuntimeError("Group CLI token budget exhausted")
+
+    def _repair(self, workspace, parsed, issues, visual, attempt, account):
+        """Retry only the text patch. Never rescore images after committing to a repair."""
+        tries = 1 + min(2, max(0, int(self.cfg.schema_retries)))
+        used_sessions = {visual.session_sha256}
+        for number in range(1, tries+1):
+            self._budget()
+            started = time.monotonic()
+            try:
+                receipt = self.runner.numeric_patch(issues)
+            except BackendError as exc:
+                account("numeric_patch", attempt, exc.usage, time.monotonic()-started,
+                        repair_attempt=number, error=exc.code)
+                if not exc.retryable or number == tries:
+                    raise
+                continue
+            account("numeric_patch", attempt, receipt.usage, receipt.duration_seconds,
+                    repair_attempt=number)
+            if receipt.session_sha256 in used_sessions:
+                raise BackendError("cli_reused_repair_session")
+            used_sessions.add(receipt.session_sha256)
+            try:
+                patch = receipt.raw_result_payload
+                if isinstance(patch, str):
+                    patch = json.loads(patch, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
+                assert_no_secrets(patch, context="numeric reply")
+                result = apply_patch(parsed, issues, patch)
+            except (TypeError, ValueError, KeyError) as exc:
+                if "API key" in str(exc):
+                    raise BackendError("unsafe_repair_reply") from None
+                if number == tries:
+                    raise BackendError("numeric_repair_invalid", retryable=True) from None
+                continue
+            repair = dict(issues=issues, reply=patch, session_sha256=receipt.session_sha256,
+                          repair_attempt=number, visual_session_sha256=visual.session_sha256)
+            _write_json_overwrite(workspace.judge_results/f"repair_attempt_{attempt:02d}.json", repair)
+            return result, repair
 
     def evaluate_group(self, workspace: GroupWorkspace) -> GroupEvaluationResult:
         """Evaluate one frozen GroupWorkspace end-to-end with strict verification and bounded retries."""
@@ -434,15 +532,25 @@ class GroupRewardJudge:
         last_raw: Any = None
         last_metrics: dict[str, Any] = {}
         attempt_history: list[dict[str, Any]] = []
-        sessions=[]
-        total_usage={}
-        def account(kind,attempt,usage,elapsed):
-            sessions.append(dict(kind=kind,attempt=attempt,usage=usage,elapsed_s=elapsed))
-            for key,value in (usage or {}).items():
-                if type(value) is int and value>=0:
-                    total_usage[key]=total_usage.get(key,0)+value
+        sessions = []
+        total_usage = {}
+
+        def account(kind, attempt, usage, elapsed, **extra):
+            sessions.append(dict(kind=kind, attempt=attempt, usage=usage, elapsed_s=elapsed, **extra))
+            for key, value in (usage or {}).items():
+                if type(value) is int and value >= 0:
+                    total_usage[key] = total_usage.get(key, 0) + value
+                    if key == "total_tokens":
+                        self.tokens += value
+            _write_json_overwrite(workspace.judge_results/"usage.json",
+                                  dict(sessions=sessions, total_usage=total_usage, tokens_after=self.tokens))
+            if self.tokens > self.cfg.budget.max_total_tokens:
+                raise RuntimeError("Group CLI token budget exceeded")
 
         for attempt in range(1, max_attempts + 1):
+            self._budget()
+            stage = "visual"
+            visual_started = time.monotonic()
             prompt = base_prompt
             repair = None
             if attempt > 1 and last_error:
@@ -466,6 +574,7 @@ class GroupRewardJudge:
                         events_log_path=events_path,
                         stderr_log_path=stderr_path,
                     )
+                stage = "receipt"
                 reported = next((e.get("result") or {} for e in reversed(events) if e.get("event")=="result"), {})
                 account("visual",attempt,reported.get("usage"),elapsed_s)
                 if returncode != 0:
@@ -494,6 +603,7 @@ class GroupRewardJudge:
                         raw_payload = res.get("response")
 
                 assert_no_secrets(raw_payload, context="group reply")
+                stage = "response"
                 last_raw = raw_payload
                 parsed = (
                     json.loads(raw_payload, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
@@ -502,16 +612,16 @@ class GroupRewardJudge:
                 )
                 _write_json_overwrite(workspace.judge_results/f"response_attempt_{attempt:02d}.json",parsed)
                 if self.group_cfg.repair_scores and ev_report is not None and self.runner is not None and self._custom_executor is None:
-                    issues=score_issues(parsed)
-                    if issues and len(issues)<=4:
-                        receipt=self.runner.numeric_patch(issues)
-                        account("numeric_patch", attempt,receipt.usage,receipt.duration_seconds)
-                        patch=receipt.raw_result_payload
-                        if isinstance(patch,str):
-                            patch=json.loads(patch,object_pairs_hook=_unique_pairs,parse_constant=_reject_constant)
-                        repair=dict(issues=issues,reply=patch,session_sha256=receipt.session_sha256)
-                        _write_json_overwrite(workspace.judge_results/f"repair_attempt_{attempt:02d}.json",repair)
-                        parsed=apply_patch(parsed,issues,patch)
+                    # Reject foreign fields or IDs before deriving another prompt from a reply.
+                    from jsonschema import Draft7Validator
+                    issue = next(Draft7Validator(workspace.schema).iter_errors(parsed), None)
+                    if issue is not None:
+                        raise ValueError(f"Malformed judge reply ({issue.validator})")
+                    issues = score_issues(parsed)
+                    if issues and len(issues) <= 4:
+                        stage = "repair"
+                        parsed, repair = self._repair(workspace, parsed, issues, ev_report, attempt, account)
+                        stage = "repaired_response"
                 val_report = validate_group_response(
                     parsed,
                     workspace.manifest,
@@ -524,6 +634,7 @@ class GroupRewardJudge:
                     allow_ties=self.group_cfg.allow_ties,
                     strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
                 )
+                stage = "compilation"
                 compiled_scores = compile_expected_scores(
                     parsed,
                     score_mode=self.group_cfg.score_mode,
@@ -590,11 +701,22 @@ class GroupRewardJudge:
                     validation_report=val_report,
                     metrics=metrics,
                 )
-            except (BackendError, ValueError, TypeError, KeyError, OverflowError) as exc:
+            except (BackendError, ValueError, TypeError, KeyError, OverflowError, AttributeError) as exc:
+                if stage == "visual" and isinstance(exc, BackendError):
+                    account("visual", attempt, exc.usage, time.monotonic()-visual_started, error=exc.code)
+                if not isinstance(exc, BackendError) and (stage in {"visual", "receipt", "compilation"} or "API key" in str(exc)):
+                    raise
+                # A verified but unusable score can be replaced. Transport, permissions,
+                # session provenance, evaluator and integrity errors always stop the run.
+                replaceable = ((stage in {"response", "repaired_response"} and isinstance(exc, ValueError))
+                               or (stage == "repair" and isinstance(exc, BackendError)
+                                   and exc.code in {"numeric_repair_timeout", "numeric_repair_invalid"}))
                 last_error = exc.code if isinstance(exc, BackendError) else f"{type(exc).__name__}: {exc}"
                 attempt_history.append({"attempt": attempt, "error": last_error})
                 last_metrics = {  # Include failed sessions in the accounting.
                     "status": "invalid",
+                    "failure_stage": stage,
+                    "replaceable": replaceable,
                     "error": last_error,
                     "group_id": workspace.group_id,
                     "policy_version": workspace.policy_version,
@@ -608,8 +730,10 @@ class GroupRewardJudge:
                 }
 
                 _write_json_overwrite(workspace.judge_results/f"failure_attempt_{attempt:02d}.json",last_metrics)
-                if isinstance(exc, BackendError) and ("denied" in exc.code or "model" in exc.code or "outside_workspace" in exc.code
-                    or "unexpected_tool" in exc.code or "disallowed_file" in exc.code or "roi_" in exc.code):
+                if stage in {"repair", "repaired_response"}:
+                    break
+                if isinstance(exc, BackendError) and not exc.retryable and not exc.code.startswith(
+                        ("cli_missing_required_images", "cli_incomplete_session", "cli_invalid_response_payload")):
                     break
         # Preserve failed raw output and failure reason; never cache or pass into optimizer.
         _write_json_overwrite(workspace.judge_results / "response_raw.json", {

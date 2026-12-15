@@ -100,6 +100,21 @@ def _policy_version(transformer, base_sha, step):
     return sha256_json({"base_manifest_sha256": base_sha, "lora": lora_parameters_digest(transformer), "step": step})
 
 
+class _RejectedScoreGroup(RuntimeError):
+    """Only a fully read group whose scores failed validation may consume a replacement."""
+
+
+def _require_group_score(result, cfg):
+    if result.status == "ok":
+        return
+    if (cfg.judge.on_invalid_policy == "skip_group" and cfg.rl.max_skipped_batches > 0
+            and cfg.rl.groups_per_update == 1 and cfg.rl.shuffle_pool
+            and result.metrics.get("replaceable") is True
+            and result.metrics.get("failure_stage") in {"response", "repair", "repaired_response"}):
+        raise _RejectedScoreGroup("judge_unusable: rejected scores")
+    raise RuntimeError(f"judge_unusable: {result.error}")
+
+
 def judge_block_reason(critiques, policy):
     """A missing judge must not silently turn a scored batch into a geometry-only update."""
     valid = sum(c.status == "ok" and c.data is not None for c in critiques)
@@ -276,6 +291,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         )
         active_group_judge = group_judge if group_judge is not None else GroupRewardJudge(cfg.judge)
         group_eval = active_group_judge.evaluate_group(group_workspace)
+        _require_group_score(group_eval, cfg)
         if group_eval.status == "ok" and group_eval.compiled_scores is not None and group_eval.compiled_rankings is not None:
             critiques, ordered_cids = adapt_group_to_critiques(
                 group_eval.compiled_scores,
@@ -902,6 +918,36 @@ def _has_hand_signal(batch):
                for j, name in enumerate(batch.region_ids))
 
 
+def _resume_skips(checkpoint, marker, selected, cfg, proofs):
+    """Advance past proven no-signal groups only. Never jump over optimizer or LR changes."""
+    index = marker["extra"]["next_batch_index"]
+    skipped = marker["extra"].get("skipped_batches", 0)
+    if (not cfg.rl.shuffle_pool or not cfg.rl.require_hand_signal or cfg.rl.groups_per_update != 1
+            or cfg.rl.replay_epochs != 1 or index != marker["step"] + skipped
+            or skipped + len(proofs) > cfg.rl.max_skipped_batches):
+        raise ValueError("Invalid skip history for this checkpoint")
+    for skip_sha, credit_sha in proofs:
+        batch = checkpoint.parent / f"batch-{index:04d}"
+        group = choose_cohort(selected, cfg, index)[0][0]["group_id"]
+        note_raw = (batch / "skipped.json").read_bytes()
+        credit_raw = (batch / group / "credit.json").read_bytes()
+        if (sha256_bytes(note_raw) != skip_sha or sha256_bytes(credit_raw) != credit_sha
+                or (batch / "rejected.json").exists()):
+            raise ValueError("Skip evidence mismatch")
+        note, credit = json.loads(note_raw), json.loads(credit_raw)
+        active = credit["region_statistics"]["active_regions"]
+        if (note != dict(policy=marker["policy_version"], step=marker["step"],
+                         reason="no_hand_or_interaction_signal", skipped_before=skipped)
+                or credit["policy_version"] != marker["policy_version"] or credit["group_id"] != group
+                or credit["config_signature"] != marker["run_signature"]
+                or not active or len(active) != len(credit["region_ids"])
+                or any(flag is not False for flag in active)):
+            raise ValueError("Skip evidence does not match the policy or inactive cohort")
+        index += 1
+        skipped += 1
+    return index, skipped
+
+
 def run_spatial_rl(
     cfg: SemanticRLConfig,
     *,
@@ -914,6 +960,7 @@ def run_spatial_rl(
     resume: Path | None = None,
     group_judge=None,
     resume_cfg: SemanticRLConfig | None = None,
+    resume_skips=(),
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
 
@@ -922,6 +969,8 @@ def run_spatial_rl(
     from .calibration import validate_body_calibration
     cfg.validate()
     check_group_training(cfg)
+    if resume_skips and resume is None:
+        raise ValueError("Skip evidence requires a parent checkpoint")
     if resume_cfg is not None:
         if resume is None:
             raise ValueError("Pilot transition requires a committed checkpoint")
@@ -965,9 +1014,12 @@ def run_spatial_rl(
                 or restored["policy_version"] != _policy_version(transformer, base_sha, step)):
             raise ValueError("Prompt Bank, group order, budget or policy changed on resume")
         parent = {"commit_sha256": restored["commit_sha256"], "step": step, "path": str(resume)}
-        if resume_cfg is not None:
-            _write_json(output / "transition.json", dict(parent=parent, old=resume_cfg.signature(),
-                        new=cfg.signature(), next_batch_index=batch_index))
+        if resume_skips:
+            batch_index, skipped = _resume_skips(resume, restored, selected, cfg, resume_skips)
+        if resume_cfg is not None or resume_skips:
+            _write_json(output / "transition.json", dict(parent=parent, old=restored["run_signature"],
+                        new=cfg.signature(), next_batch_index=batch_index, skipped_batches=skipped,
+                        skip_proofs=resume_skips))
     if binding and resume is None:
         initial = output / "checkpoint-000000"
         marker = save_checkpoint(initial, transformer, optimizer, cfg=cfg, step=0, base_sha256=base_sha,
@@ -995,16 +1047,27 @@ def run_spatial_rl(
             for offset, (group, root, catalog_sha) in enumerate(cohort):
                 group_number = batch_index * len(cohort) + offset
                 directory = output / f"batch-{batch_index:04d}" / group["group_id"]
-                batch, scores = _make_group(
-                    pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=policy,
-                    number=group_number, seed=cfg.seed + group_number * cfg.rl.group_size,
-                    prompt_bank=banks.get(group["group_id"]), schedule_index=batch_index,
-                    group_judge=active_group_judge,
-                )
+                try:
+                    batch, scores = _make_group(
+                        pipe, cfg, group, root, directory, client=client, bank=bank, base_sha=base_sha, policy=policy,
+                        number=group_number, seed=cfg.seed + group_number * cfg.rl.group_size,
+                        prompt_bank=banks.get(group["group_id"]), schedule_index=batch_index,
+                        group_judge=active_group_judge,
+                    )
+                except _RejectedScoreGroup:
+                    _write_json(directory.parent / "skipped.json", dict(
+                        reason="invalid_judge_scores", policy=policy, step=step, skipped_before=skipped))
+                    if skipped >= cfg.rl.max_skipped_batches:
+                        raise RuntimeError("Judge replacement budget exhausted, no optimizer step")
+                    skipped += 1
+                    batch_index += 1
+                    break
                 batches.append(batch)
                 rewards.append(scores)
                 training_groups.append({"group_id": group["group_id"], "catalog_sha256": catalog_sha,
                                         "directory": str(directory.relative_to(output)), "policy_version": policy})
+            if not batches:
+                continue
             mode = "sum" if (cfg.rl.lambda_region == 0 and cfg.region.credit_protocol != "legacy"
                              or sum(weight > 0 for weight in cfg.rl.global_weights.values()) == 1) else "gdpo-guarded"
             global_values, trace = global_advantages(rewards, cfg.rl.global_weights,

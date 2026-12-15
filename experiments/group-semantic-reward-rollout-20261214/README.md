@@ -1,5 +1,28 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 第 3 步停机复盘与只读恢复检查
+
+**训练暂停在 3/50。** 服务器原任务 `gpu1-resume-20261215T0425Z` 保留不变。下文按时间倒序记录历史运行，早期脚本各自绑定旧起点，不能用来恢复第 3 步。
+
+在 sg 执行下面的检查，只读取旧任务和模型文件，不调用 Gemini、不生成候选、不更新参数。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/judge-fix-offline-20261215T0720Z-v2
+CUDA_VISIBLE_DEVICES='' PYTHONPATH=. ~/nihaochen/envs/qwen21/bin/python pilot/recovery.py
+```
+
+本地对应 [recovery.py](scripts/recovery.py)。检查结果见服务器 `preflight.json`。第 3 步的 LoRA SHA256 为 `5afa497ccfaeb77a61223d444399cc6eddafb36e7e5198a80d21023716628540`，`training.pt` 为 `60dfa3f2a83d571da415233cb2f2666db7f04bbab5b6b6cc7b66dc1fc9196bd6`。恢复时复核父链、原签名、37 个训练条件和 32 个留出条件。只有已绑定 SHA、同策略、全区域未激活且没有回滚记录的 `batch-0003/0004` 才能跳过。下一个批次为 `batch-0005`，剩余替换预算 10 组，历史已报告用量为 1,549,240 tokens，未返回用量的失败调用无法追溯。恢复入口默认只检查。确需续训时必须另行授权，显式传入 `--train` 并从原任务同级新的空 `gpu1-*` 目录运行，指定本快照的 PYTHONPATH 和 GPU 1。分段更新数为 2、15、30。
+
+### 停机原因和修复范围
+
+- 4 组首次评审均因 CLI 的 Path 参数不接受相对路径而失败。当前版本 `group-semantic-reward-v1-absolute-reads-v2` 在创建隔离副本后填入其真实绝对路径，保留沙箱、文件哈希、工具白名单和全图覆盖检查。提示词和缓存签名随版本变化。训练使用服务器线路，正式 CLI 与探测副本均须只读。
+- 1782 第二次评审读完 18 张图。C02 的整体分及 C05 的两只手和交互分均为 2，超过严重缺陷上限 1。旧数值修复进程只记录非零退出，无法确定当时的底层原因。新流程先核对结构，再用独立空目录、设置文件和 schema 文件发起纯文本修复。数值请求最长 300 秒，外层另留 15 秒。当前配置最多进行 2 次修复，只能改失败项的分数和分布。识别到可重试的联网错误时重新选路，不重发整组图片。每次调用记录已报告用量和错误类别，不保存原始 stderr。
+- 严重缺陷上限、方差门和 KL 上限不放宽。只有已完成读图审计且评分不合格的指定情况可以消耗替换预算，整组不产生梯度。越权、版本或证据异常、未恢复的网络故障和预算耗尽仍停止。分步 KL 要求每张候选恰好审计一次。第 5 和 20 步的 ODE 门禁还检查非有限值和实际可配对数，避免两臂可测数量相同但对应样本不同。
+
+### 验证
+
+服务器 `suite.log` 记录 CPU 套件通过 452 项，另 2 项随后在 GPU 1 单测通过，合计 454 项。[1782 回放](scripts/test_frozen_1782.py) 使用原冻结图像哈希、工具记录和原始评分，补入模拟会话信息与测试用补丁，仅验证修复成功和重试耗尽两条路径。测试缓存与真实评审隔离。未进行在线复评或真实续训，不能据此判断模型收益和外部网络稳定性。
+
 ## GPU 1 从第 2 步恢复，服务器独立评审
 
 当前目录为 sg 上的 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z`。在该目录执行 `python3 pilot_status.py`，用 `grep -E 'Judge route|Update [0-9]|Waiting|Error' train.log | tail` 核对实际联网路径及更新。训练和 agy CLI 均在 sg 运行。上一轮第 2 步的 8/8 条评分有效、5 区激活，平均 KL 为 1.107e−6，回放误差为 0。第 3 组评分前 CLI 自动升级，触发 SHA 拒绝。本轮从 `gpu1-resume-20261215T0348Z/to-05/checkpoint-000002` 恢复，LoRA SHA256 为 `f4a0db7d2fd4def6620689c7f6552dc312499070582c1d91d65184a6318aa448`，继续 3、15、30 步，原签名、优化器及评测协议不变。

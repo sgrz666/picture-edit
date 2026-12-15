@@ -418,14 +418,14 @@ class SemanticRLConfig:
                                              or self.rl.groups_per_update != 1 or self.rl.lambda_region <= 0)
         ):
             raise ValueError("Hand signal filtering requires one spatial group per update")
-        if self.rl.trust_limits is not None:
-            from .policy_audit import validate_limits
-            validate_limits(self.rl)
         if self.rl.sde_window is not None:
             from .sampler import SDE_WINDOWS
             if self.rl.sde_window not in SDE_WINDOWS or self.rl.steps != 10 or self.rl.sde_mode != "cycle" or self.rl.replay_epochs != 1:
                 raise ValueError("SDE intervention requires ten steps, cycle mode and one replay")
             self.rl.sde_steps = list(SDE_WINDOWS[self.rl.sde_window])
+        if self.rl.trust_limits is not None:
+            from .policy_audit import validate_limits
+            validate_limits(self.rl)
         if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
             raise ValueError("Unknown region.credit_protocol")
         if self.region.calibration_authority not in ("human", "gemini_adjudicator"):

@@ -1,6 +1,7 @@
 """Run only from an isolated, dated snapshot with fresh output directories."""
 import gc
 import json
+import math
 import os
 import shutil
 import sys
@@ -29,8 +30,7 @@ class PilotJudge(GroupRewardJudge):
         if self.tokens >= self.cfg.budget.max_total_tokens:
             raise RuntimeError('CLI token budget exhausted')
         result = super().evaluate_group(workspace)
-        if not result.cache_hit:
-            self.tokens += (result.usage or {}).get('total_tokens', 0)
+        # GroupRewardJudge accounts for each visual or repair call before a retry.
         print('judge', result.status, 'total reported tokens', self.tokens)
         if self.tokens > self.cfg.budget.max_total_tokens:
             raise RuntimeError('CLI token budget exceeded')
@@ -106,7 +106,21 @@ def main():
         manifest_sha256=[read(p)['manifest_sha256'] for p in manifests], pool=pool))
     run_stages(cfg, judge, train, hold, seeds, parent)
 
-def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=None, source_cfg=None):
+def verify_holdout(summary, arm):
+    for key in ('pose_oks','identity_cosine','background'):
+        parent = summary['parent'][key]
+        student = summary[arm][key]
+        paired = summary[f'{arm}_minus_parent'][key]
+        if (not parent['measured_groups'] or paired['measured_groups'] != parent['measured_groups']
+                or student['measured_groups'] < parent['measured_groups']
+                or any(row['mean'] is None or not math.isfinite(row['mean'])
+                       for row in (parent,student,paired))
+                or paired['mean'] < -.03):
+            raise RuntimeError(f'Exploratory holdout gate failed for {key}')
+
+
+def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=None, source_cfg=None,
+               resume_skips=()):
     common = dict(device='cuda:0', sdpose_python=sd)
     arms = [('parent', parent, parent_sha)]
     for stop in (5,20,50):
@@ -114,8 +128,9 @@ def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=Non
         room()
         print('Starting updates', previous+1, 'through', stop)
         report = run_spatial_rl(cfg, **common, **inputs(train), output=out, updates=stop-previous,
-                                resume=resume, group_judge=judge, resume_cfg=source_cfg)
+                                resume=resume, group_judge=judge, resume_cfg=source_cfg, resume_skips=resume_skips)
         source_cfg = None
+        resume_skips = ()
         release()
         logs = report['optimizer_updates']
         assert report['frozen_unchanged'] and report['checkpoint']['reloaded']
@@ -138,12 +153,7 @@ def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=Non
             delta = result['summary'][f'u{stop}_minus_parent']
             print('ODE', stop, seed, delta)
             if stop < 50:
-                drops = dict(pose_oks=.03, identity_cosine=.03, background=.03)
-                if any(delta[k]['mean'] is None or delta[k]['mean'] < -limit for k,limit in drops.items()):
-                    raise RuntimeError('Exploratory holdout gate failed or missing coverage')
-                if any(result['summary'][arm[0]][k]['measured_groups'] <
-                       result['summary']['parent'][k]['measured_groups'] for k in drops):
-                    raise RuntimeError('Holdout coverage regressed')
+                verify_holdout(result['summary'],arm[0])
         save(f'completed-{stop}.json', dict(step=stop, sha256=digest, reported_tokens=judge.tokens))
     print('Finished 50 updates and holdout evaluation')
 

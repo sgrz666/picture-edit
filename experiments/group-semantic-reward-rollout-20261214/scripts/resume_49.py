@@ -64,10 +64,7 @@ class OnlineRunner(GroupCLIRunner):
             time.sleep(240)
         else:
             raise RuntimeError('Judge unavailable, no update')
-        guide = ('Use the relative read_file paths below verbatim from the current working directory. '
-                 'Do not reconstruct or prepend any absolute directory.\n')
-        guide += '\n'.join(workspace.manifest['required_files'])
-        return super().run_once(workspace, prompt_text=prompt_text+'\n'+guide, **kwargs)
+        return super().run_once(workspace, prompt_text=prompt_text, **kwargs)
 
 
 def main():

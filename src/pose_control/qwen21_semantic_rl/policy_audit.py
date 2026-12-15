@@ -27,7 +27,8 @@ def validate_limits(cfg):
         raise ValueError("Trust limits require explicit KL and LR factor, full audit and one replay")
     if "max_kl_by_step" in limits:
         caps = limits["max_kl_by_step"]
-        if (not isinstance(caps, dict) or not caps or set(caps) != set(map(str, cfg.sde_steps))
+        if (cfg.sde_mode != "cycle" or not isinstance(caps, dict) or not caps
+                or set(caps) != set(map(str, cfg.sde_steps))
                 or any(type(v) not in (float, int) or not 0 < v <= limits["max_kl"] for v in caps.values())):
             raise ValueError("Each SDE step needs a positive KL limit within the absolute ceiling")
 
@@ -69,6 +70,15 @@ def guarded_step(optimizer, active, cfg, audit):
         report = audit()
         if not report["records"]:
             raise RuntimeError("Incomplete trust audit")
+        if "max_kl_by_step" in limits:
+            expected = {(b, i) for b in range(cfg.groups_per_update) for i in range(cfg.group_size)}
+            observed = {(r.get("batch"), r.get("candidate")) for r in report["records"]}
+            if (observed != expected or len(report["records"]) != len(expected)
+                    or any(type(r.get(k)) is not int for r in report["records"] for k in ("batch", "candidate"))):
+                raise RuntimeError("Incomplete or duplicated per-step candidate audit")
+            if any(len({r.get("step") for r in report["records"] if r["batch"] == b}) != 1
+                   for b in range(cfg.groups_per_update)):
+                raise RuntimeError("Inconsistent SDE step within group")
         for row in report["records"]:
             ratios = [
                 row["token_ratio_min"],
@@ -78,6 +88,8 @@ def guarded_step(optimizer, active, cfg, audit):
             ]
             if not all(math.isfinite(v) for v in (*ratios, row["kl"], row["token_clip_fraction"])):
                 raise RuntimeError("Nonfinite trust audit")
+            if row["kl"] < 0 or not 0 <= row["token_clip_fraction"] <= 1 or min(ratios) <= 0:
+                raise RuntimeError("Invalid trust audit range")
             cap = limits["max_kl"]
             if "max_kl_by_step" in limits:
                 if type(row.get("step")) is not int or str(row["step"]) not in limits["max_kl_by_step"]:
