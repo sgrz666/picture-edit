@@ -1292,11 +1292,25 @@ def _build_kp_map(dataset_dir: Path) -> dict[str, Path]:
     return kp_by_rgb
 
 
-def resolve_kp_path(target_rgb_path: str, kp_by_rgb: dict[str, Path], fallback_dir: Path) -> Path | None:
+BACKFILL_KP_DIR = Path("/data/shangguanrz/datasets/xiaohognshu(two-rl)/q4km_prompts_v2/sdpose_kp_backfill")
+
+
+def resolve_kp_path(
+    target_rgb_path: str,
+    kp_by_rgb: dict[str, Path],
+    fallback_dir: Path,
+    backfill_dir: Path | None = BACKFILL_KP_DIR,
+) -> Path | None:
+    stem = Path(target_rgb_path).stem
+    # Check backfill first if present (used for missing or invalid_lt2 targets)
+    if backfill_dir is not None:
+        bf = backfill_dir / f"{stem}_keypoints.json"
+        if bf.is_file():
+            return bf
     p = kp_by_rgb.get(target_rgb_path)
     if p is not None and p.is_file():
         return p
-    cand = fallback_dir / f"{Path(target_rgb_path).stem}_keypoints.json"
+    cand = fallback_dir / f"{stem}_keypoints.json"
     return cand if cand.is_file() else None
 
 
