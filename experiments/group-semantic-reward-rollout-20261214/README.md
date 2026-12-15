@@ -1,5 +1,15 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## GPU 1 从第 2 步恢复，服务器独立评审
+
+当前目录为 sg 上的 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z`。在该目录执行 `python3 pilot_status.py`，用 `grep -E 'Judge route|Update [0-9]|Waiting|Error' train.log | tail` 核对实际联网路径及更新。训练和 agy CLI 均在 sg 运行。上一轮第 2 步的 8/8 条评分有效、5 区激活，平均 KL 为 1.107e−6，回放误差为 0。第 3 组评分前 CLI 自动升级，触发 SHA 拒绝。本轮从 `gpu1-resume-20261215T0348Z/to-05/checkpoint-000002` 恢复，LoRA SHA256 为 `f4a0db7d2fd4def6620689c7f6552dc312499070582c1d91d65184a6318aa448`，继续 3、15、30 步，原签名、优化器及评测协议不变。
+
+正式评审和网络检查各自使用只读目录中的 agy 1.5.30，分别为 `bin/agy` 和 `probe/agy`，核验同一 SHA。未命中缓存时依次检查服务器直连、专用 Mihomo、共享代理和可选桌面转发。实际只启用已通过 Google HTTPS 和模型列表校验的路径。日志中的 `server` 表示服务器专用代理。本次已关闭桌面转发，断开后独立 CLI 文本测试仍返回 NETWORK_OK。上线前曾有 TLS 间歇性超时，预检失败最多等待 6 小时，正在评分的请求仍受原 CLI 超时和错误处理限制。
+
+专用 Mihomo 1.19.35 仅绑定 sg 回环地址，带独立认证。服务和用户私有配置位于仓库外的 `/data/shangguanrz/.config/rl-judge-20261215/`。在该目录用 `~/nihaochen/envs/qwen21/bin/python service.py` 单独验证连接。若服务器重启且本实例已停止，先确认 18693 端口空闲，再在该目录运行 `umask 077; nohup ./mihomo -d "$PWD" >/dev/null 2>&1 </dev/null & echo $! >core.pid`。服务不随开机自动启动，节点来自本次订阅快照，订阅链接和节点配置不进入项目。
+
+复现这次续训需新建同级时间戳目录，按下节准备 src、configs、审计脚本、conditions 和 pilot*.py，另放入 `scripts/resume_48.py`，将上述 CLI 两个副本和各自目录均设为 0555。用下文 Qwen21 环境运行 `nohup python -u resume_48.py >train.log 2>&1 </dev/null & echo $! >train.pid`。此入口固定从第 2 步开始，不能用它覆盖或接续更晚的权重。网络选择和只读目录测试见 `scripts/test_resume_48.py`。
+
 ## GPU 1 从第 1 步恢复，目标累计 50 次有效更新
 
 本次在 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0348Z` 运行。SSH 登录 sg 后进入该目录，执行 `python3 pilot_status.py` 查看已提交步数，`tail -f train.log` 查看训练和联网等待。第 1 步来自原目录。确认恢复可查 `to-05/transition.json`，首次新权重为 `to-05/checkpoint-000002/.commit.json`。完成第 50 步双种子评测后才产生 `completed-50.json`。
