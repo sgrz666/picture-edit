@@ -509,6 +509,39 @@ def _cmd_distill(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_hand_corrector(args):
+    from src.pose_control.qwen21_semantic_rl.corrector import run_hand_corrector
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    receipt = run_hand_corrector(cfg, dataset=args.dataset, output=args.output, device=args.device,
+                                 steps=args.steps, inference_steps=args.inference_steps)
+    print(json.dumps(receipt["checkpoint"]))
+    return 0
+
+
+def _cmd_distill_v2(args):
+    from src.pose_control.qwen21_semantic_rl.distill_v2 import DistillV2
+    from src.pose_control.qwen21_semantic_rl.distill_v2_runner import run_v2
+    from src.pose_control.qwen21_semantic_rl.timestep_policy import TimestepPolicy
+
+    cfg = load_config(args.config)
+    _set_lora_initialization(cfg, args.init_lora, args.init_sha)
+    cfg.judge.evaluation_mode = "group_workspace"
+    cfg.enable_dynamic_rubric = False
+    cfg.distill.mode = "on_policy"
+    timing = TimestepPolicy(args.sigma_window, dict(args.error_window))
+    options = DistillV2(method=args.method, timing=timing, sampler=args.sampler, gamma=args.gamma,
+                        candidates=args.candidates, batch_size=args.batch_size, ratios=tuple(args.ratios),
+                        keep_weight=args.keep_weight)
+    report = run_v2(cfg, options, manifests=args.manifest, group_ids=args.group_id, output=args.output,
+                    teacher_dir=args.teacher_dir, teacher_sha=args.teacher_sha, device=args.device,
+                    sdpose_python=args.sdpose_python, evaluate=args.evaluate, updates=args.updates,
+                    evidence=args.teacher_evidence, review=args.review, resume=args.resume)
+    print(json.dumps(report["summary"] if args.evaluate else report["checkpoint"]))
+    return 0
+
+
 def _cmd_joint(args: argparse.Namespace) -> int:
     from src.pose_control.qwen21_semantic_rl.joint import run_joint
 
@@ -875,6 +908,41 @@ def build_parser() -> argparse.ArgumentParser:
     p_distill.add_argument("--rollout-steps", type=int)
     p_distill.add_argument("--mechanism-smoke", action="store_true")
     p_distill.set_defaults(func=_cmd_distill)
+
+    hand = sub.add_parser("hand-corrector", help="Train a separate feedback-conditioned Hand Corrector LoRA")
+    hand.add_argument("--dataset", type=Path, required=True)
+    hand.add_argument("--output", type=Path, required=True)
+    hand.add_argument("--device", default="cuda:0")
+    hand.add_argument("--init-lora", type=Path)
+    hand.add_argument("--init-sha")
+    hand.add_argument("--steps", type=int, required=True)
+    hand.add_argument("--inference-steps", type=int, default=6)
+    hand.set_defaults(func=_cmd_hand_corrector)
+
+    for name, help_text in (("teacher-eval-v2", "Compare paired Hand Corrector and intervention images"),
+                            ("distill-v2", "Train on fresh reviewed trajectories with a frozen Hand Corrector")):
+        stage = sub.add_parser(name, help=help_text)
+        _add_catalog_arguments(stage)
+        stage.add_argument("--teacher-dir", type=Path, required=True, help="Output of hand-corrector")
+        stage.add_argument("--teacher-sha", required=True)
+        stage.add_argument("--method", choices=("feedback_aligned", "transition", "residual"), default="feedback_aligned")
+        stage.add_argument("--sampler", choices=("ode", "sde"), default="ode")
+        stage.add_argument("--sigma-window", choices=("all", "early", "middle", "late"), default="all")
+        stage.add_argument("--error-window", nargs=2, action="append", default=[], metavar=("ERROR", "WINDOW"))
+        stage.add_argument("--gamma", type=float, default=.5)
+        stage.add_argument("--candidates", type=int, default=2)
+        stage.set_defaults(func=_cmd_distill_v2, evaluate=name == "teacher-eval-v2")
+        if name == "distill-v2":
+            stage.add_argument("--teacher-evidence", type=Path, required=True)
+            stage.add_argument("--review", type=Path, required=True)
+            stage.add_argument("--resume", type=Path)
+            stage.add_argument("--updates", type=int, required=True)
+            stage.add_argument("--batch-size", type=int, default=4)
+            stage.add_argument("--ratios", type=float, nargs=3, default=(.5, .3, .2), metavar=("HARD", "ORDINARY", "CLEAN"))
+            stage.add_argument("--keep-weight", type=float, default=1.)
+        else:
+            stage.set_defaults(teacher_evidence=None, review=None, resume=None, updates=0, batch_size=4,
+                               ratios=(.5, .3, .2), keep_weight=1.)
 
     p_joint = sub.add_parser("joint", help="Train spatial RL, correction SFT and gated velocity loss together")
     _add_catalog_arguments(p_joint, required=False)

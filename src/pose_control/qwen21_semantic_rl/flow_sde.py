@@ -23,6 +23,22 @@ class TokenReplay:
     noise_level: float = 0.7
 
 
+def transition_moments(
+    state: torch.Tensor, velocity: torch.Tensor, sigma: float, next_sigma: float, *, noise_level: float,
+) -> tuple[torch.Tensor, float]:
+    """Shared by sampling, replay and analytic transition distillation."""
+    sigma, next_sigma, noise_level = float(sigma), float(next_sigma), float(noise_level)
+    if not (0 < sigma < 1 and 0 <= next_sigma < sigma and math.isfinite(noise_level) and noise_level > 0):
+        raise ValueError("Flow-SDE requires an interior sigma (0 < sigma < 1) and positive noise_level")
+    if state.shape != velocity.shape or state.ndim != 3 or not state.numel():
+        raise ValueError("Packed target state and velocity must have identical 3D shape [B, T, C]")
+    dt = next_sigma - sigma
+    diffusion_sq = sigma / (1.0 - sigma) * (noise_level ** 2)
+    mean = state.float() * (1.0 + diffusion_sq / (2.0 * sigma) * dt)
+    mean = mean + velocity.float() * (1.0 + diffusion_sq * (1.0 - sigma) / (2.0 * sigma)) * dt
+    return mean, diffusion_sq * (-dt)
+
+
 def transition_tokens(
     state: torch.Tensor,
     velocity: torch.Tensor,
@@ -39,19 +55,7 @@ def transition_tokens(
     but averages log-density only over the 64 latent channels rather than collapsing
     the spatial target token dimension ``T``.
     """
-    sigma = float(sigma)
-    next_sigma = float(next_sigma)
-    noise_level = float(noise_level)
-    if not (0 < sigma < 1 and 0 <= next_sigma < sigma and math.isfinite(noise_level) and noise_level > 0):
-        raise ValueError("Flow-SDE requires an interior sigma (0 < sigma < 1) and positive noise_level")
-    if state.shape != velocity.shape or state.ndim != 3 or not state.numel():
-        raise ValueError("Packed target state and velocity must have identical 3D shape [B, T, C]")
-
-    dt = next_sigma - sigma
-    diffusion_sq = sigma / (1.0 - sigma) * (noise_level ** 2)
-    mean = state.float() * (1.0 + diffusion_sq / (2.0 * sigma) * dt)
-    mean = mean + velocity.float() * (1.0 + diffusion_sq * (1.0 - sigma) / (2.0 * sigma)) * dt
-    variance = diffusion_sq * (-dt)
+    mean, variance = transition_moments(state, velocity, sigma, next_sigma, noise_level=noise_level)
 
     if action is None:
         noise = torch.randn(state.shape, dtype=torch.float32, device=state.device, generator=generator)

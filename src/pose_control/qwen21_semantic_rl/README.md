@@ -172,6 +172,43 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 每组 rollout 的候选目录另存 `masks.png` 与 `masks.pt`：前者并列 Judge 框与 SDPose 先验框、RGB 软掩膜、每个 latent token 的归属区域，后者保存量化的像素掩膜和 token 掩膜。`credit.json` 另记逐候选的区域优势。`update_spatial_policy` 传入 `diagnostics` 列表时，逐转移记录各区域的比值与损失。
 
+## 语义纠错蒸馏 V2（SSCD，experimental）
+
+V1 的 `distill --mode on_policy` 会在新轨迹上使用数据集已有的反馈，保留作历史对照。V2 只从清单读取 Source、目标姿态与原始指令。每次更新先用当前 Student 采样，再对本组最终图做 Gemini 盲评。Student 在训练与推理时都只看原始条件。只有冻结的 Hand Corrector 能看到本次失败图与纠错文本。
+
+下面三个子命令都从 `scripts/train/train_semantic_feedback_rl.py` 进入。每步用新输出目录。评估和蒸馏会调用已配置的 Gemini 分组工作区及 SDPose 评测环境。
+
+1. `hand-corrector --dataset <已提交纠错集> --init-lora <父LoRA> --init-sha <SHA> --steps <步数> --output <Teacher目录>` 只收通过独立门禁、有改善的可见手部。复用 feedback-conditioned SFT，在 `hand-corrector/` 存独立权重。根目录的 `corrector.json` 给出 `checkpoint.weights_sha256`，与 `hand-pairs.jsonl` 一起保留。
+2. `teacher-eval-v2` 用未参与 Corrector 训练的条件评估。按相同 seed 和候选数比较 A0 原提示重采样、A1 通用增强、A5 父模型带反馈及专用 Corrector。每臂默认两张，先选通过质量门的候选，再按目标改善幅度选。另用原始 Student 的噪声与调度轨迹测试速度干预。检查 `teacher_evidence.json` 的 `summary.image_metrics`、配对胜率和实际图像。
+3. `distill-v2` 要求配置中 `enable_velocity_distillation` 与 `enable_on_policy_distillation` 均为 true。训练与评估的 Source、Pose 组合必须互斥。传入原始评估文件和人工抽检 JSON。后者包含 `evidence_sha256`（评估文件的字节 SHA256）、布尔值 `approved`、实际抽检通过的 `approved_rollout_ids` 数组。每个对照均要求完整覆盖、改善胜率过半、中位差为正且过门率更高。残差模式额外要求干预图像的配对门通过率过半、中位改善为正。V2 没有 smoke 绕过选项。
+
+以下是命令模板。两个阶段共享基座、Student 父权重、Teacher、评测器、采样配置与方法。可重复传入 `--manifest` 和 `--group-id`。
+
+```bash
+cli=scripts/train/train_semantic_feedback_rl.py
+common=(--init-lora "$STUDENT" --init-sha "$STUDENT_SHA" --teacher-dir "$TEACHER_DIR" --teacher-sha "$TEACHER_SHA"
+        --method residual --gamma 0.5 --sigma-window middle --sampler ode)
+python "$cli" --config "$CFG" teacher-eval-v2 "${common[@]}" --manifest "$HELDOUT" --group-id "$VAL_ID" --output "$STUDY"
+python "$cli" --config "$CFG" distill-v2 "${common[@]}" --manifest "$TRAIN" --group-id "$TRAIN_ID" --output "$RUN" \
+  --teacher-evidence "$STUDY/teacher_evidence.json" --review "$HUMAN_REVIEW" --updates "$UPDATES"
+```
+
+**目标与时间步**。每次只选一种方法。所有查询共用 Student 的实际 latent、timestep 与 CFG 1.0。
+
+| `--method` | 监督 |
+|---|---|
+| `feedback_aligned` | 在本次通过纠错门的轨迹上用 V1 加权速度 MSE。 |
+| `transition` | Euler 比较下一状态。SDE 复用采样器的均值和正方差，按通道及 token 平均解析 KL。 |
+| `residual` | 同一 Corrector 和三张图，只改变反馈文本。以初始化 Student 为冻结参考，目标为 `v_ref + gamma * M * (v_feedback - v_neutral)`。错误区和保持区分别归一化，可信度和严重度只缩放纠错项。 |
+
+`--sigma-window all` 先均匀选有可用状态的区间，再选步。按实际 sigma 从大到小以 2/3、1/3 为界，也可固定 `early`、`middle`、`late` 或按错误覆盖，例如 `--error-window fused_fingers late`。`--sampler sde` 在 `rl.sde_steps` 指定的所有步做随机转移，仅从这些步抽样。所选区间必须有有效转移。区间、gamma 和采样比例都待真实留出实验验证。
+
+**数据与恢复**。默认每组 8 张，`--ratios 0.5 0.3 0.2` 对应已修复重度手部、普通纠错、正常保持。每组的 `buffer.json` 区分已验证、未修好、退化和正常样本。未修好与退化样本仅供分析。旧策略样本按 off-policy 处理，不能参加当前更新。KD 使用 Y0 轨迹及其掩码。训练组中可定位 Y1 的过门样本另存为已提交的 `corrections.jsonl`，可供 `correction-sft --mode feedback_free` 使用。恢复时追加 `--resume <checkpoint目录>`，使用新输出目录，`--updates` 为累计目标步数。
+
+真实失败对默认 `pair_source=student`。可控退化对使用 `pair_source=local_deformation`，在同一已提交行的 `deformation` 中记录 `pose_backend=sdpose`、正确图 `image_sha256`、手框 `bbox=[x0,y0,x1,y1]`、关节点 `joint=[x,y,confidence]` 与像素位移 `offset=[dx,dy]`。`corrector.deform_hand` 对真实手部做局部连续形变，加载时按像素复算，仍需走相同质量门。
+
+代码按数据流拆分。`correction_group.py` 复用分组评分和配对门禁，`trajectory_feedback.py` 绑定图像、反馈与轨迹，`distill_v2_runner.py` 单独管理阶段和断点。首版只有 Hand Corrector，直接在 `bind_feedback` 中选择可见且能定位的手部。
+
 ## 真实配对样本与单样本闭环
 
 `build-real-catalog --selection <selection.json> --output <目录> --sdpose-python <SDPose 环境>` 把一对真实帧锁定为一个条件。`selection.json` 写明 `sample_id`、`prompt`、`upload_class`，以及 `source` 和 `target` 的路径、SHA256 与帧编号。

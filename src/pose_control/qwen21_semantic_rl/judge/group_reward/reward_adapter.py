@@ -152,6 +152,17 @@ def _background_placeholder_row(
     }
 
 
+def core_critique(payload: Mapping[str, Any]) -> dict:
+    """Discrete wire fields shared by the legacy validator and paired correction gates."""
+    from ..schema import CRITIQUE_SCHEMA
+
+    fields = CRITIQUE_SCHEMA["properties"]["regions"]["items"]["properties"]
+    return {
+        "regions": [{key: row[key] for key in fields} for row in payload["regions"]],
+        "overall": payload["overall"], "preservation": payload["preservation"], "summary": payload["summary"],
+    }
+
+
 def adapt_group_to_critiques(
     compiled_scores: Mapping[str, Any],
     compiled_rankings: Mapping[str, Any],
@@ -224,19 +235,7 @@ def adapt_group_to_critiques(
         }
 
         # Verify structural compatibility with legacy `validate_critique` on core fields.
-        core_check = {
-            "regions": [
-                {k: r[k] for k in (
-                    "region_id", "person_id", "body_part", "score", "visibility", "evaluable",
-                    "confidence", "bbox", "error_type", "visual_evidence", "diagnosis",
-                    "correction_prompt", "preserve_constraints",
-                )}
-                for r in adapted_regions
-            ],
-            "overall": critique_payload["overall"],
-            "preservation": critique_payload["preservation"],
-            "summary": critique_payload["summary"],
-        }
+        core_check = core_critique(critique_payload)
         validate_critique(core_check, tuple(anchors), hand_attributes=False)
 
         results.append(JudgeResult(

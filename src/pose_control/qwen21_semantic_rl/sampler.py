@@ -93,6 +93,7 @@ def sample_candidate(
     save_all_step_latents: bool = False,
     sigmas=None,
     ode_post_step: Callable[[torch.Tensor, torch.Tensor, float], torch.Tensor] | None = None,
+    velocity_intervention: Callable[[int, torch.Tensor, float, torch.Tensor], torch.Tensor] | None = None,
 ) -> Rollout:
     th, tw = condition.target_token_hw
     device, dtype = condition.prompt_embeds.device, condition.prompt_embeds.dtype
@@ -116,6 +117,8 @@ def sample_candidate(
     timesteps = scheduler.timesteps.detach().cpu().tolist()
     for i, timestep in enumerate(scheduler.timesteps):
         velocity = predict_velocity(pipe.transformer, condition, latent, timestep)
+        if velocity_intervention is not None:
+            velocity = velocity_intervention(i, latent, timesteps[i], velocity)
         # Advancing Euler's scheduler index is required even when the SDE action replaces its output.
         candidate = scheduler.step(velocity, timestep, latent, return_dict=False)[0]
         if i in sde_steps:
@@ -143,6 +146,8 @@ def sample_candidate(
         "timesteps": timesteps,
         "sde_steps": list(sde_steps),
     }
+    if velocity_intervention is not None:
+        schedule["intervention"] = True
     return Rollout(
         seed, noise_sha, latent.cpu().contiguous(), tuple(replay), tuple(all_latents),
         condition.condition_sha256, policy_version, noise_level, schedule,
