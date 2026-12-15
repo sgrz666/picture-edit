@@ -64,7 +64,7 @@ class CorrectionGroup:
             source_canvas=load_source_canvas(group), person_mapping=correspondence(group))
         self.student = self.encode(task_prompt(group))
         self.condition_key = sha256_json([self.source.sha256, self.pose.sha256])
-        self.coverage = (self.canvas.token_valid_coverage() if self.canvas
+        self.coverage = (self.canvas.token_valid_coverage().flatten() if self.canvas
                          else torch.ones((self.hw[0] // 16) * (self.hw[1] // 16)))
 
     def encode(self, prompt):

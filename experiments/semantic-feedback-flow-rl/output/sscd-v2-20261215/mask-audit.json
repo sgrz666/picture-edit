@@ -1,0 +1,94 @@
+{
+  "canvas": [
+    960,
+    736
+  ],
+  "total": 2760,
+  "valid": 2700,
+  "rows": [
+    {
+      "seed": 42,
+      "image": "c37d3a516038c702ed7be5b9eefa80ce6660b1c9b47f46c4d3f8b8b2b5b28401",
+      "trajectory": "06706be4d592d4f74249d99470bcafaf1f945169a3c33ccb12e6136abfc2cb92",
+      "targets": []
+    },
+    {
+      "seed": 43,
+      "image": "addae7c6a5cdb9629861f5e74e680376100ce78d0f95f10ab5e20cb096943f8f",
+      "trajectory": "544fa038f4293b87715b87df87f58fc078b11b35ea6dc9b893be8b53f8900f83",
+      "targets": [
+        {
+          "region": "p1:left_hand",
+          "score": 0.85,
+          "confidence": 0.9,
+          "mask_support": 0,
+          "prompt": true,
+          "status": "detector_miss"
+        }
+      ]
+    },
+    {
+      "seed": 44,
+      "image": "e904e8be8c75646f55e13c0a508bbcc6a833842bfeba08f99e447817d6a7f9cb",
+      "trajectory": "92a4c814c4158db3820310ae3ee9f8d837c577c470607ec43492675fb2a32666",
+      "targets": []
+    },
+    {
+      "seed": 45,
+      "image": "ccf01bd47b7588abd28efd4f0c6bc7453a9782657cb914fa5933de1687f450ca",
+      "trajectory": "aa7284dee8c2e77c5e3a8b307826259efbbcb469780f924f638ab3291eee6b32",
+      "targets": []
+    },
+    {
+      "seed": 46,
+      "image": "cfd5b101be4a814641a9a42d576cc6df027bc03b4b351715542762337e870439",
+      "trajectory": "8b5fb321cac85c605357d39a05415ce93d100a2d5b38e46834f55e448bde170c",
+      "targets": [
+        {
+          "region": "p1:left_hand",
+          "score": 0.8,
+          "confidence": 0.95,
+          "mask_support": 6,
+          "prompt": true,
+          "status": "candidate_geometry"
+        }
+      ]
+    },
+    {
+      "seed": 47,
+      "image": "74183ddaf5bcd0bb5903185c19ef2082ab8a43028e09257ba4e9f1c87307a5c6",
+      "trajectory": "f2682bd5cd378015c8612a65d0e443590900f5d899b3a8f86d38b5c2f8c9a611",
+      "targets": [
+        {
+          "region": "p1:left_hand",
+          "score": 0.7,
+          "confidence": 0.95,
+          "mask_support": 0,
+          "prompt": true,
+          "status": "detector_miss"
+        }
+      ]
+    },
+    {
+      "seed": 48,
+      "image": "4677ab41a6987e4a78c54be7f9831f945726a2992ed5961c7cfceb27c72e727c",
+      "trajectory": "c6e0235bd5a620f5d3ca44bc11524380dfbd0b1c47a928545d4e8994a01a6aa0",
+      "targets": []
+    },
+    {
+      "seed": 49,
+      "image": "0e1596174c04508bc84ea91148d4e73fea652c2af3d863aba075d8f828207702",
+      "trajectory": "e666e15802dccfcd8b64174b1f2f89529609796b1537ce7fae0966bed627bd20",
+      "targets": [
+        {
+          "region": "p1:left_hand",
+          "score": 0.85,
+          "confidence": 0.95,
+          "mask_support": 0,
+          "prompt": true,
+          "status": "detector_miss"
+        }
+      ]
+    }
+  ]
+}

@@ -424,6 +424,7 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
 
 
 def test_group_workspace_binds_eight_student_candidates_and_paired_corrections(pipe, tmp_path, monkeypatch):
+    from src.data.canvas_contract import native_pad
     from pathlib import Path
     from src.pose_control.qwen21_semantic_rl.judge.group_reward import GroupRewardJudge
     from tests.test_semantic_rl_group_reward import (
@@ -458,6 +459,13 @@ def test_group_workspace_binds_eight_student_candidates_and_paired_corrections(p
     judge = GroupRewardJudge(cfg.judge, custom_executor=fake_exec)
     stage = correction_group.CorrectionGroup(pipe, cfg, group, tmp_path, bank=bank, judge=judge,
                                              policy="policy", directory=tmp_path / "session")
+    canvas = native_pad((320, 235))
+    monkeypatch.setattr(correction_group, "load_target_canvas", lambda g: canvas)
+    padded = correction_group.CorrectionGroup(pipe, cfg, group, tmp_path, bank=bank, judge=judge,
+                                              policy="policy", directory=tmp_path / "padded")
+    assert padded.coverage.shape == (320,)
+    torch.testing.assert_close(padded.coverage.reshape(20, 16), canvas.token_valid_coverage())
+    assert padded.coverage[14] == 11 / 16 and padded.coverage[15] == 0 and padded.coverage[16] == 1
     assets = [_make_asset(tmp_path, f"sample-{i}", (i + 90, 20, 110)) for i in range(10)]
     before = stage.review(assets[:8], tmp_path / "before")
     after = stage.review(assets[8:], tmp_path / "after")

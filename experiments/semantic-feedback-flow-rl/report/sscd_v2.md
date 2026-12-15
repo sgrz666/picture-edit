@@ -31,7 +31,9 @@ Stage 2 spatial → Stage 4 SFT-B → Stage 5 joint → 分组 RL 0、1、2、3 
 
 每组目录的 `review/` 保存原始评分，`E2/`、`E3-*/` 保存对照图、手部裁剪、热图、独立指标与质量门。只有写完 `study.json` 才算该组完成。全部组完成后按方法写入独立证据，至少 64 个有效独立条件，Corrector 和 Intervention 两道门均通过且有人工抽检才可以启动 E4。未通过时不启动 E4、E5、E6。
 
-启动时的补丁包 `study-v2.tar` SHA256 为 `7cd05e88b259de5ae1b1fe77730be49de59181952538412ade35524bb8b2b537`，叠加在 `075c27b3` 导出的 `src.tar` 新副本上。实验状态由服务器文件决定。在实验根查看 `tail -f E23.log`、`find E23 -name study.json | wc -l`。只有 `E23/velocity-*.json` 和 `E23/residual-*.json` 的完整汇总可交给证据门。
+首次运行 `E23` 的 8 张图已评分，随后因 60×46 覆盖率网格与 2760 个一维 token 不匹配而中断。保留全部图像和 Gemini 原始回执。修复后按行展开覆盖率。[首组复核](../output/sscd-v2-20261215/mask-audit.json) 逐张检查图像和轨迹 SHA、11 个状态及几何定位。960×736 画布中 2700 个有效 token，右侧补边 60 个。4 个左手低分候选中只有 seed 46 有有效几何支持（6 个 token，连续评分 0.80），其余 3 个检测缺失。该复核不计入正式证据。
+
+修复版以 `2254fced` 为底，在 `study-v3` 中运行。目录 `E23b` 沿用清单与 seed，通过 `--prior ../E23` 继承已消耗的 79,194 tokens。实验状态由服务器文件决定。在实验根查看 `tail -f E23b.log`、`find E23b -name study.json | wc -l`。只有 `E23b/velocity-*.json` 和 `E23b/residual-*.json` 的完整汇总可交给证据门。
 
 ## 使用
 
@@ -45,7 +47,7 @@ pilot=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-re
 student=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z/to-05/checkpoint-000003/pytorch_lora_weights.safetensors
 sha=5afa497ccfaeb77a61223d444399cc6eddafb36e7e5198a80d21023716628540
 teacher_sha=585cc9019657bb9775be4aa39b1b883a3eca18df2e37a791144ad388ac88d191
-cd study-v2
+cd study-v3
 export PYTHONPATH="$PWD"
 "$py" scripts/train/train_semantic_feedback_rl.py hand-corrector \
   --dataset ../e1-data.jsonl --init-lora "$student" --init-sha "$sha" \
@@ -53,7 +55,7 @@ export PYTHONPATH="$PWD"
 "$py" experiments/semantic-feedback-flow-rl/scripts/sscd_study.py \
   --config configs/semantic_feedback_rl.yaml --student "$student" --student-sha "$sha" \
   --teacher-dir ../E1b --teacher-sha "$teacher_sha" --screened ../screened.json \
-  --pilot "$pilot" --sdpose-python "$sd" --output ../E23-new
+  --pilot "$pilot" --sdpose-python "$sd" --prior ../E23 --output ../E23-new
 ```
 
 第二条命令读取已核验的 E1b，使用 pilot 中受 SHA 约束的 agy 1.5.30 与现有网络预检。不要使用系统自动升级后的默认 agy 替代。

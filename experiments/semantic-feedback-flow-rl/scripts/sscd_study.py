@@ -87,6 +87,17 @@ def main(args):
     runner = GroupCLIRunner(model=cfg.judge.model, reasoning_effort=cfg.judge.reasoning_effort,
                             executable=exe, staging_root=output / "staging", use_sandbox=True)
     judge = GroupRewardJudge(cfg.judge, runner=runner)
+    if args.prior:
+        # Count the metered cost of interrupted calls, including empty/invalid responses.
+        for prior in args.prior:
+            if json.loads((prior / "config.json").read_bytes()) != cfg.to_dict():
+                raise ValueError("Prior study used a different configuration")
+            if json.loads((prior / "selection.json").read_bytes()) != {"rows": paths, "seed": cfg.seed}:
+                raise ValueError("Prior study used a different selection")
+            judge.tokens += sum(json.loads(path.read_bytes())["total_usage"].get("total_tokens", 0)
+                                for path in prior.glob("group-*/**/judge_results/usage.json"))
+        _write_json(output / "previous_usage.json", {"tokens": judge.tokens,
+                                                      "runs": [str(p.resolve()) for p in args.prior]})
     options = dict(variants())
     records = {name: [] for name in options}
     torch.manual_seed(cfg.seed)
@@ -140,4 +151,5 @@ if __name__ == "__main__":
         parser.add_argument("--" + field, required=True, type=Path)
     parser.add_argument("--student-sha", required=True)
     parser.add_argument("--teacher-sha", required=True)
+    parser.add_argument("--prior", type=Path, action="append", help="Carry metered usage from an interrupted study")
     main(parser.parse_args())
