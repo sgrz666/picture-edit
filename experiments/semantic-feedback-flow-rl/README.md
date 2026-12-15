@@ -7,6 +7,7 @@
 - [Judge 校准](report/judge_stage1.md) 汇总 144 张姿态候选和 6 张双人交互候选。运行输出 `output/judge_stage1/blind/` 提供图片与评分表。
 - [留出评测](output/heldout_eval_joint/eval.md) 与 [无反馈基线](output/heldout_eval_e0/eval.md) 为 2 个锁定条件、seed 7345、20 步的实机结果；[评审页](report/review/index.html) 汇总各阶段对照图。
 - [研究与实施方案](../../research/semantic-feedback-flow-rl/README.md) 包含论文公式、代码映射、阶段门禁和对照组。
+- [SSCD V2 训练与独立评估](report/sscd_v2.md) 记录 4 步 Hand Corrector、留出条件与速度场干预。用 `scripts/sscd_reload_check.py` 检查重载样本，用 `scripts/sscd_study.py` 共用同一批初始图做 E2/E3 配对评估。上游代码与版本见[源码映射](../../research/correction-distillation-v2/upstream_mapping.md)。
 
 6 步 512×512 ODE 与官方 Pipeline 的最终 latent 相对误差为 0，G=8 组的首次 SDE 逐 token 比率偏差最大值为 0。该结果验证了采样与重放，是区域策略更新的前置检查。
 

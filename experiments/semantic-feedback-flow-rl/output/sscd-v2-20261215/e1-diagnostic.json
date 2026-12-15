@@ -1,0 +1,179 @@
+{
+  "case_id": "dual-004-candidate-004",
+  "target_region": "p1:left_hand",
+  "box": [
+    220,
+    459,
+    243,
+    511
+  ],
+  "training_example": true,
+  "checkpoint": {
+    "path": "checkpoint-000004",
+    "commit_sha256": "b764dcb615dc78e0cfa011ecceb411eb52017878e7411a53983a2aae28f46ef8",
+    "reloaded": true,
+    "weights_sha256": "585cc9019657bb9775be4aa39b1b883a3eca18df2e37a791144ad388ac88d191"
+  },
+  "measures": {
+    "failed": {
+      "image": {
+        "path": "/data/shangguanrz/pic-edit-experiments/RL/semantic-feedback-flow-rl/runs/stage1-data-20261211T112821Z/groups/dual-004/dual-004-candidate-004.png",
+        "sha256": "bcc4938cac8a5563c2aa7da60db95cd39b433cb01c223dc4e906a3811cba6ab1",
+        "upload_class": "synthetic_qwen_t2i"
+      },
+      "crop": {
+        "image": {
+          "path": "failed-hand.png",
+          "sha256": "f15cc09c784677a5705591b0a60e1f3ad876a27f6ae0f1c7805477039c167d19"
+        }
+      },
+      "hand": {
+        "expected_visible": true,
+        "bbox_1000": [
+          425,
+          899,
+          473,
+          997
+        ],
+        "pose_oks": 0.904495998398446,
+        "hand_plausibility": null,
+        "matched": true,
+        "detectable": true,
+        "status": "detected",
+        "diagnostic": {
+          "visible_hand_joints": 21,
+          "scored_fingers": 0,
+          "anatomy_flags": [
+            "hand_too_small_to_judge"
+          ],
+          "palm_px": 36.8,
+          "hand_plausibility_status": "hand_too_small_to_judge"
+        }
+      },
+      "pose_oks": 0.8593701950179589,
+      "identity_cosines": [
+        0.5846267938613892,
+        0.3715842068195343
+      ],
+      "background": null
+    },
+    "corrected": {
+      "image": {
+        "path": "/data/shangguanrz/pic-edit-experiments/RL/semantic-feedback-flow-rl/runs/stage3-regraded-20261211T132246Z/cases/dual-004-candidate-004/A4/corrected.png",
+        "sha256": "74b9512cbb837a80b5ff9c0da4d60cfa5d741ffd4fc15a9fc8ae91fbc8987d79",
+        "upload_class": "synthetic_qwen_t2i"
+      },
+      "crop": {
+        "image": {
+          "path": "corrected-hand.png",
+          "sha256": "74d9cbf8763d1ac73d84a5265f913fcde5a701dba06f6a252503d9d4b6005ffb"
+        }
+      },
+      "hand": {
+        "expected_visible": true,
+        "bbox_1000": [
+          423,
+          896,
+          469,
+          999
+        ],
+        "pose_oks": 0.9686703051998392,
+        "hand_plausibility": null,
+        "matched": true,
+        "detectable": true,
+        "status": "detected",
+        "diagnostic": {
+          "visible_hand_joints": 20,
+          "scored_fingers": 0,
+          "anatomy_flags": [
+            "hand_too_small_to_judge"
+          ],
+          "palm_px": 35.61,
+          "hand_plausibility_status": "hand_too_small_to_judge"
+        }
+      },
+      "pose_oks": 0.9512557053283087,
+      "identity_cosines": [
+        0.8211062550544739,
+        0.6131025552749634
+      ],
+      "background": null
+    },
+    "reload": {
+      "image": {
+        "path": "E1b/hand-corrector/smoke.png",
+        "sha256": "e94ba77051a3831d997ab4bcb482b1817713c75a07e44255c9b8fe77fe29b55c"
+      },
+      "crop": {
+        "image": {
+          "path": "reload-hand.png",
+          "sha256": "b6a22bebac460731ebd9f5c25f20670b4df1ac49cce1114fa91c443ab0767164"
+        }
+      },
+      "hand": {
+        "expected_visible": true,
+        "bbox_1000": [
+          426,
+          899,
+          471,
+          1000
+        ],
+        "pose_oks": 0.9071840393091724,
+        "hand_plausibility": null,
+        "matched": true,
+        "detectable": true,
+        "status": "detected",
+        "diagnostic": {
+          "visible_hand_joints": 20,
+          "scored_fingers": 0,
+          "anatomy_flags": [
+            "hand_too_small_to_judge"
+          ],
+          "palm_px": 38.07,
+          "hand_plausibility_status": "hand_too_small_to_judge"
+        }
+      },
+      "pose_oks": 0.9162931736751295,
+      "identity_cosines": [
+        0.4774908423423767,
+        0.38271287083625793
+      ],
+      "background": null
+    }
+  },
+  "evaluator": {
+    "pose_backend": "sdpose",
+    "estimator": "SDPose-Wholebody",
+    "detector": "YOLO11x",
+    "slot_order": "geometry",
+    "confidence_threshold": 0.3,
+    "pose_code_sha256": "8f7a11572dea0251875d6ec1c26a47ff512984bc480e1b8e459d3ef9dd1eb490",
+    "pose_environment": {
+      "python": "3.12.14 | packaged by Anaconda, Inc. | (main, Aug 27 2026, 14:46:43) [GCC 14.3.0]",
+      "environment": "/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv",
+      "torch": "2.8.0+cu128",
+      "device": "cuda:0",
+      "versions": {
+        "cv2": "5.0.0",
+        "numpy": "2.5.4",
+        "diffusers": "0.41.0.dev0",
+        "transformers": "5.17.0",
+        "ultralytics": "8.4.159",
+        "mmcv": "2.2.0",
+        "mmengine": "0.10.7",
+        "mmpose": "1.0.0"
+      }
+    },
+    "identity_assets": {
+      "scrfd_10g_bnkps.onnx": {
+        "path": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/scrfd_10g_bnkps.onnx",
+        "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"
+      },
+      "glintr100.onnx": {
+        "path": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/glintr100.onnx",
+        "sha256": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf"
+      }
+    },
+    "background_foreground": "conservative_person_boxes"
+  }
+}

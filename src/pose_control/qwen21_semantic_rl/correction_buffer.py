@@ -2,11 +2,26 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import math
 import random
 
 from .gates import _complete_gate
 from .trajectory_feedback import Feedback
+
+
+def historical_records(runs, *, statuses=None, error_types=None, min_severity=0., min_confidence=0.):
+    """Read prior runs as offline metadata only. Never reconstruct an on-policy Entry."""
+    for run in runs:
+        for path in sorted(run.glob("group-*/buffer.json")):
+            corpus = path.parent / "corrections.jsonl"
+            for row in json.loads(path.read_bytes())["entries"]:
+                if (statuses is not None and row["status"] not in statuses
+                        or error_types is not None and row["error_type"] not in error_types
+                        or row["severity_weight"] < min_severity or row["confidence_weight"] < min_confidence):
+                    continue
+                yield {**row, "mode": "off_policy", "archive": str(path.resolve()),
+                       "group_corpus": str(corpus.resolve()) if row["status"] == "verified" and corpus.is_file() else None}
 
 
 @dataclass(frozen=True)

@@ -180,7 +180,9 @@ V1 的 `distill --mode on_policy` 会在新轨迹上使用数据集已有的反�
 
 1. `hand-corrector --dataset <已提交纠错集> --init-lora <父LoRA> --init-sha <SHA> --steps <步数> --output <Teacher目录>` 只收通过独立门禁、有改善的可见手部。复用 feedback-conditioned SFT，在 `hand-corrector/` 存独立权重。根目录的 `corrector.json` 给出 `checkpoint.weights_sha256`，与 `hand-pairs.jsonl` 一起保留。
 2. `teacher-eval-v2` 用未参与 Corrector 训练的条件评估。按相同 seed 和候选数比较 A0 原提示重采样、A1 通用增强、A5 父模型带反馈及专用 Corrector。每臂默认两张，先选通过质量门的候选，再按目标改善幅度选。另用原始 Student 的噪声与调度轨迹测试速度干预。检查 `teacher_evidence.json` 的 `summary.image_metrics`、配对胜率和实际图像。
-3. `distill-v2` 要求配置中 `enable_velocity_distillation` 与 `enable_on_policy_distillation` 均为 true。训练与评估的 Source、Pose 组合必须互斥。传入原始评估文件和人工抽检 JSON。后者包含 `evidence_sha256`（评估文件的字节 SHA256）、布尔值 `approved`、实际抽检通过的 `approved_rollout_ids` 数组。每个对照均要求完整覆盖、改善胜率过半、中位差为正且过门率更高。残差模式额外要求干预图像的配对门通过率过半、中位改善为正。V2 没有 smoke 绕过选项。
+3. `distill-v2` 要求配置中 `enable_velocity_distillation` 与 `enable_on_policy_distillation` 均为 true。训练和评估的 Source、Pose 组合必须互斥。传入原始评估文件和人工抽检 JSON。后者包含 `evidence_sha256`（评估文件的字节 SHA256）、布尔值 `approved`、实际抽检通过的 `approved_rollout_ids` 数组。抽检案例的 Corrector 与干预图均须通过质量门。V2 没有 smoke 绕过选项。
+
+**正式证据门。** 三种方法都需要至少 64 个有可定位错误的不同 Source、Pose 内容 SHA 组合。相同条件取首个有效 seed 作为独立票，同时检查全部有效轨迹。两种统计下，每个对照均要求完整覆盖、改善胜率过半、中位差为正且过门率更高。另要求对应方法、掩码模式、gamma、时间窗口的干预图全部可比、过门率过半且中位改善为正。检查 `corrector_stable` 与 `intervention.stable` 可区分两种能力。计数只保证条件不同，不能推出人物或视频独立。多候选排序、严重度与配对改善使用 Gemini 的 `score_value`（无小数时用原分），保留离散解剖错误门及 `discrete_delta`。
 
 以下是命令模板。两个阶段共享基座、Student 父权重、Teacher、评测器、采样配置与方法。可重复传入 `--manifest` 和 `--group-id`。
 
@@ -197,8 +199,8 @@ python "$cli" --config "$CFG" distill-v2 "${common[@]}" --manifest "$TRAIN" --gr
 
 | `--method` | 监督 |
 |---|---|
-| `feedback_aligned` | 在本次通过纠错门的轨迹上用 V1 加权速度 MSE。 |
-| `transition` | Euler 比较下一状态。SDE 复用采样器的均值和正方差，按通道及 token 平均解析 KL。 |
+| `feedback_aligned` | 错误区匹配 Corrector 速度，其余有效区域匹配初始 Student 速度。 |
+| `transition` | 错误区与保持区分别匹配 Corrector 和冻结参考的转移。Euler 比较下一状态，SDE 使用采样器的均值和实际正方差计算解析 KL。 |
 | `residual` | 同一 Corrector 和三张图，只改变反馈文本。以初始化 Student 为冻结参考，目标为 `v_ref + gamma * M * (v_feedback - v_neutral)`。错误区和保持区分别归一化，可信度和严重度只缩放纠错项。 |
 
 `--sigma-window all` 先均匀选有可用状态的区间，再选步。按实际 sigma 从大到小以 2/3、1/3 为界，也可固定 `early`、`middle`、`late` 或按错误覆盖，例如 `--error-window fused_fingers late`。`--sampler sde` 在 `rl.sde_steps` 指定的所有步做随机转移，仅从这些步抽样。所选区间必须有有效转移。区间、gamma 和采样比例都待真实留出实验验证。
@@ -207,7 +209,11 @@ python "$cli" --config "$CFG" distill-v2 "${common[@]}" --manifest "$TRAIN" --gr
 
 真实失败对默认 `pair_source=student`。可控退化对使用 `pair_source=local_deformation`，在同一已提交行的 `deformation` 中记录 `pose_backend=sdpose`、正确图 `image_sha256`、手框 `bbox=[x0,y0,x1,y1]`、关节点 `joint=[x,y,confidence]` 与像素位移 `offset=[dx,dy]`。`corrector.deform_hand` 对真实手部做局部连续形变，加载时按像素复算，仍需走相同质量门。
 
-代码按数据流拆分。`correction_group.py` 复用分组评分和配对门禁，`trajectory_feedback.py` 绑定图像、反馈与轨迹，`distill_v2_runner.py` 单独管理阶段和断点。首版只有 Hand Corrector，直接在 `bind_feedback` 中选择可见且能定位的手部。
+三种方法的 `--repair-weight` 与 `--keep-weight` 默认均为 1。前两种可以在评估与训练同时传 `--full-field` 复现原来的全场目标。正常样本始终只匹配冻结参考。每个 update 会记录分区 loss、梯度范数、KD 段 CUDA 事件耗时（毫秒）与总墙钟时间（秒）。`velocity-*.png` 按每个 token 的通道 RMS 绘制，记录中的 `max_rms` 对应灰度 255。残差模式保存目标相对冻结参考的速度差，其他训练模式保存目标与当前预测的差。干预图与 Y0 使用相同手框保存对照裁剪。
+
+每个采样批次没有合格纠错时，默认再采最多 2 组（`--resamples`）。仍为空则记录 `attempt-*.json`，保持策略与优化器不变，重新取下一批。最多允许跳过 3 批（`--max-skips`），再失败以 `insufficient_corrections` 和退出码 2 结束。`sampling_cursor` 分开记录 groups、attempts、skipped，`updates` 只计真正执行的优化。恢复按 checkpoint 中的采样游标续取条件与 seed。Judge 失败、SHA 不匹配和数值异常仍会中止。
+
+跨运行历史可用 `correction_buffer.historical_records([Path(run1), Path(run2)], statuses={"negative", "unrepaired"})` 读取。返回只读分析用的 off-policy 元数据，不能直接传给在线 loss。已通过的训练组可从 `group_corpus` 找到 SFT 语料，再按已提交数据协议加载。上游核对见[实现映射](../../../research/correction-distillation-v2/upstream_mapping.md)。
 
 ## 真实配对样本与单样本闭环
 

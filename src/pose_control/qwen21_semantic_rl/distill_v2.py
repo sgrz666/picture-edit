@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 import torch
+from PIL import Image
 
 from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
@@ -15,7 +16,7 @@ from .conditioning import Condition, predict_velocity
 from .config import load_config, sha256_bytes, sha256_json
 from .correction_buffer import Entry
 from .distill import _eval, load_frozen_teacher
-from .residual_distill import residual_loss, residual_target, transition_loss
+from .residual_distill import regional_losses, residual_target, transition_loss
 from .sampler import _tensor_sha256
 from .spatial_rl import _policy_version
 from .timestep_policy import TimestepPolicy
@@ -35,11 +36,18 @@ class DistillV2:
     batch_size: int = 4
     ratios: tuple[float, float, float] = (.5, .3, .2)
     keep_weight: float = 1.
+    repair_weight: float = 1.
+    regional: bool = True
+    resamples: int = 2
+    max_skips: int = 3
 
     def __post_init__(self):
         if self.method not in METHODS or self.sampler not in ("ode", "sde"):
             raise ValueError("Unknown V2 method or sampler")
-        if (min(self.candidates, self.batch_size) < 1 or not 0 < self.gamma < math.inf
+        if not self.regional and self.method == "residual":
+            raise ValueError("Residual KD requires regional supervision")
+        if (min(self.candidates, self.batch_size) < 1 or min(self.resamples, self.max_skips) < 0
+                or not 0 < self.gamma < math.inf or not 0 < self.repair_weight < math.inf
                 or not 0 < self.keep_weight < math.inf):
             raise ValueError("Expected positive V2 budgets and finite residual weights")
 
@@ -102,7 +110,7 @@ class TeacherQuery:
         return cls(feedback, positive, neutral)
 
     @torch.no_grad()
-    def target(self, transformer, teachers: Teachers, state, timestep, gamma):
+    def target(self, transformer, teachers: Teachers, state, timestep, gamma, *, regional=True):
         f = self.feedback
         if teachers.sha256 != f.teacher_checkpoint_sha256:
             raise ValueError("Teacher differs from the feedback checkpoint")
@@ -110,18 +118,31 @@ class TeacherQuery:
             if self.positive is not None:
                 with teachers.corrector.use():
                     plus = predict_velocity(transformer, self.positive, state, timestep)
-                    if self.neutral is None:
+                    if not regional:
                         return plus.detach(), None
-                    neutral = predict_velocity(transformer, self.neutral, state, timestep)
+                    if self.neutral is not None:
+                        neutral = predict_velocity(transformer, self.neutral, state, timestep)
             with teachers.reference.use():
                 ref = predict_velocity(transformer, f.trajectory.student, state, timestep).detach()
             if self.positive is None:
                 return ref, ref
+            if self.neutral is None:
+                return plus.detach(), ref
             error, _ = f.weights.normalized(state)
             return residual_target(ref, plus, neutral, error, gamma), ref
 
 
-def aligned_loss(pipe, entry: Entry, teachers: Teachers, *, options: DistillV2, step: int, rng, error_alpha: float):
+def save_heatmap(path, delta, token_hw):
+    rms = delta.detach().float().square().mean((0, 2)).sqrt().reshape(token_hw)
+    peak = rms.max()
+    pixels = (255 * rms / peak.clamp_min(1e-12)).round().byte().cpu().numpy()
+    with path.open("xb") as stream:
+        Image.fromarray(pixels).save(stream, format="PNG")
+    return {"path": str(path.resolve()), "max_rms": float(peak), "sha256": sha256_bytes(path.read_bytes())}
+
+
+def aligned_loss(pipe, entry: Entry, teachers: Teachers, *, options: DistillV2, step: int, rng, error_alpha: float,
+                 heatmap=None):
     """Select a state from the exact judged trajectory. Never draws a new rollout or reads historical Y0."""
     entry.check_training_pair()
     model, f = pipe.transformer, entry.feedback
@@ -143,21 +164,29 @@ def aligned_loss(pipe, entry: Entry, teachers: Teachers, *, options: DistillV2, 
         trace = entry.result["sampler"]
         if trace["policy_version"] != teachers.version or trace["condition_sha256"] != query.positive.condition_sha256:
             raise ValueError("Teacher query differs from the approved correction")
-    target, reference = query.target(model, teachers, state, timestep, options.gamma)
+    target, reference = query.target(model, teachers, state, timestep, options.gamma, regional=options.regional)
     prediction = predict_velocity(model, student, state, timestep)
+    transition = dict(state=state, sigma=sigma, next_sigma=next_sigma,
+                      noise_level=r.noise_level if index in schedule["sde_steps"] else None)
+    keep = prediction.new_zeros(())
     if reference is not None:
-        loss = residual_loss(prediction, target, reference, f.weights, keep_weight=options.keep_weight)
+        repair, keep = regional_losses(prediction, target, reference, f.weights,
+                                       transition=transition if options.method == "transition" and f.region else None)
     elif options.method == "transition":
-        loss = transition_loss(state, prediction, target, sigma=sigma, next_sigma=next_sigma,
-                               noise_level=r.noise_level if index in schedule["sde_steps"] else None)
+        repair = transition_loss(prediction=prediction, target=target, **transition)
     else:
         weights = 1 + error_alpha * f.weights.error_mask.to(state.device)
-        loss = ((prediction.float() - target.float()).square().mean((0, 2)) * weights).sum() / weights.sum()
+        repair = ((prediction.float() - target.float()).square().mean((0, 2)) * weights).sum() / weights.sum()
+    loss = options.repair_weight * repair + options.keep_weight * keep
     record = {**f.record(), "feedback_binding": f.binding, "mode": "on_policy", "step": step, "seed": r.seed,
               "method": options.method if f.region else "preservation", "step_index": index,
+              "repair_loss": float(repair.detach()), "keep_loss": float(keep.detach()),
               "scheduler_sha256": sha256_json(schedule), "initial_noise_sha256": r.initial_noise_sha256,
               "sigma": sigma, "next_sigma": next_sigma, "timestep": timestep, "window": options.timing.phase(sigma),
               "state_sha256": _tensor_sha256(state), "true_cfg_scale": 1., "loss": float(loss.detach()),
               "teacher_condition_sha256": query.positive.condition_sha256 if query.positive else None,
               "neutral_condition_sha256": query.neutral.condition_sha256 if query.neutral else None}
+    if heatmap is not None:
+        baseline = reference if options.method == "residual" and f.region else prediction.detach()
+        record["velocity_residual"] = save_heatmap(heatmap, target.float() - baseline.float(), student.target_token_hw)
     return loss, record

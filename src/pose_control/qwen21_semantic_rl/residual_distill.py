@@ -7,7 +7,6 @@ import math
 import torch
 
 from .flow_sde import transition_moments
-from .spatial_loss import gaussian_reference_kl
 
 
 @dataclass(frozen=True)
@@ -39,15 +38,24 @@ def _masked_mean(values, mask):
     return (values * mask).sum() / mask.sum().clamp_min(torch.finfo(mask.dtype).tiny)
 
 
-def residual_loss(prediction, target, reference, weights: SpatialWeights, *, keep_weight=1.0):
+def regional_losses(prediction, target, reference, weights: SpatialWeights, *, transition=None):
     error, keep = weights.normalized(prediction)
-    local = (prediction.float() - target.detach().float()).square().mean((0, 2))
-    outside = (prediction.float() - reference.detach().float()).square().mean((0, 2))
-    repair = weights.confidence_weight * weights.severity_weight * _masked_mean(local, error)
-    return repair + keep_weight * _masked_mean(outside, keep)
+
+    def distance(other):
+        if transition:
+            return transition_tokens_loss(prediction=prediction, target=other, **transition)
+        return (prediction.float() - other.detach().float()).square().mean((0, 2))
+
+    repair = weights.confidence_weight * weights.severity_weight * _masked_mean(distance(target), error)
+    return repair, _masked_mean(distance(reference), keep)
 
 
-def transition_loss(state, prediction, target, *, sigma, next_sigma, noise_level: float | None):
+def residual_loss(prediction, target, reference, weights: SpatialWeights, *, keep_weight=1.0):
+    repair, keep = regional_losses(prediction, target, reference, weights)
+    return repair + keep_weight * keep
+
+
+def transition_tokens_loss(state, prediction, target, *, sigma, next_sigma, noise_level: float | None):
     """None selects Euler. Both SDE kernels use exactly the sampled diffusion law."""
     state, target = state.detach(), target.detach()
     if noise_level is None:
@@ -56,9 +64,13 @@ def transition_loss(state, prediction, target, *, sigma, next_sigma, noise_level
         dt = next_sigma - sigma
         student_next = state.float() + dt * prediction.float()
         teacher_next = state.float() + dt * target.float()
-        return (student_next - teacher_next).square().mean()
+        return (student_next - teacher_next).square().mean((0, 2))
     student_mean, variance = transition_moments(state, prediction, sigma, next_sigma, noise_level=noise_level)
     teacher_mean, teacher_variance = transition_moments(state, target, sigma, next_sigma, noise_level=noise_level)
-    if variance != teacher_variance:
-        raise ValueError("Analytic KL requires equal transition variances")
-    return gaussian_reference_kl(student_mean, teacher_mean, variance)
+    if variance != teacher_variance or not 0 < variance < math.inf:
+        raise ValueError("Analytic KL requires equal positive finite transition variances")
+    return (student_mean - teacher_mean).square().mean((0, 2)) / (2 * variance)
+
+
+def transition_loss(state, prediction, target, **transition):
+    return transition_tokens_loss(state, prediction, target, **transition).mean()

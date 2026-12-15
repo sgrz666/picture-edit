@@ -533,12 +533,16 @@ def _cmd_distill_v2(args):
     timing = TimestepPolicy(args.sigma_window, dict(args.error_window))
     options = DistillV2(method=args.method, timing=timing, sampler=args.sampler, gamma=args.gamma,
                         candidates=args.candidates, batch_size=args.batch_size, ratios=tuple(args.ratios),
-                        keep_weight=args.keep_weight)
+                        keep_weight=args.keep_weight, repair_weight=args.repair_weight,
+                        regional=not args.full_field, resamples=args.resamples, max_skips=args.max_skips)
     report = run_v2(cfg, options, manifests=args.manifest, group_ids=args.group_id, output=args.output,
                     teacher_dir=args.teacher_dir, teacher_sha=args.teacher_sha, device=args.device,
                     sdpose_python=args.sdpose_python, evaluate=args.evaluate, updates=args.updates,
                     evidence=args.teacher_evidence, review=args.review, resume=args.resume)
-    print(json.dumps(report["summary"] if args.evaluate else report["checkpoint"]))
+    print(json.dumps(report["summary"] if args.evaluate else {
+        key: report[key] for key in ("status", "updates", "sampling_cursor", "checkpoint")}))
+    if not args.evaluate and report["status"] != "complete":
+        return 2
     return 0
 
 
@@ -931,6 +935,7 @@ def build_parser() -> argparse.ArgumentParser:
         stage.add_argument("--error-window", nargs=2, action="append", default=[], metavar=("ERROR", "WINDOW"))
         stage.add_argument("--gamma", type=float, default=.5)
         stage.add_argument("--candidates", type=int, default=2)
+        stage.add_argument("--full-field", action="store_true", help="Original velocity or transition ablation")
         stage.set_defaults(func=_cmd_distill_v2, evaluate=name == "teacher-eval-v2")
         if name == "distill-v2":
             stage.add_argument("--teacher-evidence", type=Path, required=True)
@@ -940,9 +945,12 @@ def build_parser() -> argparse.ArgumentParser:
             stage.add_argument("--batch-size", type=int, default=4)
             stage.add_argument("--ratios", type=float, nargs=3, default=(.5, .3, .2), metavar=("HARD", "ORDINARY", "CLEAN"))
             stage.add_argument("--keep-weight", type=float, default=1.)
+            stage.add_argument("--repair-weight", type=float, default=1.)
+            stage.add_argument("--resamples", type=int, default=2)
+            stage.add_argument("--max-skips", type=int, default=3)
         else:
             stage.set_defaults(teacher_evidence=None, review=None, resume=None, updates=0, batch_size=4,
-                               ratios=(.5, .3, .2), keep_weight=1.)
+                               ratios=(.5, .3, .2), keep_weight=1., repair_weight=1., resamples=2, max_skips=3)
 
     p_joint = sub.add_parser("joint", help="Train spatial RL, correction SFT and gated velocity loss together")
     _add_catalog_arguments(p_joint, required=False)

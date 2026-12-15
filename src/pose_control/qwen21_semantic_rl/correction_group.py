@@ -17,8 +17,8 @@ from .correction_data import write_correction_data
 from .correction_runner import RepairCase, _asset_record, _dataset_row, _independent
 from .correspondence import correspondence, task_prompt
 from .distill import _eval
-from .distill_v2 import TeacherQuery
-from .judge.auth import ImageAsset
+from .distill_v2 import TeacherQuery, save_heatmap
+from .judge.auth import ImageAsset, bbox_to_pixels
 from .judge.group_reward import adapt_group_to_critiques, build_group_workspace
 from .judge.rubric import generate_rubric
 from .judge_study import POSE_UPLOAD_CLASS, _asset, content_class
@@ -140,23 +140,48 @@ class CorrectionGroup:
                     seed = (r.seed + (j + 1) * self.cfg.rl.group_size) % 2**64
                     candidates.append(self._generate(arm, condition, seed, directory / f"{arm}-{j}", policy=policy))
         if evaluate:
-            indices = options.timing.indices(r.schedule, f.error_type, stochastic_only=options.sampler == "sde")
-
-            def intervene(i, state, time, velocity):
-                if i not in indices:
-                    return velocity
-                target, _ = query.target(self.pipe.transformer, teachers, state, time, options.gamma)
-                return target.to(velocity.dtype)
-
-            candidates.append(self._generate("intervention", self.student, r.seed, directory / "intervention",
-                                             policy=self.policy, sde_steps=r.schedule["sde_steps"], intervention=intervene))
+            candidates.append(self.intervention(query, teachers, options, directory / "intervention"))
         return candidates
+
+    def intervention(self, query, teachers, options, directory):
+        f = query.feedback
+        r = f.trajectory.rollout
+        indices = options.timing.indices(r.schedule, f.error_type, stochastic_only=options.sampler == "sde")
+        directory.mkdir(parents=True, exist_ok=False)
+        maps = {}
+
+        def intervene(i, state, time, velocity):
+            if i not in indices:
+                return velocity
+            target, ref = query.target(self.pipe.transformer, teachers, state, time, options.gamma,
+                                       regional=options.regional)
+            if ref is not None and options.method != "residual":
+                mask, _ = f.weights.normalized(state)
+                target = torch.lerp(ref.float(), target.float(), mask[None, :, None])
+            maps[str(i)] = save_heatmap(directory / f"velocity-{i:03d}.png",
+                                        target.float() - (ref if ref is not None else velocity).float(),
+                                        self.student.target_token_hw)
+            return target.to(velocity.dtype)
+
+        candidate = self._generate("intervention", self.student, r.seed, directory, policy=self.policy,
+                                   sde_steps=r.schedule["sde_steps"], intervention=intervene)
+        candidate.trace.update(velocity_residuals=maps, method=options.method, gamma=options.gamma,
+                               regional=options.regional, intervention_indices=indices)
+        return candidate
 
     def _repair(self, f, teachers, options, directory, evaluate):
         candidates = self._candidates(f, teachers, options, directory, evaluate)
+        return self.score_repairs(f, candidates, directory)
+
+    def score_repairs(self, f, candidates, directory):
         before = self.independent(f, f.review)
         results = defaultdict(list)
         reviews = self.review([c.image for c in candidates], directory / "review")
+        # Keep one fixed Y0 crop across all paired arms, including detector misses.
+        box = bbox_to_pixels(f.region["bbox"], *self.hw[::-1])
+        for item in (f.review, *reviews):
+            crop = directory / "before-hand.png" if item is f.review else item.image.path.parent / "hand.png"
+            save_generated(crop, _read_image(item.image).crop(box), None)
         for c, review in zip(candidates, reviews, strict=True):
             after = self.independent(f, review)
             gate = correction_gate(f.review, review, f.region["region_id"], before, after, self.cfg.correction)
@@ -184,9 +209,8 @@ class CorrectionGroup:
         with _eval(self.pipe.transformer):
             return self._collect(teachers, options, seed, evaluate)
 
-    def _collect(self, teachers, options, seed, evaluate):
+    def diagnose(self, teachers, options, seed):
         cfg = self.cfg
-        buffer, cases, pairs = CorrectionBuffer(options.ratios), [], []
         trajectories = [collect_trajectory(
             self.pipe, self.student, self.directory / f"{i:04d}", upload_class=self.source.upload_class,
             canvas=self.canvas, seed=seed + i, steps=cfg.rl.steps, policy_version=self.policy,
@@ -201,6 +225,12 @@ class CorrectionGroup:
                               coverage=self.coverage)
             if f is None:
                 continue
+            yield f
+
+    def _collect(self, teachers, options, seed, evaluate):
+        buffer, cases, pairs = CorrectionBuffer(options.ratios), [], []
+        for f in self.diagnose(teachers, options, seed):
+            t = f.trajectory
             if f.region is None:
                 buffer.add(f, [])
                 continue

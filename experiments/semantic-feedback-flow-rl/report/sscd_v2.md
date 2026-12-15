@@ -1,0 +1,59 @@
+# SSCD V2 训练与独立评估
+
+服务器实验根目录为 `/data/shangguanrz/pic-edit-experiments/RL/semantic-feedback-flow-rl/runs/sscd-v2-20261215T102505Z`。此记录区分训练集诊断与留出收益。实际训练使用 Qwen21 环境与 GPU 2，未更改基座。原 `E1` 会话中断，只留下一步更新记录。以下使用新目录 `E1b`，从相同初始化重跑。
+
+## E1 手部 Corrector
+
+Stage 2 spatial → Stage 4 SFT-B → Stage 5 joint → 分组 RL 0、1、2、3 步。Stage 5 来自机制试跑，本次沿用后续分组实验已提交且通过回放核验的第 3 步作为初始化。不能由此推定上游有生成收益。核验了分组分支每一跳的 checkpoint 提交与文件 SHA。实验根下 `audit.py` 和 `chain.py` 记录核验逻辑。
+
+- Student 初始文件为 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z/to-05/checkpoint-000003/pytorch_lora_weights.safetensors`，SHA256 为 `5afa497ccfaeb77a61223d444399cc6eddafb36e7e5198a80d21023716628540`。
+- Qwen manifest SHA256 为 `12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139`。
+- Stage 3 `stage3-segmented-full-20261211T132246Z/corrections.jsonl` 的 SHA256 为 `2bcb4e6587a21a3180672dedbc6ea549da0e7ba28cefcca20279a11ddfc031c1`。原清单中的绝对路径早于 RL 目录迁移。重定位后逐个复核图片、掩码摘要，保留 6 条中的 4 条手部修正对，其中一条失败图同时有 A4 和 A5 两个目标，共 3 个不同条件。
+- `E1b/hand-corrector/checkpoint-000004/pytorch_lora_weights.safetensors` SHA256 为 `585cc9019657bb9775be4aa39b1b883a3eca18df2e37a791144ad388ac88d191`。基座冻结与重载通过，峰值已分配 CUDA 显存 35,483,650,560 字节。4 次梯度范数分别约 0.01672、0.02539、0.01166、0.01563。逐步记录在 `E1b/hand-corrector/update-*.json`。
+
+重载出图用训练案例 dual-004-candidate-004，固定为 6 步。独立检查脚本按失败图的目标手框裁剪三张图。对比受 seed、采样与训练重用影响，不能用于正式证据。
+
+| 图像 | Pose OKS | 人物 1 ID 余弦 | 人物 2 ID 余弦 | 左手可见关节 |
+|---|---:|---:|---:|---:|
+| 原失败图 | 0.8594 | 0.5846 | 0.3716 | 21 |
+| 语料修正图 | 0.9513 | 0.8211 | 0.6131 | 20 |
+| Corrector 重载图 | 0.9163 | 0.4775 | 0.3827 | 20 |
+
+同一 23×52 像素手框内，三张图的 SDPose 手部结构诊断均为 `hand_too_small_to_judge`，背景支持区域不足，均保留不可评估状态。重载图第一人身份余弦比原图低约 0.107，不能据姿态改善宣称手部获益。裁剪见 `E1-diagnostic/*-hand.png`，原始记录 `E1-diagnostic/diagnostic.json` SHA256 为 `df80b6ca373231ca6087190e629343f2feb6d3d4cbf418c989a4b789361a0a1a`。在实验根可运行 `PYTHONPATH=. ~/nihaochen/envs/qwen21/bin/python sscd_reload_check.py --teacher-dir E1b --manifest ../stage1-data-20261211T112821Z/manifest.json --sdpose-python "$sd" --output E1-diagnostic-new`，其中 `sd` 见下文。
+
+本地保存了[完整 E1 训练记录](../output/sscd-v2-20261215/e1-run.json)和[独立诊断](../output/sscd-v2-20261215/e1-diagnostic.json)。本地 Semantic RL 加画布契约共 479 项通过、2 项跳过。GPU 环境对 `test_semantic_rl_distill_v2.py`、`test_semantic_rl_token_layout.py`、`test_semantic_rl_checkpoint.py` 复测 37 项通过，含本地跳过的两项。测试中的蒸馏反向与断点对比使用小模型和模拟评分，不能充当真实 Student 更新验收。
+
+## E2 / E3 设计
+
+`screened.json` 的 SHA256 为 `21b78a0bdc7c705e2ad5f1bfa28b8159c7cd5611490693656bf0cacf180c3435`。取 60 个不同于分组 RL 训练笔记的真人条件（原 32 个留出，补充 28 个）与 20 个排除历史训练对的合成条件。以 Source 和 Pose 内容摘要组合去重。不同条件可能来自同一视频，不能解释为 80 个独立人物。
+
+每组 8 个 10 步 ODE 输出，固定原始顺序，取首个满足可见性、置信度、定位和诊断要求的坏例。每个错误的 A0、A1、A5、Corrector 各 1 个相同 seed 的候选。速度干预重用 Y0 初始噪声，共 3 个普通速度窗口和 3 × 3 个残差窗口与 gamma 组合。普通速度 middle 随 E2 比较，其他干预按区间盲评。所有方案使用相同评分标准，分组上下文不同可能影响 Gemini 分数。Transition 方法必须另有对应的独立干预证据。
+
+每组目录的 `review/` 保存原始评分，`E2/`、`E3-*/` 保存对照图、手部裁剪、热图、独立指标与质量门。只有写完 `study.json` 才算该组完成。全部组完成后按方法写入独立证据，至少 64 个有效独立条件，Corrector 和 Intervention 两道门均通过且有人工抽检才可以启动 E4。未通过时不启动 E4、E5、E6。
+
+启动时的补丁包 `study-v2.tar` SHA256 为 `7cd05e88b259de5ae1b1fe77730be49de59181952538412ade35524bb8b2b537`，叠加在 `075c27b3` 导出的 `src.tar` 新副本上。实验状态由服务器文件决定。在实验根查看 `tail -f E23.log`、`find E23 -name study.json | wc -l`。只有 `E23/velocity-*.json` 和 `E23/residual-*.json` 的完整汇总可交给证据门。
+
+## 使用
+
+在实验根目录运行，使用独立新目录。已有的输入及核验脚本保留在服务器。本例固定上面的权重和筛选清单，重训产物按实际 SHA 另做绑定。
+
+```bash
+export CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=4
+py=~/nihaochen/envs/qwen21/bin/python
+sd=/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python
+pilot=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z
+student=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z/to-05/checkpoint-000003/pytorch_lora_weights.safetensors
+sha=5afa497ccfaeb77a61223d444399cc6eddafb36e7e5198a80d21023716628540
+teacher_sha=585cc9019657bb9775be4aa39b1b883a3eca18df2e37a791144ad388ac88d191
+cd study-v2
+export PYTHONPATH="$PWD"
+"$py" scripts/train/train_semantic_feedback_rl.py hand-corrector \
+  --dataset ../e1-data.jsonl --init-lora "$student" --init-sha "$sha" \
+  --steps 4 --inference-steps 6 --output ../E1-new
+"$py" experiments/semantic-feedback-flow-rl/scripts/sscd_study.py \
+  --config configs/semantic_feedback_rl.yaml --student "$student" --student-sha "$sha" \
+  --teacher-dir ../E1b --teacher-sha "$teacher_sha" --screened ../screened.json \
+  --pilot "$pilot" --sdpose-python "$sd" --output ../E23-new
+```
+
+第二条命令读取已核验的 E1b，使用 pilot 中受 SHA 约束的 agy 1.5.30 与现有网络预检。不要使用系统自动升级后的默认 agy 替代。

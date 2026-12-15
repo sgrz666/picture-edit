@@ -5,6 +5,7 @@ from dataclasses import asdict
 import math
 from pathlib import Path
 import random
+import time
 
 import torch
 
@@ -26,7 +27,7 @@ from .teacher_evaluation import paired_summary, require_evidence
 
 
 def _protocol(cfg, options, teachers, evaluator):
-    return {"method": options.method, "teacher_checkpoint_sha256": teachers.sha256,
+    return {"method": options.method, "regional": options.regional, "teacher_checkpoint_sha256": teachers.sha256,
             "teacher_policy_version": teachers.version, "student_sha256": cfg.lora.init_sha256,
             "base_sha256": cfg.base_manifest_sha256, "adapter": sha256_json(asdict(cfg.lora)),
             "evaluator": sha256_json(evaluator), "judge": sha256_json(asdict(cfg.judge)),
@@ -39,7 +40,9 @@ def _protocol(cfg, options, teachers, evaluator):
 
 def _restore(path, model, optimizer, cfg, teachers, bindings):
     marker, _ = _read_commit(path, cfg, cfg.base_manifest_sha256)
-    if marker["extra"] != bindings or marker["reference_digest"] != bindings["reference_digest"]:
+    saved = dict(marker["extra"])
+    cursor = saved.pop("sampling_cursor")
+    if saved != bindings or marker["reference_digest"] != bindings["reference_digest"]:
         raise ValueError("V2 checkpoint changed the Teacher, reference, study, data or objective")
     restored = load_checkpoint(path, model, optimizer, cfg=cfg, base_sha256=cfg.base_manifest_sha256,
                                reference=teachers.reference)
@@ -47,15 +50,21 @@ def _restore(path, model, optimizer, cfg, teachers, bindings):
     if (restored != marker or _policy_version(model, cfg.base_manifest_sha256, step) != restored["policy_version"]):
         raise ValueError("V2 checkpoint does not reproduce the Student policy")
     teachers.verify(model)
-    return step
+    return step, cursor
 
 
-def _update(pipe, optimizer, active, entries, teachers, cfg, options, step, rng):
+def _update(pipe, optimizer, active, entries, teachers, cfg, options, step, rng, output):
+    device = active[0].device
+    if device.type == "cuda":
+        stream = torch.cuda.current_stream(device)
+        start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+        start.record(stream)
     optimizer.zero_grad(set_to_none=True)
     records = []
-    for entry in entries:
+    for i, entry in enumerate(entries):
         loss, record = aligned_loss(pipe, entry, teachers, options=options, step=step, rng=rng,
-                                    error_alpha=cfg.distill.error_alpha)
+                                    error_alpha=cfg.distill.error_alpha,
+                                    heatmap=output / f"velocity-{step + 1:06d}-{i:03d}.png")
         if not torch.isfinite(loss):
             raise RuntimeError("Non-finite V2 loss")
         # Finish backward before another frozen LoRA swap touches the live parameter versions.
@@ -65,10 +74,37 @@ def _update(pipe, optimizer, active, entries, teachers, cfg, options, step, rng)
     if norm <= 0:
         raise RuntimeError("V2 update has no Student LoRA gradient")
     optimizer.step()
+    gpu_ms = None
+    if device.type == "cuda":
+        end.record(stream)
+        end.synchronize()
+        gpu_ms = start.elapsed_time(end)
     optimizer.zero_grad(set_to_none=True)
     if not all(torch.isfinite(p).all() for p in active):
         raise RuntimeError("Non-finite Student LoRA")
-    return {"step": step + 1, "gradient_norm": norm, "examples": records}
+    return {"step": step + 1, "gradient_norm": norm, "examples": records, "kd_cuda_ms": gpu_ms,
+            "repair_loss": sum(r["repair_loss"] for r in records) / len(records),
+            "keep_loss": sum(r["keep_loss"] for r in records) / len(records)}
+
+
+def sample_update(collect, selected, policy, options, cursor, groups, rng):
+    pool = CorrectionBuffer(options.ratios)
+    first = cursor["groups"]
+    for retry in range(options.resamples + 1):
+        for _ in range(groups if retry == 0 else 1):
+            index = cursor["groups"]
+            batch, _ = collect(index, selected[index % len(selected)], policy)
+            cursor["groups"] += 1
+            pool.entries.extend(batch.entries)
+        entries = pool.sample(policy, rng, options.batch_size)
+        if any(e.status == "verified" for e in entries):
+            break
+    else:
+        entries = []
+        cursor["skipped"] += 1
+    cursor["attempts"] += 1
+    return entries, {"first_group": first, "groups": cursor["groups"] - first, "retries": retry,
+                     "skipped": not entries, "attempt": cursor["attempts"], "policy_version": policy}
 
 
 def run_v2(cfg, options: DistillV2, *, manifests, group_ids, output: Path, teacher_dir: Path, teacher_sha: str,
@@ -128,7 +164,7 @@ def run_v2(cfg, options: DistillV2, *, manifests, group_ids, output: Path, teach
             report = {"schema": "teacher_evaluation_v2", "protocol": protocol, "cases": cases,
                       "catalogs": catalogs, "heldout_conditions": sorted(keys),
                       "rollouts": len(selected) * cfg.rl.group_size, "actionable": len(cases),
-                      "summary": paired_summary(cases, residual=options.method == "residual")}
+                      "summary": paired_summary(cases)}
             if lora_parameters_digest(model) != initial:
                 raise RuntimeError("Teacher evaluation modified the Student")
         else:
@@ -137,35 +173,48 @@ def run_v2(cfg, options: DistillV2, *, manifests, group_ids, output: Path, teach
                         "catalogs": catalogs,
                         "parent": {"path": str(cfg.lora.init_from), "sha256": cfg.lora.init_sha256}}
             optimizer = torch.optim.AdamW(active, lr=cfg.distill.lr, weight_decay=0.)
-            start = _restore(resume, model, optimizer, cfg, teachers, bindings) if resume else 0
+            start, cursor = (_restore(resume, model, optimizer, cfg, teachers, bindings) if resume else
+                             (0, {"groups": 0, "skipped": 0, "attempts": 0}))
             if updates <= start:
                 raise ValueError("Specify a total update count greater than the restored step")
             if cfg.rl.gradient_checkpointing:
                 model.enable_gradient_checkpointing()
             model.train()
             groups = min(cfg.rl.groups_per_update, len(selected))
-            for step in range(start, updates):
+            step = start
+            checkpoint = None
+
+            def save_current():
+                path = output / f"checkpoint-{step:06d}"
+                save_checkpoint(path, model, optimizer, cfg=cfg, step=step,
+                                base_sha256=base, policy_version=_policy_version(model, base, step),
+                                reference=teachers.reference, extra={**bindings, "sampling_cursor": cursor})
+                return path
+
+            while step < updates and cursor["skipped"] <= options.max_skips:
+                started = time.perf_counter()
                 policy = _policy_version(model, base, step)
-                rng = random.Random(cfg.seed + step)
-                pool = CorrectionBuffer(options.ratios)
-                for i in range(step * groups, (step + 1) * groups):
-                    batch, _ = collect(i, selected[i % len(selected)], policy)
-                    pool.entries.extend(batch.entries)
-                entries = pool.sample(policy, rng, options.batch_size)
-                if not any(e.status == "verified" for e in entries):
-                    raise RuntimeError("No verified correction sampled for this policy, no update performed")
-                record = _update(pipe, optimizer, active, entries, teachers, cfg, options, step, rng)
-                _write_json(output / f"update-{step + 1:06d}.json", record)
-                if step + 1 == updates or (cfg.rl.save_every > 0 and (step + 1) % cfg.rl.save_every == 0):
-                    checkpoint = output / f"checkpoint-{step + 1:06d}"
-                    save_checkpoint(checkpoint, model, optimizer, cfg=cfg, step=step + 1,
-                                    base_sha256=base, policy_version=_policy_version(model, base, step + 1),
-                                    reference=teachers.reference, extra=bindings)
+                rng = random.Random(cfg.seed + cursor["attempts"])
+                entries, attempt = sample_update(collect, selected, policy, options, cursor, groups, rng)
+                _write_json(output / f"attempt-{cursor['attempts']:06d}.json", attempt)
+                if not entries:
+                    continue
+                record = _update(pipe, optimizer, active, entries, teachers, cfg, options, step, rng, output)
+                step += 1
+                record.update(sampling=attempt, wall_seconds=time.perf_counter() - started)
+                _write_json(output / f"update-{step:06d}.json", record)
+                if step == updates or (cfg.rl.save_every > 0 and step % cfg.rl.save_every == 0):
+                    checkpoint = save_current()
             final = lora_parameters_digest(model)
-            _restore(checkpoint, model, None, cfg, teachers, bindings)
-            if final == initial or final != lora_parameters_digest(model):
-                raise RuntimeError("Student LoRA did not change or reload exactly")
-            report = {**bindings, "updates": updates, "checkpoint": checkpoint.name, "lora_digest": final}
+            if step > start:
+                if not checkpoint or checkpoint.name != f"checkpoint-{step:06d}":
+                    checkpoint = save_current()
+                _restore(checkpoint, model, None, cfg, teachers, bindings)
+                if final == initial or final != lora_parameters_digest(model):
+                    raise RuntimeError("Student LoRA did not change or reload exactly")
+            report = {**bindings, "updates": step, "requested_updates": updates, "sampling_cursor": cursor,
+                      "status": "complete" if step == updates else "insufficient_corrections",
+                      "checkpoint": checkpoint.name if checkpoint else None, "lora_digest": final}
     teachers.verify(model)
     verify_freeze_integrity(model, expected_lora_count=len(active))
     if _frozen_digest(pipe) != base_digest or any(p.grad is not None for p in frozen):

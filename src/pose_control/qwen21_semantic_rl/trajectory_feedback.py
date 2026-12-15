@@ -15,6 +15,7 @@ from .output_image import rollout_canvas_asset
 from .residual_distill import SpatialWeights
 from .sampler import Rollout, _tensor_sha256, decode_latent, sample_candidate, save_rollout
 from .spatial_rl import _write_json
+from .teacher_evaluation import effective_score
 
 
 @dataclass(frozen=True)
@@ -95,7 +96,7 @@ class Feedback:
 
     def record(self):
         t, w = self.trajectory, self.weights
-        return {"rollout_id": t.rollout_id, "condition_sha256": t.student.condition_sha256,
+        return {"rollout_id": t.rollout_id, "rollout_seed": t.rollout.seed, "condition_sha256": t.student.condition_sha256,
                 "policy_version": t.rollout.policy_version, "final_image_sha256": self.review.image.sha256,
                 "rubric_sha256": self.review.rubric_sha256, "critique_sha256": sha256_json(self.review.critique),
                 "correction_prompt_sha256": sha256_bytes(self.prompt.encode()),
@@ -132,20 +133,20 @@ def bind_feedback(t: Trajectory, review: Review, credit, *, teacher_sha: str, mi
         if row["body_part"] not in HANDS:
             continue
         i = credit.region_ids.index(row["region_id"])
-        score = row["score"]
+        score = effective_score(row)
         if (not row["evaluable"] or row["visibility"] not in ("visible", "partial")
                 or row["confidence"] < min_confidence or not torch.isfinite(credit.scores[i])):
             continue
         mask = credit.masks[i] * coverage
         if not mask.any():
             continue
-        if score <= 2 and row["error_type"] != "none" and row["correction_prompt"].strip():
+        if (score <= 2 or row["score"] <= 1) and row["error_type"] != "none" and row["correction_prompt"].strip():
             candidates.append((row, mask))
         elif score >= 3 and row["error_type"] == "none":
             clean.append(row)
     if candidates:
-        region, mask = min(candidates, key=lambda pair: (pair[0]["score"], -pair[0]["confidence"]))
-        weights = SpatialWeights(mask, coverage - mask, region["confidence"], 1 - region["score"] / 4)
+        region, mask = min(candidates, key=lambda pair: (effective_score(pair[0]), -pair[0]["confidence"]))
+        weights = SpatialWeights(mask, coverage - mask, region["confidence"], 1 - effective_score(region) / 4)
     elif (clean and review.critique["overall"] >= 3 and review.critique.get("person_count_correct", True)
           and not review.critique.get("anatomy_diagnosis", {}).get("severe_anatomy_defect")
           and all(r["score"] >= 3 and r["error_type"] == "none"

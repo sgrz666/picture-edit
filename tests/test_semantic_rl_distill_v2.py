@@ -2,6 +2,7 @@
 from contextlib import nullcontext
 from dataclasses import replace
 import json
+import os
 import random
 from types import SimpleNamespace
 
@@ -302,8 +303,12 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
     cfg.lora.init_from, cfg.lora.init_sha256 = str(parent), sha256_bytes(parent.read_bytes())
     cfg.validate()
 
+    device = "cuda:0" if os.getenv("SEMANTIC_RL_TEST_DEVICE") == "cuda" else "cpu"
+
     def load(*args, **kwargs):
-        return Pipeline(), cfg.base_manifest_sha256, "tiny", {}
+        model_pipe = Pipeline()
+        model_pipe.transformer.to(device)
+        return model_pipe, cfg.base_manifest_sha256, "tiny", {}
 
     monkeypatch.setattr(sft, "load_pipeline", load)
     monkeypatch.setattr(distill_v2_runner, "load_pipeline", load)
@@ -311,7 +316,7 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
     dataset = tmp_path / "pairs.jsonl"
     write_correction_data(dataset, [row])
     teacher_dir = tmp_path / "teacher"
-    receipt = run_hand_corrector(cfg, dataset=dataset, output=teacher_dir, device="cpu", steps=1, inference_steps=4)
+    receipt = run_hand_corrector(cfg, dataset=dataset, output=teacher_dir, device=device, steps=1, inference_steps=4)
     assert parent.read_bytes() == b"pinned parent"
     teacher_sha = receipt["checkpoint"]["weights_sha256"]
     with pytest.raises(ValueError, match="checkpoint"):
@@ -333,10 +338,12 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
     monkeypatch.setattr(correction_group.CorrectionGroup, "review", review)
 
     def selected(manifests, groups, cfg):
+        if groups == ["all"]:
+            return [selected(manifests, [f"holdout{i}"], cfg)[0] for i in range(64)]
         group_id, = groups
         file = tmp_path / (group_id + ".png")
         if not file.exists():
-            Image.new("RGB", (64, 32), "red" if group_id == "holdout" else "green").save(file)
+            Image.new("RGB", (64, 32), (255, int(group_id[7:]), 0) if group_id.startswith("holdout") else "green").save(file)
         group = {"group_id": group_id, "scene": "single", "target_people": [{}], "prompt": "Follow the pose.", "hw": [32, 64],
                  "source": {**_ref(file), "path": file.name, "upload_class": "test"},
                  "pose": {**row["pose"], "path": "pose.png", "upload_class": "pose_skeleton_render"}}
@@ -344,37 +351,65 @@ def test_corrector_study_training_and_exact_resume_with_test_doubles(pipe, tmp_p
 
     monkeypatch.setattr(distill_v2_runner, "_selected_groups", selected)
     args = dict(cfg=cfg, options=DistillV2("residual", candidates=1), manifests=[], teacher_dir=teacher_dir,
-                teacher_sha=teacher_sha, device="cpu", sdpose_python=None)
+                teacher_sha=teacher_sha, device=device, sdpose_python=None)
     study = tmp_path / "study"
-    report = distill_v2_runner.run_v2(**args, output=study, group_ids=["holdout"], evaluate=True)
-    assert report["summary"]["stable"] and len(report["cases"]) == 2
-    assert report["summary"]["intervention"]["passed"] == 2
+    report = distill_v2_runner.run_v2(**args, output=study, group_ids=["all"], evaluate=True)
+    assert report["summary"]["stable"] and len(report["cases"]) == 128
+    assert report["summary"]["intervention"]["passed"] == 128
+    import runpy
+    study_code = runpy.run_path("experiments/semantic-feedback-flow-rl/scripts/sscd_study.py")
+    stage = correction_group.CorrectionGroup(pipe, cfg, *selected([], ["holdout0"], cfg)[0][:2],
+                                            bank=None, judge=None, policy="tiny", directory=tmp_path / "sweep")
+    teachers = Teachers.load(pipe.transformer, cfg, teacher_dir, teacher_sha)
+    variants = dict(study_code["variants"]())
+    cases = study_code["evaluate"](stage, teachers, 10, variants)
+    assert len(cases) == 12 and len({r["rollout_id"] for r in cases.values()}) == 1
+    for name, item in cases.items():
+        trace = item["arms"]["intervention"]["sampler"]
+        assert trace["method"] == variants[name].method
+        assert trace["gamma"] == variants[name].gamma
+        assert trace["intervention_indices"] == [dict(early=1, middle=2, late=3)[variants[name].timing.window]]
+        assert item["arms"]["intervention"]["budget_sha256"] == item["student_budget_sha256"]
+    assert not paired_summary(report["cases"][:126])["stable"]
     case = report["cases"][0]
-    case["arms"]["intervention"]["gate"]["passed"] = False
-    assert not paired_summary(report["cases"], residual=True)["stable"]
+    for item in report["cases"][::2]:
+        item["arms"]["intervention"]["gate"]["passed"] = False
+    failed = paired_summary(report["cases"])
+    assert failed["corrector_stable"] and not failed["stable"]
     case["arms"]["corrector"]["budget_sha256"] = "different"
     with pytest.raises(ValueError, match="budget"):
-        paired_summary(report["cases"], residual=True)
+        paired_summary(report["cases"])
 
     evidence, review_path = study / "teacher_evidence.json", tmp_path / "human.json"
     from src.pose_control.qwen21_semantic_rl.teacher_evaluation import require_evidence
 
     no_errors = tmp_path / "with-clean-group.json"
-    no_errors.write_text(json.dumps({**report, "heldout_conditions": [case["condition_key"], "clean-group"]}))
+    no_errors.write_text(json.dumps({**report, "heldout_conditions": [*report["heldout_conditions"], "clean-group"]}))
     review_path.write_text("{}")
     with pytest.raises(ValueError, match="overlap"):
         require_evidence(no_errors, review_path, protocol=report["protocol"], training_conditions={"clean-group"})
     with pytest.raises(ValueError, match="human"):
         require_evidence(evidence, review_path, protocol=report["protocol"], training_conditions=set())
+    for method in ("feedback_aligned", "transition"):
+        switched = json.loads(evidence.read_bytes())
+        switched["protocol"]["method"] = method
+        fake = tmp_path / f"{method}.json"
+        fake.write_text(json.dumps(switched))
+        with pytest.raises(ValueError, match="Intervention"):
+            require_evidence(fake, review_path, protocol=switched["protocol"], training_conditions=set())
     review_path.write_text(json.dumps({"approved": True, "evidence_sha256": sha256_bytes(evidence.read_bytes()),
                                        "approved_rollout_ids": [case["rollout_id"]]}))
     args.update(evidence=evidence, review=review_path, evaluate=False)
     with pytest.raises(ValueError, match="overlap"):
-        distill_v2_runner.run_v2(**args, output=tmp_path / "leak", group_ids=["holdout"])
+        distill_v2_runner.run_v2(**args, output=tmp_path / "leak", group_ids=["holdout0"])
     args["group_ids"] = ["student"]
     first = tmp_path / "first"
     full = tmp_path / "full"
     split = distill_v2_runner.run_v2(**args, output=first, updates=1)
+    record = json.loads((first / "update-000001.json").read_bytes())
+    assert record["repair_loss"] > 0
+    assert record["kd_cuda_ms"] is None if device == "cpu" else record["kd_cuda_ms"] > 0
+    assert Path(record["examples"][0]["velocity_residual"]["path"]).is_file()
     assert not (study / "group-000000" / "corrections.jsonl").exists()
     online = load_correction_data(first / "group-000000" / "corrections.jsonl")
     assert len(online) == 2 and all(row["gate"]["passed"] and hand_pair(row) for row in online)
@@ -431,4 +466,66 @@ def test_group_workspace_binds_eight_student_candidates_and_paired_corrections(p
     worst = min(before, key=lambda r: r.critique["overall"])
     best = max(after, key=lambda r: r.critique["overall"])
     gate = correction_gate(worst, best, TARGET, METRICS, METRICS, cfg.correction)
-    assert gate["passed"] and gate["target"]["delta"] == 3
+    assert gate["passed"] and gate["target"]["discrete_delta"] == 3
+    assert gate["target"]["delta"] == pytest.approx(3.15)
+
+
+@pytest.mark.parametrize("method", ["feedback_aligned", "transition"])
+@pytest.mark.parametrize("regional", [True, False])
+def test_keep_and_full_field_ablation(pipe, tmp_path, method, regional):
+    entry, teachers = _entry(pipe, tmp_path)
+    with torch.no_grad():
+        pipe.transformer.adapter_parameters()[0].add_(.2)
+    # Snapshot a different frozen reference without changing the live rollout policy.
+    teachers = replace(teachers, reference=FrozenReference(pipe.transformer.adapter_parameters()))
+    with torch.no_grad():
+        pipe.transformer.adapter_parameters()[0].fill_(.125)
+    opts = DistillV2(method, regional=regional, repair_weight=2., keep_weight=.5)
+    loss, log = aligned_loss(pipe, entry, teachers, options=opts, step=0, rng=random.Random(2), error_alpha=2.)
+    assert (log["keep_loss"] > 0) == regional
+    assert loss.item() == pytest.approx(2 * log["repair_loss"] + .5 * log["keep_loss"])
+
+
+def test_continuous_ranking_and_severity(pipe, tmp_path):
+    t, review, credit = _sample(pipe, tmp_path)
+    review.critique["regions"][0].update(score_value=1.35)
+    f = _bind(t, review, credit)
+    assert f.weights.severity_weight == pytest.approx(1 - 1.35 / 4)
+    results = []
+    for value in (3.1, 3.75):
+        after = replace(review, image=replace(review.image, sha256="b"*64), critique=_critique(4))
+        after.critique["regions"][0]["score_value"] = value
+        gate = correction_gate(review, after, TARGET, METRICS, METRICS, load_config().correction)
+        results.append({"feedback_binding": f.binding, "gate": gate, "arm": "corrector"})
+    winner = CorrectionBuffer().add(f, results)
+    assert winner.result["gate"]["target"]["delta"] == pytest.approx(2.4)
+    assert winner.result["gate"]["target"]["discrete_delta"] == 3
+
+
+def test_bounded_resampling_and_skips(pipe, tmp_path):
+    entry, _ = _entry(pipe, tmp_path)
+    policy = entry.feedback.trajectory.rollout.policy_version
+    cursor = dict(attempts=0, skipped=0, groups=0)
+
+    def collect(i, item, version):
+        assert version == policy
+        return SimpleNamespace(entries=[entry] if i == 4 else []), []
+
+    args = (collect, ["group"], policy, DistillV2(resamples=2), cursor, 1, random.Random(2))
+    entries, log = distill_v2_runner.sample_update(*args)
+    assert log["skipped"] and not entries and cursor == dict(attempts=1, skipped=1, groups=3)
+    entries, log = distill_v2_runner.sample_update(*args)
+    assert entries == [entry] and log["retries"] == 1 and cursor == dict(attempts=2, skipped=1, groups=5)
+
+
+def test_archived_feedback_is_off_policy_even_for_matching_sha(tmp_path):
+    from src.pose_control.qwen21_semantic_rl.correction_buffer import historical_records
+
+    folder = tmp_path / "group-000000"
+    folder.mkdir()
+    row = {"status": "negative", "mode": "on_policy", "error_type": "fused_fingers",
+           "policy_version": "latest", "severity_weight": .85, "confidence_weight": .92}
+    (folder / "buffer.json").write_text(json.dumps({"entries": [row]}))
+    saved, = historical_records([tmp_path], min_severity=.75)
+    assert saved["mode"] == "off_policy" and saved["group_corpus"] is None
+    assert not list(historical_records([tmp_path], statuses={"verified"}))

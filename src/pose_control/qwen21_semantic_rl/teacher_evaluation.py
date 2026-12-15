@@ -9,10 +9,17 @@ from statistics import median
 from .config import assert_no_secrets, sha256_bytes, sha256_json
 from .gates import _complete_gate, _paired_arm, evaluate_correction_gate
 from .judge.group_reward.reward_adapter import core_critique
+from .timestep_policy import TimestepPolicy
 
 
 CONTROLS = ("A0", "A1", "A5")
 METRICS = ("left_hand", "right_hand", "interaction", "face")
+MIN_CONDITIONS = 64
+
+
+def effective_score(row):
+    value = row.get("score_value")
+    return row["score"] if value is None else value
 
 
 def correction_gate(before, after, target, independent_before, independent_after, cfg):
@@ -24,11 +31,12 @@ def correction_gate(before, after, target, independent_before, independent_after
     updated = {r["region_id"]: r for r in after.critique["regions"]}
     prior = {r["region_id"]: r for r in before.critique["regions"]}
     if gate["target"]["comparable"]:
-        old_value, new_value = (r.get("score_value") for r in (prior[target], updated[target]))
-        if old_value is not None and new_value is not None:
-            gate["target"]["effective_delta"] = new_value - old_value
-            if new_value - old_value < cfg.min_target_score_gain:
-                gate["reasons"].append("effective_gain_below_minimum")
+        old_value, new_value = map(effective_score, (prior[target], updated[target]))
+        delta = new_value - old_value
+        gate["target"].update(discrete_delta=gate["target"]["delta"], effective_delta=delta,
+                              before=old_value, after=new_value, delta=delta)
+        if delta < cfg.min_target_score_gain:
+            gate["reasons"].append("effective_gain_below_minimum")
     changes = {}
     for old in before.critique["regions"]:
         key = old["region_id"]
@@ -36,7 +44,7 @@ def correction_gate(before, after, target, independent_before, independent_after
             continue
         new = updated.get(key)
         comparable = new and new["evaluable"] and new["confidence"] >= cfg.min_confidence
-        delta = new["score"] - old["score"] if comparable else None
+        delta = effective_score(new) - effective_score(old) if comparable else None
         changes[key] = delta
         if key != target and (delta is None or delta < -cfg.max_overall_drop):
             gate["reasons"].append("non_target_lost" if delta is None else "non_target_degraded")
@@ -72,7 +80,7 @@ def _image_metrics(cases, arm):
             "deltas": {key: {"observations": len(x), "median": median(x)} for key, x in values.items()}}
 
 
-def paired_summary(cases, *, residual: bool):
+def paired_summary(cases):
     """Same complete-coverage, strict-majority, median and pass-rate rule as Stage 3."""
     comparisons = {}
     gains = []
@@ -92,16 +100,32 @@ def paired_summary(cases, *, residual: bool):
         gate = intervention["gate"]
         if _complete_gate(gate):
             gains.append(gate["target"]["delta"])
+    # All trajectories are audited. Only the first actionable seed per condition votes independently.
+    independent = {}
+    for case in sorted(cases, key=lambda c: c["rollout_seed"]):
+        independent.setdefault(case["condition_key"], case)
+    count = len(independent)
     for control in CONTROLS:
         comparisons[control] = _paired_arm([(c["arms"]["corrector"]["gate"], c["arms"][control]["gate"])
                                             for c in cases], len(cases))
-    stable = all(row["stable"] for row in comparisons.values())
+    independent_comparisons = {
+        arm: _paired_arm([(c["arms"]["corrector"]["gate"], c["arms"][arm]["gate"])
+                          for c in independent.values()], count)
+        for arm in CONTROLS
+    }
+    stable = count >= MIN_CONDITIONS and all(row["stable"] for row in
+                                            [*comparisons.values(), *independent_comparisons.values()])
     metrics = {arm: _image_metrics(cases, arm) for arm in (*CONTROLS, "corrector", "intervention")}
     passed = metrics["intervention"]["repaired"]
     improved = len(gains) == len(cases) and passed * 2 > len(cases) and median(gains) > 0
+    votes = [c["arms"]["intervention"]["gate"] for c in independent.values()]
+    improved = (improved and count >= MIN_CONDITIONS and sum(g["passed"] for g in votes) * 2 > count
+                and median(g["target"]["delta"] for g in votes) > 0)
     intervention_report = {"stable": improved, "complete": len(gains), "passed": passed,
                            "median_gain": median(gains) if gains else None}
-    return {"stable": stable and (not residual or improved), "comparisons": comparisons,
+    return {"stable": stable and improved, "corrector_stable": stable, "comparisons": comparisons,
+            "independent_comparisons": independent_comparisons, "independent_conditions": count,
+            "min_conditions": MIN_CONDITIONS,
             "intervention": intervention_report, "image_metrics": metrics}
 
 
@@ -120,11 +144,23 @@ def require_evidence(path: Path, review: Path, *, protocol: dict, training_condi
         raise ValueError("Teacher study contains unbound cases")
     if heldout & training_conditions:
         raise ValueError("Teacher evaluation conditions overlap training")
-    summary = paired_summary(cases, residual=protocol["method"] == "residual")
+    timing = TimestepPolicy(**protocol["timing"])
+    for case in cases:
+        trace = case["arms"]["intervention"]["sampler"]
+        chosen = timing.indices(trace["schedule"], case["error_type"], stochastic_only=protocol["sampler"] == "sde")
+        if (case["teacher_checkpoint_sha256"] != protocol["teacher_checkpoint_sha256"]
+                or trace["policy_version"] != case["policy_version"] or trace["seed"] != case["rollout_seed"]
+                or trace["condition_sha256"] != case["condition_sha256"]
+                or trace["method"] != protocol["method"] or trace["gamma"] != protocol["gamma"]
+                or trace["regional"] != protocol["regional"] or trace["intervention_indices"] != chosen
+                or not trace["schedule"].get("intervention")
+                or set(trace["velocity_residuals"]) != {str(i) for i in chosen}):
+            raise ValueError("Intervention does not match the selected method, policy or sigma window")
+    summary = paired_summary(cases)
     if not summary["stable"] or evidence["summary"] != summary:
         raise ValueError("Stable paired Teacher evidence required")
     ids = {case["rollout_id"] for case in cases if case["arms"]["corrector"]["gate"]["passed"]
-           and (protocol["method"] != "residual" or case["arms"]["intervention"]["gate"]["passed"])}
+           and case["arms"]["intervention"]["gate"]["passed"]}
     reviewed = human.get("approved_rollout_ids", [])
     digest = sha256_bytes(raw)
     if (human.get("evidence_sha256") != digest or human.get("approved") is not True
