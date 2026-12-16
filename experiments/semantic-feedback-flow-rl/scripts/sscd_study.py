@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import chdir
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -79,13 +80,31 @@ def main(args):
     if len(keys) != len(paths):
         raise ValueError("Repeated Source/Pose")
     _write_json(output / "selection.json", {"rows": paths, "seed": cfg.seed})
-    sys.path.append(str(args.pilot))
-    from resume_48 import available, network, verify_binary
-    from src.pose_control.qwen21_semantic_rl.judge.group_reward.cli_runner import GroupCLIRunner
-    exe = args.pilot / "bin/agy"
+    # The older server pilot also has a resume_48.py that appends a conflicting relative-path
+    # guide. Pin the transport to the same checkout as the absolute-path workspace validator.
+    transport = Path(__file__).resolve().parents[2] / "group-semantic-reward-rollout-20261214/scripts"
+    if not (transport / "resume_48.py").is_file():
+        raise FileNotFoundError(transport / "resume_48.py")
+    sys.path.insert(0, str(transport))
+    from resume_48 import RoutingRunner, verify_binary
+    pilot = args.pilot.resolve()
+    exe = pilot / "bin/agy"
     verify_binary(exe)
-    runner = GroupCLIRunner(model=cfg.judge.model, reasoning_effort=cfg.judge.reasoning_effort,
-                            executable=exe, staging_root=output / "staging", use_sandbox=True)
+    verify_binary(pilot / "probe/agy")
+
+    class StudyRunner(RoutingRunner):
+        # The pilot probe resolves probe/agy relative to cwd. Scope this to each synchronous
+        # transport call, never to the model, data or SDPose worker.
+        def run_once(self, *args, **kwargs):
+            with chdir(pilot):
+                return super().run_once(*args, **kwargs)
+
+        def numeric_patch(self, issues):
+            with chdir(pilot):
+                return super().numeric_patch(issues)
+
+    runner = StudyRunner(model=cfg.judge.model, reasoning_effort=cfg.judge.reasoning_effort,
+                         executable=exe, staging_root=output / "staging", use_sandbox=True)
     judge = GroupRewardJudge(cfg.judge, runner=runner)
     if args.prior:
         # Count the metered cost of interrupted calls, including empty/invalid responses.
@@ -110,16 +129,6 @@ def main(args):
         raise ValueError("Corrector training overlap")
     teachers.verify(pipe.transformer)
     policy = _policy_version(pipe.transformer, base, 0)
-    import os
-    # The existing pinned probe resolves probe/agy against its pilot directory.
-    current = Path.cwd()
-    try:
-        os.chdir(args.pilot)
-        route = available(cfg.judge.model)
-    finally:
-        os.chdir(current)
-    if route is None:
-        raise RuntimeError("Pinned Judge unavailable")
     (output / "staging").mkdir(exist_ok=True)
     with SDPoseWorker(args.sdpose_python, device="cuda:0") as worker:
         bank, evaluator = load_reward_bank(cfg.models_root, worker)
@@ -130,8 +139,7 @@ def main(args):
             print("Condition", i, group["group_id"], flush=True)
             stage = CorrectionGroup(pipe, cfg, group, root, bank=bank, judge=judge,
                                     policy=policy, directory=folder)
-            with network(route[1]):
-                cases = evaluate(stage, teachers, cfg.seed + i * cfg.rl.group_size * 2, options)
+            cases = evaluate(stage, teachers, cfg.seed + i * cfg.rl.group_size * 2, options)
             teachers.verify(pipe.transformer)
             if _policy_version(pipe.transformer, base, 0) != policy:
                 raise RuntimeError("Evaluation modified the Student")

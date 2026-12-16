@@ -40,7 +40,7 @@ def main(args):
     pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
     anchors = build_anchors(group["target_people"], hw=tuple(hw), cfg=cfg.region)
     rubric = generate_rubric(scoring_client(cfg), source, pose, task_prompt(group), anchors, dynamic=False)
-    sys.path.append(str(args.pilot))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "group-semantic-reward-rollout-20261214/scripts"))
     from resume_48 import available, network, verify_binary
     exe = args.pilot / "bin/agy"
     verify_binary(exe)

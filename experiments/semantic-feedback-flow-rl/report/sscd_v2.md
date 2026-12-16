@@ -49,6 +49,20 @@ Stage 2 spatial → Stage 4 SFT-B → Stage 5 joint → 分组 RL 0、1、2、3 
 
 [复核摘要](../output/sscd-v2-20261215/paired-1.json) 保存逐图 SHA 与误差；服务器 `paired-1/paired` 保留盲评原始回执。复现用 `scripts/sscd_same_group.py --run ../E23b --index 1 --window late --pilot "$pilot" --sdpose-python "$sd" --output ../paired-new`。该诊断消耗 70,077 tokens。正式流程改为 `same_workspace_y0_v1`，每个比较工作区都加入匿名 Y0。原始 8 张诊断只用于选区与纠错条件。禁止将 E23b 旧协议与新结果合并。
 
+### 正式同组协议 E23c
+
+E23b 完成 2 个条件，第三组的初始评分保存后停止旧协议。E23c 从同一清单第一组开始。快照 `study-v4.tar` 来自 `d91068c7`，SHA256 为 `25162f4a267113e86f6bbb3374045749beeeefb6faad39d69fc78d6beb7c5102`。新协议保留原始选区、失败图和绑定摘要，修正后只比较相同工作区内的原图与候选。初始评分命中缓存时仍按 SHA 复核文件。所有组独立汇总，旧版结果不能计入。
+
+前两次主运行已报告 891,269 tokens，单独复查 70,077 tokens，累计 961,346 tokens 计入同一预算。E23c 完成首组的初评、E2、早期和中期比较，晚期评分的 3 次请求均返回 `visual_network_exit_1`，没有形成完整证据。
+
+### 12 月 16 日网络恢复
+
+E23d 在送评前停止，服务器旧 pilot 追加的相对读图路径与当前评分器要求的绝对路径不兼容。E23e 使用 `study-v6`，网络选择逻辑来自当前仓库 `experiments/group-semantic-reward-rollout-20261214/scripts/resume_48.py`，只读二进制来自原 pilot。每次未命中缓存的请求前重新核验网络，失败时最多等待 6 小时。服务器实测 `sscd_study.py` SHA256 为 `67353339cd654ab3bbb602b0ca2e6b044a84db244ff26c3ce66b68a79a414b8c`。继承的已报告总用量为 1,226,796 tokens。失败会话可能无用量回执。
+
+首组 24 张画布（8 张 Y0、4 张 Teacher 对照、12 张干预图）与 E23c 的 SHA 逐一相同。初评、E2、早期和中期比较共 4 个工作区命中缓存。E2 的手部连续改善为 A0 和 A1 各 0.10、A5 和 Corrector 各 0.00。早、中期的 8 个干预也都为 0.00，均未达到最低 0.75。观察值只覆盖已通过回执校验的工作区，未完成的条件不得计入正式通过率。
+
+在服务器实验根目录查看 `tail -f E23e.log` 或 `python3 sscd_progress.py E23e`。正式证据只读取同协议完整汇总，不能把历史组分数拼入。加入路由测试后的本地回归为 488 项通过，2 项仅限 GPU。
+
 ## 使用
 
 在实验根目录运行，使用独立新目录。已有的输入及核验脚本保留在服务器。本例固定上面的权重和筛选清单，重训产物按实际 SHA 另做绑定。
@@ -61,7 +75,7 @@ pilot=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-re
 student=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-resume-20261215T0425Z/to-05/checkpoint-000003/pytorch_lora_weights.safetensors
 sha=5afa497ccfaeb77a61223d444399cc6eddafb36e7e5198a80d21023716628540
 teacher_sha=585cc9019657bb9775be4aa39b1b883a3eca18df2e37a791144ad388ac88d191
-cd study-v3
+cd study-v6
 export PYTHONPATH="$PWD"
 "$py" scripts/train/train_semantic_feedback_rl.py hand-corrector \
   --dataset ../e1-data.jsonl --init-lora "$student" --init-sha "$sha" \
@@ -69,7 +83,8 @@ export PYTHONPATH="$PWD"
 "$py" experiments/semantic-feedback-flow-rl/scripts/sscd_study.py \
   --config configs/semantic_feedback_rl.yaml --student "$student" --student-sha "$sha" \
   --teacher-dir ../E1b --teacher-sha "$teacher_sha" --screened ../screened.json \
-  --pilot "$pilot" --sdpose-python "$sd" --prior ../E23 --output ../E23-new
+  --pilot "$pilot" --sdpose-python "$sd" --prior ../E23 --prior ../E23b --prior ../E23c \
+  --diagnostic-usage ../paired-1/summary.json --output ../E23-new
 ```
 
 第二条命令读取已核验的 E1b，使用 pilot 中受 SHA 约束的 agy 1.5.30 与现有网络预检。不要使用系统自动升级后的默认 agy 替代。
