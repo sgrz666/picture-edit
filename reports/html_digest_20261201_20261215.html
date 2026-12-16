@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>近两周本地 HTML 汇报梳理与飞书 12.20 对齐导航（2026-12-01 ~ 12-15）</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0f766e 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: 0 10px 25px rgba(30, 58, 138, 0.18);
+    margin-bottom: 22px;
+  }
+  header.hero h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  header.hero p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .feishu-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1.4fr;
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .feishu-grid { grid-template-columns: 1fr; }
+  }
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .meta-table th, .meta-table td {
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .meta-table th {
+    width: 118px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 12px;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  .outline-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+  }
+  .outline-list li { margin-bottom: 4px; }
+  .callout {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    border: 1px solid #fde68a;
+    color: #92400e;
+    font-size: 13px;
+  }
+  .filter-bar {
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { border-color: var(--primary); color: var(--primary); }
+  .pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-box input {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    width: 260px;
+    max-width: 100%;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--primary); }
+  .track-section { margin-bottom: 28px; }
+  .track-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .track-header h2 { margin: 0; font-size: 18px; }
+  .track-header span { font-size: 13px; color: var(--muted); }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.recommended { border-left: 4px solid var(--primary); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .card-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card-title a:hover { color: var(--primary); text-decoration: underline; }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-self { background: var(--accent-soft); color: var(--accent); border: 1px solid #99f6e4; }
+  .badge-rel { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+  .badge-rec { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+  .badge-track-a { background: #eef2ff; color: #3730a3; }
+  .badge-track-b { background: var(--purple-soft); color: var(--purple); }
+  .badge-track-c { background: #fef3c7; color: #92400e; }
+  .card-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .card-desc { font-size: 13px; color: #374151; margin: 0; }
+  .card-mapping {
+    font-size: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #334155;
+  }
+  .card-footer {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .open-btn {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .open-btn:hover { background: #1e40af; }
+  .path-text {
+    color: var(--muted);
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    background: #fafafa;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  table.ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  table.ref-table th, table.ref-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.ref-table th { background: #f3f4f6; font-weight: 600; }
+  .hidden { display: none !important; }
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <h1>近两周本地 HTML 汇报梳理 &amp; 飞书 12.20 对齐导航</h1>
+    <p>统计区间：2026-12-01 至 2026-12-15 ｜ 本地仓库：<code>D:\codeplus\pictureedit</code> ｜ 远端核对：<code>sg:/home/shangguanrz/project/pic-edit</code> ｜ 定位方式：<code>lark-cli</code></p>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">盘点 HTML 文件总数</div>
+      <div class="stat-value">23 个</div>
+      <div class="stat-sub">远端近 16 天仅 1 份，且本地已同步</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">去重后有效汇报页</div>
+      <div class="stat-value">16 页</div>
+      <div class="stat-sub">剔除 4 个脚本模板、2 份完全重复副本；另有 1 份纯文本双生版</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">强烈建议纳入 12.20</div>
+      <div class="stat-value">7 页</div>
+      <div class="stat-sub">覆盖第 3 / 4 / 5 / 6 / 7 / 8 / 9 节实证看板与案例</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">飞书目标文档版本</div>
+      <div class="stat-value">rev. 22</div>
+      <div class="stat-sub"><code>12.20</code>（更新于 2026-12-14 20:25 +08:00）</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>一、飞书 12.20 汇报文档定位与现状（经 <code>lark-cli</code> 核验）</h2>
+    <div class="feishu-grid">
+      <div>
+        <table class="meta-table">
+          <tr><th>知识空间</th><td><code>Reserve</code>（<code>space_id: 7589858378441083844</code>）</td></tr>
+          <tr><th>层级路径</th><td><code>Reserve</code> → <code>组会</code>（<code>Zg1DwvPQHioeXukp0C0c99vQnDo</code>）→ <strong><code>12.20</code></strong></td></tr>
+          <tr><th>目标 Token</th><td>node: <code>RwtywChuEiCr3Ukq6OOc0NefnNe</code><br>obj: <code>HlSwdnnrkouVvzxYlJsc7S6knmc</code></td></tr>
+          <tr><th>同级周报</th><td><code>11.29</code> · <code>12.6 图像编辑</code> · <code>12.13</code>（含 <code>O2: 提示词研究</code> + 6 篇子文档） · <strong><code>12.20</code></strong></td></tr>
+          <tr><th>当前状态</th><td>已有主架构骨架与 8 张架构/机制配图、2 张嵌入式表格，<strong>尚缺近两周实验数据与具体案例看板</strong>。</td></tr>
+        </table>
+      </div>
+      <div>
+        <strong style="font-size:13px;">12.20 现有大纲（标题：<code>o1: 基于语义反馈与空间信用分配的图像编辑强化学习架构</code>）：</strong>
+        <ul class="outline-list">
+          <li><code>1. 整体架构</code>（含 Frozen PromptRL 闭环流程图）</li>
+          <li><code>3. Frozen PromptRL：语言条件探索</code>（3.1 动作描述与提示词构建、3.2 多提示词采样）</li>
+          <li><code>4. Flow-SDE Rollout 模块</code>（10 步去噪与 SDE 随机转移）</li>
+          <li><code>5. 基于 Gemini 4 Neon 的语义奖励模块</code>（5.1 多图评价、5.2 局部评价、5.3 全局保持性奖励）</li>
+          <li><code>6. Spatial Credit Assignment：空间信用分配</code>（6.1 区域映射、6.2 区域优势计算）</li>
+          <li><code>7. SpatialFlow-GRPO 与 GDPO 联合优化</code>（7.1–7.4 损失函数与权重）</li>
+          <li><code>8. Semantic Feedback：语义纠错与知识蒸馏</code>（Teacher Correction + 速度场蒸馏）</li>
+          <li><code>9. 一次完整的 RL 训练过程</code>（10 步全流程图）</li>
+          <li><code>11. 架构创新点总结</code>（四大创新点）</li>
+        </ul>
+        <div class="callout">
+          <strong>结构提示：</strong>当前编号跳过了 <code>2.</code> 与 <code>10.</code>（如第 10 节可正好放「阶段性实验验证与效果看板」，或补入「2. 背景与动机」），写入前可先顺手修齐编号。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-filter="all">全部有效页面 (16)</button>
+      <button class="pill" data-filter="recommended">推荐进 12.20 (7)</button>
+      <button class="pill" data-filter="track-a">主线 A · 语义反馈 RL (8)</button>
+      <button class="pill" data-filter="track-b">主线 B · Q4 提示词工程 (6)</button>
+      <button class="pill" data-filter="track-c">主线 C · 早期复盘与配对 (2)</button>
+    </div>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="搜索标题、关键词、Pair 号、路径...">
+      <span id="visibleCount" style="font-size:12px;color:var(--muted);">显示 16 / 16</span>
+    </div>
+  </div>
+
+  <div id="emptyState" class="empty-state hidden">没有匹配当前筛选条件的 HTML 页面。</div>
+
+  <!-- 主线 A -->
+  <section class="track-section" data-track-section="track-a">
+    <div class="track-header">
+      <h2>主线 A｜Group Semantic Reward 与语义反馈 RL 闭环（8 页 · 12-12 ~ 12-14）</h2>
+      <span>直接支撑 12.20 的实证案例、评判器校验、空间信用与 Teacher 修复</span>
+    </div>
+    <div class="cards-grid">
+
+      <article class="card recommended" data-track="track-a" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./group_semantic_reward_pair1344_20261214.html" target="_blank">1. 双人姿态迁移 · 1344 号同组盲评（深度 Reward 审计）</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-14 20:54</span><span>16.7 MB</span><span>Pair 1344 · 8 候选</span></div>
+        <p class="card-desc">展示原生 720×960 导出与 736×960 画布 BBox 投影、9 维排序、全局优势错配、0.03/0.05 门槛对照与工作区审计（挥手、牵手与侧抬腿）。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 5/6/7 节（实证案例 + 严重缺陷屏蔽与方差门槛说明）</div>
+        <div class="card-footer">
+          <span class="path-text">reports/group_semantic_reward_pair1344_20261214.html</span>
+          <a class="open-btn" href="./group_semantic_reward_pair1344_20261214.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card recommended" data-track="track-a" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./group_semantic_reward_rollout_20261214.html" target="_blank">2. Group Semantic Reward Agent — GPU 2 单样本全回路 Rollout 验收看板</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-14 17:23</span><span>2.48 MB</span><span>Pair 1351 · 21 内嵌 webp</span></div>
+        <p class="card-desc">GPU 2 单样本 8 候选全回路 Rollout 验收结果，完整呈现 reward / advantage 分布、缺陷诊断与固定 ODE 评测。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 4 / 5 / 7 / 9 节（全回路打通与可运行性验收）</div>
+        <div class="card-footer">
+          <span class="path-text">reports/group_semantic_reward_rollout_20261214.html</span>
+          <a class="open-btn" href="./group_semantic_reward_rollout_20261214.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card recommended" data-track="track-a" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/修复对照.html" target="_blank">3. 双人动作迁移 · 修复前后对照（7 种 Hydrogen 引导修复）</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-rel">依赖相对资源</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 15:37</span><span>70 KB</span><span>round-01 · hydrogen-repair</span></div>
+        <p class="card-desc">聚焦“改提示词，能修好多余的腿和融合的手吗？”，对比 7 种 Hydrogen 语义引导修复方法并附门禁检验。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 8 节（Semantic Feedback：Teacher Correction 修复效果与边界证据）</div>
+        <div class="card-footer">
+          <span class="path-text">experiments/.../hydrogen-repair-20261213T152510/修复对照.html</span>
+          <a class="open-btn" href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/修复对照.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card recommended" data-track="track-a" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/agy-20261213T134620/review.html" target="_blank">4. Neon High 与 Hydrogen High 框选复评（8 图盲评）</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-rel">依赖相对资源</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 13:52</span><span>148 KB</span><span>round-01 · strict</span></div>
+        <p class="card-desc">对比 Neon High 与 Hydrogen High 在 8 张候选图上的异常识别与 BBox 框选定位能力，为选择评判模型提供依据。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 5 节（多模态语义评判模型选型与异常框选校准）</div>
+        <div class="card-footer">
+          <span class="path-text">experiments/.../agy-20261213T134620/review.html</span>
+          <a class="open-btn" href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/agy-20261213T134620/review.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card recommended" data-track="track-a" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review.html" target="_blank">5. 空间奖励与检测框 · 双人复评（Spatial Replay 可视化）</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-rel">依赖相对资源</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 13:18</span><span>142 KB</span><span>round-01 · strict</span></div>
+        <p class="card-desc">回答“整图同分，哪些区域还有学习信号？”，直观展示局部检测框、空间 Reward 投影与区域优势差异。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 6 节（Spatial Credit Assignment 核心动机与 Token 映射可视化）</div>
+        <div class="card-footer">
+          <span class="path-text">experiments/.../strict-20261213T121155/review.html</span>
+          <a class="open-btn" href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-a" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review-before-spatial.html" target="_blank">6. 双人人体结构与脸手复评（空间奖励前基线）</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-rel">依赖相对资源</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 12:24</span><span>78 KB</span><span>round-01 · strict</span></div>
+        <p class="card-desc">检验“两位评分器能发现多余的腿吗？”，记录引入细粒度空间信用前，整图/宽松评分漏检严重畸形的问题。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>第 5/6 节背景证据（说明为何不能只用整图或未校准解剖分）</div>
+        <div class="card-footer">
+          <span class="path-text">experiments/.../strict-20261213T121155/review-before-spatial.html</span>
+          <a class="open-btn" href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review-before-spatial.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-a" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/comparison/review.html" target="_blank">7. Qwen3-VL 与 DeepSeek Flash 评分对照</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-rel">依赖相对资源</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 11:27</span><span>39 KB</span><span>round-01 · comparison</span></div>
+        <p class="card-desc">双人动作迁移第一轮外部评判器横向评分对照，记录 Qwen3-VL 与 DeepSeek Flash 在同一批候选图上的分歧。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>备查材料（解释为何最终迁移到 Gemini 4 Neon High 作为多图语义评判器）</div>
+        <div class="card-footer">
+          <span class="path-text">experiments/.../round-01/comparison/review.html</span>
+          <a class="open-btn" href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/comparison/review.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-a" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../experiments/semantic-feedback-flow-rl/report/review/index.html" target="_blank">8. Semantic Feedback Flow RL Stage 1–5 冒烟图集</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-a">主线 A</span>
+          <span class="badge badge-rel">依赖同目录图片</span>
+        </div>
+        <div class="card-meta"><span>2026-12-12 13:02</span><span>5.2 KB</span><span>本地与远端均有留档</span></div>
+        <p class="card-desc">包含 Stage 1 24 张候选图、Stage 2 优势图、Stage 3 Teacher 纠错对比、Stage 4 SFT 冒烟及 Stage 5 评测预览。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>首版工程打通留档（近两周最早端到端全阶段可视化）</div>
+        <div class="card-footer">
+          <span class="path-text">experiments/semantic-feedback-flow-rl/report/review/index.html</span>
+          <a class="open-btn" href="../experiments/semantic-feedback-flow-rl/report/review/index.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 主线 B -->
+  <section class="track-section" data-track-section="track-b">
+    <div class="track-header">
+      <h2>主线 B｜小红书双人 Q4_K_M 手部提示词工程与几何冲突审计（6 页 · 12-09 ~ 12-14）</h2>
+      <span>紧扣 12.20 第 3 节「Frozen PromptRL」的条件构建与数据侧质量门禁</span>
+    </div>
+    <div class="cards-grid">
+
+      <article class="card recommended" data-track="track-b" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./xhs_q4km_prompt_geometry_conflict_audit.html" target="_blank">9. 小红书双人 RL Q4 提示词几何冲突目检（v2.2 审计）</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-b">主线 B</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-14 21:37</span><span>3.06 MB</span><span>144 内嵌 webp · 72 冲突图</span></div>
+        <p class="card-desc">基于 SDPose 134 点几何一致性初筛（159 对 / 83 唯一目标图约 1.7–1.8%，高置信 38 张，按来源聚集在 author3 视频线 5–6.5%），含目标照片与骨架并排证据。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 3 节（Prompt 条件构建与 SDPose 几何一致性门禁 v2.2 升级）</div>
+        <div class="card-footer">
+          <span class="path-text">reports/xhs_q4km_prompt_geometry_conflict_audit.html</span>
+          <a class="open-btn" href="./xhs_q4km_prompt_geometry_conflict_audit.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card recommended" data-track="track-b" data-rec="true">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./xhs_vlm_benchmark_compare_zh.html" target="_blank">10. 小红书双人手部描述 · 5 大服务器 VLM 实测对照</a></h3>
+          <span class="badge badge-rec">推荐进 12.20</span>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-b">主线 B</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-14 00:56</span><span>1.48 MB</span><span>8 图实测 · 中文译文 + 真值</span></div>
+        <p class="card-desc">横向对比 5 个 VLM 对双人手部交互的描述准确率（含官方 Qwen3-VL-8B Q8_0），8 图真值实测 Q4_K_M 以 4.38/5.0 领先。</p>
+        <div class="card-mapping"><strong>对应 12.20：</strong>第 3.1 节（支撑为何锁定 Q4_K_M 作为动作/手部提示词生成器）</div>
+        <div class="card-footer">
+          <span class="path-text">reports/xhs_vlm_benchmark_compare_zh.html</span>
+          <a class="open-btn" href="./xhs_vlm_benchmark_compare_zh.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-b" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./xhs_4b_vs_q4km_compare_zh.html" target="_blank">11. Qwen3-VL-4B vs Q4_K_M 手部描述对比（中文图文版）</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-b">主线 B</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 21:22</span><span>993 KB</span><span>3 对样本 · 另附纯文本版</span></div>
+        <p class="card-desc">逐句标出 4B 模型高频左右手自相矛盾、虚构接触细节与格式泄漏问题，直观展示禁用 4B 的原因。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>若 12.13 已讲过 4B 问题可仅一笔带过，否则可作第 3 节反例插图</div>
+        <div class="card-footer">
+          <span class="path-text">reports/xhs_4b_vs_q4km_compare_zh.html</span>
+          <a class="open-btn" href="./xhs_4b_vs_q4km_compare_zh.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-b" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./xhs_pair001_full_prompt_chain.html" target="_blank">12. pair_001 完整四段提示词链路</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-b">主线 B</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 17:55</span><span>620 KB</span><span>2 张内嵌图</span></div>
+        <p class="card-desc">完整展示单一样本从 q4km 指令 → 手部空间描述 → Qwen 编辑模板 → 最终生成 prompt 的四段串联过程。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>可作第 3.1 节模板填写示例（或与 12.13 O2 联动引用）</div>
+        <div class="card-footer">
+          <span class="path-text">reports/xhs_pair001_full_prompt_chain.html</span>
+          <a class="open-btn" href="./xhs_pair001_full_prompt_chain.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-b" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="./xhs_q4km_prompt_review.html" target="_blank">13. 小红书双人数据集 · q4km 手部提示词效果核对（20 对）</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-b">主线 B</span>
+          <span class="badge badge-self">单文件自包含</span>
+        </div>
+        <div class="card-meta"><span>2026-12-13 17:17</span><span>12.8 MB</span><span>20 对 · 40 张内嵌图</span></div>
+        <p class="card-desc">抽检 20 对 RL 样本的纯空间指代手部描述与完整 Qwen prompt，逐条核验左右手分配与接触准确性。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>9973 对全量生成前的人工抽检面板（可摘录 1–2 个典型例证）</div>
+        <div class="card-footer">
+          <span class="path-text">reports/xhs_q4km_prompt_review.html</span>
+          <a class="open-btn" href="./xhs_q4km_prompt_review.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-b" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../output/q4km_hand_prompt_report/stage2/formatted-双人手势编辑q4km提示词汇报.html" target="_blank">14. 双人手势编辑：q4km 手部描述驱动的 Qwen 提示词工程汇报</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-b">主线 B</span>
+          <span class="badge badge-rel">Word 排版稿 · 绝对路径图</span>
+        </div>
+        <div class="card-meta"><span>2026-12-09 12:40</span><span>42 KB</span><span>6 样本 t04 等</span></div>
+        <p class="card-desc">早期 6 样本双人手势编辑汇报（q4km 描述 + 原生 Qwen 2.1 Base 4 图参考），内容与上周 12.13 O2 提示词研究高度重合。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>已属于 12.13 汇报范围，12.20 无需重复展开</div>
+        <div class="card-footer">
+          <span class="path-text">output/q4km_hand_prompt_report/stage2/formatted-*.html</span>
+          <a class="open-btn" href="../output/q4km_hand_prompt_report/stage2/formatted-双人手势编辑q4km提示词汇报.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 主线 C -->
+  <section class="track-section" data-track-section="track-c">
+    <div class="track-header">
+      <h2>主线 C｜早期 RL 更新复盘与视频配对目检（2 页 · 12-05 ~ 12-09）</h2>
+      <span>12-13 之前的数据清洗与旧版 V9.1.1 单步更新过程记录</span>
+    </div>
+    <div class="cards-grid">
+
+      <article class="card" data-track="track-c" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../.workbuddy-ai/tmp/rl-case/output/rl-sample-feedback-20261208/stage2/formatted-RL单样本更新反馈.html" target="_blank">15. 一次 Guarded-GDPO 更新的过程反馈</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-c">主线 C</span>
+          <span class="badge badge-rel">临时工作区输出</span>
+        </div>
+        <div class="card-meta"><span>2026-12-09 00:26</span><span>23.6 KB</span><span>A4 Word 排版格式</span></div>
+        <p class="card-desc">剖析双人 V9.1.1 早期单样本 Guarded-GDPO 一步更新中的 reward、优势与策略变化，属于旧版 RL 过程复盘。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>背景追溯参考（12.20 已全面转向 Frozen PromptRL + 空间信用分配）</div>
+        <div class="card-footer">
+          <span class="path-text">.workbuddy-ai/tmp/.../formatted-RL单样本更新反馈.html</span>
+          <a class="open-btn" href="../.workbuddy-ai/tmp/rl-case/output/rl-sample-feedback-20261208/stage2/formatted-RL单样本更新反馈.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+      <article class="card" data-track="track-c" data-rec="false">
+        <div class="card-top">
+          <h3 class="card-title"><a href="../_xhs_pair_review/index.html" target="_blank">16. KIHONG_ / vedios-v2 视频配对人工目检</a></h3>
+        </div>
+        <div class="badges">
+          <span class="badge badge-track-c">主线 C</span>
+          <span class="badge badge-rel">交互式人工筛选页</span>
+        </div>
+        <div class="card-meta"><span>2026-12-05 16:34</span><span>9.6 KB</span><span>SFT / RL 配对清洗</span></div>
+        <p class="card-desc">小红书双人视频配对（SFT 全量 + RL 独有）人工目检工具，用于剔除错配/低质对。</p>
+        <div class="card-mapping"><strong>建议定位：</strong>上游数据准备流水线留档</div>
+        <div class="card-footer">
+          <span class="path-text">_xhs_pair_review/index.html</span>
+          <a class="open-btn" href="../_xhs_pair_review/index.html" target="_blank">打开页面</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 12.20 插入建议表 -->
+  <section class="panel">
+    <h2>二、12.20 飞书文档建议充实映射表（待您确认后可由 <code>lark-cli</code> 写入）</h2>
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th style="width:180px;">12.20 对应章节</th>
+          <th style="width:270px;">推荐引用的本地 HTML 成果</th>
+          <th>建议补充的核心内容与数字</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>第 3 节</strong><br>Frozen PromptRL：语言条件探索</td>
+          <td><a href="./xhs_vlm_benchmark_compare_zh.html" target="_blank">5 大 VLM 实测对照</a><br><a href="./xhs_q4km_prompt_geometry_conflict_audit.html" target="_blank">Q4 提示词几何冲突目检 (v2.2)</a></td>
+          <td>① 用 8 图实测得分（Q4_K_M <strong>4.38/5.0</strong> 领先）说明为何锁定 Q4_K_M；② 展示 9973 对提示词引入 SDPose 134 点几何一致性门禁，初筛出 159 对 / 83 张（1.7–1.8%）冲突并定向修复。</td>
+        </tr>
+        <tr>
+          <td><strong>第 5 节</strong><br>Gemini 4 Neon 语义奖励模块</td>
+          <td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/agy-20261213T134620/review.html" target="_blank">Neon vs Hydrogen 框选复评</a><br><a href="./group_semantic_reward_pair1344_20261214.html" target="_blank">Pair 1344 同组盲评</a></td>
+          <td>① 展示 Neon High / Hydrogen High 在 8 图上的多图评价与异常 BBox 框选能力；② 用 Pair 1344 说明 9 维局部评分与全局优势错配问题（引入 0.03/0.05 方差门槛前后对比）。</td>
+        </tr>
+        <tr>
+          <td><strong>第 6 节</strong><br>Spatial Credit Assignment</td>
+          <td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/review.html" target="_blank">空间奖励与检测框复评</a></td>
+          <td>以“整图同分，哪些区域还有学习信号？”为例，补充真实双人图上 736×960 BBox 投影到 Latent Token Grid 的案例图。</td>
+        </tr>
+        <tr>
+          <td><strong>第 8 节</strong><br>Semantic Feedback 纠错与蒸馏</td>
+          <td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/hydrogen-repair-20261213T152510/修复对照.html" target="_blank">7 种 Hydrogen 修复前后对照</a></td>
+          <td>给出单步/条件语义修复实验结果：哪些多余肢体与手部融合缺陷能通过语义修复改好、哪些仍受限，解释为何先验证 Teacher 质量门禁再开启蒸馏。</td>
+        </tr>
+        <tr>
+          <td><strong>第 9 / 新增第 10 节</strong><br>闭环验证与阶段看板</td>
+          <td><a href="./group_semantic_reward_rollout_20261214.html" target="_blank">GPU 2 全回路 Rollout 验收看板 (Pair 1351)</a></td>
+          <td>建议补齐缺失的「第 10 节：阶段性闭环验收与下一步计划」（同时修正第 2 节缺失编号），放入 GPU 2 上 8 候选组打分、优势计算与 ODE 门禁结果。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 折叠区：其余 7 个去重副本 / 模板文件 -->
+  <section class="panel">
+    <details>
+      <summary>展开查看已归并的 7 个脚本模板 / 重复副本 / 纯文本双生版（共 16 + 7 = 23 个文件全量对账）</summary>
+      <table class="ref-table">
+        <thead>
+          <tr><th>类型</th><th>文件路径</th><th>归并说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>完全重复副本</td><td><a href="../experiments/group-semantic-reward-rollout-20261214/report/rollout_board.html" target="_blank"><code>experiments/group-semantic-reward-rollout-20261214/report/rollout_board.html</code></a></td><td>SHA256 <code>23798C3EBAFE</code>，与 <code>reports/group_semantic_reward_rollout_20261214.html</code> 字节完全一致。</td></tr>
+          <tr><td>完全重复副本</td><td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/output/qwen-compare-20261213T110606/round-01/strict-20261213T121155/spatial-20261213T131139.html" target="_blank"><code>experiments/.../strict-20261213T121155/spatial-20261213T131139.html</code></a></td><td>SHA256 <code>CE1129D34AAD</code>，与同目录 <code>review.html</code> 字节完全一致。</td></tr>
+          <tr><td>纯文本双生版</td><td><a href="./xhs_4b_vs_q4km_compare.html" target="_blank"><code>reports/xhs_4b_vs_q4km_compare.html</code></a></td><td>8.2 KB 无内嵌图早期版本，已有中文图文增强版 <code>reports/xhs_4b_vs_q4km_compare_zh.html</code> 替代。</td></tr>
+          <tr><td>前端模板</td><td><a href="../experiments/group-semantic-reward-rollout-20261214/scripts/pair_review.html" target="_blank"><code>experiments/group-semantic-reward-rollout-20261214/scripts/pair_review.html</code></a></td><td>Pair 1344 盲评页的生成模板（仅壳代码，无内嵌数据）。</td></tr>
+          <tr><td>前端模板</td><td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/scripts/repair_results.html" target="_blank"><code>experiments/.../scripts/repair_results.html</code></a></td><td><code>修复对照.html</code> 的生成模板。</td></tr>
+          <tr><td>前端模板</td><td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/scripts/agy_review.html" target="_blank"><code>experiments/.../scripts/agy_review.html</code></a></td><td><code>agy-20261213T134620/review.html</code> 的生成模板。</td></tr>
+          <tr><td>前端模板</td><td><a href="../experiments/xiaohongshu-dual-single-sample-closed-loop-rollout/scripts/spatial_inspector.html" target="_blank"><code>experiments/.../scripts/spatial_inspector.html</code></a></td><td><code>strict-20261213T121155/review.html</code> 的生成模板。</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+</div>
+
+<script>
+  (function () {
+    const pills = Array.from(document.querySelectorAll('#filterPills .pill'));
+    const cards = Array.from(document.querySelectorAll('.card'));
+    const sections = Array.from(document.querySelectorAll('.track-section'));
+    const searchInput = document.getElementById('searchInput');
+    const visibleCount = document.getElementById('visibleCount');
+    const emptyState = document.getElementById('emptyState');
+    let currentFilter = 'all';
+
+    function applyFilter() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      let shown = 0;
+
+      cards.forEach((card) => {
+        const track = card.getAttribute('data-track');
+        const isRec = card.getAttribute('data-rec') === 'true';
+        const matchTrack =
+          currentFilter === 'all' ||
+          (currentFilter === 'recommended' && isRec) ||
+          currentFilter === track;
+        const matchText = !q || card.textContent.toLowerCase().includes(q);
+        const visible = matchTrack && matchText;
+        card.classList.toggle('hidden', !visible);
+        if (visible) shown += 1;
+      });
+
+      sections.forEach((sec) => {
+        const anyVisible = sec.querySelectorAll('.card:not(.hidden)').length > 0;
+        sec.classList.toggle('hidden', !anyVisible);
+      });
+
+      visibleCount.textContent = '显示 ' + shown + ' / ' + cards.length;
+      emptyState.classList.toggle('hidden', shown > 0);
+    }
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pills.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        applyFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+  })();
+</script>
+</body>
+</html>

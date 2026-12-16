@@ -26,6 +26,7 @@
 | [`xhs_q4km_prompt_geometry_conflict_audit.html`](xhs_q4km_prompt_geometry_conflict_audit.html) | **Q4 提示词 vs 目标骨架几何冲突全量目检**<br>严格几何初筛 159 对/83 张唯一目标图（1.7–1.8%），高置信 38 张；按来源聚集（author3 视频线 5–6.5%），含 72 张冲突图的目标照片+SDPose 骨架对照与逐条证据 | 同上，`q4km_prompts_v2` + `geometry/skeleton/sdpose_2d_kp` | 单文件 HTML，144 张内嵌 webp |
 | [`group_semantic_reward_rollout_20261214.html`](group_semantic_reward_rollout_20261214.html) | **Group Semantic Reward Agent 单样本全回路验收看板（Pair 1351）**<br>GPU2 上 8 候选组 reward/advantage、缺陷与 ODE 评测面板 | `configs/semantic_feedback_rl_group_reward.yaml`<br>`judge/group_reward/` | 单文件 HTML，21 张内嵌 webp |
 | [`group_semantic_reward_pair1344_20261214.html`](group_semantic_reward_pair1344_20261214.html) | **Group Semantic Reward 第二组冻结盲评与深度 Reward 审计看板（Pair 1344）**<br>原生 720×960 导出与 736×960 画布 BBox 投影、9 维排序、全局优势错配、0.03/0.05 门槛对照与工作区审计 | `score-rollout`（`optimizer_steps=0`）<br>`experiments/group-semantic-reward-rollout-20261214/scripts/build_pair_review.py` | 自包含原生分辨率单文件 HTML |
+| [`html_digest_20261201_20261215.html`](html_digest_20261201_20261215.html) | **近两周本地 HTML 汇报梳理与飞书 12.20 对齐导航**<br>按日期汇总 12-01～12-15 的评审看板与实验报告，逐条给出本地路径与对齐要点 | 上方各报告 + `experiments/semantic-feedback-flow-rl/report/review/` 等 | 单文件导航 HTML（44 条内链，8 个本地报告链接全部有效） |
 
 ---
 
