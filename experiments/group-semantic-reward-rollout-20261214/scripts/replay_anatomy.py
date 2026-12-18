@@ -31,6 +31,25 @@ def gradients(batch, tensors, cfg, step, diagnostics=None):
     return grad
 
 
+def region_directions(batch, tensors, ids, grad, diag):
+    """Compare each local advantage with the actual descent direction on its mask."""
+    rows = []
+    for i, cid in enumerate(ids):
+        for j, name in enumerate(batch.region_ids):
+            mask = tensors["masks"][i, j]
+            local = float(batch.advantages[i, j])
+            if not local or not mask.any():
+                continue
+            descent = -grad[i] * mask
+            opposite = descent * local < 0
+            other = (batch.advantages[i] * local < 0)[:, None] & (tensors["masks"][i] > 0)
+            rows.append(dict(cid=cid, region=name, local=local,
+                             mixed=float(diag["mixed_advantages"][i, j]),
+                             descent=float(descent.sum()), opposite_tokens=int(opposite.sum()),
+                             opposite_in_overlap=int((opposite & other.any(0)).sum())))
+    return rows
+
+
 def replay(checkpoint, step, expected):
     marker = read(checkpoint / ".commit.json")
     assert marker["step"] == step and marker["commit_sha256"] == expected
@@ -72,9 +91,6 @@ def replay(checkpoint, step, expected):
         torch.testing.assert_close(diagnostics["mixed_advantages"][i], torch.tensor(row["mixed_advantages"]))
         torch.testing.assert_close(diagnostics["global_losses"][i], torch.tensor(row["global_loss"]))
         torch.testing.assert_close(diagnostics["region_losses"][i], torch.tensor(row["region_losses"]))
-    previous = SimpleNamespace(**vars(batch))
-    previous_gate = gate_batch(previous, evidence)
-    previous_grad = torch.zeros_like(old) if previous_gate["skip"] else gradients(previous, tensors, cfg, step)
     cfg.rl.severe_candidate_gate = True
     cfg.rl.count_penalty_floor = .03
     assert read(group / "judge_workspace/manifest.json")["person_count"] == 2
@@ -82,7 +98,20 @@ def replay(checkpoint, step, expected):
     cfg.validate()
     assert cfg.signature() != credit["config_signature"]
     gate = gate_batch(batch, evidence)
-    new = torch.zeros_like(old) if gate["skip"] else gradients(batch, tensors, cfg, step)
+    prior_diag = {}
+    previous_grad = torch.zeros_like(old) if gate["skip"] else gradients(batch, tensors, cfg, step, prior_diag)
+    before = [] if gate["skip"] else region_directions(batch, tensors, ids, previous_grad, prior_diag)
+    previous_signature = cfg.signature()
+    cfg.rl.preserve_local_direction = True
+    cfg.validate()
+    current_diag = {}
+    new = torch.zeros_like(old) if gate["skip"] else gradients(batch, tensors, cfg, step, current_diag)
+    after = [] if gate["skip"] else region_directions(batch, tensors, ids, new, current_diag)
+    assert previous_signature != cfg.signature()
+    assert len(before) == len(after)
+    for row in after:
+        assert row["local"] * row["descent"] > 0, row
+        assert row["opposite_tokens"] == row["opposite_in_overlap"], row
     rows = []
     for i, cid in enumerate(ids):
         bad = cid in evidence["failures"]
@@ -93,15 +122,17 @@ def replay(checkpoint, step, expected):
             assert torch.equal(batch.advantages[i], regional[i].clamp_max(0))
             cap = -.03 if not gate["skip"] and cid in gate["count_guard"]["confirmed"] else 0.
             assert batch.global_advantage[i] == whole[0, i].clamp_max(cap)
-        else:
-            assert torch.equal(old[i], new[i])
+        if bad or not current_diag["local_conflicts"][i].any():
+            assert torch.equal(previous_grad[i], new[i])
         rows.append(dict(cid=cid, index=i, severe=bad, global_before=float(whole[0,i]),
                          global_after=None if gate["skip"] else float(batch.global_advantage[i]),
                          positive_slots_before=int((regional[i] > 0).sum()),
                          promoted_before=int((old[i] < 0).sum()), promoted_after=int((new[i] < 0).sum()),
-                         penalized_after=int((new[i] > 0).sum()), unchanged=torch.equal(old[i], new[i])))
+                         penalized_after=int((new[i] > 0).sum()), unchanged=torch.equal(old[i], new[i]),
+                         unchanged_vs_count_gate=torch.equal(previous_grad[i], new[i])))
     return dict(step=step, group=group.name, batch=index, skip=gate["skip"], candidates=rows,
-                failures=evidence["failures"], count_guard=gate["count_guard"],
+                failures=evidence["failures"], count_guard=gate["count_guard"], directions_before=before,
+                directions_after=after, previous_signature=previous_signature,
                 changed_vs_previous=int((new != previous_grad).any(dim=1).sum()),
                 tokens=metrics["total_usage"].get("total_tokens", 0),
                 seconds=metrics["total_latency_s"], old_signature=credit["config_signature"],

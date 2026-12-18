@@ -1,5 +1,29 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-18 全局奖励与局部训练方向
+
+以人数门禁版 `a0c29e40` 为对照。508 的 8 张仍整组跳过。其余 32 张中，14 张的直接策略梯度发生变化，7 张严重畸形候选的梯度与上版完全一致。冻结回放没有更新模型或调用 Gemini。
+
+| Pair | 非零局部优势且掩码有效的区域 | 区域净方向相反，改前 → 改后 | 方向相反的区域内 Token 计数，改前 → 改后 |
+|---|---:|---:|---:|
+| 1392 | 36 | 0 → 0 | 14 → 0 |
+| 1521 | 32 | 6 → 0 | 115 → 0 |
+| 1782 | 31 | 5 → 0 | 133 → 0 |
+| 285 | 33 | 1 → 0 | 90 → 20 |
+| 合计 | 132 | 12 → 0 | 352 → 20 |
+
+按候选和区域分别统计，重叠 Token 可以计入多个区域。区域净方向取策略损失对各 Token 对数概率的负梯度，按原掩码加权求和，再与局部优势比较。285 C08 剩余 20 个位置同时属于正优势交互区和负优势手部，两个手区和交互区的净方向都正确。保留交叠处的手部惩罚。
+
+新组评配置开启 `rl.preserve_local_direction`。局部权重生效后，若有效局部优势与全局优势异号，该区只混入原权重的局部项，同时从全局策略梯度中排除对应位置，保留原分母。严重缺陷保护优先。旧配置缺省关闭，KL 与评分器不变。训练的 replay 日志用 `local_conflicts` 标记冲突。测试覆盖正负两个方向、软掩码、区域外信号、预热及严重保护优先级。
+
+在 sg 运行以下命令复核[逐区域结果](output/offline-regional-20261218T114006Z/replay.json)中的 `directions_before` 与 `directions_after`。CPU 测试 468 项通过，另 2 项在 CUDA 通过。结果反映固定候选在采样策略处的直接梯度，不能验证评分准确性、共享参数更新后的出图收益或整组未完成的抬腿动作。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/offline-regional-20261218T114006Z
+export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
+~/nihaochen/envs/qwen21/bin/python -B pilot/replay_anatomy.py ../gpu1-stop5-20261218T095652Z/to-05/checkpoint-000005
+```
+
 ## 2026-12-18 双人人数奖励复核
 
 新组评配置用 `rl.count_penalty_floor: 0.03` 开启人数检查。该值是归一化后全局优势的临时惩罚下限，和人数奖励权重是两个独立参数，尚未用真实训练校准。缺省或设为 null 时沿用原签名与行为。

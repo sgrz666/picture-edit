@@ -88,6 +88,42 @@ def test_count_missing_is_not_a_defect(score):
         count_guard(dict(ordered_ids=["C01"], failures={}), [dict(person_count=score)], .03)
 
 
+@pytest.mark.parametrize("direction", [-1., 1.])
+def test_local_conflict_keeps_direction_and_outside_gradient(direction):
+    cfg = config()
+    assert cfg.rl.preserve_local_direction
+    signed = cfg.signature()
+    masks = torch.tensor([[[1., .5, 0., 0.]]])
+    local = torch.tensor([[direction * .25]])
+    global_value = torch.tensor([-direction * 2.])
+
+    def gradient(enabled, step=0):
+        cfg.rl.preserve_local_direction = enabled
+        x = torch.zeros(1, 4, requires_grad=True)
+        a, b = rl.spatial_policy_loss(x, x.detach(), masks, local, global_value,
+                                      cfg=cfg.rl, update_index=step)
+        return torch.autograd.grad(cfg.rl.lambda_region * a + cfg.rl.lambda_global * b, x)[0]
+
+    old = gradient(False)
+    assert signed != cfg.signature() and "preserve_local_direction" not in cfg.to_dict()["rl"]
+    new = gradient(True)
+    assert (old[0, :2] * direction > 0).all()
+    assert (new[0, :2] * direction < 0).all()
+    assert torch.equal(old[:, 2:], new[:, 2:])
+    cfg.rl.spatialflow_warmup_steps = 10
+    assert torch.equal(gradient(False), gradient(True))
+
+
+def test_region_protection_never_reverses_severe_penalty():
+    cfg = config().rl
+    x = torch.zeros(1, 4, requires_grad=True)
+    a, b = rl.spatial_policy_loss(x, x.detach(), torch.ones(1, 1, 4),
+        torch.tensor([[.3]]), torch.tensor([-1.]), cfg=cfg,
+        severe_tokens=torch.tensor([[True, False, False, False]]))
+    grad, = torch.autograd.grad(cfg.lambda_region * a + cfg.lambda_global * b, x)
+    assert grad[0, 0] > 0 and (grad[0, 1:] < 0).all()
+
+
 def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monkeypatch):
     cfg = config()
     active = torch.nn.Linear(1, 1)

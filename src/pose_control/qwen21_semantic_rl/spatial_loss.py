@@ -118,12 +118,23 @@ def spatial_policy_loss(
             raise ValueError("Invalid severe token flags")
         protected = protected | severe_tokens.to(device)
 
-    # Separate pooling for positive credit. Negative credit always sees the original support.
+    alpha = spatialflow_alpha(cfg, update_index) if cfg.region_objective == "spatialflow_paper" else 1.
+    # Once local rewards are active, exclude opposing global credit from both PPO paths.
+    # A severe token always remains eligible for a negative global update.
+    conflict = torch.zeros_like(blocked)
+    global_delta = delta
+    if cfg.preserve_local_direction and alpha > 0:
+        conflict = (advantages * global_adv[:, None] < 0) & ~blocked & (masks > 0).any(-1)
+        withheld = (conflict[:, :, None] & (masks > 0)).any(1) & ~protected
+        # Keep the original denominator so outside tokens do not inherit more weight.
+        global_delta = delta.masked_fill(withheld, 0.)
+
+    # Separate pooling for positive credit.
     areas = masks.sum(-1)
     safe_masks = masks.masked_fill(protected[:, None, :], 0.)
     safe_area = safe_masks.sum(-1)
-    full = delta.mean(-1)
-    safe = _divide_nonempty(delta.masked_fill(protected, 0.).sum(-1), (~protected).sum(-1))
+    full = global_delta.mean(-1)
+    safe = _divide_nonempty(global_delta.masked_fill(protected, 0.).sum(-1), (~protected).sum(-1))
     global_ratio = torch.where(global_adv > 0, safe, full).clamp(-20, 20).exp()
     global_terms = _clipped_policy(global_ratio, global_adv, cfg.clip)
     global_terms = global_terms.masked_fill((global_adv > 0) & protected.all(-1), 0.)
@@ -137,8 +148,8 @@ def spatial_policy_loss(
     negative_ratios = negative_delta.clamp(-20, 20).exp()
     positive_ratios = positive_delta.clamp(-20, 20).exp()
     present = areas > 0
-    alpha = spatialflow_alpha(cfg, update_index) if cfg.region_objective == "spatialflow_paper" else 1.
     mixed = (1 - alpha) * global_adv[:, None] + alpha * advantages
+    mixed = torch.where(conflict, alpha * advantages, mixed)
     suppressed = (blocked | (safe_area == 0)) & (mixed > 0)
     mixed = mixed.masked_fill(suppressed, 0.)
     if cfg.severe_mix == "preserve_negative":
@@ -178,7 +189,8 @@ def spatial_policy_loss(
             diagnostics.update(region_weights=weights.detach(),
                                anatomy_cost=(contributions * cost_mask).sum(-1).detach())
         diagnostics.update(
-            mixed_advantages=mixed.detach(), post_mix_suppressed=(suppressed & present).detach(),
+            mixed_advantages=mixed.detach(), local_conflicts=conflict.detach(),
+            post_mix_suppressed=(suppressed & present).detach(),
             protected_token_counts=protected.sum(-1), positive_ratios=positive_ratios.detach(),
             negative_ratios=negative_ratios.detach(), region_ratios=region_ratios.detach(), raw_region_losses=raw.detach(),
             region_losses=contributions.detach(), region_areas=areas.detach(),

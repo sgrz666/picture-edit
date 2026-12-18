@@ -751,7 +751,7 @@ def iter_spatial_transition_losses(
                 if diagnostics is not None:
                     diagnostics.append({
                         "batch": batch_index, "candidate": i, "step_index": row.step_index,
-                        **{key: terms[key][0].tolist() for key in ("mixed_advantages", "post_mix_suppressed",
+                        **{key: terms[key][0].tolist() for key in ("mixed_advantages", "local_conflicts", "post_mix_suppressed",
                             "protected_token_counts", "positive_ratios", "negative_ratios")},
                         **{key: terms[key][0].tolist() for key in ("region_weights", "anatomy_cost") if key in terms},
                         "region_ratios": terms["region_ratios"][0].tolist(),
@@ -773,7 +773,8 @@ def has_policy_signal(batches, cfg, update_index):
     for batch in batches:
         if batch.global_advantage is None:
             raise ValueError("Missing global advantage")
-        if cfg.category_weights is not None or (getattr(batch, "severe_tokens", None) is not None and batch.severe_tokens.any()):
+        if cfg.preserve_local_direction or cfg.category_weights is not None or (
+                getattr(batch, "severe_tokens", None) is not None and batch.severe_tokens.any()):
             # A low-variance or fully protected batch can have nonzero raw advantages but zero gradient.
             with torch.enable_grad():
                 delta = torch.zeros_like(batch.masks[:, 0, :], requires_grad=True)
