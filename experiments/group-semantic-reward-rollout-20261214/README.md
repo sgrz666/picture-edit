@@ -1,5 +1,34 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-18 从第 5 步连续更新 3 组
+
+第 5 步 LoRA `0161684650cf75b97a8d5f7af2a4dbe98305d1beebaa27a730c4f240ca1dc98b` 经 1343、1345、2234 三次更新到第 8 步 `fba0b2338a84a499808b1a85b49858cc25e2a204693f65ebce4f426a2f6110ac`。每组生成 8 张后更新一次，每次都保存 LoRA 和优化器状态。逐张检查 24 份 rollout.json，策略版本都与本组输入 checkpoint 一致。每步 448/448 个 LoRA 张量发生变化，首次回放偏差为 0，无跳过或回滚。
+
+| Pair | 步数 | LoRA 差值 L2 | 最大 KL / 上限 | 激活区 | 手 / 脸梯度范数 | 评分 tokens |
+|---|---|---:|---|---:|---|---:|
+| 1343 | 5 → 6 | 0.02634 | 9.78e−7 / 1.78e−6 | 7 | 1.83e−3 / 2.61e−4 | 78374 |
+| 1345 | 6 → 7 | 0.02589 | 1.64e−6 / 2.49e−6 | 4 | 2.96e−3 / 0 | 98326 |
+| 2234 | 7 → 8 | 0.02317 | 5.26e−7 / 1.12e−6 | 3 | 3.74e−4 / 5.97e−4 | 103979 |
+
+沿用原训练池与学习率 1e−5，显式切换到严重候选门禁、人数惩罚下限 0.03、局部方向保护、身份补充和腕踝权重 0.5。新签名 `702c46f5da204a0a051caf28f6763b7de2c295f0f624309188edc10d8901f774`。Gemini 三组均一次成功，合计 280679 tokens。账户周余额从 19% 到 17%，无法精确分摊到本次调用。
+
+[逐组参数审计](output/gpu1-three-20261218T125907Z/audit-final.json)发现 103 个有效区域中有 3 个净梯度方向与局部优势相反。1343 C01 左手与交互区覆盖相同的 9 个 Token。2234 C03 左手和 C07 脸部均与相反方向的区域重叠。3 张严重候选均未收到正向策略梯度。1343 C06 的手套被评为粘指，缺少独立确认。1345 两脸身份标准差均低于 0.05，2234 只有一只手激活。
+
+### 第 5 步与第 8 步对照
+
+固定留出前 4 对、seed 20261214、20 步 ODE。[评测记录](output/gpu1-three-20261218T125907Z/eval.json)中的 parent 是第 5 步。姿态 OKS +0.000029，身份余弦 +0.002127（3 对），背景 −0.000530，均通过原定门禁。手位 +0.000363，手势 −0.004964，最差腕踝 +0.000280。两臂人数均正确，手指结构无可测样本。手势降幅主要来自 [1211](output/gpu1-three-20261218T125907Z/1211.png)（−0.01712）。另外三组见 [1291](output/gpu1-three-20261218T125907Z/1291.png)、[1410](output/gpu1-three-20261218T125907Z/1410.png)、[1375](output/gpu1-three-20261218T125907Z/1375.png)。本轮不能证明手部质量改善。
+
+### 只读复核
+
+在 sg 上执行以下命令。训练入口 [pilot_three.py](scripts/pilot_three.py) 专用于本轮起点，已用过的 Pair 会被拒绝再次启动。CPU 回归 482 项通过，两项 CUDA 测试另行通过。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/pilot-three-20261218T125907Z
+export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
+~/nihaochen/envs/qwen21/bin/python -B pilot/audit_three.py ../gpu1-three-20261218T125907Z
+cat ../gpu1-three-20261218T125907Z/completed.json
+```
+
 ## 2026-12-18 面部同分、腕踝动作和独立手部评测
 
 本轮用 40 张冻结候选验证新训练信号。独立评测使用原父模型和旧第 5 步 LoRA，两者都没有用本轮改动重新训练。结果见[逐候选与留出审计](output/offline-face-pose-hands-20261218T114553Z/review-final.json)和[补充评测原始记录](output/offline-face-pose-hands-20261218T114553Z/eval.json)。

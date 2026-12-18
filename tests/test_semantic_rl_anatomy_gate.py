@@ -40,6 +40,21 @@ def test_signature_legacy_and_scope():
         cfg.validate()
 
 
+def test_three_rollout_transition_is_explicit_and_locks_trust():
+    from copy import deepcopy
+    new = config()
+    new.rl.require_hand_signal = True
+    old = deepcopy(new)
+    old.rl.preserve_local_direction = old.rl.face_identity_fallback = old.rl.severe_candidate_gate = False
+    old.rl.count_penalty_floor, old.rl.endpoint_weight = None, 0.
+    with pytest.raises(ValueError, match="locked"):
+        rl._check_pilot_transition(old, new)
+    rl._check_pilot_transition(old, new, local_rewards=True)
+    new.rl.trust_limits["max_kl"] *= 2
+    with pytest.raises(ValueError, match="locked"):
+        rl._check_pilot_transition(old, new, local_rewards=True)
+
+
 def test_reordered_mixed_batch_keeps_negatives_and_normal_candidates():
     rows = [candidate(i, i == 1) for i in range(1, 5)]
     rows[1]["preservation"]["person_count_correct"] = False
@@ -180,9 +195,9 @@ def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monk
     monkeypatch.setattr(rl, "_make_group", group)
     phase = tmp_path / "first"
 
-    def run(output, resume=None):
+    def run(output, resume=None, limit=None):
         rl.run_spatial_rl(cfg, manifests=[], group_ids=["group"], output=output, device="cpu",
-                          sdpose_python=Path("unused"), updates=1, resume=resume,
+                          sdpose_python=Path("unused"), updates=1, resume=resume, rollout_limit=limit,
                           group_judge=SimpleNamespace(tokens=0))
 
     with pytest.raises(StopAfterSkip):
@@ -194,6 +209,10 @@ def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monk
     with pytest.raises(StopAfterSkip):
         run(tmp_path / "second", phase / "checkpoint-000000")
     assert calls == [(0, 0), (1, 13), (1, 13)]
+    cfg.rl.save_every = 1
+    with pytest.raises(RuntimeError, match="Rollout limit reached"):
+        run(tmp_path / "limited", limit=1)
+    assert calls[3:] == [(0, 0)]
     with pytest.raises(RuntimeError, match="exhausted"):
         cfg.rl.max_skipped_batches = 0
         run(tmp_path / "limit")

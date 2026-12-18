@@ -922,7 +922,7 @@ def check_group_training(cfg):
         raise ValueError("Group policy updates require the isolated DiT LoRA profile")
 
 
-def _check_pilot_transition(old, new):
+def _check_pilot_transition(old, new, *, local_rewards=False):
     """Allow a separately signed pilot to change only the audited gates and cache location."""
     old.validate()
     check_group_training(old)
@@ -930,10 +930,18 @@ def _check_pilot_transition(old, new):
     left, right = old.to_dict(), new.to_dict()
     if old.judge.evaluation_mode != "group_workspace" or not new.rl.require_hand_signal:
         raise ValueError("Expected a gated group pilot")
+    if local_rewards:
+        # One-way opt-in only. Preserve the original KL, hand, skip and optimizer settings.
+        for key, value in dict(severe_candidate_gate=True, count_penalty_floor=.03,
+                               preserve_local_direction=True, face_identity_fallback=True,
+                               endpoint_weight=.5).items():
+            if key in left["rl"] or right["rl"].pop(key, None) != value:
+                raise ValueError("Unexpected local reward transition")
     for doc in (left, right):
         doc["judge"].pop("cache_root", None)
-        for key in ("trust_limits", "max_skipped_batches", "require_hand_signal"):
-            doc["rl"].pop(key, None)
+        if not local_rewards:
+            for key in ("trust_limits", "max_skipped_batches", "require_hand_signal"):
+                doc["rl"].pop(key, None)
     if left != right:
         raise ValueError("Pilot transition changed a locked training variable")
 
@@ -1013,6 +1021,8 @@ def run_spatial_rl(
     resume_cfg: SemanticRLConfig | None = None,
     resume_skips=(),
     resume_difficult_phases: tuple[Path, ...] = (),
+    local_reward_transition: bool = False,
+    rollout_limit: int | None = None,
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
 
@@ -1021,6 +1031,11 @@ def run_spatial_rl(
     from .calibration import validate_body_calibration
     cfg.validate()
     check_group_training(cfg)
+    if local_reward_transition and resume_cfg is None:
+        raise ValueError("Local reward transition needs a signed parent configuration")
+    if rollout_limit is not None and (type(rollout_limit) is not int or rollout_limit < 1
+            or cfg.rl.groups_per_update != 1 or cfg.rl.save_every != 1 or cfg.rl.replay_epochs != 1):
+        raise ValueError("Rollout limit requires one group, epoch and checkpoint per update")
     if resume_skips and resume is None:
         raise ValueError("Skip evidence requires a parent checkpoint")
     if resume_difficult_phases and (resume is None or not cfg.rl.severe_candidate_gate):
@@ -1028,7 +1043,7 @@ def run_spatial_rl(
     if resume_cfg is not None:
         if resume is None:
             raise ValueError("Pilot transition requires a committed checkpoint")
-        _check_pilot_transition(resume_cfg, cfg)
+        _check_pilot_transition(resume_cfg, cfg, local_rewards=local_reward_transition)
     validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
     if cfg.rl.shuffle_pool and len(selected) < cfg.rl.groups_per_update:
@@ -1103,10 +1118,15 @@ def run_spatial_rl(
         active_group_judge.tokens = max(active_group_judge.tokens, restored_tokens)
     usage_before = client.ledger.summary() if client.ledger is not None else None
     final_step = step + updates
+    start_batch = batch_index
     updates_log, training_groups = [], []
     with SDPoseWorker(sdpose_python, device=device) as worker:
         bank, evaluator = load_reward_bank(cfg.models_root, worker)
         while step < final_step:
+            if rollout_limit is not None and batch_index - start_batch >= rollout_limit:
+                if not updates_log:
+                    raise RuntimeError("Rollout limit reached without an accepted update")
+                break
             started = time.monotonic()
             policy = _policy_version(transformer, base_sha, step)
             batches, rewards = [], []
@@ -1219,6 +1239,7 @@ def run_spatial_rl(
     report = {
         "schema": "semantic_rl_spatial_run_v1", "base_manifest_sha256": base_sha, "initialization": initialization,
         "config_signature": cfg.signature(), "group_size": cfg.rl.group_size, "groups": training_groups,
+        "rollout_limit": rollout_limit, "attempted_batches": batch_index - start_batch,
         "skipped_batches": skipped, "optimizer_updates": updates_log, "evaluator": evaluator, "frozen_sha256": frozen_before,
         "frozen_unchanged": unchanged, "initial_lora_digest": initial_digest, "final_lora_digest": final_digest,
         "checkpoint": {"path": final_checkpoint.name, "commit_sha256": marker["commit_sha256"], "reloaded": True},
