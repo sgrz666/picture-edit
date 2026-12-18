@@ -23,6 +23,8 @@ keys = ('HTTPS_PROXY','HTTP_PROXY','https_proxy','http_proxy','ALL_PROXY','all_p
 
 
 def routes():
+    if os.environ.get("PILOT_SSH_JUDGE") == "1":
+        yield 'ssh', 'http://127.0.0.1:17897'
     yield 'direct', None
     if profile.exists():
         if profile.stat().st_mode & 0o077 or profile.stat().st_uid != os.getuid():

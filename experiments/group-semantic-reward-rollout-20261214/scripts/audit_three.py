@@ -26,15 +26,16 @@ def checkpoint(path):
 def audit(root):
     if not __debug__:
         raise RuntimeError("Checks require assertions")
-    phase = root / "to-08"
     plan = read(root / "plan.json")
+    assert plan["start_step"] in (5, 8) and plan["rollout_limit"] == 3
+    phase = root / f"to-{plan['start_step'] + 3:02d}"
     cfg = load_config(phase / "config.json")
     path = Path(plan["resume"])
     marker = checkpoint(path)
     name = "pytorch_lora_weights.safetensors"
-    assert marker["files"][name] == plan["resume_sha"] and marker["step"] == 5
+    assert marker["files"][name] == plan["resume_sha"] and marker["step"] == plan["start_step"]
     rows = []
-    for index, key in enumerate(plan["chosen"], start=7):
+    for index, key in enumerate(plan["chosen"], start=marker["extra"]["next_batch_index"]):
         folder = phase / f"batch-{index:04d}"
         group = folder / key
         rollouts = [read(group / f"{i:04d}/rollout.json") for i in range(8)]
@@ -53,7 +54,8 @@ def audit(root):
             stats = credit["region_statistics"]
             row.update(failures=gate["failures"], misses=gate["endpoint_misses"],
                        active=[k for k, v in zip(credit["region_ids"], stats["active_regions"], strict=True) if v],
-                       faces=stats["face_identity_fallback"], sde=credit["sde_steps"])
+                       faces=stats["face_identity_fallback"], hands=stats.get("hand_gesture_fallback", {}),
+                       sde=credit["sde_steps"])
             for i, cid in enumerate(gate["ordered_ids"]):
                 if cid in gate["failures"] or cid in gate["endpoint_misses"]:
                     assert gate["global_after"][i] <= 0
@@ -88,6 +90,12 @@ def audit(root):
             i = event["candidate"]
             torch.testing.assert_close(torch.tensor(event["mixed_advantages"]), diag["mixed_advantages"][i])
         directions = region_directions(batch, tensors, ids, grad, diag)
+        for item in directions:
+            i, j = ids.index(item["cid"]), batch.region_ids.index(item["region"])
+            bad = grad[i] * tensors["masks"][i, j] * item["local"] > 0
+            item["outside_protection"] = int((bad & ~tensors["severe_tokens"][i]).sum())
+        row.update(disputed=int(diag["disputed_tokens"].sum()),
+                   opposite_unprotected=sum(item["outside_protection"] for item in directions))
         row.update(regions=len(directions), conflicts=int(diag["local_conflicts"].sum()),
                    reversed_regions=[r for r in directions if r["descent"] * r["local"] < 0],
                    zero_regions=[r for r in directions if not r["descent"]])

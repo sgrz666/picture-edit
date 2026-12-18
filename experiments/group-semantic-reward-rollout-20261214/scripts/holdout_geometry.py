@@ -1,4 +1,4 @@
-"""Read-only SDPose rescore of the locked parent/u5 canvases. No generator or judge."""
+"""Read-only SDPose rescore of the locked evaluation canvases. No generator or judge."""
 import argparse
 from io import BytesIO
 import json
@@ -28,7 +28,7 @@ def detect(root, report):
             raise ValueError("SDPose runtime changed")
         for group in report["groups"]:
             rows = results[group["group_id"]] = {}
-            for arm in ("parent", "u5"):
+            for arm in group["arms"]:
                 asset = group["arms"][arm]["canvas_image"]
                 image = Image.open(BytesIO(verified(root / asset["path"], asset["sha256"]))).convert("RGB")
                 if image.size[::-1] != tuple(group["hw"]):
