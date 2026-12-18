@@ -129,6 +129,24 @@ def spatial_policy_loss(
         # Keep the original denominator so outside tokens do not inherit more weight.
         global_delta = delta.masked_fill(withheld, 0.)
 
+    # A shared location cannot move in opposite directions. Exclude it from
+    # both ratio pools and the slot credit, keeping the original denominators.
+    disputed = torch.zeros_like(protected)
+    credit_masks = masks
+    if cfg.neutralize_overlap and alpha > 0:
+        signed = torch.where(conflict, alpha * advantages,
+                             (1 - alpha) * global_adv[:, None] + alpha * advantages)
+        support = masks > 0
+        pos = (support & ((signed > 0) & ~blocked)[:, :, None]).any(1)
+        neg = (support & (signed < 0)[:, :, None]).any(1)
+        disputed = pos & neg & ~protected
+        # A positive neighbor must not pool a protected slot's negative loss
+        # back through the neighbor's entire ratio (e.g. a hand across a face).
+        credit_masks = masks.masked_fill(disputed[:, None, :] |
+            (protected[:, None, :] & (signed >= 0)[:, :, None] & ~blocked[:, :, None]), 0.)
+        global_delta = global_delta.masked_fill(disputed, 0.)
+        delta = delta.masked_fill(disputed, 0.)
+
     # Separate pooling for positive credit.
     areas = masks.sum(-1)
     safe_masks = masks.masked_fill(protected[:, None, :], 0.)
@@ -177,7 +195,7 @@ def spatial_policy_loss(
         terms = _clipped_policy(region_ratios, mixed, cfg.clip) * present
         contributions = _divide_nonempty(terms, present.sum(dim=-1, keepdim=True))
     elif cfg.region_objective == "spatialflow_paper":
-        contributions = _paper_contributions(negative_ratios, positive_ratios, protected, mixed, areas, masks, cfg)
+        contributions = _paper_contributions(negative_ratios, positive_ratios, protected, mixed, areas, credit_masks, cfg)
     else:
         raise ValueError(f"Unknown region objective: {cfg.region_objective}")
     region_loss = contributions.sum(dim=-1).mean()
@@ -190,6 +208,8 @@ def spatial_policy_loss(
                                anatomy_cost=(contributions * cost_mask).sum(-1).detach())
         diagnostics.update(
             mixed_advantages=mixed.detach(), local_conflicts=conflict.detach(),
+            disputed_tokens=disputed.sum(-1),
+            effective_areas=credit_masks.sum(-1),
             post_mix_suppressed=(suppressed & present).detach(),
             protected_token_counts=protected.sum(-1), positive_ratios=positive_ratios.detach(),
             negative_ratios=negative_ratios.detach(), region_ratios=region_ratios.detach(), raw_region_losses=raw.detach(),

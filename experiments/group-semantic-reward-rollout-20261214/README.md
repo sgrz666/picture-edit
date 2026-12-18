@@ -1,5 +1,29 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-18 重叠冲突与手势补充信号
+
+在第 8 步父链的 8 组 64 张候选上做三路离线回放。前 5 组先用第 8 步规则重算，后 3 组核对实际训练信号。508 整组继续跳过。其余 7 组中，手部净梯度非零的候选区域由 159 增至 189。这里按每张图的每只手分别计数，不能当作新增 30 张图片。
+
+| 规则 | 全部局部区域数 | 净梯度为零 | 整框净方向相反 | 严重保护区外的反向 Token 计数 |
+|---|---:|---:|---:|---:|
+| 第 8 步规则 | 257 | 0 | 3 | 46 |
+| 仅处理重叠 | 257 | 5 | 1 | 0 |
+| 处理重叠并补充手势 | 291 | 5 | 2 | 0 |
+
+同一 Token 落在多个区域时按区域分别计数。1343 C01 的两只手及交互区、285 C08 的两只手完全落入冲突区，暂停这 5 个区域的直接更新。2234 C03 两只手与受保护的脸重叠，整框仍有 2 处净方向相反，10 个反向位置全部在脸部保护区内。手框其余位置的净方向正确。严重候选的策略梯度与对照逐项一致。
+
+新组评配置开启 `neutralize_overlap` 和 `hand_gesture_fallback`。正负信号重叠时排除争议位置，优先保留严重缺陷惩罚。Gemini 未激活的手按目标端可见关节、腕点和手框尺度计算 SDPose 相对手势分，至少 4 张有效，标准差须大于 0.05。按组内偏差给分，限制在 ±0.25。1392 恢复两只手，1782 恢复一只，2234 恢复两只。2234 的第二人左手标准差 0.0412，保持关闭。手势分不能判断手指解剖质量。
+
+见[三路逐候选审计](output/offline-overlap-20261218T135221Z/audit.json)。CPU 491 项、CUDA 2 项通过。没有调用 Gemini 或训练新权重。从第 8 步续训时复制原配置，只开启上述两项，传入原 `resume_cfg`、`resume` 和 `hand_reward_transition=True`，保持原 KL、优化器及条件池不变。旧配置默认关闭两项。
+
+在 sg 上复核时执行以下命令。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/offline-overlap-20261218T135221Z
+export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
+~/nihaochen/envs/qwen21/bin/python -B pilot/audit_overlap.py ../gpu1-three-20261218T125907Z
+```
+
 ## 2026-12-18 从第 5 步连续更新 3 组
 
 第 5 步 LoRA `0161684650cf75b97a8d5f7af2a4dbe98305d1beebaa27a730c4f240ca1dc98b` 经 1343、1345、2234 三次更新到第 8 步 `fba0b2338a84a499808b1a85b49858cc25e2a204693f65ebce4f426a2f6110ac`。每组生成 8 张后更新一次，每次都保存 LoRA 和优化器状态。逐张检查 24 份 rollout.json，策略版本都与本组输入 checkpoint 一致。每步 448/448 个 LoRA 张量发生变化，首次回放偏差为 0，无跳过或回滚。

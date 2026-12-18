@@ -43,6 +43,7 @@ def test_signature_legacy_and_scope():
 def test_three_rollout_transition_is_explicit_and_locks_trust():
     from copy import deepcopy
     new = config()
+    new.rl.neutralize_overlap = new.rl.hand_gesture_fallback = False
     new.rl.require_hand_signal = True
     old = deepcopy(new)
     old.rl.preserve_local_direction = old.rl.face_identity_fallback = old.rl.severe_candidate_gate = False
@@ -53,6 +54,52 @@ def test_three_rollout_transition_is_explicit_and_locks_trust():
     new.rl.trust_limits["max_kl"] *= 2
     with pytest.raises(ValueError, match="locked"):
         rl._check_pilot_transition(old, new, local_rewards=True)
+
+
+def test_hand_transition_requires_opt_in_and_locks_lr():
+    from copy import deepcopy
+    new = config()
+    new.rl.require_hand_signal = True
+    old = deepcopy(new)
+    old.rl.neutralize_overlap = old.rl.hand_gesture_fallback = False
+    assert "neutralize_overlap" not in old.to_dict()["rl"]
+    assert old.signature() != new.signature()
+    with pytest.raises(ValueError, match="locked"):
+        rl._check_pilot_transition(old, new)
+    rl._check_pilot_transition(old, new, hand_rewards=True)
+    new.rl.lr *= 2
+    with pytest.raises(ValueError, match="locked"):
+        rl._check_pilot_transition(old, new, hand_rewards=True)
+
+
+@pytest.mark.parametrize("shared", [False, True])
+def test_opposed_overlap_neutral_and_hand_gate_checks_support(shared):
+    cfg = config().rl
+    masks = torch.tensor([[[1., .5, 0.], [0., .7, 1.]]])
+    if shared:
+        masks[:, 1] = masks[:, 0]
+    batch = SimpleNamespace(masks=masks, advantages=torch.tensor([[.2, -1.]]),
+        global_advantage=torch.tensor([.4]), severe_tokens=None, severe_regions=None,
+        region_ids=("p1:left_hand", "p1_p2:interaction"))
+    x = torch.zeros(1, 3, requires_grad=True)
+    a, b = rl.spatial_policy_loss(x, x.detach(), masks, batch.advantages, batch.global_advantage, cfg=cfg)
+    grad, = torch.autograd.grad(a + cfg.lambda_global * b, x)
+    assert grad[0, 1] == 0
+    if shared:
+        assert grad[0, 0] == 0
+    else:
+        assert grad[0, 0] < 0 < grad[0, 2]
+    assert rl._has_hand_signal(batch, cfg) is not shared
+
+
+def test_protected_face_penalty_cannot_spread_to_hand_only_slots():
+    cfg = config().rl
+    masks = torch.tensor([[[1., 1., 0.], [0., 1., 1.]]])
+    x = torch.zeros(1, 3, requires_grad=True)
+    a, b = rl.spatial_policy_loss(x, x.detach(), masks, torch.tensor([[.2, -3.]]),
+        torch.tensor([-1.]), cfg=cfg, severe_regions=torch.tensor([[False, True]]))
+    grad, = torch.autograd.grad(a + cfg.lambda_global * b, x)
+    assert grad[0, 0] < 0 and (grad[0, 1:] > 0).all()
 
 
 def test_reordered_mixed_batch_keeps_negatives_and_normal_candidates():

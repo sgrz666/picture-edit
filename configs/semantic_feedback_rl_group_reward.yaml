@@ -92,6 +92,8 @@ rl:
   count_penalty_floor: 0.03
   preserve_local_direction: true
   face_identity_fallback: true
+  neutralize_overlap: true
+  hand_gesture_fallback: true
   endpoint_weight: 0.5
   masked_min_valid: null
   shuffle_pool: false

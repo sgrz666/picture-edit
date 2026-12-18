@@ -115,6 +115,8 @@ class RLConfigSpec:
     count_penalty_floor: float | None = None
     preserve_local_direction: bool = False
     face_identity_fallback: bool = False
+    hand_gesture_fallback: bool = False
+    neutralize_overlap: bool = False
     endpoint_weight: float = 0.
     shuffle_pool: bool = False
     max_skipped_batches: int = 0
@@ -327,7 +329,8 @@ class SemanticRLConfig:
         # Retain historical signatures when loading frozen configs without these fields.
         for key in ("severe_mix", "masked_min_valid", "trust_limits", "require_hand_signal", "shuffle_pool",
                     "max_skipped_batches", "require_visibility_review", "severe_candidate_gate",
-                    "count_penalty_floor", "preserve_local_direction", "face_identity_fallback", "endpoint_weight"):
+                    "count_penalty_floor", "preserve_local_direction", "face_identity_fallback", "endpoint_weight",
+                    "hand_gesture_fallback", "neutralize_overlap"):
             if getattr(self.rl, key) == getattr(RLConfigSpec, key):
                 payload["rl"].pop(key)
         if not self.judge.hand_attributes:
@@ -431,6 +434,13 @@ class SemanticRLConfig:
                 not self.rl.severe_candidate_gate or self.judge.group_reward.score_mode != "expected"
                 or self.region.visibility_policy != "review")):
             raise ValueError("Face identity fallback requires gated reviewed expected scores")
+        if type(self.rl.neutralize_overlap) is not bool or (self.rl.neutralize_overlap and (
+                not self.rl.preserve_local_direction or self.rl.category_weights is not None)):
+            raise ValueError("Overlap protection needs localized SpatialFlow without category weights")
+        if type(self.rl.hand_gesture_fallback) is not bool or (self.rl.hand_gesture_fallback and (
+                not self.rl.neutralize_overlap or self.judge.group_reward.score_mode != "expected"
+                or self.region.visibility_policy != "review")):
+            raise ValueError("Hand fallback needs overlap protection and reviewed expected scores")
         if type(self.rl.preserve_local_direction) is not bool or (self.rl.preserve_local_direction and (
                 not self.rl.severe_candidate_gate or not self.rl.localize_rewards
                 or self.rl.region_objective != "spatialflow_paper" or self.rl.lambda_region <= 0)):

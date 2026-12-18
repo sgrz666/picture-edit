@@ -5,6 +5,7 @@ import numpy as np
 import torch
 
 from .study_pose import _bind_hands, _hand_anatomy, _match_people, _read_people
+from ..qwen21_full.region_rewards import pose_metrics
 
 
 def anatomy_targets(poses, region):
@@ -89,3 +90,49 @@ def face_fallback(ids, details, masks, scores, advantage, stats, evidence, regio
                 masks[i, j] = 0.
         stats["active_regions"][j] = True
         info.update(status="identity_only", advantage=advantage[:, j].tolist())
+
+
+def hand_fallback(ids, details, masks, scores, advantage, stats, evidence, region, targets, hw):
+    """Use target-relative gesture only when the original hand column lacks variance."""
+    report = stats["hand_gesture_fallback"] = {}
+    columns = [(j, name) for j, name in enumerate(ids)
+               if name.endswith((":left_hand", ":right_hand")) and not stats["active_regions"][j]]
+    if not columns:
+        return
+    values = {name: {} for _, name in columns}
+    for i, (item, cid) in enumerate(zip(details, evidence["ordered_ids"], strict=True)):
+        if cid in evidence["failures"]:
+            continue
+        people = _read_people(item["pose_detections"]["people"], hw)
+        assignment, _ = _match_people(targets, people, math.hypot(*hw))
+        for j, name in columns:
+            pid, side = name.split(":")
+            slot = int(pid[1:]) - 1
+            matched = assignment[slot]
+            if (matched is None or stats["severe_regions"][i][j] or not torch.isfinite(scores[i, j])
+                    or not masks[i, j].any() or not item["visibility_states"][name]["detected"]):
+                continue
+            target, pred = targets[slot], people[matched]
+            hand = pose_metrics(target.wholebody, target.wholebody_valid,
+                                pred.wholebody, pred.wholebody_valid, hw)[side]
+            # The target defines the denominator. Missing predicted joints earn zero.
+            if hand["gesture_reward"] is not None:
+                values[name][i] = hand["gesture_reward"]
+    for j, name in columns:
+        available = values[name]
+        info = report[name] = dict(eligible=list(available), gesture=list(available.values()),
+                                   status="insufficient_gesture")
+        if len(available) < region.min_valid:
+            continue
+        x = torch.tensor(list(available.values()), dtype=torch.float64)
+        std = float(x.std(unbiased=False))
+        info.update(std_gesture=std, status="low_gesture_variance")
+        if std <= region.std_floor:
+            continue
+        advantage[:, j] = 0.
+        advantage[list(available), j] = (x - x.mean()).clamp(-.25, .25).to(advantage)
+        for i in range(len(details)):
+            if i not in available:
+                masks[i, j] = 0.
+        stats["active_regions"][j] = True
+        info.update(status="gesture_only", advantage=advantage[:, j].tolist())

@@ -9,10 +9,42 @@ from src.pose_control.qwen21_semantic_rl.config import load_config
 from src.pose_control.qwen21_semantic_rl.local_signals import adjust_pose, anatomy_coverage, endpoint_misses, face_fallback
 from src.pose_control.qwen21_semantic_rl.anatomy_gate import gate_batch
 from src.pose_control.qwen21_semantic_rl.study_pose import _target_poses
+from src.pose_control.qwen21_semantic_rl.local_signals import hand_fallback
 
 
 def person():
     return dict(points=np.full((134, 2), 50.), scores=np.ones(134), box_xyxy=[10., 10., 90., 90.])
+
+
+@pytest.mark.parametrize("mode", ["active", "constant", "no_wrist", "variable", "insufficient"])
+def test_tied_hand_gesture_uses_fixed_target_and_reliable_candidates(mode):
+    target = person()
+    target["points"][92:113, 0] += np.arange(21)
+    if mode == "no_wrist":
+        target["scores"][92] = 0.
+    targets = _target_poses([target], (100, 100))
+    rows = []
+    for i in range(6):
+        pred = person()
+        pred["points"][92:113] = target["points"][92:113] + i
+        if mode != "constant":
+            pred["points"][93:113, 1] += i
+        rows.append(dict(pose_detections=dict(people=[pred]),
+                         visibility_states={"p1:left_hand": dict(detected=i != 5)}))
+    masks, scores = torch.ones(6, 1, 3), torch.ones(6, 1)
+    if mode == "insufficient":
+        masks[0] = 0
+    stats = dict(active_regions=[mode == "active"], severe_regions=[[False]] * 6)
+    adv = torch.zeros_like(scores)
+    hand_fallback(["p1:left_hand"], rows, masks, scores, adv, stats,
+                  dict(ordered_ids=list("abcdef"), failures={"e": ["severe_anatomy"]}),
+                  SimpleNamespace(std_floor=.05, min_valid=4), targets, (100, 100))
+    if mode == "variable":
+        assert adv[0] > 0 > adv[3] and adv.abs().max() <= .25
+        assert not masks[4:].any() and not adv[4:].any()
+    else:
+        assert not adv.any()
+    assert stats["active_regions"] == [mode in ("variable", "active")]
 
 
 @pytest.mark.parametrize("kind", ["exact", "miss", "shift", "out_of_bounds", "occluded", "none_visible"])

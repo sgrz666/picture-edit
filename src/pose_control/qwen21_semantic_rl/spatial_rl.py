@@ -20,7 +20,7 @@ from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages, regional_advantages
 from .anatomy_gate import HARD_REASON, count_guard, diagnosis, gate_batch, hard_record
-from .local_signals import adjust_pose, endpoint_misses, face_fallback
+from .local_signals import adjust_pose, endpoint_misses, face_fallback, hand_fallback
 from .conditioning import Condition, encode_condition
 from .correspondence import correspondence, task_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
@@ -484,6 +484,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
             anatomy = count_guard(anatomy, global_rewards, cfg.rl.count_penalty_floor)
     if cfg.rl.face_identity_fallback:
         face_fallback(credits[0].region_ids, details, masks, scores, advantage, stats, anatomy, cfg.region)
+    if cfg.rl.hand_gesture_fallback:
+        hand_fallback(credits[0].region_ids, details, masks, scores, advantage, stats, anatomy,
+                      cfg.region, target.poses, hw)
     active = torch.tensor(stats["active_regions"], dtype=torch.bool)
     if group_mode and (gcfg.score_mode == "rank" or (gcfg.score_mode=="expected_rank" and gcfg.rank_advantage_weight>0)):
         masks = masks * rank_tensor.isfinite()[:,:,None]
@@ -518,6 +521,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     with (directory / "credit.pt").open("xb") as stream:
         torch.save({"scores": scores, "masks": masks,
                     **({"face_fallback": stats["face_identity_fallback"]} if cfg.rl.face_identity_fallback else {}),
+                    **({"hand_fallback": stats["hand_gesture_fallback"]} if cfg.rl.hand_gesture_fallback else {}),
                     **({"rank_rewards":rank_tensor,"fusion_severe":severe_for_fusion} if group_mode else {}), **(
             {"severe_regions": severe, "severe_tokens": protected} if severe is not None else {})}, stream)
     with (directory / "advantage.pt").open("xb") as stream:
@@ -643,13 +647,15 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
     suppressed = meta["region_statistics"].get("suppressed")
     if suppressed is not None:
         advantage = advantage.masked_fill(torch.tensor(suppressed, dtype=torch.bool), 0.)
-    if "face_fallback" in tensors:
+    if "face_fallback" in tensors or "hand_fallback" in tensors:
         stats = meta["region_statistics"]
-        if tensors["face_fallback"] != stats.get("face_identity_fallback"):
-            raise ValueError("Identity fallback evidence mismatch")
-        for name, info in tensors["face_fallback"].items():
-            if info["status"] == "identity_only":
-                advantage[:, meta["region_ids"].index(name)] = torch.tensor(info["advantage"])
+        for key, field, status in (("face_fallback", "face_identity_fallback", "identity_only"),
+                                   ("hand_fallback", "hand_gesture_fallback", "gesture_only")):
+            if tensors.get(key) != stats.get(field):
+                raise ValueError("Fallback evidence mismatch")
+            for name, info in tensors.get(key, {}).items():
+                if info["status"] == status:
+                    advantage[:, meta["region_ids"].index(name)] = torch.tensor(info["advantage"])
         if not torch.equal(advantage, torch.tensor(meta["advantage"], dtype=advantage.dtype)):
             raise ValueError("Saved fallback credit differs")
     if cfg.rl.category_weights is not None:
@@ -771,7 +777,7 @@ def iter_spatial_transition_losses(
                     diagnostics.append({
                         "batch": batch_index, "candidate": i, "step_index": row.step_index,
                         **{key: terms[key][0].tolist() for key in ("mixed_advantages", "local_conflicts", "post_mix_suppressed",
-                            "protected_token_counts", "positive_ratios", "negative_ratios")},
+                            "protected_token_counts", "disputed_tokens", "effective_areas", "positive_ratios", "negative_ratios")},
                         **{key: terms[key][0].tolist() for key in ("region_weights", "anatomy_cost") if key in terms},
                         "region_ratios": terms["region_ratios"][0].tolist(),
                         "raw_region_losses": terms["raw_region_losses"][0].tolist(),
@@ -922,15 +928,22 @@ def check_group_training(cfg):
         raise ValueError("Group policy updates require the isolated DiT LoRA profile")
 
 
-def _check_pilot_transition(old, new, *, local_rewards=False):
+def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False):
     """Allow a separately signed pilot to change only the audited gates and cache location."""
     old.validate()
+    new.validate()
     check_group_training(old)
     check_group_training(new)
     left, right = old.to_dict(), new.to_dict()
     if old.judge.evaluation_mode != "group_workspace" or not new.rl.require_hand_signal:
         raise ValueError("Expected a gated group pilot")
-    if local_rewards:
+    if hand_rewards:
+        if local_rewards:
+            raise ValueError("Use one reward transition at a time")
+        for key in ("neutralize_overlap", "hand_gesture_fallback"):
+            if key in left["rl"] or right["rl"].pop(key, None) is not True:
+                raise ValueError("Unexpected hand reward transition")
+    elif local_rewards:
         # One-way opt-in only. Preserve the original KL, hand, skip and optimizer settings.
         for key, value in dict(severe_candidate_gate=True, count_penalty_floor=.03,
                                preserve_local_direction=True, face_identity_fallback=True,
@@ -939,14 +952,24 @@ def _check_pilot_transition(old, new, *, local_rewards=False):
                 raise ValueError("Unexpected local reward transition")
     for doc in (left, right):
         doc["judge"].pop("cache_root", None)
-        if not local_rewards:
+        if not local_rewards and not hand_rewards:
             for key in ("trust_limits", "max_skipped_batches", "require_hand_signal"):
                 doc["rl"].pop(key, None)
     if left != right:
         raise ValueError("Pilot transition changed a locked training variable")
 
 
-def _has_hand_signal(batch):
+def _has_hand_signal(batch, cfg=None, step=0):
+    if cfg is not None and cfg.neutralize_overlap:
+        delta = torch.zeros_like(batch.masks[:, 0, :])
+        diag = {}
+        spatial_policy_loss(delta, delta, batch.masks, batch.advantages, batch.global_advantage,
+                            cfg=cfg, update_index=step, diagnostics=diag, region_ids=batch.region_ids,
+                            severe_regions=batch.severe_regions, severe_tokens=batch.severe_tokens)
+        return any(name.endswith(("_hand", ":interaction")) and
+                   bool(((diag["effective_areas"][:, j] > 0) & (batch.advantages[:, j] != 0)
+                         & (diag["region_losses"][:, j] != 0)).any())
+                   for j, name in enumerate(batch.region_ids))
     return any((name.endswith("_hand") or name.endswith(":interaction"))
                and bool(((batch.masks[:, j].sum(-1) > 0) & (batch.advantages[:, j] != 0)).any())
                for j, name in enumerate(batch.region_ids))
@@ -1022,6 +1045,7 @@ def run_spatial_rl(
     resume_skips=(),
     resume_difficult_phases: tuple[Path, ...] = (),
     local_reward_transition: bool = False,
+    hand_reward_transition: bool = False,
     rollout_limit: int | None = None,
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
@@ -1031,7 +1055,7 @@ def run_spatial_rl(
     from .calibration import validate_body_calibration
     cfg.validate()
     check_group_training(cfg)
-    if local_reward_transition and resume_cfg is None:
+    if (local_reward_transition or hand_reward_transition) and resume_cfg is None:
         raise ValueError("Local reward transition needs a signed parent configuration")
     if rollout_limit is not None and (type(rollout_limit) is not int or rollout_limit < 1
             or cfg.rl.groups_per_update != 1 or cfg.rl.save_every != 1 or cfg.rl.replay_epochs != 1):
@@ -1043,7 +1067,8 @@ def run_spatial_rl(
     if resume_cfg is not None:
         if resume is None:
             raise ValueError("Pilot transition requires a committed checkpoint")
-        _check_pilot_transition(resume_cfg, cfg, local_rewards=local_reward_transition)
+        _check_pilot_transition(resume_cfg, cfg, local_rewards=local_reward_transition,
+                                hand_rewards=hand_reward_transition)
     validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
     if cfg.rl.shuffle_pool and len(selected) < cfg.rl.groups_per_update:
@@ -1172,7 +1197,7 @@ def run_spatial_rl(
                 reason = HARD_REASON
             elif cfg.rl.require_visibility_review and any(b.pending_reviews for b in batches):
                 reason = "pending_visibility_review"
-            elif cfg.rl.require_hand_signal and not _has_hand_signal(batches[0]):
+            elif cfg.rl.require_hand_signal and not _has_hand_signal(batches[0], cfg.rl, step):
                 reason = "no_hand_or_interaction_signal"
             elif not has_policy_signal(batches, cfg.rl, step):
                 reason = "no_policy_signal"
