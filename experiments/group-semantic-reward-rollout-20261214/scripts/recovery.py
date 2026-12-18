@@ -101,10 +101,11 @@ def launch(bundle):
         timeout_s=cfg.judge.timeout_s,executable=SOURCE/'bin/agy',staging_root=work/'judge')
     judge=PilotJudge(cfg.judge,runner=runner)
     judge.tokens=state['previous_tokens']
-    plan.update(state,config=cfg.to_dict())
+    plan.update(state,config=cfg.to_dict(),steps=[5])
     save('plan.json',plan)
     run_stages(cfg,judge,plan['pool']['train'],plan['pool']['holdout'],plan['seeds'],
-               Path(cfg.lora.init_from),previous=3,resume=CHECKPOINT,source_cfg=old,resume_skips=SKIPS)
+               Path(cfg.lora.init_from),previous=3,resume=CHECKPOINT,source_cfg=old,resume_skips=SKIPS,
+               stop_after=5)
 
 
 def main(argv=None):

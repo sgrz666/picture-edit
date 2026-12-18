@@ -1,8 +1,42 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-18 第 5 步验收
+
+从第 3 步恢复，Pair 1782 和 285 各完成一次有效更新。第 5 步通过原定的短程 ODE 门禁后停止，未进入第 20 步。第 5 步 LoRA SHA256 为 `0161684650cf75b97a8d5f7af2a4dbe98305d1beebaa27a730c4f240ca1dc98b`。对照取 stage5-joint 第 3 步权重 `fc81eeb118d2124f21290c7e1e89133ea7278b47a4e4f60a365174e9568217f0`。
+
+| 组 | Gemini 耗时 / tokens | SDE 步位 | 面部 / 手部梯度范数 | 最大 KL / 上限 | 受保护 Token |
+|---|---|---|---|---|---|
+| 1782 | 248.577 秒 / 131215 | 3 | 6.34e-4 / 5.30e-4 | 1.757e-6 / 2.489e-6 | 96 |
+| 285 | 211.430 秒 / 121642 | 1 | 0 / 3.00e-4 | 4.568e-7 / 1.122e-6 | 181 |
+
+两组各一次读完 18 个必读文件，均未触发数值修复。1782 的失败重试与耗尽分支只在冻结回放中验证。前 5 步有 3 步面部梯度非零。285 的两张脸各有 8 个有效评分，标准差都为 0，继续沿用 0.05 方差门。保护数量取自训练记录，不能单凭数量推断畸形率下降。每组仍只在一个 SDE 步位加噪，未做多步加噪消融。
+
+37 对训练和 32 对留出各来自 31 个 note，跨集合 note 和图像路径无重叠。69 份清单均记录 SDPose v2.2 几何检查通过，关键点 SHA256 复核一致。取前 4 对留出、seed 20261214、20 步 ODE，按同对均值下降超过 0.03 或覆盖减少即停止。
+
+| 指标 | 父权重 | 第 5 步 | 配对差 | 有效对数 |
+|---|---:|---:|---:|---:|
+| 姿态 OKS | 0.988470 | 0.988398 | −0.000072 | 4 |
+| 身份余弦 | 0.196717 | 0.206675 | +0.009958 | 3 |
+| Source A 背景 | 0.502589 | 0.504261 | +0.001672 | 4 |
+
+1291 两臂各缺 1 人身份特征。两臂共 30 个可见手区域均为 `hand_too_small_to_judge`，无法判断手部改善。未做独立人工排序或全池双种子验证，保持 localized_body 负成本关闭。
+
+本地 [五步审计](output/gpu1-stop5-20261218T095652Z/audit.json) 和 [ODE 记录](output/gpu1-stop5-20261218T095652Z/eval-5-20261214/eval.json) 随实验产物保存。对照图从左至右为 Source A、目标骨架、父权重、第 5 步。[1291](output/gpu1-stop5-20261218T095652Z/eval-5-20261214/groups/author3_video_rl_vpair_1291_68fa2396/preview.png)、[1410](output/gpu1-stop5-20261218T095652Z/eval-5-20261214/groups/author8_video_rl_vpair_1410_6ac26964/preview.png)、[1375](output/gpu1-stop5-20261218T095652Z/eval-5-20261214/groups/author3_video_rl_vpair_1375_6a25648e/preview.png)、[1211](output/gpu1-stop5-20261218T095652Z/eval-5-20261214/groups/author8_video_rl_vpair_1211_6a315587/preview.png)。
+
+在 sg 上只读复核。快照的 `train.log` 记录训练，`suite.log` 与 `full.log` 分别记录 24 项通过、430 项通过和 1 项跳过。脚本按父链核对每步权重和实际使用的批次。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl
+run=gpu1-stop5-20261218T095652Z
+python3 pilot5-20261218T095556Z/audit_five.py "$run/to-05/checkpoint-000005"
+cat "$run/completed-5.json"
+```
+
+本地 [recovery.py](scripts/recovery.py) 的训练入口固定从第 3 步恢复，到第 5 步结束。下文旧快照的 50 步日程仅作历史记录。
+
 ## 第 3 步停机复盘与只读恢复检查
 
-**训练暂停在 3/50。** 服务器原任务 `gpu1-resume-20261215T0425Z` 保留不变。下文按时间倒序记录历史运行，早期脚本各自绑定旧起点，不能用来恢复第 3 步。
+**原任务曾暂停在 3/50。** 服务器原任务 `gpu1-resume-20261215T0425Z` 保留不变。下文按时间倒序记录历史运行，早期脚本各自绑定旧起点，不能用来恢复第 3 步。
 
 在 sg 执行下面的检查，只读取旧任务和模型文件，不调用 Gemini、不生成候选、不更新参数。
 

@@ -5,8 +5,9 @@ import sys
 import pytest
 import pilot_50 as pilot
 
-@pytest.mark.parametrize('drop,expected', [(0., [5,15,30]), (-.04, [5])])
+@pytest.mark.parametrize('drop,expected', [(0., [5,15,30]), (-.04, [5]), (0., [2])])
 def test_stage_boundaries(monkeypatch, drop, expected):
+    recovering = expected == [2]
     stages, saves, evals = [], [], []
     def read(path):
         if path.name == 'pool.json':
@@ -21,12 +22,12 @@ def test_stage_boundaries(monkeypatch, drop, expected):
         return dict(provenance=dict(pair=dict(note_id=path.parent.name)), manifest_sha256='catalog')
 
     def train(**kwargs):
-        start = sum(stages)
+        start = sum(stages) + (3 if recovering else 0)
         assert kwargs['resume'] == (Path(f'to-{start:02d}').resolve()/'checkpoint' if start else None)
         stages.append(kwargs['updates'])
         return dict(frozen_unchanged=True, checkpoint=dict(path='checkpoint', reloaded=True),
                     optimizer_updates=[dict(step=i, accepted=True, post_update=dict(transitions=8),
-                                            first_replay_parity=0.) for i in range(start+1,sum(stages)+1)])
+                                            first_replay_parity=0.) for i in range(start+1,start+kwargs['updates']+1)])
 
     def evaluate(**kwargs):
         names = [arm[0] for arm in kwargs['arms']]
@@ -52,7 +53,12 @@ def test_stage_boundaries(monkeypatch, drop, expected):
     monkeypatch.setattr(pilot,'load_config',lambda path:cfg)
     monkeypatch.setattr(pilot,'run_spatial_rl',lambda cfg, **kw:train(**kw))
     monkeypatch.setattr(pilot,'run_eval_arms',lambda cfg, **kw:evaluate(**kw))
-    if drop:
+    if recovering:
+        pilot.run_stages(cfg, SimpleNamespace(tokens=0), ['train'], list('abcdef'), [20261214,20261215],
+                         Path('parent'), previous=3, resume=Path('to-03/checkpoint').resolve(), stop_after=5)
+        assert saves == ['completed-5.json']
+        assert evals == [(['parent','u5'], 20261214)]
+    elif drop:
         with pytest.raises(RuntimeError,match='holdout gate'):
             pilot.main()
         assert saves == ['plan.json']

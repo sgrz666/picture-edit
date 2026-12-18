@@ -120,10 +120,14 @@ def verify_holdout(summary, arm):
 
 
 def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=None, source_cfg=None,
-               resume_skips=()):
+               resume_skips=(), stop_after=50):
+    if stop_after not in (5, 20, 50) or not 0 <= previous < stop_after:
+        raise ValueError('Invalid pilot stage boundary')
     common = dict(device='cuda:0', sdpose_python=sd)
     arms = [('parent', parent, parent_sha)]
     for stop in (5,20,50):
+        if stop <= previous:
+            continue
         out = Path(f'to-{stop:02d}').resolve()
         room()
         print('Starting updates', previous+1, 'through', stop)
@@ -155,7 +159,9 @@ def run_stages(cfg, judge, train, hold, seeds, parent, *, previous=0, resume=Non
             if stop < 50:
                 verify_holdout(result['summary'],arm[0])
         save(f'completed-{stop}.json', dict(step=stop, sha256=digest, reported_tokens=judge.tokens))
-    print('Finished 50 updates and holdout evaluation')
+        if stop == stop_after:
+            print('Finished', stop, 'updates and holdout evaluation')
+            return
 
 if __name__ == '__main__':
     try:
