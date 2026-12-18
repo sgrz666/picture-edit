@@ -24,6 +24,44 @@ export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
 ~/nihaochen/envs/qwen21/bin/python -B pilot/audit_overlap.py ../gpu1-three-20261218T125907Z
 ```
 
+## SDG 与 Gemini 的冻结候选对照
+
+**SDG 可作为手部缺陷的第二路定位信号。当前结果不足以支撑它承担 Gemini 的组内整体评分。** 4096 token 上限下，40 张图全部返回完整 JSON。1536 token 上限下为 31/40，9 张都缺完整的 `<answer>`，其中 6 张来自错人数的 508 组。
+
+| Pair | SDG 秒/组 | Gemini 秒/组 | Artifact τ-b | 总代价 τ-b |
+|---|---:|---:|---:|---:|
+| 508 | 51.2 | 199.2 | +0.564 | +0.322 |
+| 1392 | 42.5 | 0.051（缓存） | +0.500 | +0.286 |
+| 1521 | 33.4 | 475.2 | −0.154 | −0.617 |
+| 1782 | 75.2 | 248.6 | +0.545 | −0.182 |
+| 285 | 28.2 | 211.4 | +0.040 | −0.197 |
+| 五组均值 | | | **+0.299** | **−0.078** |
+
+四个 Gemini 未命中缓存的组，SDG 评分共 188.0 秒，Gemini 共 1134.4 秒，约 6.0 倍。SDG 每组在 RTX 6000D 上批量推理 8 张，峰值 PyTorch 已分配显存 13.13 GiB。计时从每组预处理开始，包含推理与 JSON 解析。SDG 载入另用 2.87 秒，未计入表中。Gemini 用的是原运行的整组耗时，两套流程的读图范围不同。
+
+- 手部缺陷框达到 IoU ≥0.5 的有 10/16，脸部 0/1，身体 1/36。身体框在 Gemini 一侧经常标整人，框不重合不能直接算漏检。
+- 原训练有 37 个手部负优势区域，SDG 的 Artifact 框覆盖其中 18 个区域至少一半掩码权重，平均覆盖 50.2%。11 个负优势脸区平均覆盖 25.1%，没有一个达到一半。
+- SDG 的缺陷描述指出了 9 张由 SDPose 和 Gemini 共同确认的额外人物图，分别是 508 的 8 张和 1392 C03。这里核对的是已知人数错误候选，未校准 SDG 的人数误报。
+- 1782 C03 的 Gemini 整体期望分为 2.80，C02 因严重畸形为 0.85。SDG 总代价分别是 0.04821 和 0.02343，排序反向。小面积异常会被图均代价稀释，文本错位项也会改变排序。
+
+[4096 逐候选结果](output/sdg-vs-gemini-20261218/summary-4096.json) · [1536 逐候选结果](output/sdg-vs-gemini-20261218/summary-1536.json)。两臂输入上下文不同，结果衡量两个实际评分流程的一致程度。未做独立人工真值标注或在线 RL 更新，本轮无法度量训练收益。
+
+从已提交的第 5 步权重沿父链找回 508、1392、1521、1782、285 五组，共 40 张候选。按 Gemini 匿名 ID 对齐，逐张核验原始候选画布与评审用 `full.png` 的 SHA256。SDG 使用官方 Qwen3-VL-4B GRPO 合并权重，每次输入一张候选图和原编辑指令，采用 BoxFlow-GRPO 的带重要度模板。历史 Gemini Hydrogen High（`agy-1.5.30`）还读了同组候选、Source A、目标骨架和局部细节。
+
+SDG 在 64×64 网格上计算图均代价。同类框重叠取最大重要度，Artifact 权重 0.50，Misalignment 权重 0.05。用代价的负值和 Gemini 整体期望分计算组内 Kendall τ-b。定位对照计算 Gemini 标为明显、严重或危急的脸、手、身体框与 SDG Artifact 框的 IoU。训练对照在原候选的 16 像素 Token 网格上统计 SDG Artifact 框覆盖的负优势掩码权重。人数沿用冻结的 SDPose 结果。
+
+从 sg 复核时，在 `/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/sdg-vs-gemini-20261218T133535Z` 下运行 [compare_sdg.py](scripts/compare_sdg.py)。下例使用空闲 GPU 2 和新的输出目录。
+
+```bash
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=4 ~/nihaochen/envs/qwen21/bin/python -B \
+  compare_sdg.py scoring-recheck-4096 \
+  --checkpoint ../gpu1-stop5-20261218T095652Z/to-05/checkpoint-000005 \
+  --model /data/shangguanrz/models/sdg-detector-grpo-c04b67d \
+  --prompt-file upstream-dense_grpo_rewards.py --max-new-tokens 4096
+```
+
+权重固定在 Hugging Face 提交 `c04b67d07bb6f0d51842e9ced5205215bb69f34f`，`model.safetensors` 的 SHA256 为 `7d37c57acbb1b1f5dab462514ffed8503834ee65179619720d96739bba9d25b1`。提示模板来自 SDG 提交 `23745709975315b3cf86a589629e28ed3525d35a` 的 `boxflow_grpo/src/flow_factory/rewards/dense_grpo_rewards.py`。[SDG GRPO 模型卡](https://huggingface.co/P1n3/sdg-detector-grpo) · [BoxFlow-GRPO 实现](https://github.com/nianbai006/SDG/tree/23745709975315b3cf86a589629e28ed3525d35a/boxflow_grpo)
+
 ## 2026-12-18 从第 5 步连续更新 3 组
 
 第 5 步 LoRA `0161684650cf75b97a8d5f7af2a4dbe98305d1beebaa27a730c4f240ca1dc98b` 经 1343、1345、2234 三次更新到第 8 步 `fba0b2338a84a499808b1a85b49858cc25e2a204693f65ebce4f426a2f6110ac`。每组生成 8 张后更新一次，每次都保存 LoRA 和优化器状态。逐张检查 24 份 rollout.json，策略版本都与本组输入 checkpoint 一致。每步 448/448 个 LoRA 张量发生变化，首次回放偏差为 0，无跳过或回滚。

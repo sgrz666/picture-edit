@@ -1,0 +1,1425 @@
+{
+  "groups": [
+    {
+      "group": "author8_video_rl_vpair_508_6936cb35",
+      "gemini_model": "gemini-4-hydrogen-high",
+      "cli_version": "agy-1.5.30",
+      "gemini_seconds": 199.15,
+      "gemini_cache_hit": false,
+      "gemini_tokens": 89906,
+      "sdg_seconds": 35.66480905003846,
+      "sdg_generated_tokens": 12019,
+      "comparison_pairs": 2,
+      "tau_artifacts": 1.0,
+      "tau_combined": 1.0,
+      "sdg_combined_std": 0.02720684814453124,
+      "candidates": [
+        {
+          "cid": "C03",
+          "seed": 42,
+          "sdg_valid": true,
+          "artifact_count": 5,
+          "max_artifact_importance": 65,
+          "artifact_cost": 0.03999877929687501,
+          "combined_cost": 0.08602600097656249,
+          "gemini_overall": 0.1,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_leg",
+              "gemini_box": [
+                360,
+                780,
+                425,
+                925
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:left_hand",
+              "body_part": "left_hand",
+              "severity": "obvious",
+              "error_type": "clothing",
+              "gemini_box": [
+                548,
+                670,
+                598,
+                738
+              ],
+              "best_iou": 0.18295218295218296
+            },
+            {
+              "region": "p2:face",
+              "body_part": "face",
+              "severity": "severe",
+              "error_type": "identity",
+              "gemini_box": [
+                445,
+                490,
+                515,
+                548
+              ],
+              "best_iou": 0.0189520624303233
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "critical",
+              "error_type": "duplicated_person",
+              "gemini_box": [
+                380,
+                485,
+                655,
+                950
+              ],
+              "best_iou": 0.04449284380833852
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -1.98470938205719,
+              "covered_weight": 0.26511627435684204
+            },
+            {
+              "region": "p2:face",
+              "advantage": -2.6442644596099854,
+              "covered_weight": 0.29411765933036804
+            }
+          ]
+        },
+        {
+          "cid": "C07",
+          "seed": 43,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C04",
+          "seed": 44,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.05,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C02",
+          "seed": 45,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C01",
+          "seed": 46,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.9,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C06",
+          "seed": 47,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C08",
+          "seed": 48,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C05",
+          "seed": 49,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 65,
+          "artifact_cost": 0.019775390625000003,
+          "combined_cost": 0.03161230468750001,
+          "gemini_overall": 0.65,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_leg",
+              "gemini_box": [
+                355,
+                795,
+                440,
+                930
+              ],
+              "best_iou": 0.09294160169360252
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "duplicated_person",
+              "gemini_box": [
+                535,
+                475,
+                735,
+                955
+              ],
+              "best_iou": 0.23881496359527993
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.5815659761428833,
+              "covered_weight": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "author3_video_rl_vpair_1392_68e7b0e5",
+      "gemini_model": "gemini-4-hydrogen-high",
+      "cli_version": "agy-1.5.30",
+      "gemini_seconds": 0.051,
+      "gemini_cache_hit": true,
+      "gemini_tokens": null,
+      "sdg_seconds": 33.93855753610842,
+      "sdg_generated_tokens": 10605,
+      "comparison_pairs": 6,
+      "tau_artifacts": 0.6,
+      "tau_combined": 0.3333333333333333,
+      "sdg_combined_std": 0.012314586279029278,
+      "candidates": [
+        {
+          "cid": "C08",
+          "seed": 50,
+          "sdg_valid": true,
+          "artifact_count": 3,
+          "max_artifact_importance": 48,
+          "artifact_cost": 0.002802734375,
+          "combined_cost": 0.008800048828125,
+          "gemini_overall": 2.7,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:face",
+              "advantage": -1.8630435466766357,
+              "covered_weight": 0.03683667257428169
+            },
+            {
+              "region": "p2:face",
+              "advantage": -2.030146598815918,
+              "covered_weight": 0.09999946504831314
+            }
+          ]
+        },
+        {
+          "cid": "C06",
+          "seed": 51,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 3.0,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C01",
+          "seed": 52,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 48,
+          "artifact_cost": 0.0031640624999999998,
+          "combined_cost": 0.00333984375,
+          "gemini_overall": 2.25,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                395,
+                867,
+                442,
+                928
+              ],
+              "best_iou": 0.5579205894392141
+            },
+            {
+              "region": "p2:right_hand",
+              "body_part": "right_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                400,
+                868,
+                442,
+                928
+              ],
+              "best_iou": 0.5044522675502174
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -0.8946836590766907,
+              "covered_weight": 0.529852569103241
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.8946836590766907,
+              "covered_weight": 0.6118855476379395
+            }
+          ]
+        },
+        {
+          "cid": "C07",
+          "seed": 53,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 48,
+          "artifact_cost": 0.0040283203125,
+          "combined_cost": 0.0040283203125,
+          "gemini_overall": 2.0,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                392,
+                866,
+                435,
+                926
+              ],
+              "best_iou": 0.5396683101748095
+            },
+            {
+              "region": "p2:right_hand",
+              "body_part": "right_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                395,
+                868,
+                435,
+                926
+              ],
+              "best_iou": 0.5125858123569794
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -1.452408790588379,
+              "covered_weight": 0.5310230255126953
+            },
+            {
+              "region": "p1:face",
+              "advantage": -1.5895695686340332,
+              "covered_weight": 0.40414077043533325
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -1.452408790588379,
+              "covered_weight": 0.7856172919273376
+            },
+            {
+              "region": "p2:face",
+              "advantage": -1.3856556415557861,
+              "covered_weight": 0.21353156864643097
+            }
+          ]
+        },
+        {
+          "cid": "C02",
+          "seed": 54,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 0.75,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C03",
+          "seed": 55,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 48,
+          "artifact_cost": 0.0051416015625,
+          "combined_cost": 0.03728759765624999,
+          "gemini_overall": 0.0,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": false,
+          "sdpose_count_reward": 0.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                388,
+                856,
+                435,
+                916
+              ],
+              "best_iou": 0.4419460343417825
+            },
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "critical",
+              "error_type": "duplicated_person",
+              "gemini_box": [
+                178,
+                305,
+                632,
+                535
+              ],
+              "best_iou": 0.04524995211645279
+            },
+            {
+              "region": "p2:right_hand",
+              "body_part": "right_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                392,
+                858,
+                435,
+                916
+              ],
+              "best_iou": 0.41642105263157897
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "critical",
+              "error_type": "extra_leg",
+              "gemini_box": [
+                635,
+                558,
+                975,
+                658
+              ],
+              "best_iou": 0.1087626596213122
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -0.3369585871696472,
+              "covered_weight": 0.5324283242225647
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.3369585871696472,
+              "covered_weight": 0.40867117047309875
+            }
+          ]
+        },
+        {
+          "cid": "C05",
+          "seed": 56,
+          "sdg_valid": true,
+          "artifact_count": 5,
+          "max_artifact_importance": 45,
+          "artifact_cost": 0.0036425781250000004,
+          "combined_cost": 0.0037744140625,
+          "gemini_overall": 3.25,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C04",
+          "seed": 57,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 45,
+          "artifact_cost": 0.00310791015625,
+          "combined_cost": 0.0032836914062500003,
+          "gemini_overall": 2.6,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                389,
+                865,
+                436,
+                928
+              ],
+              "best_iou": 0.7610044313146234
+            },
+            {
+              "region": "p2:right_hand",
+              "body_part": "right_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                395,
+                868,
+                436,
+                928
+              ],
+              "best_iou": 0.7256637168141593
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -0.42991310358047485,
+              "covered_weight": 0.4915408790111542
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.42991310358047485,
+              "covered_weight": 0.6012016534805298
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "author8_video_rl_vpair_1521_62de0ff9",
+      "gemini_model": "gemini-4-hydrogen-high",
+      "cli_version": "agy-1.5.30",
+      "gemini_seconds": 475.199,
+      "gemini_cache_hit": false,
+      "gemini_tokens": 270948,
+      "sdg_seconds": 31.90560274384916,
+      "sdg_generated_tokens": 8077,
+      "comparison_pairs": 8,
+      "tau_artifacts": -0.1543033499620919,
+      "tau_combined": -0.6172133998483676,
+      "sdg_combined_std": 0.009753500210877203,
+      "candidates": [
+        {
+          "cid": "C04",
+          "seed": 58,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.0013427734375,
+          "combined_cost": 0.0014306640625,
+          "gemini_overall": 2.2,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "clothing",
+              "gemini_box": [
+                245,
+                650,
+                480,
+                880
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C02",
+          "seed": 59,
+          "sdg_valid": true,
+          "artifact_count": 5,
+          "max_artifact_importance": 22,
+          "artifact_cost": 0.0008984374999999999,
+          "combined_cost": 0.0008984374999999999,
+          "gemini_overall": 2.8499999999999996,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.23706984519958496,
+              "covered_weight": 0.45204809308052063
+            }
+          ]
+        },
+        {
+          "cid": "C05",
+          "seed": 60,
+          "sdg_valid": true,
+          "artifact_count": 1,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.000390625,
+          "combined_cost": 0.0072387695312500005,
+          "gemini_overall": 2.8499999999999996,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C03",
+          "seed": 61,
+          "sdg_valid": true,
+          "artifact_count": 9,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.001025390625,
+          "combined_cost": 0.001025390625,
+          "gemini_overall": 2.15,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "obvious",
+              "error_type": "joint_deformation",
+              "gemini_box": [
+                545,
+                600,
+                585,
+                675
+              ],
+              "best_iou": 0.273176761433869
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -2.359999895095825,
+              "covered_weight": 0.4706439971923828
+            },
+            {
+              "region": "p1:right_hand",
+              "advantage": -2.640125036239624,
+              "covered_weight": 0.27431240677833557
+            },
+            {
+              "region": "p2:left_hand",
+              "advantage": -2.5712978839874268,
+              "covered_weight": 0.3919607102870941
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -2.6405184268951416,
+              "covered_weight": 0.4355444312095642
+            }
+          ]
+        },
+        {
+          "cid": "C08",
+          "seed": 62,
+          "sdg_valid": true,
+          "artifact_count": 2,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.00117919921875,
+          "combined_cost": 0.00164794921875,
+          "gemini_overall": 2.9499999999999997,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -0.8399999737739563,
+              "covered_weight": 0.0
+            }
+          ]
+        },
+        {
+          "cid": "C01",
+          "seed": 63,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.001328125,
+          "combined_cost": 0.030397949218749998,
+          "gemini_overall": 3.05,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C06",
+          "seed": 64,
+          "sdg_valid": true,
+          "artifact_count": 5,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.0012158203125,
+          "combined_cost": 0.001776123046875,
+          "gemini_overall": 2.8499999999999996,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C07",
+          "seed": 65,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.00103759765625,
+          "combined_cost": 0.014391479492187498,
+          "gemini_overall": 2.9499999999999997,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        }
+      ]
+    },
+    {
+      "group": "author8_video_rl_vpair_1782_6836fd96",
+      "gemini_model": "gemini-4-hydrogen-high",
+      "cli_version": "agy-1.5.30",
+      "gemini_seconds": 248.577,
+      "gemini_cache_hit": false,
+      "gemini_tokens": 131215,
+      "sdg_seconds": 34.75066662300378,
+      "sdg_generated_tokens": 10042,
+      "comparison_pairs": 7,
+      "tau_artifacts": 0.6190476190476191,
+      "tau_combined": -0.04761904761904762,
+      "sdg_combined_std": 0.013097241579269898,
+      "candidates": [
+        {
+          "cid": "C05",
+          "seed": 82,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 60,
+          "artifact_cost": 0.004747314453125,
+          "combined_cost": 0.018663330078125,
+          "gemini_overall": 0.9,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "severe",
+              "error_type": "merged_hands",
+              "gemini_box": [
+                542,
+                635,
+                595,
+                676
+              ],
+              "best_iou": 0.3669368456602499
+            },
+            {
+              "region": "p2:right_hand",
+              "body_part": "right_hand",
+              "severity": "severe",
+              "error_type": "merged_hands",
+              "gemini_box": [
+                524,
+                625,
+                575,
+                676
+              ],
+              "best_iou": 0.439209726443769
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -1.6509844064712524,
+              "covered_weight": 0.6026885509490967
+            },
+            {
+              "region": "p1:face",
+              "advantage": -0.9345118999481201,
+              "covered_weight": 0.46236559748649597
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -1.6983836889266968,
+              "covered_weight": 1.0
+            }
+          ]
+        },
+        {
+          "cid": "C03",
+          "seed": 83,
+          "sdg_valid": true,
+          "artifact_count": 5,
+          "max_artifact_importance": 48,
+          "artifact_cost": 0.0021875,
+          "combined_cost": 0.04821472167968749,
+          "gemini_overall": 2.8000000000000003,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:face",
+              "advantage": -0.8056138157844543,
+              "covered_weight": 0.3218780755996704
+            }
+          ]
+        },
+        {
+          "cid": "C08",
+          "seed": 84,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 42,
+          "artifact_cost": 0.002158203125,
+          "combined_cost": 0.04818542480468749,
+          "gemini_overall": 2.9000000000000004,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C02",
+          "seed": 85,
+          "sdg_valid": true,
+          "artifact_count": 5,
+          "max_artifact_importance": 60,
+          "artifact_cost": 0.00882080078125,
+          "combined_cost": 0.0234326171875,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:left_hand",
+              "body_part": "left_hand",
+              "severity": "severe",
+              "error_type": "hand_blob",
+              "gemini_box": [
+                530,
+                624,
+                592,
+                676
+              ],
+              "best_iou": 0.5926470588235294
+            },
+            {
+              "region": "p2:right_hand",
+              "body_part": "right_hand",
+              "severity": "severe",
+              "error_type": "hand_blob",
+              "gemini_box": [
+                524,
+                622,
+                585,
+                675
+              ],
+              "best_iou": 0.5943014705882353
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -1.6957567930221558,
+              "covered_weight": 0.7196316719055176
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -1.7514581680297852,
+              "covered_weight": 0.9527526497840881
+            }
+          ]
+        },
+        {
+          "cid": "C04",
+          "seed": 86,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 42,
+          "artifact_cost": 0.0022900390624999998,
+          "combined_cost": 0.01690185546875,
+          "gemini_overall": 3.05,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:face",
+              "advantage": -0.2900208532810211,
+              "covered_weight": 0.0
+            }
+          ]
+        },
+        {
+          "cid": "C01",
+          "seed": 87,
+          "sdg_valid": false,
+          "artifact_count": null,
+          "max_artifact_importance": null,
+          "artifact_cost": null,
+          "combined_cost": null,
+          "gemini_overall": 2.8000000000000003,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": null,
+          "negative_credit_coverage": null
+        },
+        {
+          "cid": "C07",
+          "seed": 88,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 60,
+          "artifact_cost": 0.0048046875,
+          "combined_cost": 0.019068603515625,
+          "gemini_overall": 2.6,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:face",
+              "advantage": -0.9345118999481201,
+              "covered_weight": 0.42780178785324097
+            }
+          ]
+        },
+        {
+          "cid": "C06",
+          "seed": 89,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 45,
+          "artifact_cost": 0.004764404296875,
+          "combined_cost": 0.019376220703125002,
+          "gemini_overall": 2.7,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [],
+          "negative_credit_coverage": []
+        }
+      ]
+    },
+    {
+      "group": "author3_video_rl_vpair_285_69526e11",
+      "gemini_model": "gemini-4-hydrogen-high",
+      "cli_version": "agy-1.5.30",
+      "gemini_seconds": 211.43,
+      "gemini_cache_hit": false,
+      "gemini_tokens": 121642,
+      "sdg_seconds": 28.19563818210736,
+      "sdg_generated_tokens": 8230,
+      "comparison_pairs": 8,
+      "tau_artifacts": 0.040128617695256406,
+      "tau_combined": -0.19702760155977517,
+      "sdg_combined_std": 0.0037775486276129854,
+      "candidates": [
+        {
+          "cid": "C04",
+          "seed": 90,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 45,
+          "artifact_cost": 0.0020068359374999997,
+          "combined_cost": 0.0034075927734375,
+          "gemini_overall": 2.1,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                280,
+                680,
+                455,
+                955
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                475,
+                705,
+                670,
+                955
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.38636255264282227
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.7175518870353699
+            }
+          ]
+        },
+        {
+          "cid": "C01",
+          "seed": 91,
+          "sdg_valid": true,
+          "artifact_count": 6,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.0016796874999999998,
+          "combined_cost": 0.007002563476562499,
+          "gemini_overall": 0.9,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_foot",
+              "gemini_box": [
+                435,
+                775,
+                482,
+                840
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                470,
+                710,
+                665,
+                955
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p1:left_hand",
+              "advantage": -2.63855242729187,
+              "covered_weight": 0.11238779127597809
+            },
+            {
+              "region": "p1:right_hand",
+              "advantage": -2.63855242729187,
+              "covered_weight": 0.3580286502838135
+            },
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.3857494592666626
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.7646692395210266
+            }
+          ]
+        },
+        {
+          "cid": "C02",
+          "seed": 92,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.00109375,
+          "combined_cost": 0.0032727050781250003,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_foot",
+              "gemini_box": [
+                440,
+                780,
+                478,
+                842
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_foot",
+              "gemini_box": [
+                508,
+                804,
+                542,
+                864
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.343370646238327
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.7133076190948486
+            }
+          ]
+        },
+        {
+          "cid": "C06",
+          "seed": 93,
+          "sdg_valid": true,
+          "artifact_count": 2,
+          "max_artifact_importance": 45,
+          "artifact_cost": 0.00158203125,
+          "combined_cost": 0.004072265625,
+          "gemini_overall": 0.85,
+          "gemini_severe_anatomy": true,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_foot",
+              "gemini_box": [
+                435,
+                795,
+                478,
+                854
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "severe",
+              "error_type": "extra_foot",
+              "gemini_box": [
+                508,
+                793,
+                542,
+                850
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.6843282580375671,
+              "covered_weight": 0.34859898686408997
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.6843282580375671,
+              "covered_weight": 0.7434645295143127
+            }
+          ]
+        },
+        {
+          "cid": "C05",
+          "seed": 94,
+          "sdg_valid": true,
+          "artifact_count": 3,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.0012500000000000002,
+          "combined_cost": 0.004051513671875,
+          "gemini_overall": 2.2,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                280,
+                680,
+                455,
+                955
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                475,
+                705,
+                670,
+                955
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C03",
+          "seed": 95,
+          "sdg_valid": true,
+          "artifact_count": 4,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.00140625,
+          "combined_cost": 0.0046494140625,
+          "gemini_overall": 2.2,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                280,
+                680,
+                455,
+                955
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                475,
+                705,
+                670,
+                955
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": []
+        },
+        {
+          "cid": "C08",
+          "seed": 96,
+          "sdg_valid": true,
+          "artifact_count": 2,
+          "max_artifact_importance": 45,
+          "artifact_cost": 0.005383300781249999,
+          "combined_cost": 0.01546875,
+          "gemini_overall": 2.1,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                280,
+                680,
+                455,
+                955
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                475,
+                705,
+                670,
+                955
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": [
+            {
+              "region": "p2:left_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.38073983788490295
+            },
+            {
+              "region": "p2:right_hand",
+              "advantage": -0.7960551977157593,
+              "covered_weight": 0.7605037689208984
+            }
+          ]
+        },
+        {
+          "cid": "C07",
+          "seed": 97,
+          "sdg_valid": true,
+          "artifact_count": 2,
+          "max_artifact_importance": 32,
+          "artifact_cost": 0.00140625,
+          "combined_cost": 0.00594287109375,
+          "gemini_overall": 2.2,
+          "gemini_severe_anatomy": false,
+          "gemini_count_ok": true,
+          "sdpose_count_reward": 1.0,
+          "box_agreement": [
+            {
+              "region": "p1:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                280,
+                680,
+                455,
+                955
+              ],
+              "best_iou": 0.0
+            },
+            {
+              "region": "p2:body",
+              "body_part": "body",
+              "severity": "obvious",
+              "error_type": "pose",
+              "gemini_box": [
+                475,
+                705,
+                670,
+                955
+              ],
+              "best_iou": 0.0
+            }
+          ],
+          "negative_credit_coverage": []
+        }
+      ]
+    }
+  ],
+  "macro": {
+    "tau_artifacts": 0.42097457735615673,
+    "tau_combined": 0.09429465686122858
+  }
+}
