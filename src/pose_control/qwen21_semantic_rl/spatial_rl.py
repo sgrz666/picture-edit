@@ -19,6 +19,7 @@ from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages, regional_advantages
+from .anatomy_gate import HARD_REASON, diagnosis, gate_batch, hard_record
 from .conditioning import Condition, encode_condition
 from .correspondence import correspondence, task_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
@@ -57,6 +58,7 @@ class SpatialBatch:
     severe_tokens: torch.Tensor | None = None
     audit_means: dict = field(default_factory=dict)
     pending_reviews: int = 0
+    anatomy: dict | None = None
 
     def condition_for(self, index):
         if self.candidate_conditions is None and self.assignments is None:  # Shared single-prompt condition.
@@ -536,6 +538,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     batch = SpatialBatch(conditions[0] if conditions else condition, rollouts, masks, advantage,
                          region_ids=tuple(credits[0].region_ids), candidate_conditions=conditions,
                          assignments=assignments, severe_regions=severe, severe_tokens=protected, pending_reviews=len(reviews))
+    if cfg.rl.severe_candidate_gate:
+        batch.anatomy = diagnosis(group_eval.validated_response, ordered_cids, cfg.rl.group_size)
     if cfg.rl.gradient_diagnostics:
         # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
@@ -918,6 +922,31 @@ def _has_hand_signal(batch):
                for j, name in enumerate(batch.region_ids))
 
 
+def _resume_difficult(phase, selected, cfg, policy, step, index, skipped, tokens):
+    """Consume only contiguous, completed hard-group records under this exact signature."""
+    while True:
+        batch = phase / f"batch-{index:04d}"
+        path = batch / "skipped.json"
+        if not path.exists():
+            break
+        note = json.loads(path.read_bytes())
+        if note.get("reason") != HARD_REASON:
+            break
+        group = choose_cohort(selected, cfg, index)[0][0]["group_id"]
+        expected = hard_record(batch / group, policy=policy, step=step, skipped=skipped,
+                               index=index, tokens=note["tokens_after"], size=cfg.rl.group_size,
+                               signature=cfg.signature())
+        if (note != expected or (batch / "rejected.json").exists()
+                or note["tokens_before"] < tokens):
+            raise ValueError("Difficult-group skip evidence mismatch")
+        if skipped >= cfg.rl.max_skipped_batches:
+            raise RuntimeError("Difficult-group replacement budget exhausted")
+        tokens = note["tokens_after"]
+        index += 1
+        skipped += 1
+    return index, skipped, tokens
+
+
 def _resume_skips(checkpoint, marker, selected, cfg, proofs):
     """Advance past proven no-signal groups only. Never jump over optimizer or LR changes."""
     index = marker["extra"]["next_batch_index"]
@@ -961,6 +990,7 @@ def run_spatial_rl(
     group_judge=None,
     resume_cfg: SemanticRLConfig | None = None,
     resume_skips=(),
+    resume_difficult_phases: tuple[Path, ...] = (),
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
 
@@ -971,6 +1001,8 @@ def run_spatial_rl(
     check_group_training(cfg)
     if resume_skips and resume is None:
         raise ValueError("Skip evidence requires a parent checkpoint")
+    if resume_difficult_phases and (resume is None or not cfg.rl.severe_candidate_gate):
+        raise ValueError("Difficult-group recovery requires a gated parent checkpoint")
     if resume_cfg is not None:
         if resume is None:
             raise ValueError("Pilot transition requires a committed checkpoint")
@@ -1003,6 +1035,7 @@ def run_spatial_rl(
     optimizer = torch.optim.AdamW(active, lr=cfg.rl.lr, weight_decay=cfg.rl.weight_decay)
     reference = FrozenReference(active, storage_device="cpu") if cfg.enable_reference_kl else None
     step, batch_index, skipped, parent = 0, 0, 0, None
+    restored_tokens = 0
     if resume is not None:
         restored = load_checkpoint(resume, transformer, optimizer, cfg=resume_cfg or cfg,
                                    base_sha256=base_sha, reference=reference)
@@ -1016,10 +1049,20 @@ def run_spatial_rl(
         parent = {"commit_sha256": restored["commit_sha256"], "step": step, "path": str(resume)}
         if resume_skips:
             batch_index, skipped = _resume_skips(resume, restored, selected, cfg, resume_skips)
-        if resume_cfg is not None or resume_skips:
+        if cfg.rl.severe_candidate_gate:
+            restored_tokens = restored["extra"].get("judge_tokens", 0)
+            # A restart can fail before its first optimizer commit in a separate output directory.
+            for phase in (resume.parent, *resume_difficult_phases):
+                before = batch_index
+                batch_index, skipped, restored_tokens = _resume_difficult(
+                    phase, selected, cfg, restored["policy_version"], step, batch_index, skipped, restored_tokens)
+                if phase != resume.parent and before == batch_index:
+                    raise ValueError("No matching difficult-group evidence in supplied phase")
+        if resume_cfg is not None or resume_skips or batch_index != restored["extra"]["next_batch_index"]:
             _write_json(output / "transition.json", dict(parent=parent, old=restored["run_signature"],
                         new=cfg.signature(), next_batch_index=batch_index, skipped_batches=skipped,
-                        skip_proofs=resume_skips))
+                        skip_proofs=resume_skips, difficult_phases=list(map(str, resume_difficult_phases)),
+                        restored_judge_tokens=restored_tokens))
     if binding and resume is None:
         initial = output / "checkpoint-000000"
         marker = save_checkpoint(initial, transformer, optimizer, cfg=cfg, step=0, base_sha256=base_sha,
@@ -1034,6 +1077,8 @@ def run_spatial_rl(
     if active_group_judge is None and cfg.judge.evaluation_mode == "group_workspace":
         from .judge.group_reward import GroupRewardJudge
         active_group_judge = GroupRewardJudge(cfg.judge)
+    if cfg.rl.severe_candidate_gate:
+        active_group_judge.tokens = max(active_group_judge.tokens, restored_tokens)
     usage_before = client.ledger.summary() if client.ledger is not None else None
     final_step = step + updates
     updates_log, training_groups = [], []
@@ -1064,8 +1109,9 @@ def run_spatial_rl(
                     break
                 batches.append(batch)
                 rewards.append(scores)
-                training_groups.append({"group_id": group["group_id"], "catalog_sha256": catalog_sha,
-                                        "directory": str(directory.relative_to(output)), "policy_version": policy})
+                if not cfg.rl.severe_candidate_gate or len(batch.anatomy["failures"]) != cfg.rl.group_size:
+                    training_groups.append({"group_id": group["group_id"], "catalog_sha256": catalog_sha,
+                                            "directory": str(directory.relative_to(output)), "policy_version": policy})
             if not batches:
                 continue
             mode = "sum" if (cfg.rl.lambda_region == 0 and cfg.region.credit_protocol != "legacy"
@@ -1075,17 +1121,26 @@ def run_spatial_rl(
                                                min_valid=cfg.rl.masked_min_valid)
             for batch, values in zip(batches, global_values, strict=True):
                 batch.global_advantage = values
+            if cfg.rl.severe_candidate_gate:
+                gate = gate_batch(batches[0], batches[0].anatomy)
+                trace["severe_candidate_gate"] = gate
             _write_json(output / f"batch-{batch_index:04d}" / "global_advantages.json", trace)
             reason = None
-            if cfg.rl.require_visibility_review and any(b.pending_reviews for b in batches):
+            if cfg.rl.severe_candidate_gate and gate["skip"]:
+                reason = HARD_REASON
+            elif cfg.rl.require_visibility_review and any(b.pending_reviews for b in batches):
                 reason = "pending_visibility_review"
             elif cfg.rl.require_hand_signal and not _has_hand_signal(batches[0]):
                 reason = "no_hand_or_interaction_signal"
             elif not has_policy_signal(batches, cfg.rl, step):
                 reason = "no_policy_signal"
             if reason:
-                _write_json(output / f"batch-{batch_index:04d}" / "skipped.json",
-                            dict(reason=reason, policy=policy, step=step, skipped_before=skipped))
+                note = dict(reason=reason, policy=policy, step=step, skipped_before=skipped)
+                if reason == HARD_REASON:
+                    note = hard_record(directory, policy=policy, step=step, skipped=skipped,
+                                       index=batch_index, tokens=active_group_judge.tokens,
+                                       size=cfg.rl.group_size, signature=cfg.signature())
+                _write_json(output / f"batch-{batch_index:04d}" / "skipped.json", note)
                 if skipped >= cfg.rl.max_skipped_batches:
                     raise RuntimeError(f"{reason}: replacement budget exhausted, no optimizer step")
                 skipped += 1
@@ -1124,7 +1179,9 @@ def run_spatial_rl(
                     checkpoint, transformer, optimizer, cfg=cfg, step=step,
                     base_sha256=base_sha, policy_version=_policy_version(transformer, base_sha, step),
                     reference=reference, extra={"next_batch_index": batch_index, "skipped_batches": skipped,
-                                                "parent": parent, **binding},
+                                                "parent": parent, **binding,
+                                                **({"judge_tokens": active_group_judge.tokens}
+                                                   if cfg.rl.severe_candidate_gate else {})},
                 )
                 parent = {"commit_sha256": marker["commit_sha256"], "step": step, "path": str(checkpoint)}
     final_digest = lora_parameters_digest(transformer)

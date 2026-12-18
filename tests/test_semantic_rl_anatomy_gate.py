@@ -1,0 +1,132 @@
+"""Network-free tests of signed candidate suppression and interrupted hard batches."""
+from contextlib import nullcontext
+from pathlib import Path
+from types import SimpleNamespace
+import json
+
+import pytest
+import torch
+
+from src.pose_control.qwen21_semantic_rl import checkpoint, spatial_rl as rl
+from src.pose_control.qwen21_semantic_rl.anatomy_gate import HARD_REASON, diagnosis, gate_batch
+from src.pose_control.qwen21_semantic_rl.config import load_config
+
+
+def config():
+    cfg = load_config(Path(__file__).resolve().parents[1] / "configs/semantic_feedback_rl_group_reward.yaml")
+    cfg.lora.init_from, cfg.lora.init_sha256 = "parent", "a" * 64
+    cfg.rl.trust_limits = {"max_kl": .01, "lr_factor": .5}
+    cfg.rl.gradient_checkpointing = False
+    cfg.rl.shuffle_pool = True
+    cfg.rl.max_skipped_batches = 2
+    cfg.validate()
+    return cfg
+
+
+def candidate(i, severe=True):
+    return dict(candidate_id=f"C{i:02}", anatomy_diagnosis=dict(severe_anatomy_defect=severe),
+                preservation=dict(person_count_correct=True), regions=[])
+
+
+def test_signature_legacy_and_scope():
+    cfg = config()
+    assert cfg.rl.severe_candidate_gate
+    signed = cfg.signature()
+    cfg.rl.severe_candidate_gate = False
+    assert cfg.signature() != signed and "severe_candidate_gate" not in cfg.to_dict()["rl"]
+    cfg.rl.severe_candidate_gate = True
+    cfg.rl.groups_per_update = 2
+    with pytest.raises(ValueError, match="Severe candidate gate"):
+        cfg.validate()
+
+
+def test_reordered_mixed_batch_keeps_negatives_and_normal_candidates():
+    rows = [candidate(i, i == 1) for i in range(1, 5)]
+    rows[1]["preservation"]["person_count_correct"] = False
+    rows[2]["regions"] = [dict(body_part="body", evaluable=True, severity="severe", region_id="p1:body")]
+    ids = ["C04", "C02", "C01", "C03"]
+    evidence = diagnosis(dict(candidates=rows), ids, 4)
+    batch = SimpleNamespace(advantages=torch.tensor([[2., -1.]] * 4),
+                            global_advantage=torch.tensor([1., -2., 3., 1.]))
+    assert not gate_batch(batch, evidence)["skip"]
+    assert batch.global_advantage.tolist() == [1., -2., 0., 0.]
+    assert batch.advantages.tolist() == [[2., -1.]] + [[0., -1.]] * 3
+    with pytest.raises(ValueError):
+        diagnosis(dict(candidates=rows), ["C04"] * 4, 4)
+    rows[0]["anatomy_diagnosis"]["severe_anatomy_defect"] = None
+    with pytest.raises(ValueError):
+        diagnosis(dict(candidates=rows), ids, 4)
+
+
+def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monkeypatch):
+    cfg = config()
+    active = torch.nn.Linear(1, 1)
+    initial = active.weight.detach().clone()
+    saved = {}
+    calls = []
+    selected = [({"group_id": "group"}, tmp_path, "catalog")]
+    monkeypatch.setattr(rl, "_selected_groups", lambda *a: selected)
+    monkeypatch.setattr(rl, "load_pipeline", lambda *a: (SimpleNamespace(transformer=active), "sha", None, {}))
+    monkeypatch.setattr(rl, "select_trainable_and_frozen", lambda t: ([t.weight], []))
+    monkeypatch.setattr(rl, "_policy_version", lambda *a: "v")
+    monkeypatch.setattr(rl, "_frozen_digest", lambda *a: "digest")
+    monkeypatch.setattr(rl, "lora_parameters_digest", lambda *a: "lora")
+    monkeypatch.setattr(rl, "SDPoseWorker", lambda *a, **k: nullcontext())
+    monkeypatch.setattr(rl, "load_reward_bank", lambda *a: (None, None))
+    monkeypatch.setattr(rl, "prepare_replay", lambda *a, **k: pytest.fail("unexpected replay"))
+
+    def save(path, model, optimizer, **kw):
+        assert kw["step"] == 0
+        saved.update(step=0, policy_version="v", commit_sha256="commit", extra=kw["extra"],
+                     run_signature=cfg.signature())
+        saved_optimizers.append(optimizer)
+        return saved
+
+    saved_optimizers = []
+    monkeypatch.setattr(checkpoint, "save_checkpoint", save)
+    monkeypatch.setattr(checkpoint, "load_checkpoint", lambda *a, **k: saved)
+
+    class StopAfterSkip(Exception):
+        pass
+
+    def group(pipe, cfg, group, root, directory, *, group_judge, schedule_index, **kw):
+        calls.append((schedule_index, group_judge.tokens))
+        if schedule_index:
+            raise StopAfterSkip
+        response = dict(candidates=[candidate(i) for i in range(1, 9)])
+        ids = [row["candidate_id"] for row in response["candidates"]]
+        results = directory / "judge_results"
+        results.mkdir(parents=True)
+        common = dict(group_id=directory.name, policy_version="v")
+        rl._write_json(directory / "credit.json", dict(**common, config_signature=cfg.signature()))
+        rl._write_json(results / "response_validated.json", response)
+        rl._write_json(results / "reward.json", dict(**common, ordered_anonymous_ids=ids))
+        rl._write_json(results / "metrics.json", dict(**common, status="ok", total_usage={"total_tokens": 13}))
+        group_judge.tokens += 13
+        return (SimpleNamespace(advantages=torch.ones(8, 1), anatomy=diagnosis(response, ids, 8)),
+                [{k: i / 8 for k in cfg.rl.global_weights} for i in range(8)])
+
+    monkeypatch.setattr(rl, "_make_group", group)
+    phase = tmp_path / "first"
+
+    def run(output, resume=None):
+        rl.run_spatial_rl(cfg, manifests=[], group_ids=["group"], output=output, device="cpu",
+                          sdpose_python=Path("unused"), updates=1, resume=resume,
+                          group_judge=SimpleNamespace(tokens=0))
+
+    with pytest.raises(StopAfterSkip):
+        run(phase)
+    note = json.loads((phase / "batch-0000/skipped.json").read_bytes())
+    assert note["reason"] == HARD_REASON and note["tokens_after"] == 13 and len(note["failures"]) == 8
+    assert torch.equal(initial, active.weight) and not saved_optimizers[0].state
+    with pytest.raises(StopAfterSkip):
+        run(tmp_path / "second", phase / "checkpoint-000000")
+    assert calls == [(0, 0), (1, 13), (1, 13)]
+    with pytest.raises(RuntimeError, match="exhausted"):
+        cfg.rl.max_skipped_batches = 0
+        run(tmp_path / "limit")
+    cfg.rl.max_skipped_batches = 2
+    proof = phase / "batch-0000/group/judge_results/response_validated.json"
+    proof.write_bytes(proof.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="evidence mismatch"):
+        run(tmp_path / "tampered", phase / "checkpoint-000000")

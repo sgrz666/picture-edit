@@ -1,5 +1,41 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-18 严重畸形候选的离线回放
+
+沿第 5 步父链复核 5 组共 40 张候选。新规则会跳过 508，其他 4 组保留 25 张普通候选和 7 张只接受惩罚的候选。回放未调用 Gemini，也未修改已有权重。历史第 5 步仍包含 508 的更新。
+
+| Pair | 严重候选 | 这些图上收到正向策略梯度的 Token 数，旧版 → 新版 | 处理 |
+|---|---:|---:|---|
+| 508 | 8 | 13684 → 0 | 整组跳过，登记困难样本 |
+| 1392 | 2 | 97 → 0 | C02、C03 只保留负项 |
+| 1521 | 0 | 0 → 0 | 8 张梯度全部不变 |
+| 1782 | 2 | 0 → 0 | C02、C05 只保留负项 |
+| 285 | 3 | 0 → 0 | C01、C02、C06 只保留负项 |
+
+[逐张结果](output/offline-anatomy-20261218T112130Z/replay.json)中的编号按 Gemini 匿名 ID 记录。脚本校验映射与原图 SHA256、策略版本、配置签名和 credit.pt，复算的混合优势、全局损失和区域损失均与旧 replay 日志一致。用 PyTorch 在新旧策略对数概率相等处求导。表中统计整张图上损失对 Token 对数概率导数小于零的位置，包含未损坏区域。25 张普通候选的梯度逐项相等，7 张严重候选均保留负向信号。
+
+五组已提交记录合计报告 613711 个 Gemini tokens，其中 1392 命中缓存。508 评审耗时 199.15 秒，报告 89906 个 tokens。门禁在评审后生效，跳过仍消耗评分预算。冻结回放不包含独立 KL 项、模型参数更新和后续轨迹变化，不能据此估计畸形率降幅。
+
+### 新实验怎么用
+
+[组评配置](../../configs/semantic_feedback_rl_group_reward.yaml)已开启 `rl.severe_candidate_gate`。每次更新用 1 组，回放 1 轮，沿用 separated。旧配置缺省为关闭，旧签名和原恢复快照保持不变。新实验仍需单独绑定父权重、条件池、替换预算和 KL 门槛。模板替换预算为 0，耗尽时记录原因并停止。
+
+- 有效评审确认严重解剖异常、人数错误或可评身体区域严重缺陷时，将该图归一化后的全局和区域优势分别截到最高 0。原始数据保留在 credit.json，训练实际采用的优势见 batch 目录的 global_advantages.json 中的 severe_candidate_gate。评审异常另行处理。
+- 整组严重时跳过更新。每个 batch 的 skipped.json 以 `all_severe_anatomy` 标记，记录组 ID、候选顺序、原因、证据哈希和已报告用量。每次跳过占用一次替换预算，不增加有效步数。后续按原日程取样，不主动重抽该组。
+- 从同目录 checkpoint 恢复时自动核验其后连续的困难组。若中断发生在另一个输出目录且未产生新 checkpoint，调用 run_spatial_rl 时通过 `resume_difficult_phases=(Path("中断的输出目录"),)` 指定对应目录。只接续配置、策略、批次和证据均匹配的完整记录。缺少完整记录的中断、其他跳过类型和回滚不在自动恢复范围内。
+
+### 离线复核
+
+在 sg 用以下命令打印 40 张候选的审计结果。CPU 测试 456 项通过，另 2 项在 CUDA 单独通过。跳过、恢复、预算耗尽与篡改检查使用模拟评审和微型模型。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/offline-anatomy-20261218T112130Z
+export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
+py=~/nihaochen/envs/qwen21/bin/python
+"$py" -B pilot/replay_anatomy.py ../gpu1-stop5-20261218T095652Z/to-05/checkpoint-000005
+"$py" -B -m pytest -q tests/test_semantic_rl_anatomy_gate.py
+```
+
 ## 2026-12-18 第 5 步验收
 
 从第 3 步恢复，Pair 1782 和 285 各完成一次有效更新。第 5 步通过原定的短程 ODE 门禁后停止，未进入第 20 步。第 5 步 LoRA SHA256 为 `0161684650cf75b97a8d5f7af2a4dbe98305d1beebaa27a730c4f240ca1dc98b`。对照取 stage5-joint 第 3 步权重 `fc81eeb118d2124f21290c7e1e89133ea7278b47a4e4f60a365174e9568217f0`。

@@ -87,6 +87,7 @@ rl:
   gradient_diagnostics: true
   localize_rewards: true
   severe_mix: preserve_negative
+  severe_candidate_gate: true
   masked_min_valid: null
   shuffle_pool: false
   max_skipped_batches: 0

@@ -111,6 +111,7 @@ class RLConfigSpec:
     masked_min_valid: int | None = None
     trust_limits: dict | None = None
     require_hand_signal: bool = False
+    severe_candidate_gate: bool = False
     shuffle_pool: bool = False
     max_skipped_batches: int = 0
     require_visibility_review: bool = False
@@ -321,7 +322,7 @@ class SemanticRLConfig:
             payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
         for key in ("severe_mix", "masked_min_valid", "trust_limits", "require_hand_signal", "shuffle_pool",
-                    "max_skipped_batches", "require_visibility_review"):
+                    "max_skipped_batches", "require_visibility_review", "severe_candidate_gate"):
             if getattr(self.rl, key) == getattr(RLConfigSpec, key):
                 payload["rl"].pop(key)
         if not self.judge.hand_attributes:
@@ -413,6 +414,10 @@ class SemanticRLConfig:
         if self.rl.require_visibility_review and (self.region.credit_protocol == "legacy"
                                                  or self.region.visibility_policy != "review"):
             raise ValueError("Visibility review requires reviewed regional scores")
+        if type(self.rl.severe_candidate_gate) is not bool or (self.rl.severe_candidate_gate and (
+                self.judge.evaluation_mode != "group_workspace" or self.rl.groups_per_update != 1
+                or self.rl.replay_epochs != 1 or self.region.credit_protocol != "separated")):
+            raise ValueError("Severe candidate gate requires one separated judge group and one replay epoch")
         if type(self.rl.require_hand_signal) is not bool or (
             self.rl.require_hand_signal and (self.judge.evaluation_mode != "group_workspace"
                                              or self.rl.groups_per_update != 1 or self.rl.lambda_region <= 0)
