@@ -30,6 +30,7 @@ from .segmented_review import _catalog_geometry, _segment_background
 from .source_foreground import PersonForegroundSegmenter
 from .spatial_rl import _read_image, _selected_groups, _write_json
 from .study_pose import build_anchors, match_candidate
+from .local_signals import anatomy_coverage, anatomy_targets, endpoint_score
 from .synthetic_data import _write_image
 
 
@@ -41,6 +42,11 @@ _METRICS = {
     "identity_cosine": "glintr100 余弦",
     "background": "Source A 背景",
     "hand_plausibility": "手部合理性",
+    "hands_placement": "Hands42 整图位置",
+    "hands_gesture": "Hands42 相对腕点手势",
+    "worst_endpoint": "最差可见腕踝位置",
+    "target_hand_structure": "目标端可测手部结构",
+    "person_count": "双人人数正确率",
 }
 _ARM_NAMES = {"baseline": "基线", "student": "Student"}
 
@@ -186,6 +192,7 @@ def _verified_trace(
 
 
 def _measure(image: Image.Image, case: _Case, target: RewardTarget, bank, cfg: SemanticRLConfig) -> tuple[dict, dict]:
+    eligible = anatomy_targets(target.poses, cfg.region)
     detection = bank.pose.detect(image)
     anchors = build_anchors(case.target_people, hw=case.hw, cfg=cfg.region)
     references = match_candidate(case.target_people, detection["people"], anchors, hw=case.hw, cfg=cfg.region)
@@ -196,11 +203,22 @@ def _measure(image: Image.Image, case: _Case, target: RewardTarget, bank, cfg: S
              if spec.expected_visible and spec.body_part in ("left_hand", "right_hand")]
     observed = [row["hand_plausibility"] for row in hands if row["hand_plausibility"] is not None]
     identity = scores["identity"]
+    worst, endpoints = endpoint_score(target.poses, detection["people"], case.hw)
+    structure = anatomy_coverage(eligible, references)
+    measurable = [row["score"] for row in structure.values() if row["score"] is not None]
     return {
+        "target_hand_structure": statistics.fmean(measurable) if eligible and len(measurable) == len(eligible) else None,
+        "target_hand_structure_details": structure,
+        "worst_endpoint": worst, "endpoint_scores": endpoints,
+        "hands_placement": details.get("hands_placement"),
+        "hands_gesture": details.get("hands_gesture"),
+        "hands_geometry_coverage": {"placement": details.get("eligible_hands", 0),
+                                    "gesture": details.get("eligible_gestures", 0)},
         "pose_oks": scores["pose"],
         "pose_pck_002": details.get("pck_002"),
         "pose_joint_recall": details.get("joint_recall"),
         "matched_people": details["matched_people"],
+        "person_count": scores.get("person_count"),
         "pose_detections": details["detections"], "raw_detections": detection.get("raw_detections"),
         "identity_cosine": 2 * identity - 1 if identity is not None and details["id_missing"] == 0 else None,
         "identity_eligible": details["id_eligible"], "identity_missing": details["id_missing"],

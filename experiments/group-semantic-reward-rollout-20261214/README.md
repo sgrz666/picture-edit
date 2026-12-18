@@ -1,5 +1,37 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-18 面部同分、腕踝动作和独立手部评测
+
+本轮用 40 张冻结候选验证新训练信号。独立评测使用原父模型和旧第 5 步 LoRA，两者都没有用本轮改动重新训练。结果见[逐候选与留出审计](output/offline-face-pose-hands-20261218T114553Z/review-final.json)和[补充评测原始记录](output/offline-face-pose-hands-20261218T114553Z/eval.json)。
+
+### 训练信号
+
+- 组评配置启用 `face_identity_fallback`。面部评分未激活时，仅对有可用脸框、身份可测且未判严重的候选，按人计算 glintr100 余弦偏差。至少 4 个有效值，标准差须大于 0.05，偏差截到 ±0.25，单列为身份信号。1521 两人各 8 张、1782 第二人 6 张共恢复 22 个候选面部信号。285 第一人标准差 0.0483，第二人缺源脸，均不启用。身份接近不能证明五官质量提高。
+- `endpoint_weight: 0.5` 将训练姿态分设为原 Body17 OKS 与较低的腕踝分各占一半，上限为原 OKS。按目标可见腕踝计算，距离尺度为对应人物目标框对角线的 10%，漏检记零。任一可见腕踝偏差超过对角线的 20% 或漏检，归一化后全局优势最高为 0。局部合格手脸仍可学习。285 的 8 张右踝均未达标，姿态训练分由 0.8965–0.9118 降至 0.4675–0.4827，全局正优势由 5 张降至 0 张。上述权重和阈值为试验设置，尚未独立校准。
+- 508 仍整组跳过。其余 4 组的有效区域由 132 增至 154，净梯度反向区域为 0。22 个局部方向相反的 Token 计数均在不同区域重叠处。旧配置缺省关闭这两项训练改动，旧运行不换签名。
+
+### 独立评测
+
+固定 seed 20261214，20 步 ODE。SDPose-Wholebody 与 YOLO11x 按 geometry 134 槽位和置信度 0.30 评估。手位用整图坐标，手势用相对目标腕点和手框尺度。手指结构单独按目标手筛查，保留 60 像素掌长门槛，漏检记零，尺寸不足记不可判。
+
+| 原 4 对留出 | 父模型 | 第 5 步 | 配对差 |
+|---|---:|---:|---:|
+| 手位 | 0.964739 | 0.964218 | −0.000521 |
+| 相对腕点手势 | 0.502090 | 0.486247 | −0.015844 |
+| 最差腕踝位置 | 0.985415 | 0.984532 | −0.000883 |
+
+两臂各 15 只手可评几何，均无可判结构的手。1375 手势从 0.5849 降至 0.5073，另三对略升。32 对留出中只有 2 对目标手满足结构筛查，共 3 只手。补测[319](output/offline-face-pose-hands-20261218T114553Z/319.png) 两臂两只目标手分别为 0.6 和 0.4，均无变化。[2311](output/offline-face-pose-hands-20261218T114553Z/2311.png) 两臂目标对应手均过小，且出现额外人物，SDPose 返回 4 个检测、匹配 2 人。补测不并入原 4 对，当前证据不足以判断畸形率改善。
+
+### 复核
+
+在 sg 运行以下命令，复用同一批冻结候选、已校验画布对应的 SDPose 输出和补测图。需要重新提取骨架时用 `pilot/holdout_geometry.py` 指定原评测目录和新文件名。补测入口 `pilot/supplement_hands.py` 接收原运行目录及新输出目录，需 GPU。训练和评测代码见 [local_signals.py](../../src/pose_control/qwen21_semantic_rl/local_signals.py) 和 [evaluation.py](../../src/pose_control/qwen21_semantic_rl/evaluation.py)。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/offline-face-pose-hands-20261218T114553Z/final
+export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1
+~/nihaochen/envs/qwen21/bin/python -B pilot/review_local.py ../../gpu1-stop5-20261218T095652Z ../geometry.json ../extra-hands
+```
+
 ## 2026-12-18 全局奖励与局部训练方向
 
 以人数门禁版 `a0c29e40` 为对照。508 的 8 张仍整组跳过。其余 32 张中，14 张的直接策略梯度发生变化，7 张严重畸形候选的梯度与上版完全一致。冻结回放没有更新模型或调用 Gemini。

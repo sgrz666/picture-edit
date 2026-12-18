@@ -20,6 +20,7 @@ from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages, regional_advantages
 from .anatomy_gate import HARD_REASON, count_guard, diagnosis, gate_batch, hard_record
+from .local_signals import adjust_pose, endpoint_misses, face_fallback
 from .conditioning import Condition, encode_condition
 from .correspondence import correspondence, task_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
@@ -346,6 +347,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         values, detail = score_global_rewards(image, people, target, bank, judge_data=structured,
                                                min_confidence=cfg.region.min_confidence,
                                                masked_identity=cfg.rl.masked_min_valid is not None)
+        if cfg.rl.endpoint_weight:
+            adjust_pose(values, detail, target.poses, people, hw, cfg.rl.endpoint_weight)
         if cfg.rl.pose_oks_target is not None and values.get("pose") is not None:
             detail["raw_pose_oks"] = values["pose"]
             values["pose"] = min(values["pose"], cfg.rl.pose_oks_target)
@@ -474,6 +477,13 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     if cfg.rl.category_weights is not None:
         from .category_credit import activate_cost, coverage
         activate_cost(credits[0].region_ids, credits, advantage, stats, cfg)
+    anatomy = None
+    if cfg.rl.severe_candidate_gate:
+        anatomy = diagnosis(group_eval.validated_response, ordered_cids, cfg.rl.group_size)
+        if cfg.rl.count_penalty_floor is not None and person_count == 2:
+            anatomy = count_guard(anatomy, global_rewards, cfg.rl.count_penalty_floor)
+    if cfg.rl.face_identity_fallback:
+        face_fallback(credits[0].region_ids, details, masks, scores, advantage, stats, anatomy, cfg.region)
     active = torch.tensor(stats["active_regions"], dtype=torch.bool)
     if group_mode and (gcfg.score_mode == "rank" or (gcfg.score_mode=="expected_rank" and gcfg.rank_advantage_weight>0)):
         masks = masks * rank_tensor.isfinite()[:,:,None]
@@ -507,6 +517,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         )
     with (directory / "credit.pt").open("xb") as stream:
         torch.save({"scores": scores, "masks": masks,
+                    **({"face_fallback": stats["face_identity_fallback"]} if cfg.rl.face_identity_fallback else {}),
                     **({"rank_rewards":rank_tensor,"fusion_severe":severe_for_fusion} if group_mode else {}), **(
             {"severe_regions": severe, "severe_tokens": protected} if severe is not None else {})}, stream)
     with (directory / "advantage.pt").open("xb") as stream:
@@ -538,10 +549,9 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     batch = SpatialBatch(conditions[0] if conditions else condition, rollouts, masks, advantage,
                          region_ids=tuple(credits[0].region_ids), candidate_conditions=conditions,
                          assignments=assignments, severe_regions=severe, severe_tokens=protected, pending_reviews=len(reviews))
-    if cfg.rl.severe_candidate_gate:
-        batch.anatomy = diagnosis(group_eval.validated_response, ordered_cids, cfg.rl.group_size)
-        if cfg.rl.count_penalty_floor is not None and person_count == 2:
-            batch.anatomy = count_guard(batch.anatomy, global_rewards, cfg.rl.count_penalty_floor)
+    batch.anatomy = anatomy
+    if cfg.rl.endpoint_weight:
+        anatomy["endpoint_misses"] = endpoint_misses(details, ordered_cids)
     if cfg.rl.gradient_diagnostics:
         # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
@@ -633,6 +643,15 @@ def render_saved_advantage(group_dir: Path, output: Path, cfg: SemanticRLConfig)
     suppressed = meta["region_statistics"].get("suppressed")
     if suppressed is not None:
         advantage = advantage.masked_fill(torch.tensor(suppressed, dtype=torch.bool), 0.)
+    if "face_fallback" in tensors:
+        stats = meta["region_statistics"]
+        if tensors["face_fallback"] != stats.get("face_identity_fallback"):
+            raise ValueError("Identity fallback evidence mismatch")
+        for name, info in tensors["face_fallback"].items():
+            if info["status"] == "identity_only":
+                advantage[:, meta["region_ids"].index(name)] = torch.tensor(info["advantage"])
+        if not torch.equal(advantage, torch.tensor(meta["advantage"], dtype=advantage.dtype)):
+            raise ValueError("Saved fallback credit differs")
     if cfg.rl.category_weights is not None:
         recorded = meta["region_statistics"]
         costs = torch.tensor(recorded["anatomy_cost"], dtype=torch.bool)

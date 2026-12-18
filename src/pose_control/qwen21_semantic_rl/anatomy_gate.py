@@ -68,6 +68,9 @@ def gate_batch(batch, evidence):
     bad = torch.tensor([cid in failed for cid in ids], device=regional.device)
     batch.advantages = torch.where(bad[:, None], regional.clamp_max(0), regional)
     batch.global_advantage = torch.where(bad, whole.clamp_max(0), whole)
+    if evidence.get("endpoint_misses"):
+        miss = torch.tensor([cid in evidence["endpoint_misses"] for cid in ids], device=whole.device)
+        batch.global_advantage = torch.where(miss, batch.global_advantage.clamp_max(0), batch.global_advantage)
     skip = bool(bad.all())
     guard = evidence.get("count_guard")
     if guard and not skip:
