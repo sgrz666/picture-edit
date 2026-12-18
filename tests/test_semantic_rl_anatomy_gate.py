@@ -8,7 +8,7 @@ import pytest
 import torch
 
 from src.pose_control.qwen21_semantic_rl import checkpoint, spatial_rl as rl
-from src.pose_control.qwen21_semantic_rl.anatomy_gate import HARD_REASON, diagnosis, gate_batch
+from src.pose_control.qwen21_semantic_rl.anatomy_gate import HARD_REASON, count_guard, diagnosis, gate_batch
 from src.pose_control.qwen21_semantic_rl.config import load_config
 
 
@@ -58,6 +58,36 @@ def test_reordered_mixed_batch_keeps_negatives_and_normal_candidates():
         diagnosis(dict(candidates=rows), ids, 4)
 
 
+@pytest.mark.parametrize("scores,wrong,expected,skip", [
+    ([0, 0, 0, 0], [1, 2, 3, 4], [0, -.5, 0, 0], True),
+    ([1, 1, 1, 1], [], [2, -.5, 1, .1], False),
+    ([0, 0, 1, 1], [1, 2], [-.03, -.5, 1, .1], False),
+    ([1, 1, 0, 1], [1], [0, -.5, 0, .1], False),
+    ([0, 0, 0, 0], [], [0, -.5, 0, 0], True),
+])
+def test_count_guard_independent_of_group_variance(scores, wrong, expected, skip):
+    rows = [candidate(i, False) for i in range(1, 5)]
+    for i in wrong:
+        rows[i-1]["preservation"]["person_count_correct"] = False
+    ids = [r["candidate_id"] for r in rows]
+    evidence = diagnosis(dict(candidates=rows[::-1]), ids, 4)
+    result = count_guard(evidence, [dict(person_count=x) for x in scores], .03)
+    batch = SimpleNamespace(advantages=torch.tensor([[1., -1.]] * 4),
+                            global_advantage=torch.tensor([2., -.5, 1., .1]))
+    gate = gate_batch(batch, result)
+    assert gate["skip"] is skip
+    assert gate["global_after"] == pytest.approx(expected)
+    assert gate["count_guard"]["all_wrong"] == (len(wrong) == 4 and not any(scores))
+    for i, cid in enumerate(ids):
+        assert batch.advantages[i].tolist() == ([0., -1.] if cid in result["failures"] else [1., -1.])
+
+
+@pytest.mark.parametrize("score", [None, .5, float("nan"), True])
+def test_count_missing_is_not_a_defect(score):
+    with pytest.raises(ValueError, match="binary"):
+        count_guard(dict(ordered_ids=["C01"], failures={}), [dict(person_count=score)], .03)
+
+
 def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monkeypatch):
     cfg = config()
     active = torch.nn.Linear(1, 1)
@@ -93,18 +123,23 @@ def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monk
         calls.append((schedule_index, group_judge.tokens))
         if schedule_index:
             raise StopAfterSkip
-        response = dict(candidates=[candidate(i) for i in range(1, 9)])
+        response = dict(candidates=[candidate(i, False) for i in range(1, 9)])
+        for row in response["candidates"]:
+            row["preservation"]["person_count_correct"] = False
+        rewards = [{k: (0 if k == "person_count" else i / 8) for k in cfg.rl.global_weights} for i in range(8)]
         ids = [row["candidate_id"] for row in response["candidates"]]
         results = directory / "judge_results"
         results.mkdir(parents=True)
         common = dict(group_id=directory.name, policy_version="v")
         rl._write_json(directory / "credit.json", dict(**common, config_signature=cfg.signature()))
         rl._write_json(results / "response_validated.json", response)
-        rl._write_json(results / "reward.json", dict(**common, ordered_anonymous_ids=ids))
+        (directory / "judge_workspace").mkdir()
+        rl._write_json(directory / "judge_workspace/manifest.json", {"person_count": 2})
+        rl._write_json(results / "reward.json", dict(**common, ordered_anonymous_ids=ids, global_rewards=rewards))
         rl._write_json(results / "metrics.json", dict(**common, status="ok", total_usage={"total_tokens": 13}))
         group_judge.tokens += 13
-        return (SimpleNamespace(advantages=torch.ones(8, 1), anatomy=diagnosis(response, ids, 8)),
-                [{k: i / 8 for k in cfg.rl.global_weights} for i in range(8)])
+        evidence = count_guard(diagnosis(response, ids, 8), rewards, cfg.rl.count_penalty_floor)
+        return SimpleNamespace(advantages=torch.ones(8, 1), anatomy=evidence), rewards
 
     monkeypatch.setattr(rl, "_make_group", group)
     phase = tmp_path / "first"
@@ -118,6 +153,7 @@ def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monk
         run(phase)
     note = json.loads((phase / "batch-0000/skipped.json").read_bytes())
     assert note["reason"] == HARD_REASON and note["tokens_after"] == 13 and len(note["failures"]) == 8
+    assert note["count_guard"]["all_wrong"]
     assert torch.equal(initial, active.weight) and not saved_optimizers[0].state
     with pytest.raises(StopAfterSkip):
         run(tmp_path / "second", phase / "checkpoint-000000")

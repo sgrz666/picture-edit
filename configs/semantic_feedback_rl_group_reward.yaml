@@ -88,6 +88,8 @@ rl:
   localize_rewards: true
   severe_mix: preserve_negative
   severe_candidate_gate: true
+  # 双人组两路人数均判错时的全局优势惩罚下限，已存在更强惩罚时不叠加。
+  count_penalty_floor: 0.03
   masked_min_valid: null
   shuffle_pool: false
   max_skipped_batches: 0

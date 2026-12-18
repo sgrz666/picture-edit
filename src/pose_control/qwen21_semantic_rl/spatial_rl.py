@@ -19,7 +19,7 @@ from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 from .advantage import global_advantages, regional_advantages
-from .anatomy_gate import HARD_REASON, diagnosis, gate_batch, hard_record
+from .anatomy_gate import HARD_REASON, count_guard, diagnosis, gate_batch, hard_record
 from .conditioning import Condition, encode_condition
 from .correspondence import correspondence, task_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
@@ -540,6 +540,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                          assignments=assignments, severe_regions=severe, severe_tokens=protected, pending_reviews=len(reviews))
     if cfg.rl.severe_candidate_gate:
         batch.anatomy = diagnosis(group_eval.validated_response, ordered_cids, cfg.rl.group_size)
+        if cfg.rl.count_penalty_floor is not None and person_count == 2:
+            batch.anatomy = count_guard(batch.anatomy, global_rewards, cfg.rl.count_penalty_floor)
     if cfg.rl.gradient_diagnostics:
         # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
@@ -935,7 +937,7 @@ def _resume_difficult(phase, selected, cfg, policy, step, index, skipped, tokens
         group = choose_cohort(selected, cfg, index)[0][0]["group_id"]
         expected = hard_record(batch / group, policy=policy, step=step, skipped=skipped,
                                index=index, tokens=note["tokens_after"], size=cfg.rl.group_size,
-                               signature=cfg.signature())
+                               signature=cfg.signature(), count_floor=cfg.rl.count_penalty_floor)
         if (note != expected or (batch / "rejected.json").exists()
                 or note["tokens_before"] < tokens):
             raise ValueError("Difficult-group skip evidence mismatch")
@@ -1139,7 +1141,8 @@ def run_spatial_rl(
                 if reason == HARD_REASON:
                     note = hard_record(directory, policy=policy, step=step, skipped=skipped,
                                        index=batch_index, tokens=active_group_judge.tokens,
-                                       size=cfg.rl.group_size, signature=cfg.signature())
+                                       size=cfg.rl.group_size, signature=cfg.signature(),
+                                       count_floor=cfg.rl.count_penalty_floor)
                 _write_json(output / f"batch-{batch_index:04d}" / "skipped.json", note)
                 if skipped >= cfg.rl.max_skipped_batches:
                     raise RuntimeError(f"{reason}: replacement budget exhausted, no optimizer step")

@@ -112,6 +112,7 @@ class RLConfigSpec:
     trust_limits: dict | None = None
     require_hand_signal: bool = False
     severe_candidate_gate: bool = False
+    count_penalty_floor: float | None = None
     shuffle_pool: bool = False
     max_skipped_batches: int = 0
     require_visibility_review: bool = False
@@ -322,7 +323,8 @@ class SemanticRLConfig:
             payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
         for key in ("severe_mix", "masked_min_valid", "trust_limits", "require_hand_signal", "shuffle_pool",
-                    "max_skipped_batches", "require_visibility_review", "severe_candidate_gate"):
+                    "max_skipped_batches", "require_visibility_review", "severe_candidate_gate",
+                    "count_penalty_floor"):
             if getattr(self.rl, key) == getattr(RLConfigSpec, key):
                 payload["rl"].pop(key)
         if not self.judge.hand_attributes:
@@ -418,6 +420,10 @@ class SemanticRLConfig:
                 self.judge.evaluation_mode != "group_workspace" or self.rl.groups_per_update != 1
                 or self.rl.replay_epochs != 1 or self.region.credit_protocol != "separated")):
             raise ValueError("Severe candidate gate requires one separated judge group and one replay epoch")
+        floor = self.rl.count_penalty_floor
+        if floor is not None and (type(floor) not in (float, int) or not 0 < floor <= 1
+                                  or not self.rl.severe_candidate_gate or not self.rl.lambda_global > 0):
+            raise ValueError("count_penalty_floor requires (0, 1], severe_candidate_gate and global loss")
         if type(self.rl.require_hand_signal) is not bool or (
             self.rl.require_hand_signal and (self.judge.evaluation_mode != "group_workspace"
                                              or self.rl.groups_per_update != 1 or self.rl.lambda_region <= 0)

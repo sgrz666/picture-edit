@@ -35,6 +35,30 @@ def diagnosis(response, ordered_ids, size):
     return {"ordered_ids": list(ordered_ids), "failures": failures}
 
 
+def count_guard(evidence, rewards, floor):
+    """Use absolute SDPose and judge decisions even if GDPO guarded a constant count."""
+    ids = evidence["ordered_ids"]
+    failures = {cid: list(reasons) for cid, reasons in evidence["failures"].items()}
+    confirmed, disputed, detector_errors, judge_errors = [], [], [], []
+    for cid, row in zip(ids, rewards, strict=True):
+        score = row.get("person_count")
+        if type(score) not in (float, int) or score not in (0, 1):
+            raise ValueError("Dual count guard requires a binary SDPose reward for each candidate")
+        wrong = "wrong_person_count" in failures.get(cid, ())
+        if wrong:
+            judge_errors.append(cid)
+        if score == 0:
+            detector_errors.append(cid)
+            failures.setdefault(cid, []).append("sdpose_wrong_person_count")
+        if wrong and score == 0:
+            confirmed.append(cid)
+        elif wrong != (score == 0):
+            disputed.append(cid)
+    return dict(ordered_ids=ids, failures=failures, count_guard=dict(
+        sdpose_errors=detector_errors, judge_errors=judge_errors, confirmed=confirmed,
+        disputed=disputed, floor=floor, all_wrong=len(confirmed) == len(ids)))
+
+
 def gate_batch(batch, evidence):
     """Keep raw credit artifacts intact. Never recenter after removing positive terms."""
     ids, failed = evidence["ordered_ids"], evidence["failures"]
@@ -44,11 +68,18 @@ def gate_batch(batch, evidence):
     bad = torch.tensor([cid in failed for cid in ids], device=regional.device)
     batch.advantages = torch.where(bad[:, None], regional.clamp_max(0), regional)
     batch.global_advantage = torch.where(bad, whole.clamp_max(0), whole)
-    return dict(**evidence, skip=bool(bad.all()), global_before=whole.tolist(),
+    skip = bool(bad.all())
+    guard = evidence.get("count_guard")
+    if guard and not skip:
+        # Preserve stronger penalties. Do not manufacture a ranking among all-wrong candidates.
+        confirmed = torch.tensor([cid in guard["confirmed"] for cid in ids], device=whole.device)
+        batch.global_advantage = torch.where(
+            confirmed, whole.clamp_max(-guard["floor"]), batch.global_advantage)
+    return dict(**evidence, skip=skip, global_before=whole.tolist(),
                 global_after=batch.global_advantage.tolist(), regional_after=batch.advantages.tolist())
 
 
-def hard_record(directory, *, policy, step, skipped, index, tokens, size, signature):
+def hard_record(directory, *, policy, step, skipped, index, tokens, size, signature, count_floor=None):
     """Bind a completed skip to its validated response, policy and original group order."""
     hashes = {}
 
@@ -66,6 +97,8 @@ def hard_record(directory, *, policy, step, skipped, index, tokens, size, signat
             or metrics["status"] != "ok" or type(tokens) is not int or tokens < 0):
         raise ValueError("Unverified difficult-group evidence")
     evidence = diagnosis(response, reward["ordered_anonymous_ids"], size)
+    if count_floor is not None and read("judge_workspace/manifest.json")["person_count"] == 2:
+        evidence = count_guard(evidence, reward["global_rewards"], count_floor)
     if len(evidence["failures"]) != size:
         raise ValueError("Expected a fully severe group")
     used = metrics["total_usage"].get("total_tokens", 0)

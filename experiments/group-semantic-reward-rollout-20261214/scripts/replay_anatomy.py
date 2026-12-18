@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import torch
 
 from src.pose_control.qwen21_semantic_rl.advantage import global_advantages
-from src.pose_control.qwen21_semantic_rl.anatomy_gate import diagnosis, gate_batch
+from src.pose_control.qwen21_semantic_rl.anatomy_gate import count_guard, diagnosis, gate_batch
 from src.pose_control.qwen21_semantic_rl.config import load_config, sha256_bytes
 from src.pose_control.qwen21_semantic_rl.judge.group_reward.reward_adapter import resolve_candidate_mapping
 from src.pose_control.qwen21_semantic_rl.spatial_loss import spatial_policy_loss
@@ -72,7 +72,13 @@ def replay(checkpoint, step, expected):
         torch.testing.assert_close(diagnostics["mixed_advantages"][i], torch.tensor(row["mixed_advantages"]))
         torch.testing.assert_close(diagnostics["global_losses"][i], torch.tensor(row["global_loss"]))
         torch.testing.assert_close(diagnostics["region_losses"][i], torch.tensor(row["region_losses"]))
+    previous = SimpleNamespace(**vars(batch))
+    previous_gate = gate_batch(previous, evidence)
+    previous_grad = torch.zeros_like(old) if previous_gate["skip"] else gradients(previous, tensors, cfg, step)
     cfg.rl.severe_candidate_gate = True
+    cfg.rl.count_penalty_floor = .03
+    assert read(group / "judge_workspace/manifest.json")["person_count"] == 2
+    evidence = count_guard(evidence, reward["global_rewards"], cfg.rl.count_penalty_floor)
     cfg.validate()
     assert cfg.signature() != credit["config_signature"]
     gate = gate_batch(batch, evidence)
@@ -85,7 +91,8 @@ def replay(checkpoint, step, expected):
             if not gate["skip"]:
                 assert (new[i] > 0).any(), "Frozen severe candidate lost its penalty"
             assert torch.equal(batch.advantages[i], regional[i].clamp_max(0))
-            assert batch.global_advantage[i] == whole[0, i].clamp_max(0)
+            cap = -.03 if not gate["skip"] and cid in gate["count_guard"]["confirmed"] else 0.
+            assert batch.global_advantage[i] == whole[0, i].clamp_max(cap)
         else:
             assert torch.equal(old[i], new[i])
         rows.append(dict(cid=cid, index=i, severe=bad, global_before=float(whole[0,i]),
@@ -94,7 +101,9 @@ def replay(checkpoint, step, expected):
                          promoted_before=int((old[i] < 0).sum()), promoted_after=int((new[i] < 0).sum()),
                          penalized_after=int((new[i] > 0).sum()), unchanged=torch.equal(old[i], new[i])))
     return dict(step=step, group=group.name, batch=index, skip=gate["skip"], candidates=rows,
-                failures=evidence["failures"], tokens=metrics["total_usage"].get("total_tokens", 0),
+                failures=evidence["failures"], count_guard=gate["count_guard"],
+                changed_vs_previous=int((new != previous_grad).any(dim=1).sum()),
+                tokens=metrics["total_usage"].get("total_tokens", 0),
                 seconds=metrics["total_latency_s"], old_signature=credit["config_signature"],
                 new_signature=cfg.signature()), marker["parent"]
 
