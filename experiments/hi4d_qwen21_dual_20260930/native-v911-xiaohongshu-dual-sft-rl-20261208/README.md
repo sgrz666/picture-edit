@@ -172,3 +172,55 @@ N=split-global-$(date -u +%Y%m%dT%H%M%SZ)
 ```
 
 [逐图结果](output/split-global-20261219T1100Z/results.csv)和[汇总](output/split-global-20261219T1100Z/summary.json)由本地脚本生成，原图和评测文件保留在服务器及本机，未纳入源码提交。
+
+## 双人脸部排查 · 2026-12-19
+
+[逐人对照页](output/face-audit-20261219T1243Z/index.html)可切换场景、人物和配置，点击脸部查看未经增强的整图。沿用上一节 U100、4Ref、576×768 和 40 步 ODE。原来 70 张图的 GlintR100 数据来自已有评测。新跑 35 张，另做 10 张 VAE 解码。训练集 1 对、验证集 4 对，都是上节样本。未更新权重或默认配置。
+
+### 逐脸结果
+
+三条 Global 分支均为 1。默认 Hand 为 0.25，FaceID 为 1，在最终写回处调整倍数。seed 42 的两列身份分是生成脸对源脸的原始余弦。NME 是生成脸和目标脸的 SCRFD 五点平均距离除以目标脸框对角线，越小越接近目标位置。它不评价眼睛和牙齿的自然度。
+
+| seed 42，每行 10 张脸 | GlintR100 | w600k | 五点 NME |
+|---|---:|---:|---:|
+| 上轮全旁路 | 0.3064 | 0.2985 | 0.0242 |
+| 上轮全开 | 0.3082 | 0.3045 | 0.0193 |
+| 本轮全开 | 0.3089 | 0.3054 | 0.0193 |
+| FaceID 0.5 | 0.3914 | 0.3681 | 0.0238 |
+| 仅关 FaceID | 0.4411 | 0.4210 | 0.0324 |
+| 仅关 Hand | 0.3178 | 0.3096 | 0.0193 |
+| 关闭 Hand 和 FaceID | 0.4475 | 0.4219 | 0.0325 |
+
+相对本轮全开，关 FaceID 后 Glint 10/10 提高，w600k 9/10 提高，五点误差 9/10 增大。仅看 4 对验证样本，Glint 从 0.3193 升至 0.4528，w600k 从 0.3072 升至 0.4184。全开和全旁路的均值接近，逐人变化却不同。并肩图第二人从全旁路 0.155 到全开 0.196，再到关 FaceID 0.536。比心图第二人在半强度下得 0.306，高于全开 0.250 和关闭 0.252。
+
+seed 43 复核全开与仅关 FaceID。关掉后 Glint 共同可评的 8 张脸中 7 张提高，平均配对差 +0.0963。展开图全开、餐桌图关 FaceID 时第二人各漏匹配一次，保留缺失记录。独立 w600k 使用目标位置与 SCRFD 一对一配对，10/10 提高，均值 0.3333→0.4513。五点误差 0.0234→0.0317。两种识别器共用 SCRFD，Glint 还参与了模型条件编码。未做人类盲评或 Gemini 评分。
+
+### 判断边界
+
+10 张源脸全部命中有效缓存，每组两人的 FaceID 区域无重叠。小脸宽度可低至约 31 px。草地展开图的目标框内仅有 4 和 3 个有效 token 中心。源图与真实目标图身份余弦均值 0.800，源图 VAE 重建对原图均值 0.842，均明显高于生成结果。即使全旁路也有身份漂移。缓存未失效、人物顺序未反转，仍需区分姿态变化、遮挡和小脸自身的识别误差。
+
+FaceID 在 8 层、40 步中逐人写入，当前配置未启用 per-person RMS 上限。seed 43 按人对 320 次写入取均值，脸区增量 RMS 与注意力输入 Hidden RMS 之比为 2.81–4.08。两者属于不同位置的张量，不能据此推断整个 Block 输出放大了多少。seed 42 的 first_hand_face_overlap 只计 Hand 位置和全目标序列的索引交集，不能解释为脸手掩码重叠。强度扫描支持 FaceID 写入过强或内容不匹配的解释，未区分具体层、时段和训练目标。建议先用 0.5 作折中候选，再做留出复核。与[单人 U7000 的独立测试](../../native-v911-single-faceid-xhs-10k/README.md)观察到的定位与身份取舍一致。
+
+### 查看和复跑
+
+服务器目录为 `$W/face-audit-20261219T1243Z`，W、P 沿用上节。先将本节 face_*.py 以及上节依赖脚本传至 W。a、b 记录 seed 42，confirm 为 seed 43，inputs 是只读缓存核查，vae-check 只用锁定缓存解码，landmarks 为独立复评。源脸和目标照片的五点仅用于离线核对。已有的 second 为早期复评，最终用 landmarks。服务器 vae_v2.py、landmarks.py 分别与本地 face_vae_check.py、face_second.py 的 SHA 一致。
+
+```bash
+set -e
+cd "$W"
+export PYTHONPATH="$W/../../../../推理消融/adapter推理消融/source:$W" CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+N=split-global-20261219T1100Z
+F=face-audit-$(date -u +%Y%m%dT%H%M%SZ)
+mkdir "$F"
+"$P" -B face_inputs.py "$N" "$F/inputs"
+"$P" -B face_sweep.py "$F/a" grass table heart
+"$P" -B face_sweep.py "$F/b" overlap open
+"$P" -B face_recheck.py "$F/confirm"
+"$P" -B face_vae_check.py "$N" "$F"
+"$P" -B face_second.py "$N" "$F"
+"$P" -B face_review.py "$N" "$F"
+"$P" -B face_summary.py "$F"
+"$P" -B face_board.py "$N" "$F"
+```
+
+[逐人 CSV](output/face-audit-20261219T1243Z/people.csv)包含 seed 42 共 190 条，另见[第二个种子与汇总](output/face-audit-20261219T1243Z/summary.json)。本地对照页依赖同级的上一轮输出目录。图片和含人脸的记录未提交到 Git。
