@@ -1,0 +1,1045 @@
+{
+  "schema": "group_reward_summary_v1",
+  "group_id": "pair_089_698ede2e",
+  "policy_version": "45150cf8abe5dccd324685c1e364b8a98c1dc6d8690e880abcc1468fa708b16b",
+  "score_mode": "expected",
+  "lambda_rank": 0.0,
+  "region_ids": [
+    "p1:face",
+    "p1:body",
+    "p2:left_hand",
+    "p2:face",
+    "p2:body",
+    "scene:background"
+  ],
+  "ordered_anonymous_ids": [
+    "C07",
+    "C08",
+    "C06",
+    "C01",
+    "C02",
+    "C04",
+    "C05",
+    "C03"
+  ],
+  "scores": [
+    [
+      0.737500011920929,
+      null,
+      0.012500000186264515,
+      0.17499999701976776,
+      null,
+      null
+    ],
+    [
+      0.4625000059604645,
+      null,
+      null,
+      0.13750000298023224,
+      null,
+      null
+    ],
+    [
+      0.4749999940395355,
+      null,
+      0.512499988079071,
+      0.16249999403953552,
+      null,
+      null
+    ],
+    [
+      0.512499988079071,
+      null,
+      0.512499988079071,
+      0.762499988079071,
+      null,
+      null
+    ],
+    [
+      0.7875000238418579,
+      null,
+      0.48750001192092896,
+      0.800000011920929,
+      null,
+      null
+    ],
+    [
+      0.762499988079071,
+      null,
+      0.012500000186264515,
+      0.7250000238418579,
+      null,
+      null
+    ],
+    [
+      0.5,
+      null,
+      null,
+      0.20000000298023224,
+      null,
+      null
+    ],
+    [
+      0.75,
+      null,
+      0.012500000186264515,
+      0.5249999761581421,
+      null,
+      null
+    ]
+  ],
+  "rank_rewards": [
+    [
+      0.7142857313156128,
+      null,
+      0.25,
+      0.3571428656578064,
+      null,
+      null
+    ],
+    [
+      0.0,
+      null,
+      null,
+      0.0714285746216774,
+      null,
+      null
+    ],
+    [
+      0.2857142984867096,
+      null,
+      0.9166666865348816,
+      0.0714285746216774,
+      null,
+      null
+    ],
+    [
+      0.2857142984867096,
+      null,
+      0.9166666865348816,
+      0.7857142686843872,
+      null,
+      null
+    ],
+    [
+      1.0,
+      null,
+      0.6666666865348816,
+      1.0,
+      null,
+      null
+    ],
+    [
+      0.7142857313156128,
+      null,
+      0.25,
+      0.7857142686843872,
+      null,
+      null
+    ],
+    [
+      0.2857142984867096,
+      null,
+      0.25,
+      0.3571428656578064,
+      null,
+      null
+    ],
+    [
+      0.7142857313156128,
+      null,
+      0.25,
+      0.5714285969734192,
+      null,
+      null
+    ]
+  ],
+  "advantage": [
+    [
+      0.8308877944946289,
+      0.0,
+      -0.9994259476661682,
+      -0.9386318922042847,
+      0.0,
+      0.0
+    ],
+    [
+      -1.1723483800888062,
+      0.0,
+      0.0,
+      -1.073525071144104,
+      0.0,
+      0.0
+    ],
+    [
+      -1.0812922716140747,
+      0.0,
+      1.0333048105239868,
+      -0.9835963249206543,
+      0.0,
+      0.0
+    ],
+    [
+      -0.808123767375946,
+      0.0,
+      1.0333048105239868,
+      1.1746950149536133,
+      0.0,
+      0.0
+    ],
+    [
+      1.1951125860214233,
+      0.0,
+      0.9316683411598206,
+      1.3095883131027222,
+      0.0,
+      0.0
+    ],
+    [
+      1.0130000114440918,
+      0.0,
+      -0.9994259476661682,
+      1.039801836013794,
+      0.0,
+      0.0
+    ],
+    [
+      -0.8991798162460327,
+      0.0,
+      0.0,
+      -0.8487030863761902,
+      0.0,
+      0.0
+    ],
+    [
+      0.9219438433647156,
+      0.0,
+      -0.9994259476661682,
+      0.32037127017974854,
+      0.0,
+      0.0
+    ]
+  ],
+  "region_statistics": {
+    "active_regions": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "valid_counts": [
+      8,
+      0,
+      6,
+      8,
+      0,
+      0
+    ],
+    "mean": [
+      0.6234375014901161,
+      null,
+      0.2583333314396441,
+      0.43593749962747097,
+      null,
+      null
+    ],
+    "std": [
+      0.1372778789868422,
+      null,
+      0.24597453337108618,
+      0.27799769126978124,
+      null,
+      null
+    ],
+    "min_valid": 4,
+    "std_floor": 0.05,
+    "score_mode": "expected",
+    "lambda_rank": 0.0,
+    "rank_statistics": {
+      "active_regions": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      "valid_counts": [
+        8,
+        0,
+        6,
+        8,
+        0,
+        0
+      ],
+      "mean": [
+        0.5000000111758709,
+        null,
+        0.5416666766007742,
+        0.5000000018626451,
+        null,
+        null
+      ],
+      "std": [
+        0.31134992563744274,
+        null,
+        0.30333792160523715,
+        0.32142856634325473,
+        null,
+        null
+      ],
+      "min_valid": 4,
+      "std_floor": 0.05
+    },
+    "score_advantage": [
+      [
+        0.8308877944946289,
+        0.0,
+        -0.9994259476661682,
+        -0.9386318922042847,
+        0.0,
+        0.0
+      ],
+      [
+        -1.1723483800888062,
+        0.0,
+        0.0,
+        -1.073525071144104,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0812922716140747,
+        0.0,
+        1.0333048105239868,
+        -0.9835963249206543,
+        0.0,
+        0.0
+      ],
+      [
+        -0.808123767375946,
+        0.0,
+        1.0333048105239868,
+        1.1746950149536133,
+        0.0,
+        0.0
+      ],
+      [
+        1.1951125860214233,
+        0.0,
+        0.9316683411598206,
+        1.3095883131027222,
+        0.0,
+        0.0
+      ],
+      [
+        1.0130000114440918,
+        0.0,
+        -0.9994259476661682,
+        1.039801836013794,
+        0.0,
+        0.0
+      ],
+      [
+        -0.8991798162460327,
+        0.0,
+        0.0,
+        -0.8487030863761902,
+        0.0,
+        0.0
+      ],
+      [
+        0.9219438433647156,
+        0.0,
+        -0.9994259476661682,
+        0.32037127017974854,
+        0.0,
+        0.0
+      ]
+    ],
+    "rank_advantage": [
+      [
+        0.6882472038269043,
+        0.0,
+        -0.9615239500999451,
+        -0.4444444179534912,
+        0.0,
+        0.0
+      ],
+      [
+        -1.6059101819992065,
+        0.0,
+        0.0,
+        -1.3333333730697632,
+        0.0,
+        0.0
+      ],
+      [
+        -0.6882472038269043,
+        0.0,
+        1.236245036125183,
+        -1.3333333730697632,
+        0.0,
+        0.0
+      ],
+      [
+        -0.6882472038269043,
+        0.0,
+        1.236245036125183,
+        0.8888888359069824,
+        0.0,
+        0.0
+      ],
+      [
+        1.605910062789917,
+        0.0,
+        0.4120817184448242,
+        1.5555555820465088,
+        0.0,
+        0.0
+      ],
+      [
+        0.6882472038269043,
+        0.0,
+        -0.9615239500999451,
+        0.8888888359069824,
+        0.0,
+        0.0
+      ],
+      [
+        -0.6882472038269043,
+        0.0,
+        0.0,
+        -0.4444444179534912,
+        0.0,
+        0.0
+      ],
+      [
+        0.6882472038269043,
+        0.0,
+        -0.9615239500999451,
+        0.22222229838371277,
+        0.0,
+        0.0
+      ]
+    ],
+    "post_fusion_severe_suppressed": [
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    ],
+    "severe_regions": [
+      [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    ],
+    "severe_protection_token_counts": [
+      123,
+      132,
+      252,
+      0,
+      108,
+      149,
+      184,
+      286
+    ],
+    "protected_token_counts": [
+      244,
+      132,
+      252,
+      0,
+      108,
+      149,
+      305,
+      286
+    ],
+    "suppressed": [
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    ],
+    "credit_protocol": "separated",
+    "face_identity_fallback": {},
+    "hand_gesture_fallback": {}
+  },
+  "global_rewards": [
+    {
+      "pose": 0.7876329959723801,
+      "identity": 0.6714061796665192,
+      "background": 0.01589090849940274,
+      "person_count": 1.0,
+      "overall": 0.0,
+      "judge_overall": 0.025,
+      "judge_hand": 0.0125,
+      "judge_face": 0.45625000000000004,
+      "judge_body": 0.11875,
+      "judge_interaction": null,
+      "judge_background": 0.25,
+      "preserve_pose": 0.25,
+      "preserve_identity": 0.5,
+      "preserve_clothing": 0.5,
+      "preserve_background": 0.25
+    },
+    {
+      "pose": 0.9143032844093859,
+      "identity": 0.6583424307405948,
+      "background": 0.023967237661721638,
+      "person_count": 1.0,
+      "overall": 0.25,
+      "judge_overall": 0.175,
+      "judge_hand": null,
+      "judge_face": 0.30000000000000004,
+      "judge_body": 0.5375,
+      "judge_interaction": null,
+      "judge_background": 0.75,
+      "preserve_pose": 0.5,
+      "preserve_identity": 0.5,
+      "preserve_clothing": 0.5,
+      "preserve_background": 0.75
+    },
+    {
+      "pose": 0.7468047190230528,
+      "identity": 0.6981464512646198,
+      "background": 0.008441108056820782,
+      "person_count": 0.0,
+      "overall": 0.0,
+      "judge_overall": 0.075,
+      "judge_hand": 0.5125,
+      "judge_face": 0.31875,
+      "judge_body": 0.29375,
+      "judge_interaction": null,
+      "judge_background": 0.0,
+      "preserve_pose": 0.5,
+      "preserve_identity": 0.0,
+      "preserve_clothing": 0.0,
+      "preserve_background": 0.0
+    },
+    {
+      "pose": 0.8020896637206908,
+      "identity": 0.6946035034954547,
+      "background": 0.023253286798722905,
+      "person_count": 1.0,
+      "overall": 0.5,
+      "judge_overall": 0.4625,
+      "judge_hand": 0.5125,
+      "judge_face": 0.6375,
+      "judge_body": 0.5125,
+      "judge_interaction": null,
+      "judge_background": 0.5,
+      "preserve_pose": 0.75,
+      "preserve_identity": 0.5,
+      "preserve_clothing": 0.25,
+      "preserve_background": 0.5
+    },
+    {
+      "pose": 0.9610510099444669,
+      "identity": 0.702583385258913,
+      "background": 0.07401999503135932,
+      "person_count": 1.0,
+      "overall": 0.25,
+      "judge_overall": 0.2125,
+      "judge_hand": 0.4875,
+      "judge_face": 0.79375,
+      "judge_body": 0.34375,
+      "judge_interaction": null,
+      "judge_background": 0.75,
+      "preserve_pose": 0.75,
+      "preserve_identity": 0.75,
+      "preserve_clothing": 0.5,
+      "preserve_background": 0.75
+    },
+    {
+      "pose": 0.9097364809639488,
+      "identity": 0.7020657069981098,
+      "background": 0.05619866249557574,
+      "person_count": 0.0,
+      "overall": 0.25,
+      "judge_overall": 0.1625,
+      "judge_hand": 0.0125,
+      "judge_face": 0.7437499999999999,
+      "judge_body": 0.30000000000000004,
+      "judge_interaction": null,
+      "judge_background": 0.75,
+      "preserve_pose": 0.5,
+      "preserve_identity": 0.75,
+      "preserve_clothing": 0.75,
+      "preserve_background": 0.75
+    },
+    {
+      "pose": 0.700367948665377,
+      "identity": 0.7351430475711822,
+      "background": 0.011023224994994106,
+      "person_count": 1.0,
+      "overall": 0.0,
+      "judge_overall": 0.025,
+      "judge_hand": 0.0,
+      "judge_face": 0.35,
+      "judge_body": 0.1375,
+      "judge_interaction": null,
+      "judge_background": 0.25,
+      "preserve_pose": 0.25,
+      "preserve_identity": 0.5,
+      "preserve_clothing": 0.5,
+      "preserve_background": 0.25
+    },
+    {
+      "pose": 0.8348251736836124,
+      "identity": 0.6544700678437948,
+      "background": 0.09862887897693894,
+      "person_count": 1.0,
+      "overall": 0.0,
+      "judge_overall": 0.0125,
+      "judge_hand": 0.0125,
+      "judge_face": 0.6375,
+      "judge_body": 0.1,
+      "judge_interaction": null,
+      "judge_background": 0.5,
+      "preserve_pose": 0.25,
+      "preserve_identity": 0.5,
+      "preserve_clothing": 0.0,
+      "preserve_background": 0.5
+    }
+  ],
+  "ablation_e1_e2_e4": {
+    "region_ids": [
+      "p1:face",
+      "p1:body",
+      "p2:left_hand",
+      "p2:face",
+      "p2:body",
+      "scene:background"
+    ],
+    "E1_group_integer": {
+      "active_regions": 3,
+      "active_ids": [
+        "p1:face",
+        "p2:left_hand",
+        "p2:face"
+      ],
+      "stds": [
+        0.125,
+        null,
+        0.25,
+        0.23175620272173947,
+        null,
+        null
+      ],
+      "valid_counts": [
+        8,
+        0,
+        6,
+        8,
+        0,
+        0
+      ],
+      "nonzero_adv_entries": 22
+    },
+    "E2_group_expected": {
+      "active_regions": 3,
+      "active_ids": [
+        "p1:face",
+        "p2:left_hand",
+        "p2:face"
+      ],
+      "stds": [
+        0.1372778789868422,
+        null,
+        0.24597453337108618,
+        0.27799769126978124,
+        null,
+        null
+      ],
+      "valid_counts": [
+        8,
+        0,
+        6,
+        8,
+        0,
+        0
+      ],
+      "nonzero_adv_entries": 22
+    },
+    "E4_expected_plus_rank_0.2": {
+      "active_regions": 3,
+      "active_ids": [
+        "p1:face",
+        "p2:left_hand",
+        "p2:face"
+      ],
+      "stds": [
+        0.1372778789868422,
+        null,
+        0.24597453337108618,
+        0.27799769126978124,
+        null,
+        null
+      ],
+      "valid_counts": [
+        8,
+        0,
+        6,
+        8,
+        0,
+        0
+      ],
+      "nonzero_adv_entries": 22
+    }
+  },
+  "floor_sensitivity": {
+    "0.05": {
+      "region_ids": [
+        "p1:face",
+        "p1:body",
+        "p2:left_hand",
+        "p2:face",
+        "p2:body",
+        "scene:background"
+      ],
+      "E1_group_integer": {
+        "active_regions": 3,
+        "active_ids": [
+          "p1:face",
+          "p2:left_hand",
+          "p2:face"
+        ],
+        "stds": [
+          0.125,
+          null,
+          0.25,
+          0.23175620272173947,
+          null,
+          null
+        ],
+        "valid_counts": [
+          8,
+          0,
+          6,
+          8,
+          0,
+          0
+        ],
+        "nonzero_adv_entries": 22
+      },
+      "E2_group_expected": {
+        "active_regions": 3,
+        "active_ids": [
+          "p1:face",
+          "p2:left_hand",
+          "p2:face"
+        ],
+        "stds": [
+          0.1372778789868422,
+          null,
+          0.24597453337108618,
+          0.27799769126978124,
+          null,
+          null
+        ],
+        "valid_counts": [
+          8,
+          0,
+          6,
+          8,
+          0,
+          0
+        ],
+        "nonzero_adv_entries": 22
+      },
+      "E4_expected_plus_rank_0.2": {
+        "active_regions": 3,
+        "active_ids": [
+          "p1:face",
+          "p2:left_hand",
+          "p2:face"
+        ],
+        "stds": [
+          0.1372778789868422,
+          null,
+          0.24597453337108618,
+          0.27799769126978124,
+          null,
+          null
+        ],
+        "valid_counts": [
+          8,
+          0,
+          6,
+          8,
+          0,
+          0
+        ],
+        "nonzero_adv_entries": 22
+      }
+    },
+    "0.03": {
+      "region_ids": [
+        "p1:face",
+        "p1:body",
+        "p2:left_hand",
+        "p2:face",
+        "p2:body",
+        "scene:background"
+      ],
+      "E1_group_integer": {
+        "active_regions": 3,
+        "active_ids": [
+          "p1:face",
+          "p2:left_hand",
+          "p2:face"
+        ],
+        "stds": [
+          0.125,
+          null,
+          0.25,
+          0.23175620272173947,
+          null,
+          null
+        ],
+        "valid_counts": [
+          8,
+          0,
+          6,
+          8,
+          0,
+          0
+        ],
+        "nonzero_adv_entries": 22
+      },
+      "E2_group_expected": {
+        "active_regions": 3,
+        "active_ids": [
+          "p1:face",
+          "p2:left_hand",
+          "p2:face"
+        ],
+        "stds": [
+          0.1372778789868422,
+          null,
+          0.24597453337108618,
+          0.27799769126978124,
+          null,
+          null
+        ],
+        "valid_counts": [
+          8,
+          0,
+          6,
+          8,
+          0,
+          0
+        ],
+        "nonzero_adv_entries": 22
+      },
+      "E4_expected_plus_rank_0.2": {
+        "active_regions": 3,
+        "active_ids": [
+          "p1:face",
+          "p2:left_hand",
+          "p2:face"
+        ],
+        "stds": [
+          0.1372778789868422,
+          null,
+          0.24597453337108618,
+          0.27799769126978124,
+          null,
+          null
+        ],
+        "valid_counts": [
+          8,
+          0,
+          6,
+          8,
+          0,
+          0
+        ],
+        "nonzero_adv_entries": 22
+      }
+    }
+  }
+}

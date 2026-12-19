@@ -1,0 +1,308 @@
+{
+  "group_id": "pair_089_698ede2e",
+  "policy": "45150cf8abe5dccd324685c1e364b8a98c1dc6d8690e880abcc1468fa708b16b",
+  "evaluator": {
+    "pose_backend": "sdpose",
+    "estimator": "SDPose-Wholebody",
+    "detector": "YOLO11x",
+    "slot_order": "geometry",
+    "confidence_threshold": 0.3,
+    "pose_code_sha256": "a4921274395bb8602f7b9e1c92bb34636af3496a4782e99c461f716fb7540185",
+    "pose_environment": {
+      "python": "3.12.14 | packaged by Anaconda, Inc. | (main, Aug 27 2026, 14:46:43) [GCC 14.3.0]",
+      "environment": "/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv",
+      "torch": "2.8.0+cu128",
+      "device": "cuda:0",
+      "versions": {
+        "cv2": "5.0.0",
+        "numpy": "2.5.4",
+        "diffusers": "0.41.0.dev0",
+        "transformers": "5.17.0",
+        "ultralytics": "8.4.159",
+        "mmcv": "2.2.0",
+        "mmengine": "0.10.7",
+        "mmpose": "1.0.0"
+      }
+    },
+    "identity_assets": {
+      "scrfd_10g_bnkps.onnx": {
+        "path": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/scrfd_10g_bnkps.onnx",
+        "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"
+      },
+      "glintr100.onnx": {
+        "path": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/glintr100.onnx",
+        "sha256": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf"
+      }
+    },
+    "background_foreground": "conservative_person_boxes"
+  },
+  "rollout_sha256": "e62fa33383211d8908febc314a1184e2d8d8405250dbfd091661f857798abcb9",
+  "optimizer_steps": 0,
+  "global_advantages": [
+    [
+      -0.7519874572753906,
+      -0.102292001247406,
+      -0.970271646976471,
+      -0.26013898849487305,
+      1.073388695716858,
+      1.655829906463623,
+      -1.3977426290512085,
+      0.7532141208648682
+    ]
+  ],
+  "trace": {
+    "mode": "gdpo-guarded",
+    "std_floor": 0.001,
+    "groups": [
+      {
+        "valid_counts": {
+          "judge_overall": 8,
+          "identity": 8,
+          "pose": 8,
+          "preserve_clothing": 8,
+          "background": 8,
+          "person_count": 8
+        },
+        "coverage": {
+          "judge_overall": 1.0,
+          "identity": 1.0,
+          "pose": 1.0,
+          "preserve_clothing": 1.0,
+          "background": 1.0,
+          "person_count": 1.0
+        },
+        "dropped_dimensions": [],
+        "active_dimensions": [
+          "judge_overall",
+          "identity",
+          "pose",
+          "preserve_clothing",
+          "background",
+          "person_count"
+        ],
+        "guarded_dimensions": [],
+        "dimensions": {
+          "judge_overall": {
+            "applicable": true,
+            "mean": 0.1140625,
+            "std": 0.07432968682666434,
+            "low_variance": false,
+            "std_floor": 0.001
+          },
+          "identity": {
+            "applicable": true,
+            "mean": 0.586885373480618,
+            "std": 0.19012750780902232,
+            "low_variance": false,
+            "std_floor": 0.001
+          },
+          "pose": {
+            "applicable": true,
+            "mean": 0.8730609513116807,
+            "std": 0.0843325267806688,
+            "low_variance": false,
+            "std_floor": 0.001
+          },
+          "preserve_clothing": {
+            "applicable": true,
+            "mean": 0.375,
+            "std": 0.1767766952966369,
+            "low_variance": false,
+            "std_floor": 0.001
+          },
+          "background": {
+            "applicable": true,
+            "mean": 0.03920178185563253,
+            "std": 0.022426359136714757,
+            "low_variance": false,
+            "std_floor": 0.001
+          },
+          "person_count": {
+            "applicable": true,
+            "mean": 0.375,
+            "std": 0.4841229182759271,
+            "low_variance": false,
+            "std_floor": 0.001
+          }
+        }
+      }
+    ],
+    "native_group_indices": [
+      0
+    ],
+    "native_diagnostics": {
+      "groups": [
+        {
+          "correlations": [
+            {
+              "left": "background",
+              "right": "identity",
+              "pearson": 0.4806819415964316
+            },
+            {
+              "left": "background",
+              "right": "judge_overall",
+              "pearson": 0.5852206270487096
+            },
+            {
+              "left": "background",
+              "right": "person_count",
+              "pearson": 0.8779339011525656
+            },
+            {
+              "left": "background",
+              "right": "pose",
+              "pearson": 0.5971515466550777
+            },
+            {
+              "left": "background",
+              "right": "preserve_clothing",
+              "pearson": 0.6168534138374994
+            },
+            {
+              "left": "identity",
+              "right": "judge_overall",
+              "pearson": 0.04076576866200513
+            },
+            {
+              "left": "identity",
+              "right": "person_count",
+              "pearson": 0.4546904333606138
+            },
+            {
+              "left": "identity",
+              "right": "pose",
+              "pearson": 0.5777664732416624
+            },
+            {
+              "left": "identity",
+              "right": "preserve_clothing",
+              "pearson": 0.446198260796946
+            },
+            {
+              "left": "judge_overall",
+              "right": "person_count",
+              "pearson": 0.3745080732787346
+            },
+            {
+              "left": "judge_overall",
+              "right": "pose",
+              "pearson": -0.003403012194440032
+            },
+            {
+              "left": "judge_overall",
+              "right": "preserve_clothing",
+              "pearson": 0.7878047495822982
+            },
+            {
+              "left": "person_count",
+              "right": "pose",
+              "pearson": 0.7522851500639826
+            },
+            {
+              "left": "person_count",
+              "right": "preserve_clothing",
+              "pearson": 0.5477225575051661
+            },
+            {
+              "left": "pose",
+              "right": "preserve_clothing",
+              "pearson": 0.2944777153760984
+            }
+          ],
+          "cancellation": 0.29925401327196366,
+          "fused_rms": 0.7329465150705343,
+          "component_rms_sum": 1.0
+        }
+      ],
+      "low_variance": {
+        "judge_overall": {
+          "applicable": 1,
+          "below_floor": 0,
+          "rate": 0.0
+        },
+        "identity": {
+          "applicable": 1,
+          "below_floor": 0,
+          "rate": 0.0
+        },
+        "pose": {
+          "applicable": 1,
+          "below_floor": 0,
+          "rate": 0.0
+        },
+        "preserve_clothing": {
+          "applicable": 1,
+          "below_floor": 0,
+          "rate": 0.0
+        },
+        "background": {
+          "applicable": 1,
+          "below_floor": 0,
+          "rate": 0.0
+        },
+        "person_count": {
+          "applicable": 1,
+          "below_floor": 0,
+          "rate": 0.0
+        }
+      },
+      "effective_weights": {
+        "judge_overall": {
+          "configured_weight": 0.5,
+          "applicable_rate": 1.0,
+          "active_rate": 1.0,
+          "effective_weight_mean": 0.5,
+          "effective_weight_when_active": 0.5,
+          "effective_weight_share": 0.5,
+          "contribution_rms_mean": 0.5000000000000001
+        },
+        "identity": {
+          "configured_weight": 0.2,
+          "applicable_rate": 1.0,
+          "active_rate": 1.0,
+          "effective_weight_mean": 0.2,
+          "effective_weight_when_active": 0.2,
+          "effective_weight_share": 0.2,
+          "contribution_rms_mean": 0.19999999999999998
+        },
+        "pose": {
+          "configured_weight": 0.12,
+          "applicable_rate": 1.0,
+          "active_rate": 1.0,
+          "effective_weight_mean": 0.12,
+          "effective_weight_when_active": 0.12,
+          "effective_weight_share": 0.12,
+          "contribution_rms_mean": 0.11999999999999998
+        },
+        "preserve_clothing": {
+          "configured_weight": 0.1,
+          "applicable_rate": 1.0,
+          "active_rate": 1.0,
+          "effective_weight_mean": 0.1,
+          "effective_weight_when_active": 0.1,
+          "effective_weight_share": 0.1,
+          "contribution_rms_mean": 0.09999999999999999
+        },
+        "background": {
+          "configured_weight": 0.05,
+          "applicable_rate": 1.0,
+          "active_rate": 1.0,
+          "effective_weight_mean": 0.05,
+          "effective_weight_when_active": 0.05,
+          "effective_weight_share": 0.05,
+          "contribution_rms_mean": 0.049999999999999996
+        },
+        "person_count": {
+          "configured_weight": 0.03,
+          "applicable_rate": 1.0,
+          "active_rate": 1.0,
+          "effective_weight_mean": 0.03,
+          "effective_weight_when_active": 0.03,
+          "effective_weight_share": 0.03,
+          "contribution_rms_mean": 0.03
+        }
+      }
+    }
+  }
+}

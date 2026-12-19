@@ -1,0 +1,53 @@
+{
+  "status": "ok",
+  "protocol_version": "group-semantic-reward-v1",
+  "group_id": "pair_089_698ede2e",
+  "policy_version": "45150cf8abe5dccd324685c1e364b8a98c1dc6d8690e880abcc1468fa708b16b",
+  "model": "gemini-helium-high",
+  "reasoning_effort": "high",
+  "cli_version": "agy-1.5.30",
+  "cli_sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "cache_key": "91f94bf096a893827da49006ca737648d5b7a8ceccccd2c905cf50a2ab62464b",
+  "cache_hit": false,
+  "attempts": 1,
+  "attempt_history": [],
+  "sessions": [
+    {
+      "kind": "visual",
+      "attempt": 1,
+      "usage": {
+        "input_tokens": 43907,
+        "output_tokens": 33873,
+        "thinking_tokens": 20637,
+        "cache_read_tokens": 78723,
+        "total_tokens": 77780
+      },
+      "elapsed_s": 142.103
+    }
+  ],
+  "total_usage": {
+    "input_tokens": 43907,
+    "output_tokens": 33873,
+    "thinking_tokens": 20637,
+    "cache_read_tokens": 78723,
+    "total_tokens": 77780
+  },
+  "numeric_repairs": [],
+  "elapsed_s": 142.103,
+  "total_latency_s": 160.552,
+  "session_sha256": "1396c44d6855c212f2765c4d5bd1909d9e7e6a849781c9bb936518cbcaf6ef3f",
+  "num_turns": 1,
+  "tool_call_count": 18,
+  "required_files_read_count": 18,
+  "required_files_expected_count": 18,
+  "optional_files_read": [],
+  "usage": {
+    "input_tokens": 43907,
+    "output_tokens": 33873,
+    "thinking_tokens": 20637,
+    "cache_read_tokens": 78723,
+    "total_tokens": 77780
+  },
+  "validation_warnings": [],
+  "ranking_conflicts": []
+}

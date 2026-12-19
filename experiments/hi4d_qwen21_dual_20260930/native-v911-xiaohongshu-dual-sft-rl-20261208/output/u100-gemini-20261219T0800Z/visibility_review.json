@@ -1,0 +1,52 @@
+{
+  "pending": [
+    {
+      "candidate": "0001",
+      "region": "p2:left_hand",
+      "reason": "detector_miss",
+      "target_bbox": [
+        838,
+        719,
+        984,
+        859
+      ],
+      "image_sha256": "3ce4c37e4c771b770dc02cbc0db7d89604f1a885beb42055eb363a1988782934"
+    },
+    {
+      "candidate": "0003",
+      "region": "p1:face",
+      "reason": "identity_detector_miss",
+      "target_bbox": [
+        282,
+        346,
+        449,
+        459
+      ],
+      "image_sha256": "31091913475cef3da2d1d04853102b79da31fecc45efdc49af8b28f7251704e1"
+    },
+    {
+      "candidate": "0003",
+      "region": "p2:left_hand",
+      "reason": "detector_miss",
+      "target_bbox": [
+        838,
+        719,
+        984,
+        859
+      ],
+      "image_sha256": "31091913475cef3da2d1d04853102b79da31fecc45efdc49af8b28f7251704e1"
+    },
+    {
+      "candidate": "0006",
+      "region": "p1:face",
+      "reason": "identity_detector_miss",
+      "target_bbox": [
+        282,
+        346,
+        449,
+        459
+      ],
+      "image_sha256": "4e3dde0cdf4181db840192aeb761cdb4e04fa88bb09734c82e69b77456a9a734"
+    }
+  ]
+}

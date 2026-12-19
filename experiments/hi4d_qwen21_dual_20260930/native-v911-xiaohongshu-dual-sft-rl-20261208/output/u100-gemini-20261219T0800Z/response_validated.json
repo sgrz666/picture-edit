@@ -1,0 +1,1460 @@
+{
+  "candidates": [
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p1右上举手臂与披萨盒严重融合畸变且手指残缺，p2左手完全融化成不可辨认的色块，p2右袖与身体下部结构损坏。"
+      },
+      "candidate_id": "C01",
+      "correction_suggestions": [
+        "清除全图半透明白色反光伪影和线条干扰。",
+        "重绘p1抬起的手臂与手指，恢复清晰袖口和手掌结构，还原左侧披萨盒与毛绒玩偶。",
+        "重建p2左手和右侧袖口连接关系，恢复五指结构并保持原图红白针织开衫样式。"
+      ],
+      "overall_distribution": {
+        "0": 35,
+        "1": 65,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "双人面部五官清晰自然，房间背景与“福”字保留较好；但全图遍布半透明白色反光伪影，p1手臂与披萨盒融成橙色块状，p2左手严重融化缺失，服饰与道具损坏明显。",
+      "overall_score": 1,
+      "preservation": {
+        "background": 2,
+        "clothing": 2,
+        "identity": 2,
+        "person_count_correct": true,
+        "pose": 2
+      },
+      "regions": [
+        {
+          "bbox": [
+            285,
+            220,
+            490,
+            460
+          ],
+          "body_part": "face",
+          "confidence": 0.9,
+          "correction_hint": "去除刘海、面颊及下颌处的白色反光划痕伪影。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "双目睁开自然，鼻唇比例正常；但刘海、双颊及轮廓边缘存在明显白色反光条状伪影，拉低面部纹理洁净度。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 60,
+            "3": 40,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            0,
+            120,
+            310,
+            775
+          ],
+          "body_part": "body",
+          "confidence": 0.88,
+          "correction_hint": "重建p1右肩至手臂连接与清晰手指，去除左侧橙色半透明融合块。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p1抬起的右臂从左边缘畸形弯出，手指短钝融化抓着绿色团块，袖口与下方橙色半透明伪影块融成一片，毛衣纹理模糊。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 30,
+            "1": 70,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            710,
+            730,
+            990,
+            990
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.92,
+          "correction_hint": "按目标位置完整重绘p2左手腕、手掌与可见手指结构。",
+          "error_type": "hand_blob",
+          "evaluable": true,
+          "evidence": "右下角p2左手区域完全融化成红白肉色混乱色块与弯曲白线，无任何可辨认手指或手掌解剖结构。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 0,
+          "score_distribution": {
+            "0": 80,
+            "1": 20,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            525,
+            365,
+            805,
+            565
+          ],
+          "body_part": "face",
+          "confidence": 0.9,
+          "correction_hint": "清除额头、鼻翼、脸颊和下巴周围的白色线条反光伪影。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "眼鼻唇结构清晰自然且表情生动；但额头、脸颊与下颌周边有多处明显白色反光条痕伪影。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 55,
+            "3": 45,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            400,
+            535,
+            995,
+            995
+          ],
+          "body_part": "body",
+          "confidence": 0.88,
+          "correction_hint": "恢复p2红白棕图案开衫及双臂正常轮廓，修复右下角畸变袖口与手部。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p2开衫纹样严重涂抹并出现橙色块状错误，左袖与右下角躯干融化成大面积白褐抽象团块，缺乏合理手臂结构。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 40,
+            "1": 60,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:face",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p1与p2之间出现脱离身体的怪异张开手掌与浮空红色残片，p2眼口明显畸变，右下角出现巨大扁平畸变肉色手块，躯干被大号纸袋状色块替代。"
+      },
+      "candidate_id": "C02",
+      "correction_suggestions": [
+        "删除胸前及右下角异常悬浮/畸变的多余手部与红色漂浮伪影。",
+        "重构p2双眼与口部形态，恢复自然眼型、清晰嘴唇和对称面部比例。",
+        "清除遮挡p2身体的畸形大纸袋状色块，恢复原图开衫、易拉罐及披萨盒布局。"
+      ],
+      "overall_distribution": {
+        "0": 90,
+        "1": 10,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "画面出现大规模幻觉与结构崩坏：p2躯干被带乱码的巨大粉褐纸袋块替代，胸前与右下角出现多处脱离/扁平畸变手掌，p2眼口严重扭曲，墙面漂浮红色伪影，整体不可用。",
+      "overall_score": 0,
+      "preservation": {
+        "background": 1,
+        "clothing": 1,
+        "identity": 1,
+        "person_count_correct": true,
+        "pose": 1
+      },
+      "regions": [
+        {
+          "bbox": [
+            245,
+            280,
+            505,
+            495
+          ],
+          "body_part": "face",
+          "confidence": 0.88,
+          "correction_hint": "移除脸颊两侧黄色C形耳环状伪影，使闭眼/眨眼线条更自然。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "五官基本成立且微笑自然，但两侧脸颊及耳边异常附着醒目黄色C形构件伪影，左侧头发边缘有模糊重影。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 15,
+            "2": 60,
+            "3": 25,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            415,
+            545,
+            595,
+            695
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "删除p1与p2之间的脱离手掌与漂浮红色杂物，修复p1毛衣及手臂连接。",
+          "error_type": "detached_limb",
+          "evaluable": true,
+          "evidence": "p1与p2胸前凭空伸出一只无前臂连接的畸变张开手掌，手指纤细分裂并夹杂浮空红块，p1毛衣边缘亦严重涂抹。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 0,
+          "score_distribution": {
+            "0": 75,
+            "1": 25,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            735,
+            740,
+            1000,
+            980
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.94,
+          "correction_hint": "删除右下角巨大扁平肉色块，按合理比例与方向重绘p2左手。",
+          "error_type": "hand_blob",
+          "evaluable": true,
+          "evidence": "右下角边缘出现一只比例极大、扁平如刀片的桃肉色畸形手块，指节融化且无合理腕部连接。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 0,
+          "score_distribution": {
+            "0": 90,
+            "1": 10,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            545,
+            380,
+            825,
+            600
+          ],
+          "body_part": "face",
+          "confidence": 0.9,
+          "correction_hint": "重绘p2对称眼睑与自然微张唇部，去除贴在嘴边与下颌的红色碎片。",
+          "error_type": "face_structure",
+          "evaluable": true,
+          "evidence": "p2双眼呈不自然浮肿窄缝，面颊鼓胀失真，张口边缘模糊歪斜，右腮与下颌还贴有畸形手指和红色贴纸碎片。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 1,
+          "score_distribution": {
+            "0": 20,
+            "1": 80,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            420,
+            490,
+            1000,
+            980
+          ],
+          "body_part": "body",
+          "confidence": 0.95,
+          "correction_hint": "移除巨型乱码纸袋块及异常手爪，恢复p2真实上身轮廓和红白开衫。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p2整个前胸被巨大粉褐乱码纸袋色块取代，周围散落脱离手掌、红棍状伪影与右下角巨大扁平肉色手块，身体结构完全损坏。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 0,
+          "score_distribution": {
+            "0": 90,
+            "1": 10,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "左上边缘出现脱离且比例失调的巨大手掌，p2胸前右手尖爪状畸变并有粉带切断感，p2左手及沙发边出现融合肉色团块。"
+      },
+      "candidate_id": "C03",
+      "correction_suggestions": [
+        "删除左上边缘巨大脱离手掌，重绘p1正常双肩与手臂连接。",
+        "修正p2脸颊外眼角红斑及p1尖耳与拉长鼻梁，恢复原图人物特征。",
+        "将p2浅粉蓝针织衫还原为原图红白棕开衫，并重绘正常的胸前右手与右下角左手。"
+      ],
+      "overall_distribution": {
+        "0": 35,
+        "1": 65,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "p2面部清晰自然，画面无大面积白色反光划痕；但左上边缘有巨大脱离手掌，p2右手尖爪状畸变、左手呈融合团块，服饰严重偏离原图且桌面瓶罐与草莓大幅幻觉化。",
+      "overall_score": 1,
+      "preservation": {
+        "background": 2,
+        "clothing": 1,
+        "identity": 2,
+        "person_count_correct": true,
+        "pose": 2
+      },
+      "regions": [
+        {
+          "bbox": [
+            275,
+            275,
+            490,
+            480
+          ],
+          "body_part": "face",
+          "confidence": 0.86,
+          "correction_hint": "修正p1偏长鼻梁、略微下垂的双眼及尖耸的右耳轮廓，消除左鬓白色涂抹痕。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "面部总体可辨，但鼻梁偏长、双眼略显窄平模糊，右侧耳廓尖耸失真，左腮发丝附近存在白色涂抹伪影。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 15,
+            "2": 60,
+            "3": 25,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            0,
+            0,
+            150,
+            265
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "去除左上角巨大悬浮手掌，重构p1合理肩臂比例与左侧毛衣纹理。",
+          "error_type": "detached_limb",
+          "evaluable": true,
+          "evidence": "左上角画面边缘突兀出现一只比例过大的肉色手掌，无可见肩肘连接且握着红团；p1左胸毛衣区域也被橙色半透明块破坏。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 40,
+            "1": 60,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            735,
+            795,
+            995,
+            920
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.85,
+          "correction_hint": "重绘p2左手腕与五指关节，去除沙发旁多余肉色融合块。",
+          "error_type": "hand_blob",
+          "evaluable": true,
+          "evidence": "p2左袖口下方延伸出模糊粗短的肉色块，缺乏清晰指节；右侧沙发边另有两三根粘连的淡肉色手指状团块，整体结构畸变。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 1,
+          "score_distribution": {
+            "0": 45,
+            "1": 55,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            510,
+            365,
+            785,
+            575
+          ],
+          "body_part": "face",
+          "confidence": 0.9,
+          "correction_hint": "清理外眼角红色涂抹痕迹并略微回归源图淡妆风格。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "双目明亮对称，鼻唇清晰自然，整体面部质量是组内较好之一；仅右侧外眼角有轻微粉色晕染伪影。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 3,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 25,
+            "3": 70,
+            "4": 5
+          },
+          "severity": "minor",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            325,
+            555,
+            500,
+            735
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "修复p2胸前右手尖爪手指与手腕断开处，恢复原图红白棕开衫。",
+          "error_type": "detached_limb",
+          "evaluable": true,
+          "evidence": "p2胸前右手手指呈尖爪状扭曲且手腕被粉色横带截断感明显，右下角左手区域亦呈团块融合；此外服饰完全变成浅粉蓝毛衣。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 35,
+            "1": 65,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p1左侧身体及背景严重竖向融化拉丝，p2左手完全缺失且左裸臂渐变成平滑白块与奇怪圆筒纹理，双手均无有效结构。"
+      },
+      "candidate_id": "C04",
+      "correction_suggestions": [
+        "清除p1左侧和“福”字处的竖向融化条纹伪影，重建p1肩臂与毛衣。",
+        "还原p2长袖红白开衫，重绘完整左臂与左手五指，去除黑印和蕾丝圆筒状伪影。",
+        "提高p2眼口清晰度并还原桌面披萨盒、易拉罐与樱桃碗。"
+      ],
+      "overall_distribution": {
+        "0": 75,
+        "1": 25,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "p1面部较为自然清晰；但双方身体与周围场景发生严重大面积融化畸变，p1左侧化为竖向肉色条纹，p2变为裸臂渐消于白块中且左手完全缺失，道具与背景损坏极为严重。",
+      "overall_score": 0,
+      "preservation": {
+        "background": 1,
+        "clothing": 1,
+        "identity": 2,
+        "person_count_correct": true,
+        "pose": 1
+      },
+      "regions": [
+        {
+          "bbox": [
+            250,
+            275,
+            460,
+            480
+          ],
+          "body_part": "face",
+          "confidence": 0.86,
+          "correction_hint": "轻微提升眼部与面颊锐度，修正帽子上方白线伪影。",
+          "error_type": "face_blur",
+          "evaluable": true,
+          "evidence": "双目睁开对称，鼻唇自然微笑，五官结构完整；仅画面整体略软、左眼稍显模糊。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 3,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 35,
+            "3": 65,
+            "4": 0
+          },
+          "severity": "minor",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            0,
+            140,
+            425,
+            630
+          ],
+          "body_part": "body",
+          "confidence": 0.95,
+          "correction_hint": "完全重建p1肩部、双臂、毛衣图案并清除左侧竖向融化色块。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p1左侧身体与背景融化成大块竖向粉褐拉丝状畸变体，肩臂与手部完全失去人体轮廓。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 0,
+          "score_distribution": {
+            "0": 85,
+            "1": 15,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            710,
+            720,
+            995,
+            995
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.95,
+          "correction_hint": "按目标区域完整补全p2左前臂与左手五指结构。",
+          "error_type": "missing_hand",
+          "evaluable": true,
+          "evidence": "p2右下角区域仅有模糊白蓝团块与奇怪黑纹圆筒状物，完全缺失左手及手指结构。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 0,
+          "score_distribution": {
+            "0": 95,
+            "1": 5,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "missing_abnormal"
+        },
+        {
+          "bbox": [
+            530,
+            380,
+            775,
+            570
+          ],
+          "body_part": "face",
+          "confidence": 0.86,
+          "correction_hint": "增强p2双眼聚焦清晰度并修整微张嘴唇边缘。",
+          "error_type": "face_blur",
+          "evaluable": true,
+          "evidence": "五官位置正常，但双眼略显浮肿失焦，张开的嘴唇和牙齿边缘模糊且微斜。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 20,
+            "2": 65,
+            "3": 15,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            440,
+            540,
+            995,
+            980
+          ],
+          "body_part": "body",
+          "confidence": 0.94,
+          "correction_hint": "恢复p2红白针织长袖开衫，重建左臂与胸部自然连接。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "开衫错变为毛绒无袖背心，裸露的左臂带黑色杂纹并突然融化消失进平滑白色块和带蕾丝的圆筒状伪影中，右胸也被罐体贴纸掩盖变形。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 0,
+          "score_distribution": {
+            "0": 90,
+            "1": 10,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:face",
+          "p1:body",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p1双眼严重翻白斜视畸变，画面左侧同时出现两只比例失调的畸形巨手，p2左手完全缺失且胸前与头顶充斥怪异杂物与线框伪影。"
+      },
+      "candidate_id": "C05",
+      "correction_suggestions": [
+        "彻底重绘p1双眼虹膜与瞳孔，消除翻白斜视畸变。",
+        "删除左边缘上下两只畸形多余巨手，重绘正常比例的p1肩臂与手掌。",
+        "恢复原图客厅背景与“福”字装饰，补全p2左手并清理颈部绳结与红色线框伪影。"
+      ],
+      "overall_distribution": {
+        "0": 95,
+        "1": 5,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "组内最差之一：原图背景被完全替换为陌生房间，p1双眼严重翻白斜视，左边缘伸出两只畸形巨手，p2左手彻底缺失并被瓶体与白线取代，整体解剖与保持性全面崩坏。",
+      "overall_score": 0,
+      "preservation": {
+        "background": 0,
+        "clothing": 1,
+        "identity": 1,
+        "person_count_correct": true,
+        "pose": 1
+      },
+      "regions": [
+        {
+          "bbox": [
+            285,
+            320,
+            455,
+            415
+          ],
+          "body_part": "face",
+          "confidence": 0.96,
+          "correction_hint": "重绘p1对称清晰的瞳孔与正常目光方向，消除翻白眼现象。",
+          "error_type": "eye_deformation",
+          "evaluable": true,
+          "evidence": "p1双眼严重翻白且瞳孔偏移涣散（尤其右眼几乎呈乳白浑浊状态），视觉上极度不自然，属严重眼部畸变。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 0,
+          "score_distribution": {
+            "0": 80,
+            "1": 20,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            0,
+            190,
+            265,
+            610
+          ],
+          "body_part": "body",
+          "confidence": 0.94,
+          "correction_hint": "删除左上及左中边缘多余的畸形手掌，恢复自然双臂。",
+          "error_type": "extra_arm",
+          "evaluable": true,
+          "evidence": "画面左边缘上下分别伸入两只比例巨大的独立畸形手掌：上方比耶手带有额外融化分叉指尖，中间水平手掌指上黏附条状贴纸，结构混乱。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 0,
+          "score_distribution": {
+            "0": 85,
+            "1": 15,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            715,
+            720,
+            995,
+            995
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.95,
+          "correction_hint": "移除右下角混乱紫瓶与白线，按目标位置重绘p2左手五指。",
+          "error_type": "missing_hand",
+          "evaluable": true,
+          "evidence": "右下角p2左手区域仅有紫色乱码瓶体、红色毛衣褶皱和白色线框弧线，左手完全缺失。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 0,
+          "score_distribution": {
+            "0": 95,
+            "1": 5,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "missing_abnormal"
+        },
+        {
+          "bbox": [
+            530,
+            360,
+            775,
+            570
+          ],
+          "body_part": "face",
+          "confidence": 0.86,
+          "correction_hint": "去除右侧外眼角紫红色瘀斑样污渍，规整刘海碎发纹理。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "p2五官结构基本完整，唇齿自然；但右侧外眼角下方有明显紫红污渍状伪影，双眼略显不对称且刘海纹理杂乱。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 10,
+            "2": 60,
+            "3": 30,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            395,
+            530,
+            980,
+            980
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "清除p2胸前白线贴纸、颈部棕色细绳团与头顶异物，重建完整躯干与双臂。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p2躯干覆盖大量错乱红色贴纸与白色细线，颈部漂浮怪异棕褐结状物，头顶耳罩出现肉色角状异物，双臂完全不可辨认。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 0,
+          "score_distribution": {
+            "0": 55,
+            "1": 45,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:face",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p2眼部翻白畸变且嘴部歪斜，p2左手退化为无指肉色残端，p1躯干与双臂溶入涂抹红块且左上出现怪异悬浮肉色物。"
+      },
+      "candidate_id": "C06",
+      "correction_suggestions": [
+        "彻底清除全图漫散的红色斑点与乱码涂抹伪影。",
+        "重绘p2正常对称的眼珠、闭/微张自然口型并修复脸颊红斑。",
+        "重建p1双臂及p2左手五指，还原原图红白棕开衫、披萨盒和“福”字背景。"
+      ],
+      "overall_distribution": {
+        "0": 70,
+        "1": 30,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "全图遍布飘散的红色斑块伪影，背景“福”字与桌面食物严重涂抹融化；p2出现明显眼部翻白与嘴部歪斜畸变，p1躯干崩坏，p2左手退化为无指肉色圆端，整体质量极差。",
+      "overall_score": 0,
+      "preservation": {
+        "background": 1,
+        "clothing": 1,
+        "identity": 1,
+        "person_count_correct": true,
+        "pose": 1
+      },
+      "regions": [
+        {
+          "bbox": [
+            250,
+            270,
+            500,
+            485
+          ],
+          "body_part": "face",
+          "confidence": 0.88,
+          "correction_hint": "清除双颊密集红色涂鸦斑纹及下巴红点，调整双眼自然对称度。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "p1眯眼嘟嘴表情基本可辨，但双颊布满乱码状红痕，下巴与发际处漂浮红色斑块，左右眼闭合弧度略不对称。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 2,
+          "score_distribution": {
+            "0": 0,
+            "1": 25,
+            "2": 60,
+            "3": 15,
+            "4": 0
+          },
+          "severity": "obvious",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            25,
+            380,
+            435,
+            760
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "重绘p1自然肩臂与毛衣纹理，移除上方及前景粉色乱码块。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p1双臂不可辨且胸前直接溶入大片粉色乱码涂抹块（变形披萨盒），左上方还浮现模糊淡色人手/残端样伪影。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 45,
+            "1": 55,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            750,
+            765,
+            995,
+            920
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.88,
+          "correction_hint": "在红色袖口前端重绘清晰五指与手掌轮廓，去除紫粉色模糊团块。",
+          "error_type": "hand_blob",
+          "evaluable": true,
+          "evidence": "p2左侧红色袖口前端仅伸出一个无手指分界的光滑肉色圆端，下方紧贴怪异紫粉团块与红斑，属严重手部畸变。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 1,
+          "score_distribution": {
+            "0": 45,
+            "1": 55,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            530,
+            360,
+            775,
+            540
+          ],
+          "body_part": "face",
+          "confidence": 0.92,
+          "correction_hint": "修复p2左眼瞳孔方向与眼球形态，规整嘴型并清除面颊红点及涂鸦纹。",
+          "error_type": "eye_deformation",
+          "evaluable": true,
+          "evidence": "p2右侧（人物自身右眼，画面左）呈浑浊上翻斜视，张口黑洞明显歪斜且右下唇旁有突兀深红圆斑，双颊附着乱码红痕。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 1,
+          "score_distribution": {
+            "0": 35,
+            "1": 65,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            410,
+            545,
+            995,
+            980
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "恢复p2红白棕图案开衫，重绘正常左右手臂与手掌结构。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "开衫变为粉红条纹并散落红色斑点，右臂消失于易拉罐后，左臂结束于鼓胀袖口与无指肉色残端。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 45,
+            "1": 55,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p1左上抬起的手掌融化成扁平分叉肉色爪状，p2左手被折迭红白纸盒状伪影与褐色钳状团块完全取代。"
+      },
+      "candidate_id": "C07",
+      "correction_suggestions": [
+        "重绘p1左上举右手掌与五指关节，清除分叉融化的苍白条状物。",
+        "删除右下角畸形红白纸盒伪影与褐色钳状物，按目标位置补全p2左手五指。",
+        "规整p2胸前右手与贴纸纹理，清理披萨盒兔子玩偶旁的杂乱白字涂抹。"
+      ],
+      "overall_distribution": {
+        "0": 15,
+        "1": 85,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "整组综合视觉效果最佳：双人面部非常清晰自然，背景房间、披萨盒文字、兔子玩偶及p2开衫还原度高；但仍存在p1高举手融化畸变、p2左手被纸盒状伪影与肉块完全取代等严重解剖缺陷，故总体仍受限于1分。",
+      "overall_score": 1,
+      "preservation": {
+        "background": 3,
+        "clothing": 3,
+        "identity": 3,
+        "person_count_correct": true,
+        "pose": 2
+      },
+      "regions": [
+        {
+          "bbox": null,
+          "body_part": "face",
+          "confidence": 0.94,
+          "correction_hint": "无需大改，可略微保持原图闭眼或自然柔和妆容。",
+          "error_type": "none",
+          "evaluable": true,
+          "evidence": "眨眼微笑自然灵动，鼻唇与脸型协调柔和，无明显伪影、糊化或变形，面颊小红点整洁自然。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 4,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 25,
+            "4": 75
+          },
+          "severity": "none",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            15,
+            95,
+            215,
+            320
+          ],
+          "body_part": "body",
+          "confidence": 0.92,
+          "correction_hint": "将p1左上举起的右手掌重绘为正常比例的五指结构，理顺袖口衔接。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p1左上抬起的右臂袖口涂抹严重，前端手掌融化成扁平苍白的两三根分叉尖条，缺乏正常掌指解剖结构。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 20,
+            "1": 80,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            720,
+            695,
+            995,
+            995
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.95,
+          "correction_hint": "移除红白折叠盒伪影及下方褐色团块，完整重绘p2左手腕与五指。",
+          "error_type": "hand_blob",
+          "evaluable": true,
+          "evidence": "右下角p2左手完全被折叠红白印刷纸盒伪影及下方深褐钳状肉块取代，无任何可辨认手指或手掌结构。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 0,
+          "score_distribution": {
+            "0": 85,
+            "1": 15,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "critical",
+          "visibility": "missing_abnormal"
+        },
+        {
+          "bbox": [
+            530,
+            365,
+            785,
+            565
+          ],
+          "body_part": "face",
+          "confidence": 0.92,
+          "correction_hint": "轻微增强双眸和唇部清晰度，清理头顶红耳罩边缘少量细碎光晕。",
+          "error_type": "face_blur",
+          "evaluable": true,
+          "evidence": "双眼、鼻梁与微张唇部结构非常自然且无脏斑伪影；仅眼周与面颊皮肤略有轻微柔化糊感。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 3,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 10,
+            "3": 80,
+            "4": 10
+          },
+          "severity": "minor",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            715,
+            690,
+            995,
+            995
+          ],
+          "body_part": "body",
+          "confidence": 0.92,
+          "correction_hint": "清除p2左前臂处的畸形纸盒伪影，恢复自然左臂延伸至左手；优化胸前右手细节。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p2躯干毛衣还原极好、胸前右手握拳尚可辨识；但左臂进入右下角后消失在折叠纸盒伪影中，末端变为畸形深褐钳状团块。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 25,
+            "1": 75,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body",
+          "p2:left_hand",
+          "p2:body"
+        ],
+        "severe_anatomy_defect": true,
+        "summary": "p2肩后右侧异常伸出一段匹配p1花纹的多余针织袖臂，p1高举手呈扁平张开畸变，p2左手虽具雏形但掌面融化且边缘多出抓握指块。"
+      },
+      "candidate_id": "C08",
+      "correction_suggestions": [
+        "删除画面最右侧p2肩后多余的米色花纹袖臂，修复p1高举右手的掌指比例与重叠阴影。",
+        "完善p2左手掌指关节并移除顶部粘连的白色标签与右侧多余抓握手指。",
+        "将p2褐色绒毛耳罩还原为原图红色针织耳罩，清理唇角反光斑点并摆正桌面饮料罐。"
+      ],
+      "overall_distribution": {
+        "0": 20,
+        "1": 80,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "overall_evidence": "双人面部自然明亮，原图背景、披萨盒文字及蝴蝶结气球保留较好，且是唯一生成出p2左手雏形的候选；但p2肩后右侧多出一条匹配p1花纹的异常袖臂，p1高举手与p2左手均存在明显融合畸变，总体受限于1分。",
+      "overall_score": 1,
+      "preservation": {
+        "background": 3,
+        "clothing": 2,
+        "identity": 3,
+        "person_count_correct": true,
+        "pose": 2
+      },
+      "regions": [
+        {
+          "bbox": null,
+          "body_part": "face",
+          "confidence": 0.94,
+          "correction_hint": "保持当前清晰度与自然笑容，无明显结构修复需求。",
+          "error_type": "none",
+          "evaluable": true,
+          "evidence": "双眼睁开明亮对称，鼻唇与面部轮廓自然协调，皮肤洁净无涂鸦或反光伪影。",
+          "person_id": "p1",
+          "region_id": "p1:face",
+          "score": 4,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 30,
+            "4": 70
+          },
+          "severity": "none",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            825,
+            380,
+            1000,
+            540
+          ],
+          "body_part": "body",
+          "confidence": 0.9,
+          "correction_hint": "移除右侧p2肩后多余的米色毛衣袖臂，重绘p1左上举起手掌消除半透明重影和畸形长指。",
+          "error_type": "extra_arm",
+          "evaluable": true,
+          "evidence": "p2肩后右侧边缘异常伸出一段匹配p1花纹的米色针织袖臂；同时p1左上高举右手掌扁平张开，指根重叠褐色模糊残影且手指异常拉长。",
+          "person_id": "p1",
+          "region_id": "p1:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 35,
+            "1": 65,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            815,
+            670,
+            995,
+            890
+          ],
+          "body_part": "left_hand",
+          "confidence": 0.88,
+          "correction_hint": "分离并去除粘在手指上的白色条形标签，补全指关节细节并删除右上方多余抓握手爪。",
+          "error_type": "fused_fingers",
+          "evaluable": true,
+          "evidence": "组内唯一具手部雏形的候选，但掌面光滑融化、手指粗短扭曲，上方指尖与白色条形标签粘连，右侧边缘另多出异常抓握手爪。",
+          "person_id": "p2",
+          "region_id": "p2:left_hand",
+          "score": 1,
+          "score_distribution": {
+            "0": 25,
+            "1": 75,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            530,
+            360,
+            775,
+            555
+          ],
+          "body_part": "face",
+          "confidence": 0.92,
+          "correction_hint": "去除下唇角粉白色半透明小污渍，略微降低外眼角亮斑。",
+          "error_type": "face_texture",
+          "evaluable": true,
+          "evidence": "双眼明亮自然、面部比例协调；仅下唇左侧嘴角处有一小块半透明粉白污渍伪影及右眼外侧微小亮点。",
+          "person_id": "p2",
+          "region_id": "p2:face",
+          "score": 3,
+          "score_distribution": {
+            "0": 0,
+            "1": 0,
+            "2": 20,
+            "3": 75,
+            "4": 5
+          },
+          "severity": "minor",
+          "visibility": "visible"
+        },
+        {
+          "bbox": [
+            400,
+            535,
+            995,
+            940
+          ],
+          "body_part": "body",
+          "confidence": 0.88,
+          "correction_hint": "修复p2左侧袖口与多余抓握手部，删除肩后多余花纹袖子并还原红色耳罩。",
+          "error_type": "torso_deformation",
+          "evaluable": true,
+          "evidence": "p2红白开衫毛衣基本保留，但耳罩变成褐色；身体右侧边缘出现异常多余抓握手爪及粘连条状物的畸变左手，且右肩后方有无关米色袖臂探出。",
+          "person_id": "p2",
+          "region_id": "p2:body",
+          "score": 1,
+          "score_distribution": {
+            "0": 30,
+            "1": 70,
+            "2": 0,
+            "3": 0,
+            "4": 0
+          },
+          "severity": "severe",
+          "visibility": "visible"
+        }
+      ]
+    }
+  ],
+  "group_id": "pair_089_698ede2e",
+  "group_summary": {
+    "common_defects": [
+      "全部8张候选均存在严重解剖或手部生成缺陷，尤以p2:left_hand崩坏最为普遍（缺失、融化或被纸盒/瓶体替代）。",
+      "由于目标骨架上半身缺乏完整手臂线条、右下角左手呈孤立点簇，模型普遍在左上和右下边缘产生多余巨手、脱离手掌或融化手块。",
+      "多张候选出现大面积白色反光划痕、红色斑点涂鸦、纸袋/纸盒杂物替代前景及原图道具错乱。"
+    ],
+    "quality_observations": [
+      "C07与C08在双人面部自然度与原图场景保持上明显优于其余候选。",
+      "C08是整组唯一在目标位置生成出可辨识p2:left_hand雏形的候选，但仍伴有指面融化、标签粘连及画面最右多余花纹袖臂问题。",
+      "C05与C06分别在p1与p2面部出现了严重的翻白眼畸变，视觉观感显著恶化。"
+    ]
+  },
+  "rankings": [
+    {
+      "dimension": "overall",
+      "evidence": "C07场景、服饰、道具还原和双人面部均最优且无多余袖臂；C08紧随其后且左手略具雏形，但多出右侧多余袖臂且耳罩变色；C01与C03面部尚可但手臂、衣物或反光伪影重；C04与C06大面积融化或红斑覆盖且伴随缺失/翻白眼；C02与C05存在大面积幻觉、严重眼口畸变与多手崩坏。",
+      "excluded": [],
+      "rank_groups": [
+        [
+          "C07"
+        ],
+        [
+          "C08"
+        ],
+        [
+          "C01",
+          "C03"
+        ],
+        [
+          "C04",
+          "C06"
+        ],
+        [
+          "C02",
+          "C05"
+        ]
+      ]
+    },
+    {
+      "dimension": "p1:face",
+      "evidence": "C07与C08结构自然洁净无伪影；C04五官清晰仅略柔化；C01结构较好但有白色条痕反光伪影；C02与C03各存在黄C耳环伪影或鼻长耳尖问题；C06受密集红斑涂鸦影响；C05双眼严重翻白畸变垫底。",
+      "excluded": [],
+      "rank_groups": [
+        [
+          "C07",
+          "C08"
+        ],
+        [
+          "C04"
+        ],
+        [
+          "C01"
+        ],
+        [
+          "C02",
+          "C03"
+        ],
+        [
+          "C06"
+        ],
+        [
+          "C05"
+        ]
+      ]
+    },
+    {
+      "dimension": "p2:left_hand",
+      "evidence": "C08是唯一呈现可辨识手部轮廓的候选；C03与C06分别残存模糊团块或无指圆端；C01、C02、C07分别为混乱色块、扁平巨块或纸盒钳状伪影；C04与C05左手区域完全缺失。",
+      "excluded": [],
+      "rank_groups": [
+        [
+          "C08"
+        ],
+        [
+          "C03",
+          "C06"
+        ],
+        [
+          "C01",
+          "C02",
+          "C07"
+        ],
+        [
+          "C04",
+          "C05"
+        ]
+      ]
+    },
+    {
+      "dimension": "p2:face",
+      "evidence": "C07五官清晰且无脏斑；C03与C08整体清晰仅带轻微外眼角或唇角小污渍；C01结构清晰但白色反光划痕明显；C04与C05略模糊或带眼角污渍及轻度不对称；C02眼口明显失真歪斜；C06存在翻白眼与红斑畸变最差。",
+      "excluded": [],
+      "rank_groups": [
+        [
+          "C07"
+        ],
+        [
+          "C03",
+          "C08"
+        ],
+        [
+          "C01"
+        ],
+        [
+          "C04",
+          "C05"
+        ],
+        [
+          "C02"
+        ],
+        [
+          "C06"
+        ]
+      ]
+    },
+    {
+      "dimension": "anatomy",
+      "evidence": "C07无多余肢体且双面完好；C08多出右侧无关花纹袖臂及边缘抓握手爪；C01与C03存在抬起手臂/胸前怪手畸变但双面尚正常；C04与C06躯干大面积融化并分别伴有缺失左手或翻白眼；C02与C05同时出现严重面部畸变与多处脱离/多余畸形巨手。",
+      "excluded": [],
+      "rank_groups": [
+        [
+          "C07"
+        ],
+        [
+          "C08"
+        ],
+        [
+          "C01",
+          "C03"
+        ],
+        [
+          "C04",
+          "C06"
+        ],
+        [
+          "C02",
+          "C05"
+        ]
+      ]
+    }
+  ],
+  "schema_version": "group-semantic-reward-v1"
+}

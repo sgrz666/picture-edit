@@ -1,0 +1,1183 @@
+{
+  "schema": "group_evidence_v1",
+  "group_id": "pair_002_28_68f77f85",
+  "candidates": [
+    {
+      "candidate_id": "C01",
+      "true_index": 7,
+      "overall_score": 3,
+      "overall_expected_score": 2.85,
+      "overall_evidence": "姿态与背景保持良好，举起的双手五指自然清晰；牵手腕侧有小突起且手指略软，白裤有小红斑、胸袋标淡化且红袋大多被遮挡，面部轻微偏糊。",
+      "anatomy_diagnosis": {
+        "defect_regions": [],
+        "severe_anatomy_defect": false,
+        "summary": "两人四肢数量与关节连接均正常，无多余或缺失肢体；仅牵手处腕侧有轻微肤色突起与手指边界略软。"
+      },
+      "correction_suggestions": [
+        "清除 p2 白裤左侧红斑，并恢复 p1 胸袋橙色小标及 p2 红色斜挎包细节。",
+        "优化牵手处 p2 黑条纹袖口与 p1 手腕交界的过渡，去掉多余小肤色突起并细化手指轮廓。",
+        "轻微提升 p1、p2 面部清晰度。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            485,
+            622,
+            535,
+            685
+          ],
+          "evidence": "p1 左手垂下与 p2 牵手，手部归属清晰但重叠处手指边界略模糊，右侧腕边可见轻微肤色突起。",
+          "correction_hint": "细化 p1 握持手指边缘，消除腕侧多余肤色突起。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手张开举向左侧，拇指至小指共五指分离清晰、关节比例自然。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "visible",
+          "error_type": "face_blur",
+          "severity": "minor",
+          "bbox": [
+            360,
+            308,
+            455,
+            405
+          ],
+          "evidence": "p1 五官比例自然、身份与原图一致，但帽檐阴影下眼部细节略糊。",
+          "correction_hint": "适度锐化眼部与五官边缘。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 4,
+          "expected_score": 3.8,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 双臂双腿完整、交叉站姿符合目标骨架，鞋裤连接正常，仅胸袋小标淡化。",
+          "correction_hint": "补全 p1 白T恤胸袋上的橙色小标。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 左手高举向右，五指张开清晰、指节与手腕连接自然。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            485,
+            622,
+            535,
+            685
+          ],
+          "evidence": "p2 右手自黑条纹袖口伸出牵手，指尖略糊，袖口与 p1 手腕交界处有一小块异常肤色突起。",
+          "correction_hint": "清理 p2 黑条纹袖口旁的异常肤色小凸起并清晰化手指。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 3,
+          "expected_score": 3.1,
+          "visibility": "visible",
+          "error_type": "face_blur",
+          "severity": "minor",
+          "bbox": [
+            525,
+            380,
+            625,
+            480
+          ],
+          "evidence": "p2 面部对称自然、笑容接近原图，整体轮廓与五官纹理略有柔糊感。",
+          "correction_hint": "轻微提升眼唇纹理清晰度。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 3,
+          "expected_score": 2.95,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "minor",
+          "bbox": [
+            580,
+            725,
+            610,
+            790
+          ],
+          "evidence": "p2 四肢数量与交叉姿态正常，但白色长裤大腿右侧出现一小条不自然的红色污渍伪影，红袋大部分被遮挡。",
+          "correction_hint": "去除白裤大腿位置的红色伪影条纹。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "minor",
+          "bbox": [
+            485,
+            620,
+            535,
+            685
+          ],
+          "evidence": "两人牵手位置和归属正确，但重叠手指略软，且 p2 袖口与 p1 腕边可见轻微肤色突起伪影。",
+          "correction_hint": "消除袖口附近的小突起并明确两只手的指节边界。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C02",
+      "true_index": 5,
+      "overall_score": 2,
+      "overall_expected_score": 2.45,
+      "overall_evidence": "双人面部清晰自然、背景与红袋保留良好，但 p2 左手上缘有明显浅色指尖/异物伪影且手指偏僵，p2 右臂整段丢失黑白条纹长袖变为裸臂。",
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p2:left_hand"
+        ],
+        "severe_anatomy_defect": false,
+        "summary": "整体人形与双腿连接正常，但 p2 左手上缘出现明显浅色块状伪影且手指形态局促。"
+      },
+      "correction_suggestions": [
+        "重绘 p2 左手为自然张开的五指，移除手指上方浅色椭圆形伪影。",
+        "补回 p2 右臂应有的黑白条纹长袖，清理红袋袋口深色杂物。",
+        "理顺牵手时 p1 左臂横跨红袋背带的前后层次与手指细节。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            480,
+            620,
+            535,
+            685
+          ],
+          "evidence": "p1 左臂斜跨红袋前与 p2 牵手，手部归属可辨但重叠指端略软。",
+          "correction_hint": "适度清晰化握持手指边缘，减弱横跨背带的僵硬感。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手自然张开举向左侧，五指分离清晰、掌腕连接正常。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 面部清晰锐利，眉眼嘴型对称自然，身份高度一致。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 身体比例、四肢连接、交叉腿及鞋裤均自然正常，符合目标姿态。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 2,
+          "expected_score": 2.0,
+          "visibility": "visible",
+          "error_type": "joint_deformation",
+          "severity": "obvious",
+          "bbox": [
+            768,
+            305,
+            845,
+            355
+          ],
+          "evidence": "p2 左手侧倾，仅清晰可见四根略显细硬的并拢手指，且手掌上缘附有明显浅色椭圆状变形指端/伪影。",
+          "correction_hint": "移除手掌上方浅色块状伪影并补足自然张开的五指结构。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            480,
+            620,
+            535,
+            685
+          ],
+          "evidence": "p2 右手垂下与 p1 牵手，手掌基本成立但指端略模糊，且该手臂缺失条纹袖。",
+          "correction_hint": "清晰化手指包裹边缘并补齐右腕黑白条纹袖口。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 面部清晰自然，眼睛与笑容对称真实，身份保持很好。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 3,
+          "expected_score": 2.8,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "minor",
+          "bbox": [
+            495,
+            495,
+            542,
+            635
+          ],
+          "evidence": "p2 解剖与姿态正常，但右臂整段丢失黑白条纹长袖变为裸臂，且红袋袋口出现多余深色物体。",
+          "correction_hint": "恢复 p2 右臂的黑白条纹长袖，去掉红袋袋口暗色杂物。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "minor",
+          "bbox": [
+            480,
+            620,
+            535,
+            685
+          ],
+          "evidence": "牵手关系真实且位置匹配目标，p1 左臂斜跨红袋略显紧促，指尖过渡略软。",
+          "correction_hint": "细化两手相握处的指节轮廓，改善手臂与包带的遮挡关系。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C03",
+      "true_index": 1,
+      "overall_score": 2,
+      "overall_expected_score": 2.25,
+      "overall_evidence": "双手张开五指、面部、服饰细节、牵手及背景保持均属整组上乘，但 p1 交叉右脚靴子明显扭曲裂开、与 p2 脚部边界混乱，拉低整体评级。",
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:body"
+        ],
+        "severe_anatomy_defect": false,
+        "summary": "上半身、举起的双手与牵手结构均良好，但 p1 交叉右腿裤脚下的棕色靴子出现明显扭曲裂开畸变。"
+      },
+      "correction_suggestions": [
+        "重绘 p1 交叉右腿裤脚下的棕色靴子与脚踝，使其朝向与结构正常并与 p2 鞋面清晰分离。",
+        "适度提升 p1 眼部清晰度并细化牵手处手指边界。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "p1 左手垂下包裹 p2 右手，手腕连接自然、归属清楚，重叠指尖略微偏软。",
+          "correction_hint": "轻微增强相握手指之间的明暗区分。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手五指自然张开、比例准确、边缘干净。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "visible",
+          "error_type": "face_blur",
+          "severity": "minor",
+          "bbox": [
+            360,
+            310,
+            455,
+            405
+          ],
+          "evidence": "p1 身份与表情忠实于原图，但帽檐下眼部略显偏暗且细节稍柔。",
+          "correction_hint": "轻微提亮并锐化帽檐阴影下的双眼。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 2,
+          "expected_score": 1.9,
+          "visibility": "visible",
+          "error_type": "joint_deformation",
+          "severity": "obvious",
+          "bbox": [
+            435,
+            880,
+            525,
+            999
+          ],
+          "evidence": "p1 上半身与双腿数量正常，但交叉右腿灰卷边下棕色靴子明显扭曲并分裂出两股异常鞋面边缘，与 p2 脚部叠压混乱。",
+          "correction_hint": "修复 p1 右脚棕色靴子形态与脚踝朝向，去掉左右裂开的重复鞋缘。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 左手高举，五指分离清晰、腕部发圈细节完整自然。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "p2 右手自黑条纹袖口伸出，袖口干净、归属明确，指尖在握持中略软。",
+          "correction_hint": "适度锐化被握持手指轮廓。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 面部清晰甜美，五官对称自然，与原图高度一致。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 3,
+          "expected_score": 2.95,
+          "visibility": "visible",
+          "error_type": "spatial_occlusion",
+          "severity": "minor",
+          "bbox": [
+            475,
+            900,
+            535,
+            999
+          ],
+          "evidence": "p2 身体与服饰完整度高，仅底部交叉脚踝与 p1 扭曲右靴相邻处存在轻微遮挡与边界混淆。",
+          "correction_hint": "清理 p2 波点鞋与 p1 右靴交界处的阴影粘连。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "双人牵手位置准确、双方手臂衣袖正确无误，无明显多余结构，仅重叠手指处略微柔糊。",
+          "correction_hint": "进一步区分两人相握手指的明暗与轮廓层次。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C04",
+      "true_index": 6,
+      "overall_score": 2,
+      "overall_expected_score": 2.25,
+      "overall_evidence": "双人面部与举起的 p1 右手表现优秀，但背景右侧严重漂移、p2 裤侧出现明显异常粉色长飘带，且牵手处手指模糊尖锐并与飘带混融。",
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:left_hand",
+          "p2:right_hand",
+          "p1_p2:interaction"
+        ],
+        "severe_anatomy_defect": false,
+        "summary": "肢体数量与比例正常，但牵手处手指呈尖锐模糊状并与异常粉色飘带边缘混杂。"
+      },
+      "correction_suggestions": [
+        "删除 p2 右裤腿旁悬垂的异常粉色长飘带并补回原背景草地与树木。",
+        "重绘牵手处两只手的手指结构，消除尖锐糊块感。",
+        "将 p2 左手调整为更舒展的张开五指姿态，并尽量恢复原图右侧松树与石头背景。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 2,
+          "expected_score": 2.0,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "obvious",
+          "bbox": [
+            485,
+            615,
+            535,
+            685
+          ],
+          "evidence": "p1 左手末端呈尖锐锥状、指节几乎不可辨，并与下方红褐色糊影粘连。",
+          "correction_hint": "重绘 p1 握持手指，避免末端尖缩模糊。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手五指自然张开、关节清楚，轮廓干净。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 面部清晰自然，双眼与笑容对称，身份保持良好。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 双臂双腿、交叉姿势、胸袋小标及靴子连接均自然正确。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "visible",
+          "error_type": "pose",
+          "severity": "minor",
+          "bbox": [
+            760,
+            305,
+            845,
+            355
+          ],
+          "evidence": "p2 左手呈侧向扁平并拢状，可见四根紧密排列的平行手指与阴影分界，拇指被侧向遮挡，未按目标舒展张开。",
+          "correction_hint": "将手指舒展打开并清晰显现拇指，贴合目标骨架手势。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 2,
+          "expected_score": 2.0,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "obvious",
+          "bbox": [
+            485,
+            615,
+            535,
+            685
+          ],
+          "evidence": "p2 右手自袖口伸出但轮廓模糊杂乱，下缘直接与异常粉色长飘带起点融在一起。",
+          "correction_hint": "重绘 p2 手部轮廓，将手掌与下方粉色飘带清晰分离。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 面部五官清晰对称，笑容自然，高度忠实于原图身份。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 2,
+          "expected_score": 2.15,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "obvious",
+          "bbox": [
+            500,
+            675,
+            535,
+            865
+          ],
+          "evidence": "p2 解剖与姿态正常，但右裤腿外侧悬垂一条原图不存在的明显亮粉色长飘带，红色斜挎包缺失。",
+          "correction_hint": "彻底去除 p2 白裤右侧悬垂的异常粉色长飘带并补全白色裤面。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 2,
+          "expected_score": 2.0,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "obvious",
+          "bbox": [
+            485,
+            615,
+            535,
+            685
+          ],
+          "evidence": "两手重叠区域结构含混，呈尖锐蜡状模糊块且直接混入下方异常粉色飘带边缘。",
+          "correction_hint": "重新生成清晰的牵手手指结构并清除相连的红粉色拖影。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C05",
+      "true_index": 3,
+      "overall_score": 3,
+      "overall_expected_score": 3.0,
+      "overall_evidence": "整体自然度和背景保持俱佳，p2 面部与牵手关系干净，仅 p1 黑裤大腿有小块红灰污渍伪影、p2 左手偏侧向并拢且 p1 眼部略柔。",
+      "anatomy_diagnosis": {
+        "defect_regions": [],
+        "severe_anatomy_defect": false,
+        "summary": "双人四肢、关节、靴子与牵手结构均健康自然，无多余或缺失肢体。"
+      },
+      "correction_suggestions": [
+        "清除 p1 黑色左大腿裤面上的红灰色污渍伪影及背景高处松树上的微弱蓝点。",
+        "将 p2 左手略微舒展张开，并细化 p1 眼部清晰度与牵手手指边缘。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "p1 左手位置自然、清晰包裹 p2 手部，腕手连接良好，指缝阴影略柔。",
+          "correction_hint": "轻微清晰化握持处指尖边缘。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手五指自然张开、分离明确，掌形比例正确。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "visible",
+          "error_type": "face_blur",
+          "severity": "minor",
+          "bbox": [
+            360,
+            310,
+            455,
+            405
+          ],
+          "evidence": "p1 身份与笑容贴近原图，帽檐下双眼略微偏暗偏柔。",
+          "correction_hint": "轻微增强眼部轮廓锐度。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 3,
+          "expected_score": 2.95,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "minor",
+          "bbox": [
+            395,
+            690,
+            465,
+            760
+          ],
+          "evidence": "p1 身体姿态、四肢与靴子均正确自然，但黑裤左大腿前侧出现一处不自然的红灰色模糊污渍。",
+          "correction_hint": "去除 p1 左大腿黑裤上的红灰色块状污渍伪影。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 3,
+          "expected_score": 2.95,
+          "visibility": "visible",
+          "error_type": "pose",
+          "severity": "minor",
+          "bbox": [
+            760,
+            305,
+            845,
+            355
+          ],
+          "evidence": "p2 左手侧向伸出，可见四根紧密并拢但有阴影分界的手指，拇指略遮挡，不如目标手势舒展。",
+          "correction_hint": "将手指适度张开并露出清晰拇指，与目标手势更一致。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "p2 右手自黑条纹袖口自然垂下与 p1 牵手，归属清楚，仅指尖细节稍软。",
+          "correction_hint": "适度细化重叠手指边界。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 面部清晰自然，眼睛与笑容对称真实，身份高度保持。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 4,
+          "expected_score": 3.8,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 肢体完整、交叉站姿和两只波点平底鞋均清晰自然，衣物整体忠实，红袋仅少量从手臂后露出。",
+          "correction_hint": "轻微整理胸前丝带挂件细节即可。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "双人牵手位置与前后层次非常自然，衣袖与手腕归属清晰，仅手指交叠处略微偏软。",
+          "correction_hint": "增强交握指尖的清晰度。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C06",
+      "true_index": 4,
+      "overall_score": 3,
+      "overall_expected_score": 3.25,
+      "overall_evidence": "整组综合质量最佳：双人面部清晰自然、服饰与胸袋标/挂件/红袋露边及背景高度还原，牵手自然且全身无污渍或肢体畸变；仅 p2 左手略侧向并拢且牵手指端略软。",
+      "anatomy_diagnosis": {
+        "defect_regions": [],
+        "severe_anatomy_defect": false,
+        "summary": "整组解剖结构最干净稳定的候选之一，四肢、双脚与牵手关系均自然合理，无明显缺陷。"
+      },
+      "correction_suggestions": [
+        "将 p2 左手调整为更舒展张开的五指，与目标手势更贴合。",
+        "轻微细化牵手交叠处的指节层次。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "p1 左手垂下自然握住 p2 右手，掌腕结构健康、归属清楚，局部指尖稍柔。",
+          "correction_hint": "轻微细化手指交叠边界与皮肤纹理。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手五指自然张开、分离明确、手掌质感真实。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 面部清晰自然，双眼对称、笑容贴近原图，身份保持极佳。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 四肢、交叉姿态、灰卷边、棕色靴子及白T胸袋橙标均忠实自然。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 3,
+          "expected_score": 2.95,
+          "visibility": "visible",
+          "error_type": "pose",
+          "severity": "minor",
+          "bbox": [
+            760,
+            305,
+            845,
+            355
+          ],
+          "evidence": "p2 左手腕带与手型比例自然，呈侧向并拢四指且阴影分隔清晰，拇指微收略不及目标张开度。",
+          "correction_hint": "适度打开手指并清晰展示拇指以更好匹配目标骨架。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "p2 右手自黑条纹袖口伸出，袖口与手腕连接自然，交叠处指节略柔。",
+          "correction_hint": "适度锐化被握指尖。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 面部清晰干净，眼睛与笑容对称自然，高度还原原图人物。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 肢体姿态、条纹袖、胸前系带挂件、白裤及手臂后自然露边的红袋均保持极好，脚部随构图与前景靴正常遮挡。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 3,
+          "expected_score": 3.05,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "minor",
+          "bbox": [
+            490,
+            625,
+            530,
+            680
+          ],
+          "evidence": "两人牵手位置准确、遮挡层次与双方手臂衣袖完全正确，仅交叠指尖处略有轻微柔化。",
+          "correction_hint": "增强手指接触面和重叠指节的清晰度。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C07",
+      "true_index": 0,
+      "overall_score": 2,
+      "overall_expected_score": 2.35,
+      "overall_evidence": "背景与双腿服饰整体保持良好，但牵手交握处出现明显红黑糊块且手指不清，p2 眼神略显呆板发暗，p1 右手掌心纹理略斑驳，p2 红袋完全缺失。",
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:left_hand",
+          "p2:right_hand",
+          "p1_p2:interaction"
+        ],
+        "severe_anatomy_defect": false,
+        "summary": "双人主体四肢数量和连接正常，但牵手处底部出现异常红黑糊状小凸起，指形不清。"
+      },
+      "correction_suggestions": [
+        "重绘牵手处两只手，移除底部异常红褐色小糊块并清晰刻画手指结构。",
+        "优化 p2 眼部神态与眼下纹理，使其更贴近原图柔和真实的眼神。",
+        "匀化 p1 右手掌心斑驳纹路，并将 p2 左手适度张开。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 2,
+          "expected_score": 2.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "obvious",
+          "bbox": [
+            485,
+            620,
+            530,
+            690
+          ],
+          "evidence": "p1 左手垂下处指形含混糊成一团，下端混入一处异常红黑小凸起。",
+          "correction_hint": "重绘 p1 握持手指，去掉底部红褐色模糊凸起。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "visible",
+          "error_type": "other",
+          "severity": "minor",
+          "bbox": [
+            45,
+            310,
+            125,
+            370
+          ],
+          "evidence": "p1 右手五指数量与形态正确，但掌心皮肤质感明显斑驳泛红且带不自然暗线。",
+          "correction_hint": "平滑手掌中央的斑驳泛红阴影与杂乱纹路。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 4,
+          "expected_score": 3.8,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 面部清晰自然，五官与笑容贴近原图。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 4,
+          "expected_score": 3.8,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 四肢完整、交叉站姿和棕色靴子自然，无结构或明显衣物异常。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 3,
+          "expected_score": 2.9,
+          "visibility": "visible",
+          "error_type": "pose",
+          "severity": "minor",
+          "bbox": [
+            760,
+            305,
+            845,
+            355
+          ],
+          "evidence": "p2 左手侧向伸出，四指并拢且分隔清晰，拇指微收，指尖边缘略有轻微发虚。",
+          "correction_hint": "略微舒展张开五指并清晰化指尖边缘。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 2,
+          "expected_score": 2.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "obvious",
+          "bbox": [
+            485,
+            620,
+            530,
+            690
+          ],
+          "evidence": "p2 右手在牵手下方几乎缩成模糊指端，并伴有一小块异常暗红/黑色凸起。",
+          "correction_hint": "重绘 p2 手指结构并去除底部异常深红小块。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 3,
+          "expected_score": 2.85,
+          "visibility": "visible",
+          "error_type": "face_texture",
+          "severity": "minor",
+          "bbox": [
+            525,
+            380,
+            625,
+            480
+          ],
+          "evidence": "p2 五官位置基本正常，但双眼偏小发黑且眼下肤质略显僵硬，有轻微不自然失真感。",
+          "correction_hint": "改善双眼瞳孔高光与眼周质感，使眼神更柔和自然。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 3,
+          "expected_score": 3.0,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "minor",
+          "bbox": null,
+          "evidence": "p2 身体比例、白裤与波点鞋均完整自然，但红色斜挎包完全缺失不可见。",
+          "correction_hint": "适当保留肩后红袋边缘细节。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 2,
+          "expected_score": 2.05,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "obvious",
+          "bbox": [
+            488,
+            650,
+            525,
+            690
+          ],
+          "evidence": "两人相握处指形模糊欠清，底部出现一小块不自然的红黑色糊状凸起，接触表现生硬。",
+          "correction_hint": "清理底部暗红糊块并重建自然清晰的双人牵手指节。"
+        }
+      ]
+    },
+    {
+      "candidate_id": "C08",
+      "true_index": 2,
+      "overall_score": 2,
+      "overall_expected_score": 2.1,
+      "overall_evidence": "双人面部与举起的 p1 右手清晰自然，但出现明显跨人服饰错配（红袋被背到 p1 身上）、p2 胸前出现异常橙粉熔融团块、背景右侧漂移且牵手手指圆钝不清。",
+      "anatomy_diagnosis": {
+        "defect_regions": [
+          "p1:left_hand",
+          "p2:right_hand",
+          "p1_p2:interaction"
+        ],
+        "severe_anatomy_defect": false,
+        "summary": "双人四肢数量与腿脚正常，但牵手处手指含混成偏圆敦实块状，且发生严重服饰错配。"
+      },
+      "correction_suggestions": [
+        "将红色斜挎包移回 p2 右肩并移除 p1 身上的红袋背带与包体。",
+        "清除 p2 胸前异常熔融状橙粉色坠饰，恢复精致粉色系带与白色小挂件。",
+        "重绘牵手处两只手使手指清晰分明，并恢复背景右侧原有灌木与石头。"
+      ],
+      "regions": [
+        {
+          "region_id": "p1:left_hand",
+          "score": 2,
+          "expected_score": 2.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "obvious",
+          "bbox": [
+            490,
+            625,
+            540,
+            690
+          ],
+          "evidence": "p1 左手垂下握持末端偏圆钝，缺乏清晰可辨的指节分界。",
+          "correction_hint": "重绘 p1 握持手指，避免手指蜷成模糊圆团。"
+        },
+        {
+          "region_id": "p1:right_hand",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 右手五指自然张开、分离清晰，手形真实。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:face",
+          "score": 4,
+          "expected_score": 3.85,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p1 面部清晰自然，双眼对称、笑容贴合原图。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p1:body",
+          "score": 2,
+          "expected_score": 2.15,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "obvious",
+          "bbox": [
+            225,
+            395,
+            365,
+            625
+          ],
+          "evidence": "p1 解剖与姿态正常，但明显错背了原属于 p2 的红色斜挎包。",
+          "correction_hint": "移除 p1 右肩上的红色斜挎包并移回 p2 身上。"
+        },
+        {
+          "region_id": "p2:left_hand",
+          "score": 3,
+          "expected_score": 2.95,
+          "visibility": "visible",
+          "error_type": "pose",
+          "severity": "minor",
+          "bbox": [
+            760,
+            305,
+            845,
+            355
+          ],
+          "evidence": "p2 左手侧向伸出，四指并拢但分隔清晰，腕带保留良好，未像目标完全舒展张开。",
+          "correction_hint": "将手指适度张开并显露拇指以更贴合目标骨架。"
+        },
+        {
+          "region_id": "p2:right_hand",
+          "score": 2,
+          "expected_score": 2.05,
+          "visibility": "partially_visible",
+          "error_type": "hand_blur",
+          "severity": "obvious",
+          "bbox": [
+            490,
+            625,
+            540,
+            690
+          ],
+          "evidence": "p2 右手被挤压在后侧，仅见圆钝模糊肉块轮廓，难以辨认清晰手指。",
+          "correction_hint": "补齐清晰可辨的 p2 手指结构与自然腕手过渡。"
+        },
+        {
+          "region_id": "p2:face",
+          "score": 4,
+          "expected_score": 3.9,
+          "visibility": "visible",
+          "error_type": "none",
+          "severity": "none",
+          "bbox": null,
+          "evidence": "p2 面部清晰甜美，五官对称自然，身份高度保持。",
+          "correction_hint": "无需修改。"
+        },
+        {
+          "region_id": "p2:body",
+          "score": 2,
+          "expected_score": 2.15,
+          "visibility": "visible",
+          "error_type": "clothing",
+          "severity": "obvious",
+          "bbox": [
+            540,
+            500,
+            588,
+            620
+          ],
+          "evidence": "p2 解剖与姿态正常，但胸前出现明显不自然的橙粉色熔融团块挂件，且红色斜挎包被错移到 p1 身上。",
+          "correction_hint": "移除 p2 胸前橙粉色熔融状异物，恢复原图粉色细带与小挂件及红色肩包。"
+        },
+        {
+          "region_id": "p1_p2:interaction",
+          "score": 2,
+          "expected_score": 2.05,
+          "visibility": "visible",
+          "error_type": "contact",
+          "severity": "obvious",
+          "bbox": [
+            490,
+            625,
+            540,
+            690
+          ],
+          "evidence": "两人牵手区域手指圆钝模糊、轮廓欠分明，腕手交界略显拥挤。",
+          "correction_hint": "清晰重建两人相握处的指节与前后遮挡关系。"
+        }
+      ]
+    }
+  ]
+}
