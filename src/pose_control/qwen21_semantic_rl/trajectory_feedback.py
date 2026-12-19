@@ -122,8 +122,22 @@ class Feedback:
         return condition
 
 
+def _hand_too_small(row: dict, hw: tuple[int, int] | None, min_hand_px: float | None) -> bool:
+    if min_hand_px is None or hw is None:
+        return False
+    bbox = row.get("bbox")
+    if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+        return False
+    x0, y0, x1, y1 = bbox
+    h, w = hw
+    bw = max(0.0, (x1 - x0) / 1000.0 * w)
+    bh = max(0.0, (y1 - y0) / 1000.0 * h)
+    return max(bw, bh) < min_hand_px
+
+
 def bind_feedback(t: Trajectory, review: Review, credit, *, teacher_sha: str, min_confidence: float,
-                  coverage: torch.Tensor) -> Feedback | None:
+                  coverage: torch.Tensor, min_hand_px: float | None = None,
+                  hw: tuple[int, int] | None = None) -> Feedback | None:
     """Route only localized, visible hands. Ambiguous feedback is neither failure nor a clean sample."""
     if review.image != t.image:
         raise ValueError("Judge reviewed a different final image")
@@ -135,7 +149,8 @@ def bind_feedback(t: Trajectory, review: Review, credit, *, teacher_sha: str, mi
         i = credit.region_ids.index(row["region_id"])
         score = effective_score(row)
         if (not row["evaluable"] or row["visibility"] not in ("visible", "partial")
-                or row["confidence"] < min_confidence or not torch.isfinite(credit.scores[i])):
+                or row["confidence"] < min_confidence or not torch.isfinite(credit.scores[i])
+                or _hand_too_small(row, hw, min_hand_px)):
             continue
         mask = credit.masks[i] * coverage
         if not mask.any():

@@ -7,7 +7,7 @@ from typing import Any, Mapping, Sequence
 from .manifest import GROUP_PROTOCOL_VERSION
 
 
-GROUP_PROMPT_VERSION = GROUP_PROTOCOL_VERSION + "-absolute-reads-v2"
+GROUP_PROMPT_VERSION = GROUP_PROTOCOL_VERSION + "-hand-occlusion-v3"
 
 # Section 7 authoritative prompt template (protocol: group-semantic-reward-v1).
 # Only Group ID, candidate count/order, and applicable region/file listings are substituted.
@@ -167,6 +167,14 @@ GEMINI_EVALUATION_PROMPT_TEMPLATE = """# GEMINI EVALUATION PROMPT
 正常遮挡不是缺陷。
 
 如果某只手被遮挡，但其可见部分足以评价，则只评价实际可见结构，不推测隐藏部分。
+
+**手部合理遮挡豁免与只罚真畸形规则（必须遵守）**：
+
+- 手搭帽顶或肩膀、比心、握包带、插兜、被头发/帽檐/衣物自然遮挡，以及肤色贴近白色衣物/褐色帽冠等低对比度边界不清的情况，只要可见部分比例与连接自然，**不属于缺陷**，不得判为 `hand_blob`、`missing_finger` 或 `severe`。若遮挡导致无法确认结构，设 `visibility="occluded_normal"`、`error_type="normal_occlusion"`、`evaluable=false`、`score=null`、`score_distribution=null`。
+- **只惩罚可确认的手部解剖畸形**：明显多指（≥6 指）、断腕或手腕悬浮错位、排除遮挡和低像素后仍融成无指节肉团、以及完整掌面清晰可见且非遮挡/非同色背景藏指时的确认缺指。
+- **报 `missing_finger` 或 `extra_finger` 前必须逐指计数**：在 `evidence` 中按「拇指 / 食指 / 中指 / 无名指 / 小指」逐一确认可见、被挡或缺失。若任一手指处于自然弯折（如比心折角）、遮挡或贴近同色背景导致难以分辨，必须改标 `insufficient_evidence`（`evaluable=false, score=null`），严禁凭直觉少算或多算。
+- **小手像素下限**：目标手部裁剪过小（如长边不足 `40 px`）且指节无法辨认时，直接标 `insufficient_evidence`（`evaluable=false, score=null`），禁止强行猜测成 `hand_blob`。
+- **骨架接触优先于遗漏文本**：若 `target_pose.png` 明显显示手部接触对方帽顶、头部或肩部，即使提示词未提及该接触，也视为正常目标接触，不得仅因“碰到帽顶/衣物”扣分。
 
 ### 5.2 面部质量
 
@@ -395,6 +403,7 @@ def build_rubric_md(
         "- **`severity` 与 `score` 强一致铁律**：凡标记 `severity=\"severe\"` 或 `\"critical\"`，**必须**同时满足 `score <= 1` 且 `score_distribution` 中 `\"2\"`/`\"3\"`/`\"4\"` 概率均为 `0`。若实际认为该区域应评 `2` 分或 `3` 分，则 `severity` **严禁**填 `\"severe\"`，必须填 `\"obvious\"`（2 分）或 `\"minor\"`（3 分）或 `\"none\"`（4 分）。",
         "- **严格区分“姿态偏差”与“严重解剖畸变”（尤其针对 `body`）**：如果四肢数量正确、关节连接正常，仅是动作未完全按目标骨架迁移（例如残留原图侧踢腿但总计仍只有两条腿），属于明显姿态偏差：应填 `error_type=\"pose\"`、`severity=\"obvious\"`、`score=2`（不要标为 `severity=\"severe\"` 或 `extra_leg`/`residual_limb`）。只有确认出现多余肢体（如第 3 条腿）、缺失肢体、断肢、手臂融合消失等结构错误时，才标解剖类 `error_type` + `severity=\"severe\"/\"critical\"` + `score <= 1`。",
         "- **确认严重缺陷硬上限**：多余/缺失/脱离/融合肢体、严重手部融合或块状畸变、断腕、多指/缺指/粘连指、眼口严重变形、五官重影、`missing_abnormal` 最高只能评 `1` 分，且 `score_distribution` 在 `\"2\"`/`\"3\"`/`\"4\"` 必须为 `0`。",
+        "- **手部合理遮挡与只罚真畸形规则**：手搭帽顶/肩膀、比心、握包带、插兜、被头发/帽檐/衣物自然遮挡，或肤色贴近白衣/帽冠等低对比度边界不清时，只要可见部分结构自然，严禁判 `hand_blob`/`missing_finger`/`severe`；无法确认时标 `occluded_normal`（`normal_occlusion`）或 `insufficient_evidence`（`evaluable=false, score=null, score_distribution=null`）。报 `missing_finger`/`extra_finger` 前必须在 `evidence` 中按拇指/食指/中指/无名指/小指逐一核对；任一手指因弯折、遮挡或同色背景难分辨时标 `insufficient_evidence`。手部区域长边明显小于 `40 px` 且指节不可辨时直接标 `insufficient_evidence`。若 `target_pose.png` 明确显示手部与对方帽顶/肩部接触而文本遗漏描述，按目标骨架判定，不因正常接触扣分。",
         "- **各区域推荐 `error_type`**：`body` 用 `none`/`pose`/`spatial_occlusion`/`clothing` 或解剖类（`extra_leg`/`fused_limbs`/`missing_arm`/`detached_limb` 等）；手部用 `none`/`hand_blur`/`joint_deformation`/`fused_fingers`/`hand_blob`/`extra_finger`/`missing_finger`/`wrist_disconnect`/`missing_hand`；`interaction` 用 `none`/`contact`/`spatial_occlusion`/`lost_contact`/`merged_hands`/`penetration`；`face` 用 `none`/`face_blur`/`face_texture`/`face_structure`/`eye_deformation`/`mouth_teeth`/`double_features`。",
         "- **不可评价规则**：正常遮挡（`occluded_normal`）或证据不足（`insufficient_evidence`）导致无法评价时：`evaluable=false`，`score=null`，`score_distribution=null`，不得给 0 分；若 `partially_visible` 且可见部分足以评价，则 `evaluable=true` 并正常打分。",
         "- **概率分布规则**：`score_distribution` 必须包含 `\"0\"`~`\"4\"` 五个 0~100 的整数，总和严格等于 `100`，`score` 必须为最大概率等级之一。",

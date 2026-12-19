@@ -543,3 +543,31 @@ def test_archived_feedback_is_off_policy_even_for_matching_sha(tmp_path):
     saved, = historical_records([tmp_path], min_severity=.75)
     assert saved["mode"] == "off_policy" and saved["group_corpus"] is None
     assert not list(historical_records([tmp_path], statuses={"verified"}))
+
+
+def test_bind_feedback_skips_tiny_hand_when_min_hand_px_set(pipe, tmp_path):
+    hw = (960, 720)
+    s1, s2 = tmp_path / "s1", tmp_path / "s2"
+    s1.mkdir()
+    s2.mkdir()
+    t_small, _, credit = _sample(pipe, s1)
+    small_row = _region(TARGET, "left_hand", 1, error_type="hand_blob", diagnosis="Tiny blur",
+                        correction_prompt="Redraw.", bbox=[555, 526, 588, 547])  # ~24x20 px on 720x960
+    small_critique = {"regions": [small_row], "overall": 3, "summary": "fixture",
+                      "preservation": dict(pose=4, identity=4, clothing=4, background=4)}
+    small_review = Review(t_small.image, "r" * 64, small_critique, {}, [{}], {})
+    # Opt-in guard skips 24x20 px hand.
+    assert bind_feedback(t_small, small_review, credit, teacher_sha="b" * 64, min_confidence=0.6,
+                         coverage=torch.ones(16), min_hand_px=40.0, hw=hw) is None
+    # Legacy call without min_hand_px remains unchanged.
+    assert bind_feedback(t_small, small_review, credit, teacher_sha="b" * 64, min_confidence=0.6,
+                         coverage=torch.ones(16)) is not None
+
+    t_norm, _, credit_n = _sample(pipe, s2)
+    normal_row = _region(TARGET, "left_hand", 1, error_type="fused_fingers", diagnosis="Fused digits",
+                         correction_prompt="Separate fingers.", bbox=[540, 578, 618, 679])  # ~56x97 px on 720x960
+    normal_critique = {"regions": [normal_row], "overall": 3, "summary": "fixture",
+                       "preservation": dict(pose=4, identity=4, clothing=4, background=4)}
+    normal_review = Review(t_norm.image, "r" * 64, normal_critique, {}, [{}], {})
+    assert bind_feedback(t_norm, normal_review, credit_n, teacher_sha="b" * 64, min_confidence=0.6,
+                         coverage=torch.ones(16), min_hand_px=40.0, hw=hw) is not None

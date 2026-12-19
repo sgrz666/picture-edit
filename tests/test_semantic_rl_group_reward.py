@@ -717,3 +717,37 @@ def test_21_real_gemini_cross_region_hand_interaction_aliases_and_partial_occlus
     assert adapted_map["p2:right_hand"]["error_type"] == "none"
     assert adapted_map["p2:right_hand"]["score_value"] == pytest.approx(2.95)
 
+
+def test_22_hand_occlusion_v3_prompt_and_rubric_guardrails(tmp_path):
+    from src.pose_control.qwen21_semantic_rl.judge.group_reward.prompts import (
+        GROUP_PROMPT_VERSION,
+        build_judge_prompt_md,
+        build_rubric_md,
+    )
+
+    assert GROUP_PROMPT_VERSION.endswith("-hand-occlusion-v3")
+    anchors = _dual_anchors()
+    src = _make_asset(tmp_path, "src", (10, 20, 30))
+    pose = _make_asset(tmp_path, "pose", (40, 50, 60), cls="pose_skeleton_render")
+    cands = [_make_asset(tmp_path, f"cand_{i}", (30 * i, 100, 150)) for i in range(2)]
+    ws = build_group_workspace(
+        tmp_path / "group-occ", group_id="group-occ", original_prompt="Hold cap",
+        source=src, pose=pose, candidate_assets=cands, anchors=anchors,
+        matched_references=[_matched_for_anchors(anchors)] * 2, hw=(320, 256),
+        policy_version="p1", person_count=2, order_mode="original", freeze_files=False,
+    )
+    prompt_md = build_judge_prompt_md(ws.manifest)
+    rubric_md = build_rubric_md(
+        rubric_version=ws.manifest["rubric_version"],
+        criteria=None,
+        preserve_constraints=None,
+        applicable_regions=ws.manifest["applicable_regions"],
+    )
+    for doc in (prompt_md, rubric_md):
+        assert "hand_blob" in doc and "missing_finger" in doc
+        assert "insufficient_evidence" in doc
+        assert "拇指" in doc and "小指" in doc
+        assert "40 px" in doc
+        assert "target_pose.png" in doc
+        assert "帽顶" in doc
+
