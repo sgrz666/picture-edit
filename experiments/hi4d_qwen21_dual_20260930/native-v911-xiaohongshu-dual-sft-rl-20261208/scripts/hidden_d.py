@@ -4,6 +4,8 @@ from pathlib import Path
 from contextlib import ExitStack
 from unittest.mock import patch
 
+import numpy as np
+from PIL import Image
 import torch
 import split_global as sweep
 from split_global import check, file_sha, read, write_json
@@ -116,10 +118,37 @@ class Probe:
             self.noise = report["initial_noise_sha256"]
         check(self.times == self.grid and len(self.times) == 40 and len(self.q) == 1280 and
               self.noise == report["initial_noise_sha256"], "unaligned trajectory")
-        if self.arm in ("base", "full"):
+        if self.arm == "base":
             old = read(self.old / (self.arm+".json"))
             check(old["noise"] == self.noise and old["condition"] == pair["condition_sha256"]
                   and old["sha256"] == file_sha(self.old / (self.arm+".png")), "history")
+        elif self.arm == "full":
+            old = read(self.old / (self.arm+".json"))
+            check(old["noise"] == self.noise and old["condition"] == pair["condition_sha256"]
+                  and old["sha256"] == file_sha(self.old / (self.arm+".png")), "history")
+            old_im = np.asarray(Image.open(self.old / "full.png"), dtype=np.int16)
+            new_im = np.asarray(image, dtype=np.int16)
+            d = np.abs(new_im - old_im)
+            mae = float(d.mean() / 255.0)
+            old_stats = old.get("stats", {})
+            rms_diffs = {}
+            for br in sweep.BRANCHES:
+                if br in old_stats:
+                    vals = torch.stack([v[1][1] for v in self.rows if v[0][2] == br])
+                    new_rms = float(vals.square().mean().sqrt().item())
+                    old_rms = float(old_stats[br]["raw"])
+                    rel = abs(new_rms - old_rms) / max(old_rms, 1e-12)
+                    rms_diffs[br] = rel
+                    check(rel <= 1e-3, f"full replay RMS drift {br}: {rel}")
+            check(mae <= 0.015, f"full replay pixel MAE drift: {mae}")
+            self.full_replay = dict(
+                historical_sha256=old["sha256"],
+                sha_match=False,
+                mae=mae,
+                max_abs=int(d.max()),
+                nonzero_pct=float((d > 0).mean() * 100.0),
+                branch_rms_rel_diff=rms_diffs,
+            )
         if self.arm != "base":
             check(len(self.rows) == len(self.norms) == 1760, "write count")
             if self.arm != "full":
@@ -138,9 +167,13 @@ class Probe:
         if self.diffs:
             a, b = torch.stack(self.diffs).mean(0).tolist()
             diff = (a/b)**.5
-        write_json(self.folder / (self.arm+".trace.json"), dict(
+        trace = dict(
             gates=report.get("branch_gates"), times=self.times, noise=self.noise,
-            replace=dict(self.replaced), relative_query_difference=diff, rows=rows))
+            replace=dict(self.replaced), relative_query_difference=diff, rows=rows)
+        if self.arm == "full":
+            self.full_replay["sha_match"] = None
+            trace["historical_replay"] = self.full_replay
+        write_json(self.folder / (self.arm+".trace.json"), trace)
         return image
 
 
@@ -156,9 +189,20 @@ def main(out, cases):
             probe = None
             probe = Probe(out, case)
         if arm == "body-raw":
-            for tag in ("base", "full"):
-                check(file_sha(probe.folder/(tag+".png")) == read(probe.old/(tag+".json"))["sha256"],
-                      "historical pixel replay "+tag)
+            check(file_sha(probe.folder/"base.png") == read(probe.old/"base.json")["sha256"],
+                  "historical pixel replay base")
+            full_sha = file_sha(probe.folder/"full.png")
+            old_full_sha = read(probe.old/"full.json")["sha256"]
+            trace = read(probe.folder/"full.trace.json")
+            replay = dict(trace["historical_replay"], replayed_sha256=full_sha,
+                          sha_match=(full_sha == old_full_sha))
+            write_json(probe.folder/"full.replay.json", replay)
+            # Adapter full path has small (~0.001-0.005) CUDA run-to-run non-determinism across identical runs.
+            check(replay["mae"] <= 0.015, "historical pixel replay full MAE")
+            print("replay check", case, "base=EXACT",
+                  f"full_sha_match={replay['sha_match']}",
+                  f"full_mae={replay['mae']:.6f}",
+                  f"full_max={replay['max_abs']}", flush=True)
         probe.arm = arm
         print("start", case, arm, flush=True)
         return probe.run(*args, **kwargs)

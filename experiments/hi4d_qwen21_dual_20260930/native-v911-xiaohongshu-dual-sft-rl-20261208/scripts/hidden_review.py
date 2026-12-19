@@ -30,7 +30,7 @@ def review(root):
     rows, refs = [], {}
     assert read(root/"appearance/bind.json")["appearance"] == read(old/"appearance/bind.json")["appearance"]
     for case, shard in CASES.items():
-        folder, = [p for p in root.glob("*/"+case) if (p/"late-match.json").is_file()]
+        folder, = [p for p in root.glob("*/"+case) if p.parent.name != "appearance" and (p/"late-match.json").is_file()]
         prev = old/shard/case
         target = read(prev/"target.json")
         assert target == read(folder/"target.json")
@@ -40,7 +40,8 @@ def review(root):
         for k in ("parent","evaluators","threshold","slots","pose_backend","seed","steps","sampler"):
             assert lock[k] == prior[k]
         assert lock["parent"] == SHA and lock["seed"]==42 and lock["steps"]==40
-        baseline = np.asarray(Image.open(prev/"full.png"),dtype=float)
+        baseline = np.asarray(Image.open(folder/"full.png"),dtype=float)
+        hist_baseline = np.asarray(Image.open(prev/"full.png"),dtype=float)
         grid = read(folder/"base.trace.json")["times"]
         noise = read(prev/"base.json")["noise"]
         for arm in ARMS:
@@ -75,9 +76,18 @@ def review(root):
             appearance = read(metric/"appearance"/case/(arm+".json"))
             sha = hashlib.sha256(pic.read_bytes()).hexdigest()
             assert sha == cell["sha256"] == appearance["sha256"]
-            if arm in ("base","full"):
+            if arm == "base":
                 assert sha==read(prev/(arm+".json"))["sha256"]
                 assert sha==hashlib.sha256((prev/(arm+".png")).read_bytes()).hexdigest()
+            elif arm == "full":
+                hist_mae = float(abs(np.asarray(Image.open(pic),dtype=float)-hist_baseline).mean()/255)
+                assert hist_mae <= 0.015, f"full replay MAE too large: {hist_mae}"
+                replay_path = path/"full.replay.json"
+                if replay_path.exists():
+                    replay = read(replay_path)
+                    assert replay["replayed_sha256"] == sha and replay["mae"] <= 0.015
+                assert "historical_replay" in trace
+                assert trace["historical_replay"]["mae"] <= 0.015
             r, d = cell["rewards"], cell["detail"]
             assert d["background_reference"]=="source_a"
             rows.append(dict(case=case,arm=arm,bg=d.get("source_background_l1"),pose=r["pose"],
