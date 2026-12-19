@@ -654,7 +654,7 @@ def test_17_18_19_20_configs_legacy_signature_and_group_yaml():
 
     group_cfg = load_config(repo_root / "configs" / "semantic_feedback_rl_group_reward.yaml")
     assert group_cfg.judge.evaluation_mode == "group_workspace"
-    assert group_cfg.judge.model == "gemini-4-hydrogen-high"
+    assert group_cfg.judge.model == "gemini-helium-high"
     assert group_cfg.judge.reasoning_effort == "high"
     assert group_cfg.judge.group_reward.allow_roi_recheck is False
     assert group_cfg.judge.group_reward.score_mode == "expected"

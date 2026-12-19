@@ -29,6 +29,10 @@ from .workspace import GroupWorkspace, verify_workspace_integrity
 
 
 SUPPORTED_CLI_MODELS = frozenset((
+    "gemini-helium-xhigh",
+    "gemini-helium-high",
+    "gemini-helium-medium",
+    "gemini-helium-low",
     "gemini-4-hydrogen-xhigh",
     "gemini-4-hydrogen-high",
     "gemini-4-hydrogen-medium",

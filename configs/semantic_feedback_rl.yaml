@@ -98,8 +98,8 @@ rl:
 judge:
   backend: gemini_cli
   hand_attributes: false  # --hand-attributes 使用五项可见证据细分手部评分
-  model: gemini-4-hydrogen-high
-  model_revision: gemini-4-hydrogen-high@agy-1.5.30
+  model: gemini-helium-high
+  model_revision: gemini-helium-high@agy-1.5.30
   base_url: ""
   local_model_path: null
   input_mode: 3

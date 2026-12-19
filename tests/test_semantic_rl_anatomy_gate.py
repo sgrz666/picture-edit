@@ -56,6 +56,25 @@ def test_three_rollout_transition_is_explicit_and_locks_trust():
         rl._check_pilot_transition(old, new, local_rewards=True)
 
 
+def test_forty_transition_keeps_optimizer_and_caps_locked():
+    from copy import deepcopy
+    new = config()
+    new.rl.require_hand_signal = True
+    old = deepcopy(new)
+    old.rl.two_image_prompt = False
+    old.rl.dual_prompt_version = None
+    old.rl.trust_limits["max_kl_by_step"] = {str(k): .01 for k in (1, 2, 3)}
+    new.rl.steps, new.rl.sde_steps = 40, [5, 9, 14]
+    new.rl.trust_limits["max_kl_by_step"] = {str(k): .005 for k in new.rl.sde_steps}
+    limits = deepcopy(new.rl.trust_limits)
+    rl._check_pilot_transition(old, new, two_image=True, forty_limits=limits)
+    with pytest.raises(ValueError):
+        rl._check_pilot_transition(old, new, two_image=True)
+    new.rl.lr *= 2
+    with pytest.raises(ValueError):
+        rl._check_pilot_transition(old, new, two_image=True, forty_limits=limits)
+
+
 def test_hand_transition_requires_opt_in_and_locks_lr():
     from copy import deepcopy
     new = config()
@@ -268,3 +287,69 @@ def test_hard_group_never_steps_and_resumes_without_judging_again(tmp_path, monk
     proof.write_bytes(proof.read_bytes() + b" ")
     with pytest.raises(ValueError, match="evidence mismatch"):
         run(tmp_path / "tampered", phase / "checkpoint-000000")
+
+
+def test_helium_high_cli_support_turns_and_pilot_transition(tmp_path):
+    from copy import deepcopy
+    from src.pose_control.qwen21_semantic_rl.judge.backends import BackendError
+    from src.pose_control.qwen21_semantic_rl.judge.group_reward.cli_runner import GroupCLIRunner
+    from src.pose_control.qwen21_semantic_rl.judge.group_reward.event_validator import validate_tool_events
+
+    runner = GroupCLIRunner(model="gemini-helium-high", reasoning_effort="high", staging_root=tmp_path)
+    assert runner.model == "gemini-helium-high"
+
+    manifest = {"required_files": [], "optional_files": [], "metadata_files": []}
+    for turns in (1, 2, 3):
+        events = [
+            {"event": "init", "init": {"model": "gemini-helium-high"}},
+            {"event": "result", "result": {
+                "conversation_id": "conv-helium", "status": "SUCCESS",
+                "num_turns": turns, "structured_output": {"ok": True}, "usage": {},
+            }},
+        ]
+        rep = validate_tool_events(
+            events, expected_model="gemini-helium-high", expected_effort="high",
+            workspace_root=tmp_path, manifest=manifest, require_all_images=False,
+        )
+        assert rep.model == "gemini-helium-high" and rep.num_turns == turns
+
+    for bad_turns in (0, 4, True):
+        events = [
+            {"event": "init", "init": {"model": "gemini-helium-high"}},
+            {"event": "result", "result": {
+                "conversation_id": "conv-helium", "status": "SUCCESS",
+                "num_turns": bad_turns, "structured_output": {"ok": True}, "usage": {},
+            }},
+        ]
+        with pytest.raises(BackendError, match="cli_incomplete_session"):
+            validate_tool_events(
+                events, expected_model="gemini-helium-high", expected_effort="high",
+                workspace_root=tmp_path, manifest=manifest, require_all_images=False,
+            )
+
+    old = config()
+    old.lora.init_from, old.lora.init_sha256 = "lora", "a" * 64
+    old.rl.trust_limits = {"max_kl": 1e-6, "lr_factor": 0.5, "max_kl_by_step": {"1": 1e-6, "2": 1e-6, "3": 1e-6}}
+    old.rl.require_hand_signal = True
+    old.judge.model = "gemini-4-hydrogen-high"
+    old.judge.model_revision = "gemini-4-hydrogen-high@agy-1.5.30"
+    new = deepcopy(old)
+    new.judge.model = "gemini-helium-high"
+    new.judge.model_revision = "gemini-helium-high@agy-1.5.30"
+    with pytest.raises(ValueError, match="locked training variable"):
+        rl._check_pilot_transition(old, new)
+    rl._check_pilot_transition(old, new, judge_model=True)
+
+    old40 = deepcopy(old)
+    old40.rl.steps, old40.rl.sde_steps = 40, [5, 9, 14]
+    old40.rl.two_image_prompt, old40.rl.dual_prompt_version = True, "replace_pose_v1"
+    old40.rl.trust_limits = {"max_kl": 8.4e-7, "lr_factor": 0.5, "max_kl_by_step": {"5": 1.5e-7, "9": 3.4e-7, "14": 8.4e-7}}
+    new40 = deepcopy(old40)
+    new40.judge.model, new40.judge.model_revision = "gemini-helium-high", "gemini-helium-high@agy-1.5.30"
+    new40.rl.trust_limits = {"max_kl": 1.4e-6, "lr_factor": 0.5, "max_kl_by_step": {"5": 5.4e-7, "9": 6.0e-7, "14": 1.4e-6}}
+    rl._check_pilot_transition(old40, new40, forty_limits=new40.rl.trust_limits, judge_model=True)
+    bad40 = deepcopy(new40)
+    bad40.rl.trust_limits["max_kl"] = 2.0e-6
+    bad40.rl.trust_limits["max_kl_by_step"]["5"] = 2.0e-6
+    with pytest.raises(ValueError, match="Invalid calibrated 40-step transition"):
+        rl._check_pilot_transition(old40, bad40, forty_limits=bad40.rl.trust_limits, judge_model=True)

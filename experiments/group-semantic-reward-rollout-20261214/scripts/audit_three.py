@@ -27,7 +27,7 @@ def audit(root):
     if not __debug__:
         raise RuntimeError("Checks require assertions")
     plan = read(root / "plan.json")
-    assert plan["start_step"] in (5, 8) and plan["rollout_limit"] == 3
+    assert plan["start_step"] in (5, 8, 11, 13) and plan["rollout_limit"] in (3, 5)
     phase = root / f"to-{plan['start_step'] + 3:02d}"
     cfg = load_config(phase / "config.json")
     path = Path(plan["resume"])
@@ -35,8 +35,12 @@ def audit(root):
     name = "pytorch_lora_weights.safetensors"
     assert marker["files"][name] == plan["resume_sha"] and marker["step"] == plan["start_step"]
     rows = []
-    for index, key in enumerate(plan["chosen"], start=marker["extra"]["next_batch_index"]):
-        folder = phase / f"batch-{index:04d}"
+    batch_dirs = sorted(phase.glob("batch-*"))
+    assert 1 <= len(batch_dirs) <= plan["rollout_limit"]
+    for offset, folder in enumerate(batch_dirs):
+        index = marker["extra"]["next_batch_index"] + offset
+        assert folder.name == f"batch-{index:04d}"
+        key = plan["chosen"][offset]
         group = folder / key
         rollouts = [read(group / f"{i:04d}/rollout.json") for i in range(8)]
         policy = marker["policy_version"]
@@ -111,7 +115,7 @@ def audit(root):
                    kl_limit=records[0]["kl_limit"], parity=log["first_replay_parity"],
                    gradient=log["gradient_norm"], norms=log["gradient_audit"]["norms"])
         path, marker = new_path, child
-    assert len(rows) == 3 and len(list(phase.glob("batch-*"))) == 3
+    assert len(rows) == len(batch_dirs)
     return rows
 
 

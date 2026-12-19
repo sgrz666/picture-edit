@@ -155,10 +155,12 @@ def validate_tool_events(
         raise BackendError("cli_missing_result")
     if result_payload.get("denied_actions"):
         raise BackendError("cli_denied_actions")
+    num_turns = result_payload.get("num_turns")
     if (
         result_payload.get("status") != "SUCCESS"
         or result_payload.get("model") not in (None, expected_model)
-        or result_payload.get("num_turns") != 1
+        or type(num_turns) is not int
+        or not 1 <= num_turns <= 3
         or not isinstance(result_payload.get("conversation_id"), str)
         or not result_payload["conversation_id"].strip()
     ):

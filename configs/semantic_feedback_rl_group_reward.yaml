@@ -1,6 +1,6 @@
 # Workspace-based Group Semantic Reward Agent + Expected Reward Compiler + SpatialFlow-GRPO
 # 独立实验配置：不覆盖主配置 configs/semantic_feedback_rl.yaml
-# CLI 模型按低额度高性价比默认锁定为 Hydrogen High（可经 --judge-model / --judge-effort 切回 xhigh）
+# CLI 模型默认锁定为 Helium High（可经 --judge-model / --judge-effort 切回 hydrogen 或 xhigh）
 
 model_path: /data/shangguanrz/pic-edit-models/Qwen-Image-2.1
 base_sha256_file: /data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256
@@ -108,8 +108,8 @@ rl:
 judge:
   backend: gemini_cli
   hand_attributes: false
-  model: gemini-4-hydrogen-high
-  model_revision: gemini-4-hydrogen-high@agy-1.5.30
+  model: gemini-helium-high
+  model_revision: gemini-helium-high@agy-1.5.30
   base_url: ""
   local_model_path: null
   input_mode: 3

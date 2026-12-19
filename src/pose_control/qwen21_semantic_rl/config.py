@@ -163,7 +163,7 @@ class GroupRewardConfigSpec:
 @dataclass
 class JudgeConfigSpec:
     backend: str = "gemini_cli"
-    model: str = "gemini-4-hydrogen-high"
+    model: str = "gemini-helium-high"
     model_revision: str | None = None
     base_url: str = ""
     local_model_path: str | None = None

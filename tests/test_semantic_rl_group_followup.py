@@ -892,7 +892,7 @@ def test_judge_overall_global_weight_and_independent_gemini_calibration(tmp_path
             encoding="utf-8",
         )
 
-    _write_eval(ws_target, model="gemini-4-hydrogen-high", effort="high", session_sha="1" * 64, defect_true_idx=0)
+    _write_eval(ws_target, model=gcfg.judge.model, effort=gcfg.judge.reasoning_effort, session_sha="1" * 64, defect_true_idx=0)
     _write_eval(ws_adj, model="gemini-4-hydrogen-xhigh", effort="xhigh", session_sha="1" * 64, defect_true_idx=0)
     # Same session_sha256 must be rejected (no self-rubber-stamping).
     with pytest.raises(ValueError, match="self-grading"):

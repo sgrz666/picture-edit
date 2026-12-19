@@ -85,3 +85,7 @@ replay.py 重训 15 个方案与种子组合。独立方案包含两个子网，
 ## 关节分布、双人相关矩阵和数值示例
 
 从代码目录运行 python -B extension/visual_checks.py 新输出目录。路径必须尚未使用，需 NumPy、SciPy、Matplotlib 和微软雅黑。程序用保存的向量及逐次记录计算统计量，生成 11 幅图与 summary.json。无需重新训练。图中按主值旋转的模长计算角度，未新增人体估计结果。
+
+## 一键快速演示
+
+在交付根目录双击 `一键运行演示.bat`，或命令行运行 `python -B 代码/demo_quickstart.py`，约 5 秒内完成全部五个模块的演示并在 `demo_output/` 输出四合一总览图和摘要文本。

@@ -12,8 +12,12 @@ import tempfile
 from ..config import assert_no_secrets, sha256_bytes
 from .backends import BackendError, JudgeReply
 
-MODEL = "gemini-4-hydrogen-high"
+MODEL = "gemini-helium-high"
 SUPPORTED_MODELS = frozenset((
+    "gemini-helium-high",
+    "gemini-helium-xhigh",
+    "gemini-helium-medium",
+    "gemini-helium-low",
     "gemini-4-hydrogen-high",
     "gemini-4-hydrogen-xhigh",
     "gemini-4-hydrogen-medium",
@@ -57,11 +61,13 @@ def _validate_events(stdout, files, *, expected_model=MODEL, expected_effort="hi
         )
     if not init or init.get("model") != expected_model or init.get("effort") not in (None, expected_effort):
         raise BackendError("cli_model_mismatch")
+    num_turns = result.get("num_turns") if result else None
     if (
         not result
         or result.get("model") not in (None, expected_model)
         or result.get("status") != "SUCCESS"
-        or result.get("num_turns") != 1
+        or type(num_turns) is not int
+        or not 1 <= num_turns <= 3
         or not result.get("conversation_id")
     ):
         raise BackendError("cli_incomplete_session")

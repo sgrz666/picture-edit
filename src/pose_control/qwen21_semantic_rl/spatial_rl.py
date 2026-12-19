@@ -935,7 +935,8 @@ def check_group_training(cfg):
         raise ValueError("Group policy updates require the isolated DiT LoRA profile")
 
 
-def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False, two_image=False):
+def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False, two_image=False,
+                            forty_limits=None, judge_model=False):
     """Allow a separately signed pilot to change only the audited gates and cache location."""
     old.validate()
     new.validate()
@@ -944,6 +945,36 @@ def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False
     left, right = old.to_dict(), new.to_dict()
     if old.judge.evaluation_mode != "group_workspace" or not new.rl.require_hand_signal:
         raise ValueError("Expected a gated group pilot")
+    if judge_model:
+        from .judge.group_reward.cli_runner import SUPPORTED_CLI_MODELS
+        if (new.judge.model == old.judge.model or new.judge.model not in SUPPORTED_CLI_MODELS
+                or new.judge.reasoning_effort != old.judge.reasoning_effort):
+            raise ValueError("Invalid judge model transition")
+        for doc in (left, right):
+            doc["judge"].pop("model", None)
+            doc["judge"].pop("model_revision", None)
+    if forty_limits is not None:
+        if old.rl.steps == 10:
+            bad = (not two_image or new.rl.steps != 40 or old.rl.sde_steps != [1, 2, 3]
+                   or new.rl.sde_steps != [5, 9, 14] or new.rl.dual_prompt_version != "replace_pose_v1"
+                   or new.rl.trust_limits != forty_limits or "max_kl_by_step" not in forty_limits
+                   or forty_limits["lr_factor"] != old.rl.trust_limits["lr_factor"]
+                   or any(forty_limits["max_kl_by_step"][str(b)] > old.rl.trust_limits["max_kl_by_step"][str(a)]
+                          for a, b in zip(old.rl.sde_steps, new.rl.sde_steps, strict=True)))
+        elif old.rl.steps == 40:
+            ceilings = {"5": 1.122e-6, "9": 1.784e-6, "14": 2.489e-6}
+            bad = (two_image or new.rl.steps != 40 or old.rl.sde_steps != [5, 9, 14]
+                   or new.rl.sde_steps != [5, 9, 14] or new.rl.dual_prompt_version != "replace_pose_v1"
+                   or new.rl.trust_limits != forty_limits or "max_kl_by_step" not in forty_limits
+                   or forty_limits["lr_factor"] != old.rl.trust_limits["lr_factor"]
+                   or any(forty_limits["max_kl_by_step"][k] > ceilings[k] for k in ceilings))
+        else:
+            bad = True
+        if bad:
+            raise ValueError("Invalid calibrated 40-step transition")
+        for doc in (left, right):
+            for key in ("steps", "sde_steps", "trust_limits"):
+                doc["rl"].pop(key)
     if two_image:
         if (local_rewards or hand_rewards or not new.rl.two_image_prompt
                 or old.rl.dual_prompt_version is not None
@@ -1062,6 +1093,8 @@ def run_spatial_rl(
     local_reward_transition: bool = False,
     hand_reward_transition: bool = False,
     two_image_transition: bool = False,
+    forty_limits: dict | None = None,
+    judge_model_transition: bool = False,
     rollout_limit: int | None = None,
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
@@ -1071,7 +1104,8 @@ def run_spatial_rl(
     from .calibration import validate_body_calibration
     cfg.validate()
     check_group_training(cfg)
-    if (local_reward_transition or hand_reward_transition or two_image_transition) and resume_cfg is None:
+    if (local_reward_transition or hand_reward_transition or two_image_transition
+            or forty_limits is not None or judge_model_transition) and resume_cfg is None:
         raise ValueError("Local reward transition needs a signed parent configuration")
     if rollout_limit is not None and (type(rollout_limit) is not int or rollout_limit < 1
             or cfg.rl.groups_per_update != 1 or cfg.rl.save_every != 1 or cfg.rl.replay_epochs != 1):
@@ -1084,7 +1118,8 @@ def run_spatial_rl(
         if resume is None:
             raise ValueError("Pilot transition requires a committed checkpoint")
         _check_pilot_transition(resume_cfg, cfg, local_rewards=local_reward_transition,
-                                hand_rewards=hand_reward_transition, two_image=two_image_transition)
+                                hand_rewards=hand_reward_transition, two_image=two_image_transition,
+                                forty_limits=forty_limits, judge_model=judge_model_transition)
     validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
     for group, _, _ in selected:

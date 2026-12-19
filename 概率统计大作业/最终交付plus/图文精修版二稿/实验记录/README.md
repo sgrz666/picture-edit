@@ -58,3 +58,9 @@ visual_data/summary.json 保存新图的数值。图 2-D 固定一个参数后�
 
 图 8-E 按平均方差比排序，脊柱 1—3 为 SMPL-X 身体关节序列中的三段。图 8-F 用 703 帧留出样本与 5,524 帧训练样本作参照，生成样本合并五次共 3,515 帧。曲线是经验累积分布，摘要分位数用 NumPy 默认线性插值。
 图 9-I 按表 8-B 的 8 个关节顺序计算跨人 Pearson 相关系数。相关矩阵依次为留出、联合 256、联合 346 和独立 FM。生成结果先在每个种子内计算，再等权平均。图 9-J 用同一旋转的两种写法举例。图 9-K 从 diagnostics.json 读主值化得分。图 9-L 按种子 3301 重新抽组，校验 95% 分位区间。
+
+## 补充实拍拟合与生成案例拆解（v3_cases）
+
+- `fig7c_sample_size_scatter.png` 与 `sample_size_scatter.json`：按 EXP-05 种子 101 原协议复跑 N=1,000 / 10,000 / 100,000 六峰散点对比。
+- `fig10b_xhs_single_extra.png`、`fig11b_xhs_dual_extra.png`、`fig9m_hi4d_fits.png` 及对应 `*_meta.json`：小红书单人、小红书双人与 Hi4D 棚拍真实拟合三联图与实测关节角度。
+- `fig8g_single_cases.png` 与 `fig9n_dual_cases.png`：直接解码自 `replay/` 五种子生成向量的单人优秀/异常样本与双人协调/失调/超界样本局部放大解剖图。
