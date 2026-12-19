@@ -31,3 +31,28 @@ tail -f "$RUN/rl-direct-v1/logs/launcher.log"
 RL 的数据与权重锁定记录在 `rl-direct-v1/data/pipeline-manifest.json`，逐段日志在 `rl-direct-v1/logs/`，更新数与早停原因在各段输出的 `summary.json`。原 SFT 的三组验证图和对应指标保留在 `sft/validation/`。
 
 训练入口为 `scripts/train/train_qwen21_native_full_v911_dual_faceid.py`，本目录 `scripts/launch.sh` 按批准记录自动接入 RL。服务器 `source-v2/` 固定了本次运行的源码副本和文件 SHA。可在本地执行 `python -m pytest -q tests/test_native_v911_dual_faceid_sft.py` 核查逐人 ROI 权重和最差人身份门禁。历史身份审计曾发现训练和验证存在跨视频的相似人脸，结果按视频隔离口径解读。
+
+## 2026-12-19　V9.1.1 U100 接入 Gemini 语义组评
+
+用验证集第 1 对 `pair_089_698ede2e` 检查 Native Adapter 的采样结果能否进入 Gemini 语义 RL 的区域和全局优势计算。只采样一组，优化器更新 0 次。没有验证语义损失回传到 Adapter 或更新后的效果。
+
+U100 在固定 25 对 ODE 上得 0.74966，通过门禁，高于 U125 的 0.74810，略低于移植起点的 0.74995。锁定 `rl-direct-v1/output/segment-002/update-000100-batch-000100.pt`，SHA256 为 `45150cf8abe5dccd324685c1e364b8a98c1dc6d8690e880abcc1468fa708b16b`。父链见上文直接 RL。沿用 Qwen、4Ref 条件和逐人 FaceID 缓存，576×768，10 步，SDE 索引 1，噪声 0.7，组种子 20261219。
+
+[采样脚本](scripts/rollout_u100.py)保留原生奖励作诊断。[组评脚本](scripts/group_workspace_u100.py)从同一组 8 张图和 replay 读入，核对条件、概率和种子对应关系。它按原画布缩放源图，给 Gemini 看源图和合并骨架，用人物对应说明替换第三、四张图的引用。目标真人图不进入评审。目标关节使用 SDPose 的 134 槽位有效掩码，阈值 0.30。首轮盲评将 extra_hand 填入 body，未通过校验。复评在提示中列明校验器已有的区域限制，保留相同图片、编号和阈值。
+
+Gemini Helium High 复评读取 18/18 张必读图，8/8 张均有严重结构缺陷，整体期望分为 0.05 至 0.85 分，满分 4 分。C07 排第一，全局优势 +1.656。三个激活区域中，左侧脸为 +1.333，右侧脸为 +1.071，右侧人物左手为 −0.654。另有两项手部漏检和两项身份漏检待复核。单组排名只能说明相对表现。
+
+服务器实验根目录下的 `probe-20261219T0800Z/v3` 保存候选图、manifest 和 replay。`semantic3/group/judge_results/evaluation.md` 记录逐区评语，`semantic3/group/reward.json` 和 `semantic3/result.json` 分别保存区域与全局优势。原生分数未参与语义奖励。服务器 qwen21 环境通过 24 项 Native RL 和 30 项组评及人体结构测试。
+
+在 sg 复跑时使用上面的 RUN 路径。以下第二步会对同一组候选调用 Gemini 或读取已验证缓存，使用前确认图片授权和调用预算。
+
+```bash
+cd "$RUN/probe-20261219T0800Z"
+W=$PWD
+P=~/nihaochen/envs/qwen21/bin/python
+S=/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/pilot-helium16-20261219T0745Z
+N=$(date -u +%Y%m%dT%H%M%SZ)
+CUDA_VISIBLE_DEVICES=0,2 PYTHONPATH="$RUN/source-v2" "$P" -B rollout_v3.py "sample-$N" || exit 1
+cd "$S/../gpu1-forty-20261219T033623Z"
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH="$S:$S/pilot:$W" "$P" -B "$W/semantic3.py" "$W/sample-$N" "$W/review-$N" "$S/configs/semantic_feedback_rl_group_reward.yaml"
+```
