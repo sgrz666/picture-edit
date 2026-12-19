@@ -1,0 +1,171 @@
+[
+  {
+    "batch": "batch-0015",
+    "group": "author4_vpair_016_68e0e93b",
+    "input_step": 13,
+    "input_sha": "a63b818a97c81a2cfc545d156fd02e48c9d0c1fa18a31b1a08ea4243d91fe69b",
+    "model": "gemini-helium-high",
+    "num_turns": 1,
+    "tokens": 78523,
+    "seconds": 182.755,
+    "attempts": 1,
+    "status": "ok",
+    "failures": {},
+    "misses": [],
+    "active": [
+      "p1:left_hand",
+      "p1:right_hand",
+      "p1:face",
+      "p2:left_hand",
+      "p2:right_hand",
+      "p2:face"
+    ],
+    "sde": [
+      5
+    ],
+    "output_step": 14,
+    "output_sha": "f2c5ea32442c6c92e4fbf7109f6e60d2b8853f17d02d47144eb3c1ba97c31bc3",
+    "changed": 448,
+    "tensors": 448,
+    "l2": 0.014136275641938116,
+    "max_kl": 2.1360756363719702e-07,
+    "kl_limit": 5.402893776818019e-07,
+    "parity": 0.0,
+    "grad_norm": 0.00017642974853515625,
+    "reversed_regions": 0,
+    "opposite_unprotected": 0
+  },
+  {
+    "batch": "batch-0016",
+    "group": "author8_video_rl_vpair_508_6936cb35",
+    "input_step": 14,
+    "input_sha": "f2c5ea32442c6c92e4fbf7109f6e60d2b8853f17d02d47144eb3c1ba97c31bc3",
+    "model": "gemini-helium-high",
+    "num_turns": 1,
+    "tokens": 168426,
+    "seconds": 366.228,
+    "attempts": 2,
+    "status": "ok",
+    "failures": {
+      "C07": [
+        "severe_anatomy",
+        "wrong_person_count",
+        "p1:body",
+        "sdpose_wrong_person_count"
+      ],
+      "C01": [
+        "severe_anatomy",
+        "wrong_person_count",
+        "p2:body",
+        "sdpose_wrong_person_count"
+      ],
+      "C06": [
+        "severe_anatomy",
+        "wrong_person_count",
+        "p1:body",
+        "sdpose_wrong_person_count"
+      ],
+      "C08": [
+        "sdpose_wrong_person_count"
+      ],
+      "C05": [
+        "sdpose_wrong_person_count"
+      ]
+    },
+    "misses": [
+      "C04",
+      "C02",
+      "C01"
+    ],
+    "active": [
+      "p1:right_hand",
+      "p1:face",
+      "p2:left_hand",
+      "p2:face"
+    ],
+    "sde": [
+      9
+    ],
+    "output_step": 15,
+    "output_sha": "462c6a7dc4434b0ef72ebf1883b65e8a859e8dc86176315f2294a6aa619c3506",
+    "changed": 448,
+    "tensors": 448,
+    "l2": 0.01328157483941503,
+    "max_kl": 2.0091775354558195e-07,
+    "kl_limit": 6.54653575793418e-07,
+    "parity": 0.0,
+    "grad_norm": 0.000698089599609375,
+    "reversed_regions": 0,
+    "opposite_unprotected": 0
+  },
+  {
+    "batch": "batch-0017",
+    "group": "author8_video_rl_vpair_508_6936cb35",
+    "input_step": 15,
+    "input_sha": "462c6a7dc4434b0ef72ebf1883b65e8a859e8dc86176315f2294a6aa619c3506",
+    "model": "gemini-helium-high",
+    "num_turns": null,
+    "tokens": 158739,
+    "seconds": 339.191,
+    "attempts": 2,
+    "status": "invalid",
+    "skip": "invalid_judge_scores"
+  },
+  {
+    "batch": "batch-0018",
+    "group": "author3_video_rl_vpair_1352_697ac388",
+    "input_step": 15,
+    "input_sha": "462c6a7dc4434b0ef72ebf1883b65e8a859e8dc86176315f2294a6aa619c3506",
+    "model": "gemini-helium-high",
+    "num_turns": 1,
+    "tokens": 84946,
+    "seconds": 200.416,
+    "attempts": 1,
+    "status": "ok",
+    "failures": {
+      "C06": [
+        "severe_anatomy",
+        "sdpose_wrong_person_count"
+      ],
+      "C08": [
+        "sdpose_wrong_person_count"
+      ],
+      "C05": [
+        "sdpose_wrong_person_count"
+      ],
+      "C07": [
+        "sdpose_wrong_person_count"
+      ],
+      "C01": [
+        "sdpose_wrong_person_count"
+      ],
+      "C03": [
+        "sdpose_wrong_person_count"
+      ],
+      "C04": [
+        "sdpose_wrong_person_count"
+      ]
+    },
+    "misses": [],
+    "active": [
+      "p1:left_hand",
+      "p1:face",
+      "p2:right_hand",
+      "p1_p2:interaction"
+    ],
+    "sde": [
+      5
+    ],
+    "output_step": 16,
+    "output_sha": "010651a26fc60bd0e6dcd4b95dbf883b45a5177800273f8816b8d595344ff388",
+    "changed": 448,
+    "tensors": 448,
+    "l2": 0.01279825342574428,
+    "max_kl": 1.1937692079300177e-07,
+    "kl_limit": 5.402893776818019e-07,
+    "parity": 0.0,
+    "grad_norm": 0.0011138916015625,
+    "reversed_regions": 0,
+    "opposite_unprotected": 0
+  }
+]
