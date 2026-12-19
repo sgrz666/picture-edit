@@ -1,0 +1,903 @@
+{
+  "schema": "qwen_edit_2511_vs_qwen21_rl_compare_v1",
+  "pose_backend": "sdpose",
+  "evaluator": {
+    "pose_backend": "sdpose",
+    "estimator": "SDPose-Wholebody",
+    "detector": "YOLO11x",
+    "slot_order": "geometry",
+    "confidence_threshold": 0.3,
+    "pose_code_sha256": "a4921274395bb8602f7b9e1c92bb34636af3496a4782e99c461f716fb7540185",
+    "pose_environment": {
+      "python": "3.12.14 | packaged by Anaconda, Inc. | (main, Aug 27 2026, 14:46:43) [GCC 14.3.0]",
+      "environment": "/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv",
+      "torch": "2.8.0+cu128",
+      "device": "cuda:0",
+      "versions": {
+        "cv2": "5.0.0",
+        "numpy": "2.5.4",
+        "diffusers": "0.41.0.dev0",
+        "transformers": "5.17.0",
+        "ultralytics": "8.4.159",
+        "mmcv": "2.2.0",
+        "mmengine": "0.10.7",
+        "mmpose": "1.0.0"
+      }
+    },
+    "identity_assets": {
+      "scrfd_10g_bnkps.onnx": {
+        "path": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/scrfd_10g_bnkps.onnx",
+        "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"
+      },
+      "glintr100.onnx": {
+        "path": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/glintr100.onnx",
+        "sha256": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf"
+      }
+    },
+    "background_foreground": "conservative_person_boxes"
+  },
+  "model_2511_meta": {
+    "schema": "qwen_edit_2511_baseline_eval_v1",
+    "model_dir": "/data/shangguanrz/models/Qwen-Image-Edit-20B",
+    "model_id": "Qwen/Qwen-Image-Edit-2511",
+    "transformer_zero_cond_t": true,
+    "eval_json_ref": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/eval-40/eval.json",
+    "seed": 20261214,
+    "steps": 40,
+    "true_cfg_scale": 4.0,
+    "negative_prompt": " ",
+    "guidance_scale": 1.0,
+    "prompt_tag_mode": "Picture_N",
+    "offload_mode": "none",
+    "gpu_idx": 0
+  },
+  "ref_eval_dir": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/eval-40",
+  "summary": {
+    "step11": {
+      "pose_oks": {
+        "mean": 0.9805770819268692,
+        "n": 4
+      },
+      "identity_cosine": {
+        "mean": 0.22543756291270256,
+        "n": 3
+      },
+      "background": {
+        "mean": 0.47816266618401787,
+        "n": 4
+      },
+      "hands_placement": {
+        "mean": 0.9547892095804313,
+        "n": 4
+      },
+      "hands_gesture": {
+        "mean": 0.44241813405981406,
+        "n": 4
+      },
+      "worst_endpoint": {
+        "mean": 0.9729092820755233,
+        "n": 4
+      },
+      "person_count": {
+        "mean": 1.0,
+        "n": 4
+      }
+    },
+    "parent": {
+      "pose_oks": {
+        "mean": 0.9805478139363614,
+        "n": 4
+      },
+      "identity_cosine": {
+        "mean": 0.2218524628629286,
+        "n": 3
+      },
+      "background": {
+        "mean": 0.4777730452717143,
+        "n": 4
+      },
+      "hands_placement": {
+        "mean": 0.9548707563982198,
+        "n": 4
+      },
+      "hands_gesture": {
+        "mean": 0.4444284914629789,
+        "n": 4
+      },
+      "worst_endpoint": {
+        "mean": 0.9725924974053402,
+        "n": 4
+      },
+      "person_count": {
+        "mean": 1.0,
+        "n": 4
+      }
+    },
+    "u16": {
+      "pose_oks": {
+        "mean": 0.9804108360062702,
+        "n": 4
+      },
+      "identity_cosine": {
+        "mean": 0.2369371416668097,
+        "n": 3
+      },
+      "background": {
+        "mean": 0.4782998686492579,
+        "n": 4
+      },
+      "hands_placement": {
+        "mean": 0.9546039526417283,
+        "n": 4
+      },
+      "hands_gesture": {
+        "mean": 0.4430915052395198,
+        "n": 4
+      },
+      "worst_endpoint": {
+        "mean": 0.972901892522988,
+        "n": 4
+      },
+      "person_count": {
+        "mean": 1.0,
+        "n": 4
+      }
+    },
+    "qwen_edit_2511": {
+      "pose_oks": {
+        "mean": 0.8087523100926763,
+        "n": 4
+      },
+      "identity_cosine": {
+        "mean": 0.20116588254459195,
+        "n": 4
+      },
+      "background": {
+        "mean": 0.10992156177746773,
+        "n": 4
+      },
+      "hands_placement": {
+        "mean": 0.6130499876545747,
+        "n": 4
+      },
+      "hands_gesture": {
+        "mean": 0.21533020993910906,
+        "n": 4
+      },
+      "worst_endpoint": {
+        "mean": 0.6710339721374203,
+        "n": 4
+      },
+      "person_count": {
+        "mean": 1.0,
+        "n": 4
+      }
+    }
+  },
+  "groups": [
+    {
+      "group_id": "author3_video_rl_vpair_1291_68fa2396",
+      "hw": [
+        960,
+        736
+      ],
+      "panel_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/compare/panels/author3_video_rl_vpair_1291_68fa2396_compare.png",
+      "qwen_edit_2511": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.5875277507646355,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9793535284747701,
+          "p1:right_wrist": 0.8555501250847288,
+          "p1:left_ankle": 0.6639229634469329,
+          "p1:right_ankle": 0.6649329812152646,
+          "p2:left_wrist": 0.5875277507646355,
+          "p2:right_wrist": 0.8948483769928121,
+          "p2:left_ankle": 0.735869847270733,
+          "p2:right_ankle": 0.6959783806979246
+        },
+        "hands_placement": 0.3531181255825353,
+        "hands_gesture": 0.19175743641231568,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.7510858576391213,
+        "pose_pck_002": 0.4411764705882353,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": -0.019136017002165495,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.0971162702051219,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.11659231781959534,
+        "background_mse": 0.046546418219804764,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "step11": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9811908686186364,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9997350958012555,
+          "p1:right_wrist": 0.9956227255693744,
+          "p1:left_ankle": 0.9827829638598921,
+          "p1:right_ankle": 0.9811908686186364,
+          "p2:left_wrist": 0.9960387773258553,
+          "p2:right_wrist": 0.98147759942914,
+          "p2:left_ankle": 0.9947087682509843,
+          "p2:right_ankle": 0.9988699701159541
+        },
+        "hands_placement": 0.9431925978542327,
+        "hands_gesture": 0.5758521043029615,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9925130376307836,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": null,
+        "identity_eligible": 2,
+        "identity_missing": 1,
+        "background": 0.4544997222461834,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.039427898824214935,
+        "background_mse": 0.0038710935041308403,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "parent_step13": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.980666085674593,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9997405668398365,
+          "p1:right_wrist": 0.9959701490266066,
+          "p1:left_ankle": 0.9816230704154828,
+          "p1:right_ankle": 0.980666085674593,
+          "p2:left_wrist": 0.9960842166368363,
+          "p2:right_wrist": 0.9811013966499231,
+          "p2:left_ankle": 0.9951918336931531,
+          "p2:right_ankle": 0.9988750419177105
+        },
+        "hands_placement": 0.9440121588045534,
+        "hands_gesture": 0.5705651792830898,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9924380549298419,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": null,
+        "identity_eligible": 2,
+        "identity_missing": 1,
+        "background": 0.45211315830431825,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.03969113901257515,
+        "background_mse": 0.003941093571484089,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "u16_step16": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9806281319337454,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9997241844864366,
+          "p1:right_wrist": 0.9960257347581714,
+          "p1:left_ankle": 0.9817913149779054,
+          "p1:right_ankle": 0.9806281319337454,
+          "p2:left_wrist": 0.9962847402797412,
+          "p2:right_wrist": 0.9810757004550237,
+          "p2:left_ankle": 0.9944187309204666,
+          "p2:right_ankle": 0.9989648952899345
+        },
+        "hands_placement": 0.9436982441014854,
+        "hands_gesture": 0.5714709565972343,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9923781201419926,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": null,
+        "identity_eligible": 2,
+        "identity_missing": 1,
+        "background": 0.4529517497589247,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.039598483592271805,
+        "background_mse": 0.00391180207952857,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "elapsed_sec": 164.21
+    },
+    {
+      "group_id": "author8_video_rl_vpair_1410_6ac26964",
+      "hw": [
+        1280,
+        736
+      ],
+      "panel_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/compare/panels/author8_video_rl_vpair_1410_6ac26964_compare.png",
+      "qwen_edit_2511": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.8769776800518163,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.993598416193656,
+          "p1:right_wrist": 0.9927442153734072,
+          "p1:left_ankle": 0.9876246984788322,
+          "p1:right_ankle": 0.9665637756122794,
+          "p2:left_wrist": 0.9595353191679566,
+          "p2:right_wrist": 0.8769776800518163,
+          "p2:left_ankle": 0.974489232801271,
+          "p2:right_ankle": 0.9814520171680001
+        },
+        "hands_placement": 0.8283022770381777,
+        "hands_gesture": 0.08169855953979366,
+        "hands_geometry_coverage": {
+          "placement": 3,
+          "gesture": 3
+        },
+        "pose_oks": 0.951042708821219,
+        "pose_pck_002": 0.9411764705882353,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.3147450700402259,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.12345896244058564,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.10459232330322266,
+        "background_mse": 0.03167378157377243,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 3,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "step11": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9613433353808619,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9853332364181492,
+          "p1:right_wrist": 0.9793879785210872,
+          "p1:left_ankle": 0.9854820576849844,
+          "p1:right_ankle": 0.995023854815294,
+          "p2:left_wrist": 0.9613433353808619,
+          "p2:right_wrist": 0.9933577897644874,
+          "p2:left_ankle": 0.9962509851617092,
+          "p2:right_ankle": 0.9914131847840854
+        },
+        "hands_placement": 0.915430737600361,
+        "hands_gesture": 0.12715524672675468,
+        "hands_geometry_coverage": {
+          "placement": 3,
+          "gesture": 3
+        },
+        "pose_oks": 0.9864158413854351,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.13668872937560073,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.6783993201182503,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.019400959834456444,
+        "background_mse": 0.0010333990212529898,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 3,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "parent_step13": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9617833008318943,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9855447894015125,
+          "p1:right_wrist": 0.9800283897615591,
+          "p1:left_ankle": 0.985810356218462,
+          "p1:right_ankle": 0.9950590040587146,
+          "p2:left_wrist": 0.9617833008318943,
+          "p2:right_wrist": 0.9935781776866836,
+          "p2:left_ankle": 0.9967599480551339,
+          "p2:right_ankle": 0.9924780973279408
+        },
+        "hands_placement": 0.914597044576344,
+        "hands_gesture": 0.12466374907113953,
+        "hands_geometry_coverage": {
+          "placement": 3,
+          "gesture": 3
+        },
+        "pose_oks": 0.9865960380825782,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.14835642203688604,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.6770398694105386,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.019501255825161934,
+        "background_mse": 0.0010381866013631225,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 3,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "u16_step16": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9621938993407144,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.985482395544985,
+          "p1:right_wrist": 0.9802960590094829,
+          "p1:left_ankle": 0.9853723179316289,
+          "p1:right_ankle": 0.9950906337121103,
+          "p2:left_wrist": 0.9621938993407144,
+          "p2:right_wrist": 0.9939241700258483,
+          "p2:left_ankle": 0.9966418824065453,
+          "p2:right_ankle": 0.9922750681282274
+        },
+        "hands_placement": 0.9137850485112895,
+        "hands_gesture": 0.12015356923083037,
+        "hands_geometry_coverage": {
+          "placement": 3,
+          "gesture": 3
+        },
+        "pose_oks": 0.9864747957660697,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.14064226672053337,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.6776493737761089,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.01945626363158226,
+        "background_mse": 0.0010341397719457746,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 3,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "elapsed_sec": 175.23
+    },
+    {
+      "group_id": "author3_video_rl_vpair_1375_6a25648e",
+      "hw": [
+        960,
+        736
+      ],
+      "panel_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/compare/panels/author3_video_rl_vpair_1375_6a25648e_compare.png",
+      "qwen_edit_2511": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.28792460560320904,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.6343694158103945,
+          "p1:right_wrist": 0.8577871559459174,
+          "p1:left_ankle": 0.4178013076749547,
+          "p1:right_ankle": 0.48875118919448224,
+          "p2:left_wrist": 0.755122698588569,
+          "p2:right_wrist": 0.5807475898290784,
+          "p2:left_ankle": 0.3260783358097832,
+          "p2:right_ankle": 0.28792460560320904
+        },
+        "hands_placement": 0.2943198664356147,
+        "hands_gesture": 0.1865809140518651,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.5709253487127405,
+        "pose_pck_002": 0.35294117647058826,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.1299676384776831,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.13309088916660536,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.10083615034818649,
+        "background_mse": 0.023167181760072708,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "step11": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9780262953831995,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9868794449405288,
+          "p1:right_wrist": 0.9994216853955975,
+          "p1:left_ankle": 0.9946355568255792,
+          "p1:right_ankle": 0.9959346092149713,
+          "p2:left_wrist": 0.999392039186887,
+          "p2:right_wrist": 0.9780262953831995,
+          "p2:left_ankle": 0.9954059072982485,
+          "p2:right_ankle": 0.992974725786461
+        },
+        "hands_placement": 0.9875495348043768,
+        "hands_gesture": 0.5129609548122013,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.982910268475327,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.10258675366640091,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.6076843233479823,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.02490498684346676,
+        "background_mse": 0.0011984962038695812,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "parent_step13": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9768387676959575,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9872826019424188,
+          "p1:right_wrist": 0.9994362298607095,
+          "p1:left_ankle": 0.9946624434662859,
+          "p1:right_ankle": 0.9957613749998826,
+          "p2:left_wrist": 0.999450991973587,
+          "p2:right_wrist": 0.9768387676959575,
+          "p2:left_ankle": 0.9953005010404671,
+          "p2:right_ankle": 0.9929035760300997
+        },
+        "hands_placement": 0.9877320818605227,
+        "hands_gesture": 0.5172951671003295,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9828178569252376,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.08285280652344218,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.6088937382163098,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.024805575609207153,
+        "background_mse": 0.0011914098868146539,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "u16_step16": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.97757036289373,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9869071254102643,
+          "p1:right_wrist": 0.9994377564174819,
+          "p1:left_ankle": 0.9948536618791038,
+          "p1:right_ankle": 0.9956867729125981,
+          "p2:left_wrist": 0.9994539484864531,
+          "p2:right_wrist": 0.97757036289373,
+          "p2:left_ankle": 0.9954394986753939,
+          "p2:right_ankle": 0.9930611819860069
+        },
+        "hands_placement": 0.9875379555773118,
+        "hands_gesture": 0.5210442423750248,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9823226547105386,
+        "pose_pck_002": 1.0,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.12575352042913446,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.6086784006541578,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.0248232614248991,
+        "background_mse": 0.001190284383483231,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "elapsed_sec": 163.9
+    },
+    {
+      "group_id": "author8_video_rl_vpair_1211_6a315587",
+      "hw": [
+        1280,
+        736
+      ],
+      "panel_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/compare/panels/author8_video_rl_vpair_1211_6a315587_compare.png",
+      "qwen_edit_2511": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9317058521300207,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9972065357580117,
+          "p1:right_wrist": 0.9925486143229313,
+          "p1:left_ankle": 0.9658189325871923,
+          "p1:right_ankle": 0.9317058521300207,
+          "p2:left_wrist": 0.9794850318541718,
+          "p2:right_wrist": 0.9983897134043589,
+          "p2:left_ankle": 0.9542321594348225,
+          "p2:right_ankle": 0.9650035004639737
+        },
+        "hands_placement": 0.9764596815619714,
+        "hands_gesture": 0.40128392975246185,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9619553251976246,
+        "pose_pck_002": 0.9705882352941176,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.37908683866262427,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.086020125297558,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.12265869975090027,
+        "background_mse": 0.033478111028671265,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "step11": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9710766289193955,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9982234510564487,
+          "p1:right_wrist": 0.9993120081648807,
+          "p1:left_ankle": 0.997569710531111,
+          "p1:right_ankle": 0.998986078838476,
+          "p2:left_wrist": 0.9986598552078403,
+          "p2:right_wrist": 0.9710766289193955,
+          "p2:left_ankle": 0.9917713120224432,
+          "p2:right_ankle": 0.9875308275787587
+        },
+        "hands_placement": 0.9729839680627551,
+        "hands_gesture": 0.5537042303973388,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9604691802159311,
+        "pose_pck_002": 0.9705882352941176,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.43703720569610605,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.17206729902365553,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.08799348026514053,
+        "background_mse": 0.017049439251422882,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "parent_step13": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9710818354189156,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9981872349079267,
+          "p1:right_wrist": 0.999058049060804,
+          "p1:left_ankle": 0.997644235911063,
+          "p1:right_ankle": 0.9990182788594522,
+          "p2:left_wrist": 0.9987138636197828,
+          "p2:right_wrist": 0.9710818354189156,
+          "p2:left_ankle": 0.9918358532541649,
+          "p2:right_ankle": 0.9875820192580356
+        },
+        "hands_placement": 0.9731417403514591,
+        "hands_gesture": 0.5651898703973568,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9603393058077876,
+        "pose_pck_002": 0.9705882352941176,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.43434816002845755,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.17304541515569058,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.08771006017923355,
+        "background_mse": 0.016956191509962082,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "u16_step16": {
+        "target_hand_structure": null,
+        "target_hand_structure_details": {},
+        "worst_endpoint": 0.9712151759237622,
+        "endpoint_scores": {
+          "p1:left_wrist": 0.9982607720999809,
+          "p1:right_wrist": 0.9991605733791932,
+          "p1:left_ankle": 0.9973104540530014,
+          "p1:right_ankle": 0.9989725218284814,
+          "p2:left_wrist": 0.9987237485113506,
+          "p2:right_wrist": 0.9712151759237622,
+          "p2:left_ankle": 0.9918302921690453,
+          "p2:right_ankle": 0.9874372103163511
+        },
+        "hands_placement": 0.9733945623768262,
+        "hands_gesture": 0.5596972527549897,
+        "hands_geometry_coverage": {
+          "placement": 4,
+          "gesture": 4
+        },
+        "pose_oks": 0.9604677734064802,
+        "pose_pck_002": 0.9705882352941176,
+        "pose_joint_recall": 1.0,
+        "matched_people": 2,
+        "person_count": 1.0,
+        "pose_detections": 2,
+        "raw_detections": 2,
+        "identity_cosine": 0.4444156378507613,
+        "identity_eligible": 2,
+        "identity_missing": 0,
+        "background": 0.17391995040784006,
+        "background_reference": "source_a",
+        "background_source_index": 0,
+        "background_status": "aligned",
+        "background_l1": 0.08745800703763962,
+        "background_mse": 0.016865193843841553,
+        "hand_plausibility": null,
+        "hand_plausibility_coverage": {
+          "eligible": 4,
+          "scored": 0,
+          "candidate_misses": 0
+        }
+      },
+      "elapsed_sec": 175.23
+    }
+  ]
+}

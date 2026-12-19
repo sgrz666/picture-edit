@@ -1,0 +1,145 @@
+{
+  "schema": "qwen_edit_2511_baseline_eval_v1",
+  "model_dir": "/data/shangguanrz/models/Qwen-Image-Edit-20B",
+  "model_id": "Qwen/Qwen-Image-Edit-2511",
+  "transformer_zero_cond_t": true,
+  "eval_json_ref": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/eval-40/eval.json",
+  "seed": 20261214,
+  "steps": 40,
+  "true_cfg_scale": 4.0,
+  "negative_prompt": " ",
+  "guidance_scale": 1.0,
+  "prompt_tag_mode": "Picture_N",
+  "offload_mode": "none",
+  "gpu_idx": 0,
+  "groups": [
+    {
+      "group_id": "author3_video_rl_vpair_1291_68fa2396",
+      "scene": "dual",
+      "hw": [
+        960,
+        736
+      ],
+      "output_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/images/author3_video_rl_vpair_1291_68fa2396.png",
+      "output_size": [
+        736,
+        960
+      ],
+      "output_sha256": "2df9e79b7a76c6faccbfb1d110a251906db710daa944a0dad34145d4483659d5",
+      "source_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author3_video_rl_vpair_1291_68fa2396/source.png",
+      "source_sha256": "21a0085615c262ccd34c3779ea623583a1f2417eb7c50d9d5cd1c11db5b0ebbe",
+      "pose_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author3_video_rl_vpair_1291_68fa2396/pose.png",
+      "pose_sha256": "dfc468c1267e4b68fb70b157a9995f13fb028a3889df9b9cec5a03538a35ec83",
+      "original_prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises their right arm high with an open palm and extended fingers pointing upward, while their left hand is held out at chest height in a flat horizontal gesture with fingers spread; the person on the right mirrors this by raising their left arm outward with an open waving hand and extending their right hand forward toward the other person's chest in a flat presenting gesture, palms facing each other across the small gap between them. Both hands show anatomically correct five-finger structure with natural finger curvature, visible knuckles, and consistent wrist angles aligned with each raised arm; the left person's raised right hand is fully visible against the sky background, the left person's horizontal left hand partially overlaps the right person's shoulder region, and the right person's extended right hand sits in front of the left person's torso with clear depth ordering. No fingers interlock or grip; all contact is a light open-palm gesture near each other's chest level, with palms oriented toward each other and thumbs angled inward, reproducing a playful mirrored two-person waving pose.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "effective_prompt": "Move both people from Picture 1 into the poses shown in Picture 2.\nShow exactly the same two people from Picture 1, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises their right arm high with an open palm and extended fingers pointing upward, while their left hand is held out at chest height in a flat horizontal gesture with fingers spread; the person on the right mirrors this by raising their left arm outward with an open waving hand and extending their right hand forward toward the other person's chest in a flat presenting gesture, palms facing each other across the small gap between them. Both hands show anatomically correct five-finger structure with natural finger curvature, visible knuckles, and consistent wrist angles aligned with each raised arm; the left person's raised right hand is fully visible against the sky background, the left person's horizontal left hand partially overlaps the right person's shoulder region, and the right person's extended right hand sits in front of the left person's torso with clear depth ordering. No fingers interlock or grip; all contact is a light open-palm gesture near each other's chest level, with palms oriented toward each other and thumbs angled inward, reproducing a playful mirrored two-person waving pose.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "condition_sizes": [
+        [
+          352,
+          448
+        ],
+        [
+          352,
+          448
+        ]
+      ],
+      "elapsed_sec": 164.21,
+      "peak_alloc_gb": 44.15
+    },
+    {
+      "group_id": "author8_video_rl_vpair_1410_6ac26964",
+      "scene": "dual",
+      "hw": [
+        1280,
+        736
+      ],
+      "output_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/images/author8_video_rl_vpair_1410_6ac26964.png",
+      "output_size": [
+        736,
+        1280
+      ],
+      "output_sha256": "a8d2fedc1d2c914d21687e6d45a6a762bb816a8e864d782ba6cf7f39750abedc",
+      "source_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author8_video_rl_vpair_1410_6ac26964/source.png",
+      "source_sha256": "8ba2312439c66f8e8441dab1b55b25986f5ac416222c5252c76986b4b3ae9177",
+      "pose_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author8_video_rl_vpair_1410_6ac26964/pose.png",
+      "pose_sha256": "3ee977539216e45fd677598b83fa37edac07dc66ed077e0c92edd20e5386c6d4",
+      "original_prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left wears a dark zip-up jacket and moves with arms bent at the sides, their right hand partially visible near the hip with fingers loosely curled, while the left arm is swung forward mid-motion; the person on the right, in an olive-and-white layered top, has both hands raised in front of the chest in a blurred mid-dance gesture, fingers spread and motion-blurred, wrists angled inward. The two dancers' hands remain separate with no contact between them; the left person's hands stay below shoulder height near the torso, and the right person's hands hover at chest level in front of the body, partially occluded by the torso and the other arm. Both figures' hands show natural motion blur consistent with the dancing movement, with anatomically plausible finger articulation and no interpenetration between limbs or clothing. Reproduce the hand poses as dynamic mid-motion dance gestures with correct depth ordering: the left person's nearer hand in front of their own hip, the right person's hands layered one slightly ahead of the other in front of the chest.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "effective_prompt": "Move both people from Picture 1 into the poses shown in Picture 2.\nShow exactly the same two people from Picture 1, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left wears a dark zip-up jacket and moves with arms bent at the sides, their right hand partially visible near the hip with fingers loosely curled, while the left arm is swung forward mid-motion; the person on the right, in an olive-and-white layered top, has both hands raised in front of the chest in a blurred mid-dance gesture, fingers spread and motion-blurred, wrists angled inward. The two dancers' hands remain separate with no contact between them; the left person's hands stay below shoulder height near the torso, and the right person's hands hover at chest level in front of the body, partially occluded by the torso and the other arm. Both figures' hands show natural motion blur consistent with the dancing movement, with anatomically plausible finger articulation and no interpenetration between limbs or clothing. Reproduce the hand poses as dynamic mid-motion dance gestures with correct depth ordering: the left person's nearer hand in front of their own hip, the right person's hands layered one slightly ahead of the other in front of the chest.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "condition_sizes": [
+        [
+          288,
+          512
+        ],
+        [
+          288,
+          512
+        ]
+      ],
+      "elapsed_sec": 175.23,
+      "peak_alloc_gb": 45.15
+    },
+    {
+      "group_id": "author3_video_rl_vpair_1375_6a25648e",
+      "scene": "dual",
+      "hw": [
+        960,
+        736
+      ],
+      "output_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/images/author3_video_rl_vpair_1375_6a25648e.png",
+      "output_size": [
+        736,
+        960
+      ],
+      "output_sha256": "306716a51f2ea5babb17adb240ed83a9fe48798a07e034c2bbe4cb90c1a966f0",
+      "source_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author3_video_rl_vpair_1375_6a25648e/source.png",
+      "source_sha256": "be25c3c214e8a50c96f3c47f96bbe0dc9f1c4280f2ce3a679e03ce31594f85ee",
+      "pose_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author3_video_rl_vpair_1375_6a25648e/pose.png",
+      "pose_sha256": "39324df97915f955578ce4fd231299c2a2c12fa95f8cda9febe60ee18c5cacee",
+      "original_prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises their right hand to shoulder height in an open-palm waving gesture, fingers spread and palm facing the camera, while their left hand hangs down at their side holding the other person's hand; the person on the right raises their left hand in a matching open-palm wave with fingers spread and palm toward the camera, while their right hand is joined with the left person's left hand between the two bodies at waist height, both hands interlocked in a held-hands grip. The joined hands sit partially occluded by the torsos of the two people, with the left person's left hand wrapping around the right person's right hand so that only the outer fingers and thumbs remain clearly visible. The raised waving hands show fully extended fingers with natural curvature, upright wrists, and palms oriented forward toward the viewer, while the held hands rest low between the pair with relaxed finger interlock. Keep every hand anatomically correct with five-finger structure, plausible contact pressure at the joined grip, and consistent depth ordering against the bodies behind them.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "effective_prompt": "Move both people from Picture 1 into the poses shown in Picture 2.\nShow exactly the same two people from Picture 1, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises their right hand to shoulder height in an open-palm waving gesture, fingers spread and palm facing the camera, while their left hand hangs down at their side holding the other person's hand; the person on the right raises their left hand in a matching open-palm wave with fingers spread and palm toward the camera, while their right hand is joined with the left person's left hand between the two bodies at waist height, both hands interlocked in a held-hands grip. The joined hands sit partially occluded by the torsos of the two people, with the left person's left hand wrapping around the right person's right hand so that only the outer fingers and thumbs remain clearly visible. The raised waving hands show fully extended fingers with natural curvature, upright wrists, and palms oriented forward toward the viewer, while the held hands rest low between the pair with relaxed finger interlock. Keep every hand anatomically correct with five-finger structure, plausible contact pressure at the joined grip, and consistent depth ordering against the bodies behind them.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "condition_sizes": [
+        [
+          352,
+          448
+        ],
+        [
+          352,
+          448
+        ]
+      ],
+      "elapsed_sec": 163.9,
+      "peak_alloc_gb": 45.15
+    },
+    {
+      "group_id": "author8_video_rl_vpair_1211_6a315587",
+      "scene": "dual",
+      "hw": [
+        1280,
+        736
+      ],
+      "output_path": "/data/shangguanrz/pic-edit-experiments/RL/qwen-edit-2511-dual-baseline-20261219/run_cfg4_steps40/images/author8_video_rl_vpair_1211_6a315587.png",
+      "output_size": [
+        736,
+        1280
+      ],
+      "output_sha256": "b71379221b6a4a3fa031dc0cca9e5cc93335acf704002948a5a6c15d314a7a36",
+      "source_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author8_video_rl_vpair_1211_6a315587/source.png",
+      "source_sha256": "e5795df527883364ba484d522295102f9dd3839c84772de4f3e4264991a97829",
+      "pose_path": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/conditions/author8_video_rl_vpair_1211_6a315587/pose.png",
+      "pose_sha256": "e55b40397fae87745afe6151fd4c9a50d89ba32fa7ba71a642529165dc6293b2",
+      "original_prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises both hands in front of the chest with palms turned toward each other and fingers loosely curved, as if mid-gesture, while the person on the right mirrors this with both hands lifted at chest height, palms facing inward and fingers spread in an open gesturing pose; the left person's hands are positioned slightly forward and higher than the right person's hands, with no contact between the two pairs of hands and no occlusion between them. Each person's wrists angle outward from the torso, all eight fingers remain fully visible with natural joint articulation, thumbs resting along the inner edges of the palms, and the hands hover in empty air above the path with clear depth separation from the bodies behind them. Reproduce both hand poses with anatomically correct finger counts, plausible wrist angles, and consistent gesture direction so the two mirrored gesturing hands read as a synchronized dance movement.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "effective_prompt": "Move both people from Picture 1 into the poses shown in Picture 2.\nShow exactly the same two people from Picture 1, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nFollow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises both hands in front of the chest with palms turned toward each other and fingers loosely curved, as if mid-gesture, while the person on the right mirrors this with both hands lifted at chest height, palms facing inward and fingers spread in an open gesturing pose; the left person's hands are positioned slightly forward and higher than the right person's hands, with no contact between the two pairs of hands and no occlusion between them. Each person's wrists angle outward from the torso, all eight fingers remain fully visible with natural joint articulation, thumbs resting along the inner edges of the palms, and the hands hover in empty air above the path with clear depth separation from the bodies behind them. Reproduce both hand poses with anatomically correct finger counts, plausible wrist angles, and consistent gesture direction so the two mirrored gesturing hands read as a synchronized dance movement.\nKeep the skeleton invisible. Render a single natural photograph.",
+      "condition_sizes": [
+        [
+          288,
+          512
+        ],
+        [
+          288,
+          512
+        ]
+      ],
+      "elapsed_sec": 175.23,
+      "peak_alloc_gb": 45.15
+    }
+  ]
+}
