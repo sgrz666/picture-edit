@@ -1,5 +1,40 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-19 40 步去噪续训（Step 11 → 13 → 16）与切换 Gemini Helium High
+
+在 `two_image_prompt=true`、`dual_prompt_version=replace_pose_v1` 和 40 步采样（SDE 步位 `[5, 9, 14]`，对应 10 步 `[1, 2, 3]` 的 sigma 区间）下，先后完成两段续训：
+
+1. **Step 11 → 13（`gpu1-forty-20261219T033623Z`，`gemini-4-hydrogen-high`）**：基于 Step 8→11 历史链 1.5× 最大 KL 校准上限（SDE 5/9/14 为 `1.499e−7 / 3.413e−7 / 8.412e−7`）。`batch-0013`（1106，SDE 9）提交 Step 12（`ed79d7d2...`，max KL `2.019e−7`），`batch-0014`（170，SDE 14）提交 Step 13（`a63b818a...`，max KL `5.252e−7`，4 张触发 `endpoint_misses`），`batch-0015`（016，SDE 5）仅 1 张候选 KL 达 `2.161e−7 > 1.499e−7` 被拒回滚。三组 24 张候选 0 严重畸形，40 步留出门禁通过。
+2. **切换 `gemini-helium-high` 与 Step 13 → 16（`gpu1-forty-helium-20261219T0803Z` + `gpu1-forty-helium-r15-20261219T1030Z`）**：
+   - 锁定只读 `bin/agy` 1.5.30（SHA256 `54665b3d...`）原生支持 `gemini-helium-high`。实测 `--json-schema` 探测时 `agy` 会触发结构化输出补全回合（`num_turns=2`），在 [event_validator.py](../../src/pose_control/qwen21_semantic_rl/judge/group_reward/event_validator.py) 与 [gemini_cli.py](../../src/pose_control/qwen21_semantic_rl/judge/gemini_cli.py) 放宽单会话回合校验为 `1 <= num_turns <= 3`（实际 18 图组评均一次 1 回合完成）。[spatial_rl.py](../../src/pose_control/qwen21_semantic_rl/spatial_rl.py) 新增显式 `judge_model_transition=True` 及 40→40 步重校准 KL 门禁，[组评配置](../../configs/semantic_feedback_rl_group_reward.yaml)默认模型切换为 `gemini-helium-high@agy-1.5.30`。
+   - 从 Step 13 沿真实 5 步提交链（13→12→11→10→9→8）× 4 种子 × `[5, 9, 14]` 重新校准（12 条轨迹回放误差均为 `0.0`，取 2.5× 含 `batch-0015` 实测最大值且不超旧 10 步上限），新上限为 SDE 5 `5.403e−7`、SDE 9 `6.547e−7`、SDE 14 `1.120e−6`（详见 [calibration.json](output/gpu1-forty-helium-20261219/calibration.json)，SHA256 `2caceb9c...`）。
+   - `batch-0017` 首次因超长时间戳目录触发模型路径漏字（`20261219` 漏写为 `202619`）中止，[pilot_helium_16.py](scripts/pilot_helium_16.py) 改用短隔离目录 `/data/shangguanrz/j16` 从已提交的 Step 15 续跑完成 Step 16。
+
+| Batch / Pair | SDE | 模型 | 结果 | 参数差 L2 | 最大 KL / 上限 | 反向区 | 评分 tokens |
+|---|---:|---|---|---:|---|---:|---:|
+| `batch-0015` / 016 | 5 | `gemini-helium-high` | **Step 13 → 14** (`f2c5ea32...`) | 0.01414 | `2.136e−7` / `5.403e−7` | 0 | 78523 |
+| `batch-0016` / 508 | 9 | `gemini-helium-high` | **Step 14 → 15** (`462c6a7d...`) | 0.01328 | `2.009e−7` / `6.547e−7` | 0 | 168426 |
+| `batch-0017` / 508 | 14 | `gemini-helium-high` | 跳过（`invalid_judge_scores`） | — | — | — | 158739 |
+| `batch-0018` / 1352 | 5 | `gemini-helium-high` | **Step 15 → 16** (`010651a2...`) | 0.01280 | `1.194e−7` / `5.403e−7` | 0 | 84946 |
+
+三次提交均满足 448/448 张量变更、首次回放偏差 `0.0`、0 反向区、0 保护外反向 token，见 [全链参数审计](output/gpu1-forty-helium-20261219/audit_13_to_16.json)。最终 Step 16 LoRA SHA256 为 `010651a26fc60bd0e6dcd4b95dbf883b45a5177800273f8816b8d595344ff388`，位于 `sg` 的 `gpu1-forty-helium-r15-20261219T1030Z/to-16/checkpoint-000016/`。
+
+### 留出指标与视觉核查结论
+
+固定 4 对留出、seed 20261214，同图同噪声三臂对照 Step 11、Step 13、Step 16，见 [eval_40.json](output/gpu1-forty-helium-20261219/eval_40.json) 与 [eval_10.json](output/gpu1-forty-helium-20261219/eval_10.json)。
+
+| 评测 | 指标 | Step 11 | Step 13 | Step 16 | 16 − 13 | 16 − 11 |
+|---|---|---:|---:|---:|---:|---:|
+| 40 步 ODE | 姿态 OKS | 0.9806 | 0.9805 | 0.9804 | −0.00014 | −0.00017 |
+| 40 步 ODE | 身份余弦（3 对） | 0.2254 | 0.2219 | **0.2369** | **+0.01508** | **+0.01150** |
+| 40 步 ODE | Source A 背景 | 0.4782 | 0.4778 | 0.4783 | +0.00053 | +0.00014 |
+| 40 步 ODE | 相对腕点手势 | 0.4424 | 0.4444 | 0.4431 | −0.00134 | +0.00067 |
+| 10 步 ODE | 相对腕点手势 | 0.4477 | 0.4316 | 0.4320 | +0.00041 | −0.01572 |
+
+- **留出视觉（Step 11 / 13 / 16 × 10/40 步）**：4 对留出在三臂下均无多余人物或残肢，但 **Step 11、Step 13 与 Step 16 肉眼几乎完全一致**，手部细节、1291 长裤漂移为长裙、1410 抬腿运动模糊均无可见改善或退化。
+- **训练候选视觉（32 张）**：历史 10 步旧模板下 8/8 错人数的困难样本 `508`，在 40 步 + 替换模板下首次解出干净双人图（`batch-0016` 5/8 干净、3/8 出现第 3 人；`batch-0017` 4/8 干净、4/8 出现第 3 人），但 Step 15 相对 Step 14 并未进一步压低多人物率，收益主要来自 40 步与新模板推理机制而非权重更新。
+- **两项待解决瓶颈**：(1) 40 步 SDE 5 在 `noise_level=0.7` 下转移噪声仅 0.314，`batch-0015`（016）和 `batch-0018`（1352）各 8 张候选视觉高度趋同（均 0/8 残留、8/8 手部过关），缺乏足够组内手部对比信号；(2) `batch-0018`（1352）目视 8/8 均为干净双人，但 SDPose/YOLO11x 将 7/8 判为 `sdpose_wrong_person_count` 截断了正向优势（`batch-0016` 亦有 2 张干净图被误判）。
+
 ## 2026-12-19 两图替换模板与原 Q4_K_M 手部描述
 
 [组评配置](../../configs/semantic_feedback_rl_group_reward.yaml)启用 `rl.two_image_prompt: true` 和 `rl.dual_prompt_version: replace_pose_v1`。模板明确每人仅出现一次，完整替换旧姿势，原人物移开的位置补回背景。中间插入对应目标图的 Q4_K_M 单段原文，末句要求隐藏骨架。[模板与迁移逻辑](../../src/pose_control/qwen21_semantic_rl/correspondence.py)仅替换已识别的旧外层模板，原共享工作流文件与历史缓存不变。
