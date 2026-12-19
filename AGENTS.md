@@ -185,6 +185,7 @@ workflow/
 | SDPose 评测环境 | `/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python` |
 | SDPose 权重与代码 | `/data/shangguanrz/models/SDpose/{SDPose-Wholebody,SDPose-OOD}` |
 | 新产物落盘 | `/data/shangguanrz/` |
+| 飞书 CLI 读写文档 | 用 `npx` 缓存的 `lark-cli >= 1.0.101` + `--as user`（勿用 `qoder` 旧版 `1.0.98`）；详见 [`docs/FEISHU_CLI_GUIDE.md`](docs/FEISHU_CLI_GUIDE.md) |
 
 **SSH 投递纪律**：向远端送含转义或重格式的脚本/文档，**一律 `scp` 直传**。本机 bash 的 heredoc 经 `ssh` 传送时曾把 `\n` 污染成 `/n`，改过的远端文件必须 `py_compile` 或等价校验。
 

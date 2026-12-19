@@ -23,6 +23,7 @@
 | [`workflow审查与整改_20261012.md`](workflow审查与整改_20261012.md) | workflow 流水线规范审查与整改记录 | 2026-10-12 | 流水线整改 |
 | [`tiktok_qwen21_full_training.md`](tiktok_qwen21_full_training.md) | TikTok 数据集及 Qwen 2.1 全量训练规范 | 2026-10-03 | 训练规范 |
 | [`qwen21_hi4d_dual.md`](qwen21_hi4d_dual.md) | Qwen-Image-2.1 双人主体控制说明 | 2026-09-29 | 双人控制规范 |
+| [`FEISHU_CLI_GUIDE.md`](FEISHU_CLI_GUIDE.md) | **飞书 CLI（`lark-cli`）登录与文档读写说明**<br>本机 `1.0.101` DPoP 凭据复用、版本避坑、`--as user` 读写与 DocxXML 校验规范 | 2026-12-19 | 文档汇报与协作 |
 
 ---
 
