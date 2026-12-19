@@ -44,7 +44,7 @@ def bind(root, destination):
     people, hw = target["people"], tuple(target["hw"])
     if (condition["pair_id"] != group["pair_id"] or condition["target_pose_backend"] != "sdpose"
             or condition["profile"] != "dual_4ref" or len(people) != 2 or sorted(target["sources"]) != [0, 1]
-            or manifest["policy"]["sha256"] != PIN or manifest["steps"] != 10 or manifest["noise"] != 0.7
+            or manifest["policy"]["sha256"] != PIN or manifest["steps"] not in (10, 40) or manifest["noise"] != 0.7
             or sha256_bytes(Path(group["condition"]["path"]).read_bytes()) != group["condition_sha256"]
             or json.loads(Path(group["condition"]["path"]).read_bytes()) != condition):
         raise ValueError("Invalid dual condition or policy")
@@ -66,6 +66,10 @@ def bind(root, destination):
         else:
             path.write_bytes(raw)
         task[label] = dict(path=path.name, sha256=sha256_bytes(path.read_bytes()), upload_class=kind)
+    if manifest["steps"] == 40:
+        event = json.loads((root / "rollout.json").read_bytes())
+        if sha256_bytes((root / "replay.pt").read_bytes()) != event["replay_sha256"]:
+            raise ValueError("Replay digest mismatch")
     replay, = torch.load(root / "replay.pt", weights_only=True, map_location="cpu")
     assets, records, rollouts = [], [], []
     if len(replay) != 8 or len({row["condition_fingerprint"] for row in replay}) != 1:
@@ -75,6 +79,9 @@ def bind(root, destination):
                 or not all(torch.isfinite(row[k]).all() for k in ("state", "action", "old_log_prob"))):
             raise ValueError("Invalid replay transition")
         asset = ImageAsset.from_file("generated", root / f"00-{i:02d}.png", RGB)
+        if manifest["steps"] == 40 and (candidate["image_sha256"] != asset.sha256
+                or row["sde_config"] != dict(steps=40, noise_level=0.7, sde_step=1)):
+            raise ValueError("Candidate or schedule mismatch")
         with Image.open(asset.path) as im:
             if im.size != hw[::-1]:
                 raise ValueError("Canvas mismatch")
@@ -91,12 +98,13 @@ def bind(root, destination):
 def main(root, destination, config_path):
     destination.mkdir(exist_ok=False)
     cfg = load_config(config_path)
+    cfg.rl.steps = json.loads((root / "manifest.json").read_bytes())["steps"]
     cfg.enable_spatial_rl = cfg.train_lora = False
     cfg.judge.allowed_upload_classes = [RGB, POSE]
     cfg.judge.cache_root = str(destination.parent / "gemini-region-rules-v1")
     cfg.validate()
     if (cfg.judge.model != "gemini-helium-high" or cfg.judge.evaluation_mode != "group_workspace"
-            or cfg.rl.steps != 10 or cfg.rl.sde_window or cfg.region.credit_protocol != "separated"):
+            or cfg.rl.steps not in (10, 40) or cfg.rl.sde_window or cfg.region.credit_protocol != "separated"):
         raise ValueError("Unexpected scoring protocol")
     binary = Path("bin/agy").resolve()
     verify_binary(binary)

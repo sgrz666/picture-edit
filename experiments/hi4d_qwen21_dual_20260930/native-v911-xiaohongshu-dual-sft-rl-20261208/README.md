@@ -56,3 +56,69 @@ CUDA_VISIBLE_DEVICES=0,2 PYTHONPATH="$RUN/source-v2" "$P" -B rollout_v3.py "samp
 cd "$S/../gpu1-forty-20261219T033623Z"
 CUDA_VISIBLE_DEVICES=2 PYTHONPATH="$S:$S/pilot:$W" "$P" -B "$W/semantic3.py" "$W/sample-$N" "$W/review-$N" "$S/configs/semantic_feedback_rl_group_reward.yaml"
 ```
+
+## 40 步配对、一次语义 RL 更新与控制消融
+
+实验在 sg 的 `$RUN/probe-20261219T0800Z/u100-forty-20261219T0855Z`。采样和消融均锁定上节 U100。先用 [paired_forty.py](scripts/paired_forty.py) 按 10 步原记录重放 8 个种子，在 [group_workspace_u100.py](scripts/group_workspace_u100.py) 中用同一版本的 Gemini Helium High 分组盲评。[compare_forty.py](scripts/compare_forty.py) 核对图片 SHA、权重、条件、评分配置和 seed，按 seed 配对。两次组评各核验 18/18 张图片。旧组未保存初始噪声摘要，跨步数只核对了 seed 和生成代码。SDE 索引 1 和噪声强度 0.7 不变，σ 从 0.931→0.855 变成 0.985→0.971。
+
+| 验证组指标 | 10 步 | 40 步 |
+|---|---:|---:|
+| Gemini 整体期望分，满分 4 | 0.456 | 0.575 |
+| 严重结构异常 | 8/8 | 7/8 |
+| SDPose 检出两人 | 3/8 | 6/8 |
+| 身份分 | 0.587 | 0.690 |
+| 姿态分 | 0.873 | 0.832 |
+| Gemini 手部归一化分，7 个共同可评种子 | 0.066 | 0.221 |
+
+`comparison.json` 中 4 张提高、1 张持平、3 张下降。受益最大的是索引 03，整体分由 0.65 升至 1.85，但右侧人物的红衣变白。两个组只覆盖同一张源图和目标动作，评分来自两次独立组评。
+
+### 一次更新
+
+训练用独立样本 `pair_002_28_68f77f85`，验证图不参与梯度。40 步训练候选 8 张均通过人数和严重结构检查，7 个区域有有效奖励。3 条待复核记录都来自右侧人物牵手处的右手漏检，保留原评分和可见性记录。`require_visibility_review` 为 false。用 [semantic_update_once.py](scripts/semantic_update_once.py) 读取区域掩码和全局优势，执行结构及端点门禁。以 U100 为冻结参考，从存储的动作重算逐 token 概率，检验与记录的整图概率及可微回放的一致性。使用新 AdamW，Body、PoseLink、Interaction 学习率 5e-6，Hand、FaceID 为 1e-5。只执行一次 step。
+
+最大逐 token 比率偏差 9.26e-5，低于 1e-4。梯度范数 0.001418，69 个可训练张量中 57 个改变，变化 L2 为 0.02211。700 个冻结张量通过校验。严格重建并回读 `step/last_checkpoint.pt`，SHA256 为 `7e888a36d92e8455331dadb327b917df22624043eb37f8a361ead3f57b352025`。这是单步 Adapter 快照，未保存可续训的优化器状态。
+
+`step/lock.json` 保存门禁条件、历史迁移起点和 seed 42，`step/gate.json` 记录单对 20 步 ODE 结果。相较 U100，姿态 0.903→0.957，身份 0.708→0.703，手部 0→0。相较原始迁移起点，手部 0.044→0、最差人物手部 0.044→0、绑定 0.800→0.721，三项超出退化容限。未批准为默认权重，未做完整 25 对验收或独立 test。
+
+### 为什么会变形
+
+餐桌图中两个人都把夹着福字的手伸向镜头。SDPose 的 4 个腕点均未过有效性检查，按人、左右手排序，21 个手点中分别只有 0、6、9、0 个有效。4Ref 的源图和三张骨架图都从 1080×1440 等比缩放到 576×768。合并骨架在左上和右下留下零散指点，提示词没有说明夹福字和近镜头透视。原生手部评测只剩一只手的位置分，局部手势无资格。草地训练样本四只手共 84 个手点全部有效。两对还存在场景、遮挡和构图差异，不能用两组分差估算缺失手点的因果效应。
+
+[历史核对脚本](scripts/historical_controls.py) 复查了 U65 的 15 对 × 2 个种子和 [U125 的 180 张分支实验](../../推理消融_v91/BRANCH_ABLATION.md)。U65 的 30 组全旁路都与原生基线像素一致。0.25、0.5、1 倍控制相对基线的 RGB 平均绝对差分别为 6.68、13.10、21.39，逐组单调增加。这项统计只衡量改动量。U125 普通双人组关 Global 后，6 对中 5 对背景 LPIPS 下降，4 对手势提高，5 对身份下降。平均变化分别为 −0.092、+0.093、−0.048。上述结果来自历史权重，与本轮分开解释。
+
+[同图消融](scripts/diagnose_control.py) 取验证组索引 00 和 03，分别是首个种子和 40 步最高分种子。每个种子的 7 个配置核对初始噪声 SHA。除原组完整强度外，其余 12 张仅用 Native 诊断分和目视复核，没有交给 Gemini 重新排序。下表为 Source A 可靠背景区域的 L1，越小越好。
+
+| 40 步设置 | 索引 00 | 索引 03 |
+|---|---:|---:|
+| 全旁路 | 0.04 | 0.05 |
+| 全部增益减半 | 0.09 | 0.20 |
+| 完整控制 | 0.22 | 0.20 |
+| 只关 Global | 0.05 | 0.05 |
+| 只开 Global | 0.16 | 0.19 |
+| 全旁路 ODE | 0.03 | 0.05 |
+| 完整控制 ODE | 0.17 | 0.22 |
+
+两个种子中，只开 Global 就能复现大部分背景偏移，切成 ODE 也保留了这种差距。索引 00 的全旁路仍出现游离手，索引 03 的全旁路同时保留贴脸旧手和右下新手。关闭 Global 后，03 的红衣变成米色。全体增益减半对 00 有效，对 03 背景几乎无效。下一轮建议固定局部增益，单独扫 Global 的 0.25、0.5 和 1，并按腕点是否可见分组。当前证据尚不能区分 Body、PoseLink 和 Interaction 的单独作用。
+
+### 复跑
+
+在 sg 的 `$RUN/probe-20261219T0800Z` 使用上节的 W、S、P。从本目录 scripts 直传本次脚本，保留原来的 `v3`、`semantic3` 和两个源码快照。新目录名不得与旧结果重复。以下命令会调用 Gemini 组评，并在训练门禁通过后执行一次更新。复核已有结果时只读 `comparison.json`、`step/update.json`、`step/gate.json` 和两个 diagnosis 目录即可。
+
+```bash
+set -e
+cd "$W"
+D=u100-forty-$(date -u +%Y%m%dT%H%M%SZ)
+export CUDA_VISIBLE_DEVICES=2 PYTHONPATH="$W:$RUN/source-v2" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+"$P" -B paired_forty.py "$D"
+for part in val train; do
+  (cd "$S/../gpu1-forty-20261219T033623Z"
+   PYTHONPATH="$S:$S/pilot:$W" "$P" -B "$W/group_workspace_u100.py" "$W/$D/${part}40" "$W/$D/$part-gemini" "$W/semantic3/config.json")
+done
+"$P" -B compare_forty.py "$D"
+export S
+"$P" -B -c 'import os,sys,src.pose_control as pkg; pkg.__path__.append(os.environ["S"]+"/src/pose_control"); from semantic_update_once import main,Path; d=Path(sys.argv[1]).resolve(); main(d,d/"step")' "$D"
+"$P" -B diagnose_control.py "$D"
+"$P" -B historical_controls.py
+```
+
+本轮更新脚本在 sg 名为 `step40.py`，与仓库的 `semantic_update_once.py` SHA256 相同。消融切卡前完成的两项在 `diagnosis/`，其余在 `diagnosis2/`。全新复跑会直接写入 `diagnosis2/`。旧实验汇总依赖服务器的 `推理消融` 目录。
