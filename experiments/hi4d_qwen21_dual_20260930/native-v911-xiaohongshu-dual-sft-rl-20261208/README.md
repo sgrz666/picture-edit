@@ -262,6 +262,10 @@ python scripts/mayradai_audit.py output/mayradai-20261219T1346Z output/face-audi
 PYTHONPATH=scripts python scripts/mayradai_board.py output/split-global-20261219T1100Z output/face-audit-20261219T1243Z output/mayradai-20261219T1346Z
 ```
 
+## 人脸身份与目标姿态联合复核
+
+在本目录运行 `python -B scripts/compare_identity_pose.py`，只读上述三轮存档，排除训练样本草地牵手。验证集 4 对中，F 相对 D 有 7/8 张脸同时提高 w600k 且五点 NME 不增。F 与全旁路比较时有 3/8 张脸满足同一条件。详见[逐人指标、论文调研与下一轮对照设计](../../../docs/Qwen21_FaceID_调研与验证_20261219.md)。
+
 ## 干净轨迹查询消融（待跑）
 
 [实验计划与复跑命令](scripts/hidden_plan.md)沿用 U100 的五组场景。先重放全旁路和全开，复用弱 Body 对照，再用五种查询替换检查残差幅度和干预时段。首次加载期间已停止，尚无 D 组结果。
