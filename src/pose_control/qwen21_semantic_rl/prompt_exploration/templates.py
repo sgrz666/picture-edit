@@ -2,16 +2,14 @@
 
 from pathlib import Path
 from ..config import sha256_bytes
+from ..correspondence import two_image_prompt
 
 VERSION = "workflow-v2-dual-2ref-v3"
 SOURCE = Path(__file__).with_name("qwen_template.txt").read_text(encoding="utf8")
 TEMPLATE_SHA = sha256_bytes(SOURCE.encode())
 if TEMPLATE_SHA != "a55fced37afb730d717ada87c0d186e2b6431a31975f52e20e85c25f62c2d210":
     raise ValueError("Unrecognized shared template")
-TEMPLATE = SOURCE.replace(
-    "; (<image3> and <image4> provide high-resolution facial references for Person 1 and Person 2, respectively)",
-    "",
-).replace("Do not directly paste the facial reference images into the generated image. ", "")
+TEMPLATE = two_image_prompt(SOURCE)
 FIELDS = ("person_mapping", "hand_interactions", "spatial_relations", "occlusion_relations", "uncertain_details")
 RELATIONS = {
     "person_mapping": ("matches_target",),

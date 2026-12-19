@@ -22,7 +22,7 @@ from .advantage import global_advantages, regional_advantages
 from .anatomy_gate import HARD_REASON, count_guard, diagnosis, gate_batch, hard_record
 from .local_signals import adjust_pose, endpoint_misses, face_fallback, hand_fallback
 from .conditioning import Condition, encode_condition
-from .correspondence import correspondence, task_prompt
+from .correspondence import correspondence, task_prompt, two_image_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
 from .flow_sde import token_replay_parity_error
 from .gradient_audit import GradientAudit
@@ -169,6 +169,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         prompt_version=separated_version(cfg.judge) if separated else PROMPT_VERSION,
     )
     def encode(text):
+        if cfg.rl.two_image_prompt and two_image_prompt(text) != text:
+            raise ValueError("Rebuild stale four-image prompt bank before encoding")
         value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
                                  target_hw=hw, base_sha256=base_sha)
         if [r[2] for r in value.references] != [source.sha256, pose.sha256]:
@@ -178,6 +180,8 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     directory.mkdir(parents=True, exist_ok=False)
     conditions = assignments = None
     provenance = {"schema": "semantic_rl_credit_v1"}
+    if cfg.rl.two_image_prompt:
+        provenance["effective_prompt_sha256"] = sha256_bytes(task_prompt(group).encode())
     if prompt_bank is None:
         if frozen_group is None:
             condition = encode(task_prompt(group))
@@ -892,6 +896,8 @@ def _selected_groups(manifests, group_ids, cfg):
                 raise ValueError("Invalid run directory for a condition group")
             if group_id in groups:
                 raise ValueError("Duplicate condition group across catalogs")
+            if cfg.rl.two_image_prompt:
+                group = {**group, "prompt": two_image_prompt(group["prompt"])}
             groups[group_id] = ({**group, "hw": catalog["hw"], "canvas": catalog.get("canvas")},
                                 manifest.resolve().parent, catalog["manifest_sha256"])
     if not group_ids or any(group_id not in groups for group_id in group_ids) or len(set(group_ids)) != len(group_ids):
@@ -928,7 +934,7 @@ def check_group_training(cfg):
         raise ValueError("Group policy updates require the isolated DiT LoRA profile")
 
 
-def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False):
+def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False, two_image=False):
     """Allow a separately signed pilot to change only the audited gates and cache location."""
     old.validate()
     new.validate()
@@ -937,7 +943,11 @@ def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False
     left, right = old.to_dict(), new.to_dict()
     if old.judge.evaluation_mode != "group_workspace" or not new.rl.require_hand_signal:
         raise ValueError("Expected a gated group pilot")
-    if hand_rewards:
+    if two_image:
+        if (local_rewards or hand_rewards or old.rl.two_image_prompt
+                or right["rl"].pop("two_image_prompt", None) is not True):
+            raise ValueError("Expected an isolated two-image transition")
+    elif hand_rewards:
         if local_rewards:
             raise ValueError("Use one reward transition at a time")
         for key in ("neutralize_overlap", "hand_gesture_fallback"):
@@ -952,7 +962,7 @@ def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False
                 raise ValueError("Unexpected local reward transition")
     for doc in (left, right):
         doc["judge"].pop("cache_root", None)
-        if not local_rewards and not hand_rewards:
+        if not local_rewards and not hand_rewards and not two_image:
             for key in ("trust_limits", "max_skipped_batches", "require_hand_signal"):
                 doc["rl"].pop(key, None)
     if left != right:
@@ -1046,6 +1056,7 @@ def run_spatial_rl(
     resume_difficult_phases: tuple[Path, ...] = (),
     local_reward_transition: bool = False,
     hand_reward_transition: bool = False,
+    two_image_transition: bool = False,
     rollout_limit: int | None = None,
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
@@ -1055,7 +1066,7 @@ def run_spatial_rl(
     from .calibration import validate_body_calibration
     cfg.validate()
     check_group_training(cfg)
-    if (local_reward_transition or hand_reward_transition) and resume_cfg is None:
+    if (local_reward_transition or hand_reward_transition or two_image_transition) and resume_cfg is None:
         raise ValueError("Local reward transition needs a signed parent configuration")
     if rollout_limit is not None and (type(rollout_limit) is not int or rollout_limit < 1
             or cfg.rl.groups_per_update != 1 or cfg.rl.save_every != 1 or cfg.rl.replay_epochs != 1):
@@ -1068,9 +1079,12 @@ def run_spatial_rl(
         if resume is None:
             raise ValueError("Pilot transition requires a committed checkpoint")
         _check_pilot_transition(resume_cfg, cfg, local_rewards=local_reward_transition,
-                                hand_rewards=hand_reward_transition)
+                                hand_rewards=hand_reward_transition, two_image=two_image_transition)
     validate_body_calibration(cfg, manifests)
     selected = _selected_groups(manifests, group_ids, cfg)
+    for group, _, _ in selected:
+        if group.get("scene") == "dual" and two_image_prompt(group["prompt"]) != group["prompt"]:
+            raise ValueError("Four-image prompt in two-image training. Enable rl.two_image_prompt.")
     if cfg.rl.shuffle_pool and len(selected) < cfg.rl.groups_per_update:
         raise ValueError("Condition pool smaller than cohort")
     if not cfg.rl.shuffle_pool and cfg.region.credit_protocol != "legacy" and len(selected) != cfg.rl.groups_per_update:

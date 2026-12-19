@@ -39,6 +39,18 @@ RESULTS = OUT_DIR / 'results'
 Q4_INSTRUCTION = Path('/data/shangguanrz/pic-edit-experiments/two/workflow-v2/prompts/q4km_hand_instruction.txt')
 QWEN_TEMPLATE = Path('/data/shangguanrz/pic-edit-experiments/two/workflow-v2/prompts/qwen_template.txt')
 
+
+def two_reference_template():
+    """Keep the shared four-reference workflow file intact when producing RL prompts."""
+    import sys
+    for root in (Path(__file__).resolve().parents[2], Path('/home/shangguanrz/project/pic-edit')):
+        if (root / 'src/pose_control/qwen21_semantic_rl/correspondence.py').is_file():
+            if str(root) not in sys.path:
+                sys.path.insert(0, str(root))
+            break
+    from src.pose_control.qwen21_semantic_rl.correspondence import two_image_prompt
+    return two_image_prompt(QWEN_TEMPLATE.read_text(encoding='utf-8'))
+
 LLAMA_RUNTIME = Path('/data/shangguanrz/tools/llama-cpp/b11617-cuda12.8')
 Q4_MODEL_DIR = Path('/data/shangguanrz/pic-edit-models/Qwen-Image-2.1-PE-MTP-Q4_K_M')
 Q4_GGUF = Q4_MODEL_DIR / 'qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M.gguf'
@@ -553,7 +565,7 @@ def main():
 
     api_key = Path(args.api_key_file).read_text(encoding='utf-8').strip() if args.api_key_file else ''
     instruction = Q4_INSTRUCTION.read_text(encoding='utf-8').strip()
-    template = QWEN_TEMPLATE.read_text(encoding='utf-8')
+    template = two_reference_template()
     if '{hand_interaction_description}' not in template:
         raise ValueError('template missing placeholder')
     instr_sha = hashlib.sha256((instruction + '\n').encode('utf-8')).hexdigest()

@@ -1,4 +1,20 @@
 """Source IDs and pose slots are independently ordered by horizontal box center."""
+import re
+
+
+_LEGACY_FACES = ("; (<image3> and <image4> provide high-resolution facial references "
+                 "for Person 1 and Person 2, respectively)")
+_LEGACY_PASTE = "Do not directly paste the facial reference images into the generated image."
+
+
+def two_image_prompt(text):
+    """Remove only the known workflow-v2 face-reference clauses, never an unknown instruction."""
+    clean = text.replace(_LEGACY_FACES, "").replace(_LEGACY_PASTE + " ", "").replace(_LEGACY_PASTE, "")
+    if any(tag not in ("1", "2") for tag in re.findall(r"<\s*image\s*(\d+)\s*>", clean, re.I)):
+        raise ValueError("Two-image conditioning only accepts <image1> and <image2>")
+    if not clean.strip():
+        raise ValueError("Empty two-image prompt")
+    return clean
 
 
 def mapping_pairs(pairs, count):

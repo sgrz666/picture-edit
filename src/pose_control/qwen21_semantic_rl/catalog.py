@@ -126,7 +126,14 @@ def build_catalog(
 
     from .study_pose import _target_poses
 
-    from .correspondence import mapping_pairs
+    from .correspondence import mapping_pairs, two_image_prompt
+    if cfg.rl.two_image_prompt:
+        original = prompt
+        prompt = two_image_prompt(original)
+        if original != prompt:
+            provenance = {**(provenance or {}), "two_image_prompt": {
+                "source_sha256": sha256_bytes(original.encode()),
+                "effective_sha256": sha256_bytes(prompt.encode())}}
     pairs = mapping_pairs(person_mapping, 2)
     source_spec = native_pad((source.image.height, source.image.width))
     spec = plan_target_canvas(source_spec.original_hw, (target.image.height, target.image.width), max_tokens=max_tokens)

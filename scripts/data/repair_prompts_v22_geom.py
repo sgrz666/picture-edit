@@ -31,6 +31,8 @@ if REPO_AUDIT_DIR.is_dir():
     sys.path.insert(0, str(REPO_AUDIT_DIR))
 
 import sdpose_prompt_geom_audit as geom  # noqa: E402
+if (Path(__file__).resolve().parent / "xhs_full_v2.py").is_file():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xhs_full_v2 as mod  # noqa: E402
 
 GEOM_CHECK_VERSION = "sdpose_geom_v22"
@@ -163,7 +165,7 @@ def main():
     args = ap.parse_args()
 
     instruction = mod.Q4_INSTRUCTION.read_text(encoding="utf-8").strip()
-    template = mod.QWEN_TEMPLATE.read_text(encoding="utf-8")
+    template = mod.two_reference_template()
     instr_sha = hashlib.sha256((instruction + "\n").encode("utf-8")).hexdigest()
     tmpl_sha = hashlib.sha256((template + "\n").encode("utf-8")).hexdigest()
 
