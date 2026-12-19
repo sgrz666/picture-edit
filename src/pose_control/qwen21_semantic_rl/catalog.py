@@ -126,10 +126,10 @@ def build_catalog(
 
     from .study_pose import _target_poses
 
-    from .correspondence import mapping_pairs, two_image_prompt
+    from .correspondence import mapping_pairs, dual_rl_prompt
     if cfg.rl.two_image_prompt:
         original = prompt
-        prompt = two_image_prompt(original)
+        prompt = dual_rl_prompt(original, cfg.rl.dual_prompt_version)
         if original != prompt:
             provenance = {**(provenance or {}), "two_image_prompt": {
                 "source_sha256": sha256_bytes(original.encode()),

@@ -22,7 +22,7 @@ from .advantage import global_advantages, regional_advantages
 from .anatomy_gate import HARD_REASON, count_guard, diagnosis, gate_batch, hard_record
 from .local_signals import adjust_pose, endpoint_misses, face_fallback, hand_fallback
 from .conditioning import Condition, encode_condition
-from .correspondence import correspondence, task_prompt, two_image_prompt
+from .correspondence import correspondence, task_prompt, two_image_prompt, dual_rl_prompt
 from .config import SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
 from .flow_sde import token_replay_parity_error
 from .gradient_audit import GradientAudit
@@ -897,7 +897,8 @@ def _selected_groups(manifests, group_ids, cfg):
             if group_id in groups:
                 raise ValueError("Duplicate condition group across catalogs")
             if cfg.rl.two_image_prompt:
-                group = {**group, "prompt": two_image_prompt(group["prompt"])}
+                version = cfg.rl.dual_prompt_version if group["scene"] == "dual" else None
+                group = {**group, "prompt": dual_rl_prompt(group["prompt"], version)}
             groups[group_id] = ({**group, "hw": catalog["hw"], "canvas": catalog.get("canvas")},
                                 manifest.resolve().parent, catalog["manifest_sha256"])
     if not group_ids or any(group_id not in groups for group_id in group_ids) or len(set(group_ids)) != len(group_ids):
@@ -944,9 +945,13 @@ def _check_pilot_transition(old, new, *, local_rewards=False, hand_rewards=False
     if old.judge.evaluation_mode != "group_workspace" or not new.rl.require_hand_signal:
         raise ValueError("Expected a gated group pilot")
     if two_image:
-        if (local_rewards or hand_rewards or old.rl.two_image_prompt
-                or right["rl"].pop("two_image_prompt", None) is not True):
+        if (local_rewards or hand_rewards or not new.rl.two_image_prompt
+                or old.rl.dual_prompt_version is not None
+                or (old.rl.two_image_prompt and new.rl.dual_prompt_version is None)):
             raise ValueError("Expected an isolated two-image transition")
+        left["rl"].pop("two_image_prompt", None)
+        right["rl"].pop("two_image_prompt")
+        right["rl"].pop("dual_prompt_version", None)
     elif hand_rewards:
         if local_rewards:
             raise ValueError("Use one reward transition at a time")

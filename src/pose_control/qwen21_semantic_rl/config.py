@@ -118,6 +118,7 @@ class RLConfigSpec:
     hand_gesture_fallback: bool = False
     neutralize_overlap: bool = False
     two_image_prompt: bool = False
+    dual_prompt_version: str | None = None
     endpoint_weight: float = 0.
     shuffle_pool: bool = False
     max_skipped_batches: int = 0
@@ -331,7 +332,7 @@ class SemanticRLConfig:
         for key in ("severe_mix", "masked_min_valid", "trust_limits", "require_hand_signal", "shuffle_pool",
                     "max_skipped_batches", "require_visibility_review", "severe_candidate_gate",
                     "count_penalty_floor", "preserve_local_direction", "face_identity_fallback", "endpoint_weight",
-                    "hand_gesture_fallback", "neutralize_overlap", "two_image_prompt"):
+                    "hand_gesture_fallback", "neutralize_overlap", "two_image_prompt", "dual_prompt_version"):
             if getattr(self.rl, key) == getattr(RLConfigSpec, key):
                 payload["rl"].pop(key)
         if not self.judge.hand_attributes:
@@ -437,6 +438,9 @@ class SemanticRLConfig:
             raise ValueError("Face identity fallback requires gated reviewed expected scores")
         if type(self.rl.two_image_prompt) is not bool:
             raise ValueError("two_image_prompt must be boolean")
+        if self.rl.dual_prompt_version is not None and (
+                self.rl.dual_prompt_version != "replace_pose_v1" or not self.rl.two_image_prompt):
+            raise ValueError("replace_pose_v1 requires two_image_prompt")
         if type(self.rl.neutralize_overlap) is not bool or (self.rl.neutralize_overlap and (
                 not self.rl.preserve_local_direction or self.rl.category_weights is not None)):
             raise ValueError("Overlap protection needs localized SpatialFlow without category weights")

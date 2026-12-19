@@ -5,6 +5,38 @@ import re
 _LEGACY_FACES = ("; (<image3> and <image4> provide high-resolution facial references "
                  "for Person 1 and Person 2, respectively)")
 _LEGACY_PASTE = "Do not directly paste the facial reference images into the generated image."
+HAND_SLOT = "{hand_interaction_description}"
+REPLACE_POSE_V1 = (
+    "Move both people from <image1> into the poses shown in <image2>.\n"
+    "Show exactly the same two people from <image1>, each appearing once, with no additional people.\n"
+    "Replace their original poses completely. Reconstruct the background wherever their original "
+    "bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\n"
+    "Follow the skeleton for every shoulder, elbow, wrist, hip, knee and ankle. "
+    "Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\n"
+    + HAND_SLOT + "\nKeep the skeleton invisible. Render a single natural photograph."
+)
+
+
+def dual_rl_prompt(text, version=None):
+    """Replace only the exact workflow wrapper. Retain custom tasks and mappings."""
+    clean = two_image_prompt(text)
+    if version is None:
+        return clean
+    if version != "replace_pose_v1":
+        raise ValueError("Unknown dual prompt version")
+    from .prompt_exploration.templates import TEMPLATE
+    prefix, suffix = TEMPLATE.strip().split(HAND_SLOT)
+    candidate = clean.strip()
+    if not candidate.startswith(prefix):
+        if candidate.startswith(prefix.splitlines()[0]):
+            raise ValueError("Unrecognized workflow prompt; cannot isolate the hand description")
+        return clean
+    if not candidate.endswith(suffix):
+        raise ValueError("Incomplete workflow prompt or unexpected trailing constraints")
+    hand = candidate[len(prefix):-len(suffix)]
+    if not hand.strip() or HAND_SLOT in hand:
+        raise ValueError("Expected a completed hand description")
+    return REPLACE_POSE_V1.replace(HAND_SLOT, hand)
 
 
 def two_image_prompt(text):

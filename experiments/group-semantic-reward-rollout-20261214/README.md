@@ -1,5 +1,19 @@
 # Workspace-based Group Semantic Reward Agent 单样本全回路 Rollout 验收（2026-12-14）
 
+## 2026-12-19 两图替换模板与原 Q4_K_M 手部描述
+
+[组评配置](../../configs/semantic_feedback_rl_group_reward.yaml)启用 `rl.two_image_prompt: true` 和 `rl.dual_prompt_version: replace_pose_v1`。模板明确每人仅出现一次，完整替换旧姿势，原人物移开的位置补回背景。中间插入对应目标图的 Q4_K_M 单段原文，末句要求隐藏骨架。[模板与迁移逻辑](../../src/pose_control/qwen21_semantic_rl/correspondence.py)仅替换已识别的旧外层模板，原共享工作流文件与历史缓存不变。
+
+在 Step 11 条件池核对了 37 对训练与 32 对留出。69 条有效提示词中的手部段落均与原 hand_description.txt 去掉文件首尾空白后的内容一致，原提示词、关键点文件及 manifest 的 SHA 均通过复核。[逐对有效文本和哈希](output/two-image-q4-20261219T032337Z/audit.json)保留每条记录。CPU 502 项、CUDA 2 项测试通过。原手部文案中互相矛盾的描述也照原文保留。下节的 48 张实验使用精简动作句，未测试这版完整 Q4 文本。
+
+从 Step 11 续训时，复制原配置并设定上述两项，向 run_spatial_rl 传入原 resume_cfg、对应 checkpoint 和 `two_image_transition=True`。除独立缓存路径外其余变量保持不变。训练步数仍为 10。若要比较 40 步 RL，另建同父对照并先校准 SDE 与 KL。以下命令在 sg 只读复核，不重新调用 Q4 或 Gemini。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/two-image-q4-20261219T032337Z
+export PYTHONPATH="$PWD:$PWD/pilot" CUDA_VISIBLE_DEVICES=""
+~/nihaochen/envs/qwen21/bin/python -B experiments/group-semantic-reward-rollout-20261214/scripts/audit_two_image_q4.py ../gpu1-three-20261218T163819Z
+```
+
 ## 2026-12-19 原姿态残留与两图提示词
 
 [查看 48 张对照图和各版提示词](output/residue-20261219T021552Z/index.html) · [逐图目视记录](output/residue-20261219T021552Z/visual.json) · [指标与调度表](output/residue-20261219T021552Z/summary.json)

@@ -48,8 +48,8 @@ def two_reference_template():
             if str(root) not in sys.path:
                 sys.path.insert(0, str(root))
             break
-    from src.pose_control.qwen21_semantic_rl.correspondence import two_image_prompt
-    return two_image_prompt(QWEN_TEMPLATE.read_text(encoding='utf-8'))
+    from src.pose_control.qwen21_semantic_rl.correspondence import REPLACE_POSE_V1
+    return REPLACE_POSE_V1
 
 LLAMA_RUNTIME = Path('/data/shangguanrz/tools/llama-cpp/b11617-cuda12.8')
 Q4_MODEL_DIR = Path('/data/shangguanrz/pic-edit-models/Qwen-Image-2.1-PE-MTP-Q4_K_M')
