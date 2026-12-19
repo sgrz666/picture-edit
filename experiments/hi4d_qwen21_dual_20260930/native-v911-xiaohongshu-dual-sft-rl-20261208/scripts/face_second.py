@@ -11,7 +11,7 @@ from paired_forty import check, file_sha, read, write_json
 from src.pose_control.qwen21_full.native_rl.rewards import _iou, _assign
 
 
-def main(old,root):
+def main(old,root,mayradai_inputs=None):
     out=root/"landmarks"
     out.mkdir()
     lock=read(old/"a/lock.json")
@@ -47,11 +47,17 @@ def main(old,root):
     pending,truth={},{}
     for case,shard,new in [("grass","a","a"),("overlap","b","b"),("open","b","b"),("table","a","a"),("heart","d","a")]:
         (out/case).mkdir()
-        boxes=read(root/"inputs"/case/"check.json")["boxes"]
+        boxes=read((mayradai_inputs or root)/"inputs"/case/"check.json")["boxes"]
         src=old/shard/case
         refs=embed(src/"src_image.png",boxes["src_image"])
         truth[case]=embed(src/"tgt_image.png",boxes["tgt_image"])
         check(len(refs)==2 and all(r[0] is not None for r in refs),"source detection")
+        if mayradai_inputs:
+            for name in ("plain","quality","both"):
+                for face in (0,1):
+                    arm=f"{name}-f{face}"
+                    pending[case,arm]=root/new/case/(arm+".png"),refs,boxes["tgt_image"]
+            continue
         for folder,arms in [(src,read(old/shard/"lock.json")["arms"]),
                             (old/"c"/case,[] if shard=="d" else ["weak-body","without-body"]),
                             (root/new/case,["repeat","face-off","face-half","hand-off","global-only"])]:

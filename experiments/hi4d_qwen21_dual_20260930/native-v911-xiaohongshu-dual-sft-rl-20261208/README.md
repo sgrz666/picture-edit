@@ -225,6 +225,10 @@ mkdir "$F"
 
 [逐人 CSV](output/face-audit-20261219T1243Z/people.csv)包含 seed 42 共 190 条，另见[第二个种子与汇总](output/face-audit-20261219T1243Z/summary.json)。本地对照页依赖同级的上一轮输出目录。图片和含人脸的记录未提交到 Git。
 
+## Mayradai Quality 和 ID LoRA 对照
+
+沿用上节的 5 组输入、U100 与 seed 42，交叉比较 3 种外部 LoRA 设置和 2 种原生 FaceID 状态，计划 30 张。[交接单](MAYRADAI_HANDOFF.md)列出权重 SHA、服务器路径、进度检查和验收命令。采样入口是 [mayradai_sweep.py](scripts/mayradai_sweep.py)。结果须经逐图核验后再解读。
+
 ## 干净轨迹查询消融（待跑）
 
 [实验计划与复跑命令](scripts/hidden_plan.md)沿用 U100 的五组场景。先重放全旁路和全开，复用弱 Body 对照，再用五种查询替换检查残差幅度和干预时段。首次加载期间已停止，尚无 D 组结果。
