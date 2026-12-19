@@ -122,3 +122,53 @@ export S
 ```
 
 本轮更新脚本在 sg 名为 `step40.py`，与仓库的 `semantic_update_once.py` SHA256 相同。消融切卡前完成的两项在 `diagnosis/`，其余在 `diagnosis2/`。全新复跑会直接写入 `diagnosis2/`。旧实验汇总依赖服务器的 `推理消融` 目录。
+
+## 2026-12-19　拆分 Global 的 40 步推理消融
+
+本轮检查 Body、PoseLink 和 Interaction 对背景、服饰和动作的影响。沿用上节 U100，SHA256 为 `45150cf8abe5dccd324685c1e364b8a98c1dc6d8690e880abcc1468fa708b16b`。未加载上节的单步更新。全程不训练，采用原 4Ref 缓存、seed 42、40 步确定性 ODE、576×768。每组核对初始噪声、条件文件和图片 SHA。原生对照在已安装 Adapter 的推理流程中关闭所有注入。
+
+[先看草地牵手和草地展开](output/split-global-20261219T1100Z/index.html)。草地牵手取自原训练集，其余四组来自验证集。牵手、展开、并肩交叠三组每人 Body17 和 Hands42 全部有效。比心组两人各 15/17 个身体点，手点齐全。餐桌组两人分别有 7 和 10 个身体点，四腕均不可用，手点共 15/84。餐桌的局部手势不参与均值，手部总分只含一只手的位置。SDPose 使用 geometry134、0.30 置信度门和画布边界检查。
+
+[split_global.py](scripts/split_global.py) 在每次残差写回前独立乘系数，避免共用 pose_gain 同时改变 Body 和 PoseLink。扫描某一支时其余两支为 0，Hand 为 0.25，FaceID 为 1。三支共用一个 0 倍基线。另测全旁路、三支全开，以及保留 PoseLink 和 Interaction 的两组反向验证。每个场景 14 张，共 70 张。没有遍历 64 种三支组合。每张非旁路图记录 Body 1280 次、PoseLink 和 Interaction 各 240 次写入位置，检查缩放前后的 RMS，计数包括零写入。
+
+| 配置 | 背景 L1 ↓ | DINOv2 外观 ↑ | 姿态 ↑ | 身份 ↑ | 局部手势 ↑ |
+|---|---:|---:|---:|---:|---:|
+| 全旁路 | 0.0271 | 0.7754 | 0.9876 | 0.6425 | 0.6135 |
+| 三支归零，保留 Hand、FaceID | 0.0276 | 0.7740 | 0.9876 | 0.6118 | 0.5824 |
+| Body 0.25 | 0.0304 | 0.7728 | 0.9899 | 0.6369 | 0.5525 |
+| Body 0.5 | 0.0547 | 0.8022 | 0.9868 | 0.6400 | 0.4844 |
+| Body 1 | 0.0978 | 0.8030 | 0.9839 | 0.6553 | 0.4577 |
+| PoseLink 1 | 0.0294 | 0.7819 | 0.9870 | 0.6275 | 0.5689 |
+| Interaction 1 | 0.0285 | 0.7743 | 0.9862 | 0.5961 | 0.5491 |
+| 三支全开 | 0.1130 | 0.7940 | 0.9847 | 0.6497 | 0.4791 |
+| 仅关 Body | 0.0306 | 0.7815 | 0.9861 | 0.6162 | 0.5790 |
+| 仅降 Body 至 0.25 | 0.0378 | 0.7989 | 0.9860 | 0.6451 | 0.5133 |
+
+**背景变化主要来自 Body。** 在每个场景中，Body 1 的 Source A 可靠区域背景误差都高于另外两支单开。三组完整骨架的平均背景误差从三支归零的 0.024 升到 Body 1 的 0.085。餐桌组 Body 1 为 0.121，三支全开为 0.190，组合后还有额外偏移。未单独测试所有两两组合，不能把额外偏移归给某一支。
+
+**直接关 Body 会丢失服饰信息。** 草地展开图的两件外套在只关 Body 时变成短袖。保留另外两支、Body 取 0.25 后，蓝绿色外套恢复，背景 L1 为 0.018，低于全开的 0.055。并肩交叠图中，关 Body 还会留下源图横伸的裤腿。比心图是反例，Body 0.25 把左侧黑外套改成了粉色。DINOv2 衡量人物外观相似度，受裁剪、遮挡和人物匹配影响，不能代替逐图验衣。
+
+Interaction 单开从 0 到 1 时，平均绑定分由 0.795 降至 0.646，牵手图由 0.883 降到 0.426。五组都缺少正接触标签，本轮无法判断接触准确率。PoseLink 单开 0.5 的局部手势为 0.588，接近三支归零时的 0.582。没有证据支持全局关闭两条分支。建议优先复测 Body 0.25、PoseLink 1、Interaction 1，并在更多种子上单独检查交互身份与服饰。未改默认配置。
+
+### 产物和复跑
+
+服务器目录为 `$RUN/probe-20261219T0800Z/split-global-20261219T1100Z`。a、b 为主扫描，c 为反向验证，d 为补充的比心组。首轮 run 在评分器路径校验处停止，未出图。后续核对两份评分代码的相同 SHA，将路径映射到消融快照，模型路径与 SHA 不变。[split_appearance.py](scripts/split_appearance.py) 沿用历史分支实验的 DINOv2 权重锁，按图像 SHA 复评。两次姿态分最大绝对差小于 0.000079。未调用 Gemini。
+
+在 sg 复用上节 W 和 P，先把本目录的 split_*.py 以及 paired_forty.py、rollout_u100.py 直传到 W。使用空闲卡，按以下顺序可串行复跑。最后两条命令也可在本地对 a、b、c、d、appearance 的副本执行。新建输出目录，保留上一轮结果。
+
+```bash
+set -e
+cd "$W"
+export PYTHONPATH="$W/../../../../推理消融/adapter推理消融/source:$W" CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+N=split-global-$(date -u +%Y%m%dT%H%M%SZ)
+"$P" -B split_preview.py "$N"
+"$P" -B split_global.py "$N/a" grass table
+"$P" -B split_global.py "$N/b" open overlap
+"$P" -B split_confirm.py "$N/c" grass open table overlap
+"$P" -B split_extra.py "$N/d"
+"$P" -B split_appearance.py "$N"
+"$P" -B split_review.py "$N" a b d
+"$P" -B split_board.py "$N"
+```
+
+[逐图结果](output/split-global-20261219T1100Z/results.csv)和[汇总](output/split-global-20261219T1100Z/summary.json)由本地脚本生成，原图和评测文件保留在服务器及本机，未纳入源码提交。
