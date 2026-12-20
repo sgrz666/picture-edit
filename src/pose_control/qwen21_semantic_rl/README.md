@@ -22,11 +22,11 @@
 PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semantic_feedback_rl.py rollout \
   --source /data/path/source.png --pose /data/path/pose.png \
   --prompt 'Keep the person and background from image 1. Follow the pose in image 2.' \
-  --steps 6 --group-size 8 --seed 42 \
+  --steps 40 --group-size 8 --seed 42 \
   --output /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/rollout-example
 ```
 
-`--ode` 运行全 Euler 采样，仅输出生成结果。默认 SDE 按组轮换配置中的步索引，`--group-index` 决定本组使用的索引，第一步索引为 0。`--official-parity` 先用同 prompt、同 seed 和两张与官方参考尺寸一致的图运行 6 步 ODE 对齐门禁。`--save-all-steps` 可附存每一步的目标 latent。
+`--ode` 运行全 Euler 采样，仅输出生成结果。常规 RL 和 Gemini 组评每张候选去噪 40 步，留出评测使用 40 步 ODE。默认 SDE 按组轮换索引 5、9、14，`--group-index` 决定本组使用的索引，第一步索引为 0。`--official-parity` 先用同 prompt、同 seed 和两张与官方参考尺寸一致的图运行 6 步 ODE 对齐门禁。`--save-all-steps` 可附存每一步的目标 latent。
 
 每组有一份 `run.json` 和编号候选目录。候选的 `rollout.json` 绑定图像、轨迹、条件、策略和实际采样参数。`trajectory.pt` 保存目标终态，以及各 SDE 步的输入、实际采样动作和旧策略逐 token 对数密度。整个 SDE 组首次重放均通过配置的误差门限后才写入 `run.json`。
 
@@ -80,7 +80,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
   --manifest /data/path/stage1-data/manifest.json --group-id single-004 \
   --manifest /data/path/stage1-contact-data/manifest.json --group-id dual-contact-002 \
   --output /data/shangguanrz/pic-edit-experiments/semantic-feedback-flow-rl/runs/spatial-smoke-example \
-  --device cuda:0 --steps 6 --updates 2 --groups-per-update 2
+  --device cuda:0 --steps 40 --updates 2 --groups-per-update 2
 ```
 
 运行保存每组的 `advantage.png`、`credit.json`、随机转移和候选图。顶层 `run.json` 记录首次回放误差、梯度、冻结权重校验、显存、账本和 Checkpoint SHA256。精确断点续训传入对应的 `--config` 和 `--resume`。导出旧组的优势图时，`advantage --group <batch-dir/group-id> --output <新 PNG 路径>` 读取原运行的 `config.json`。
@@ -134,7 +134,7 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 ### 去噪阶段干预
 
-只在 10 步、`cycle`、单次回放下使用 `spatial-rl --sde-window`。选 `early`、`middle`、`late`、`spread` 分别轮换 [1,2,3]、[4,5,6]、[7,8,9]、[2,5,8]。索引从 0 计，每组只选 1 步。按实际调度器剔除不满足 `0 ≤ next_sigma < sigma < 1` 的位置，窗口为空时停止。组内每个候选只回放 1 个随机转移。
+40 步采样时，`spatial-rl --sde-window` 要求 `cycle` 模式和单次回放。选 `early`、`middle`、`late`、`spread` 分别轮换 [5,9,14]、[18,22,27]、[31,35,39]、[9,22,35]。索引从 0 计，每组只选 1 步。按实际调度器剔除不满足 `0 ≤ next_sigma < sigma < 1` 的位置，窗口为空时停止。组内每个候选只回放 1 个随机转移。
 
 对照时保持同一初始权重、条件及顺序、Prompt Bank、seed、更新次数和评分协议。逐候选检查 `credit.json` 的初始噪声 SHA256、种子和 `sde_intervention`，每组的 `sde_steps` 为实际采样位置。更换窗口必须使用新输出目录。未设置窗口时沿用原始调度。各阶段相对收益尚未验证，没有启用基于去噪阶段的区域权重。
 
@@ -239,7 +239,7 @@ python "$cli" --config "$CFG" distill-v2 "${common[@]}" --manifest "$TRAIN" --gr
 | `correction.attempt-NN` | 选择重复评分中缺陷最稳定的候选，比较原始提示词重新生成、增加通用质量提示词、完整修复提示词、加入失败图、加入局部蒙版五种方式 | `ablation.jsonl`、`corrections.jsonl`、`teacher_evidence.json` |
 | `sft.attempt-NN` | 有合格修正时，从本轮 RL 权重做无反馈 SFT | Checkpoint |
 | `distill.attempt-NN` | 默认关闭。仅在显式启用且 Teacher 配对证据稳定时运行，on-policy 模式还需单独启用。证据不足直接跳过 | Checkpoint |
-| `eval.attempt-NN` | 用 `eval_seed` 和 20 步依次渲染冻结基座、初始 LoRA、轮初策略、RL、RL+SFT、RL+SFT+蒸馏 | `eval.json`、`groups/<条件组>/` |
+| `eval.attempt-NN` | 用 `eval_seed` 和 40 步依次渲染冻结基座、初始 LoRA、轮初策略、RL、RL+SFT、RL+SFT+蒸馏 | `eval.json`、`groups/<条件组>/` |
 
 `rollout.json` 记录逐区域的候选数、均值、标准差、优势、损失与比值，各区域单独产生的 LoRA 梯度范数，每次转移的 Reference KL，更新的梯度范数、权重变化（按 attention 与图像 MLP 分组）和 Checkpoint SHA256。
 
@@ -253,7 +253,7 @@ python "$cli" --config "$CFG" distill-v2 "${common[@]}" --manifest "$TRAIN" --gr
 
 文件队列由 `queue-submit` 写入、`queue-run` 领取并处理。载荷为 JSON，`args` 放对应子命令的参数，`config` 可指定绝对路径。类型 `judge`、`teacher`、`dataset`、`rollout` 分别执行评分、纠错、合成数据和采样。带随机转移的 Rollout 需要在提交和领取时对齐策略版本。用 `queue-status` 查询结果，用 `queue-retry` 重新提交失败记录。
 
-`eval --manifest <清单> --group-id <留出组> --init-lora <Student> --init-sha <SHA256> --steps 20 --seed <种子> --output <新目录>` 以原提示词和 Source、Pose 推理。添加 `--baseline-lora` 和 `--baseline-sha` 可与固定父权重进行同种子对照。查看输出的指标 JSON、图像和对比预览。
+`eval --manifest <清单> --group-id <留出组> --init-lora <Student> --init-sha <SHA256> --steps 40 --seed <种子> --output <新目录>` 以原提示词和 Source、Pose 推理。添加 `--baseline-lora` 和 `--baseline-sha` 可与固定父权重进行同种子对照。查看输出的指标 JSON、图像和对比预览。
 
 ## 测试
 

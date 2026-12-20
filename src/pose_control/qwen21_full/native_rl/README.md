@@ -1,6 +1,6 @@
 # Native V6.2 / V7 在线 RL
 
-从当前架构已提交的 Native SFT checkpoint 开始训练。入口按配置 schema 装配 V6.2 或 V7 Backend，V7 运行时仍按权重记录使用逐人物几何、Contact 和身份调制。每组候选共享同一任务的 Source、Prompt、人物绑定和 Canvas。默认每轮抽 4 个任务，每组生成 8 张图，10 步采样中第 4 步使用 Flow-SDE。Replay 以实际保存的 BF16 状态和动作重新计算 Native 特征和转移概率，首次 Replay 的 `|ratio - 1|` 上限为 `1e-4`。每轮最多回放两次，第二次起 PPO clipping 可产生约束。
+从当前架构已提交的 Native SFT checkpoint 开始训练。入口按配置 schema 装配 V6.2 或 V7 Backend，V7 运行时仍按权重记录使用逐人物几何、Contact 和身份调制。每组候选共享同一任务的 Source、Prompt、人物绑定和 Canvas。默认每轮抽 4 个任务，每组生成 8 张图，每张图去噪 40 步。直接运行训练入口时，默认在索引 14（第 15 步）使用 Flow-SDE。区域 RL 和 V7 双人流水线按批轮换 5、9、14，通用双人流水线按批轮换 5、18、31。验证和独立 test 都用 40 步 ODE。Replay 以实际保存的 BF16 状态和动作重新计算 Native 特征和转移概率，首次 Replay 的 `|ratio - 1|` 上限为 `1e-4`。每轮最多回放两次，第二次起 PPO clipping 可产生约束。
 
 训练范围由 `ParameterCatalog` 和所选 route 决定，包括启用的 Body、PoseLink 输出头，以及启用的双人 Interaction 输出头。学习率默认 `1e-5`，梯度裁剪 `1.0`，KL 系数 `0.001`。参考策略共享冻结的 Qwen 与 Native 编码器，单独保留 SFT 输出头；以相同状态、同方差的转移分布计算 KL。Native ODE 和 RL 的 velocity 走同一 V6.2 绑定入口，沿用 Qwen 原生 scheduler、VAE 和画布。
 
@@ -57,15 +57,15 @@ RUN=/data/shangguanrz/pic-edit-experiments/native-rl-$(date -u +%Y%m%dT%H%M%SZ)
 
 "$PY" scripts/train/train_qwen21_native_v62_rl.py check-data --config "$CFG" --groups-per-update 1
 "$PY" scripts/train/train_qwen21_native_v62_rl.py preflight --config "$CFG" \
-  --groups-per-update 1 --group-size 2 --steps 3 --sde-step 1 --val-limit 1 --output "$RUN/preflight"
+  --groups-per-update 1 --group-size 2 --steps 40 --eval-steps 40 --val-limit 1 --output "$RUN/preflight"
 "$PY" scripts/train/train_qwen21_native_v62_rl.py train --config "$CFG" \
-  --groups-per-update 1 --group-size 2 --steps 3 --sde-step 1 --updates 1 --output "$RUN/pilot"
+  --groups-per-update 1 --group-size 2 --steps 40 --eval-steps 40 --updates 1 --output "$RUN/pilot"
 "$PY" scripts/train/train_qwen21_native_v62_rl.py preflight --config "$CFG" \
   --spatial-model /data/shangguanrz/models/rl/SpatialReward-8B --spatial-weight 0.25 \
-  --groups-per-update 1 --group-size 4 --steps 3 --sde-step 1 --val-limit 1 --output "$RUN/spatial-preflight"
+  --groups-per-update 1 --group-size 4 --steps 40 --eval-steps 40 --val-limit 1 --output "$RUN/spatial-preflight"
 ```
 
-正式训练需要 `experiment_mode=standard` 和按视频或序列隔离的 validation（同时拦截 train/val/test 间的 Source/Target RGB 泄漏，并在 `run.json` 输出跨集人脸相似度审计、各奖励资格覆盖率 `eligibility_coverage` 与跳过样本难度分布 `skipped_summary`，可用 `--min-identity/binding/hands/background/contact-coverage` 强制最低覆盖率）。扩大预算前在配置中准备独立的 `test` source，数据签名包含其 manifest，`test_tasks` 报告覆盖。训练与选点只用 train 和 validation 各自的结果。启动时打印 SFT 路径、SHA256、阶段和父链。通用 ODE 用独立的 `--eval-steps`，默认 20，配合同一 validation seed 生成 SFT 基线和 RL 候选。Replay 按目标 latent token 数分桶记录 KL 和 clipping，监控分辨率影响；可配 `--max-replay-kl`、`--max-replay-clip` 与 `--kl-stop-patience` 在 KL 或 clipping 饱和时提前终止该批 Replay 并在持续异常时停训，可配 `--sampling-mode stratified` 按接触/近手、遮挡与常规分层采样，可配 `--min-free-gib` 在磁盘空间不足前保存可续训 checkpoint 并暂停（不删任何图片或 checkpoint）。首轮 Global GRPO 可用 `--steps 10 --eval-steps 20 --sde-cycle 1 2 3`（并可与分布式 `1 4 7`、后段 `5 6 7` 对照）`--group-size 8 --groups-per-update 2 --validate-every 10`。可加 `--appearance-model <local-dinov2>`（默认 `--appearance-weight 0.08`）启用基于掩码/躯干对齐 DINOv2 的逐人物服饰与身体外观保持奖励（`0.7×均值 + 0.3×最差`）及双人外观互换审计。
+正式训练需要 `experiment_mode=standard` 和按视频或序列隔离的 validation（同时拦截 train/val/test 间的 Source/Target RGB 泄漏，并在 `run.json` 输出跨集人脸相似度审计、各奖励资格覆盖率 `eligibility_coverage` 与跳过样本难度分布 `skipped_summary`，可用 `--min-identity/binding/hands/background/contact-coverage` 强制最低覆盖率）。扩大预算前在配置中准备独立的 `test` source，数据签名包含其 manifest，`test_tasks` 报告覆盖。训练与选点只用 train 和 validation 各自的结果。启动时打印 SFT 路径、SHA256、阶段和父链。通用 ODE 用独立的 `--eval-steps`，默认 40，配合同一 validation seed 生成 SFT 基线和 RL 候选。Replay 按目标 latent token 数分桶记录 KL 和 clipping，监控分辨率影响；可配 `--max-replay-kl`、`--max-replay-clip` 与 `--kl-stop-patience` 在 KL 或 clipping 饱和时提前终止该批 Replay 并在持续异常时停训，可配 `--sampling-mode stratified` 按接触/近手、遮挡与常规分层采样，可配 `--min-free-gib` 在磁盘空间不足前保存可续训 checkpoint 并暂停（不删任何图片或 checkpoint）。首轮 Global GRPO 可用 `--steps 40 --eval-steps 40 --sde-cycle 5 9 14`（并可与跨阶段 `5 18 31`、后段 `22 27 31` 对照）`--group-size 8 --groups-per-update 2 --validate-every 10`。可加 `--appearance-model <local-dinov2>`（默认 `--appearance-weight 0.08`）启用基于掩码/躯干对齐 DINOv2 的逐人物服饰与身体外观保持奖励（`0.7×均值 + 0.3×最差`）及双人外观互换审计。
 
 以后做真实链路冒烟时，先核对验收过的 SFT 父权重与实验签名，按同配置完成 `preflight`，再用新输出目录运行 `train --updates 1` 到 `5`。检查实际 optimizer 更新、梯度、非零 Advantage、门禁、显存和续训。仅 `preflight` 时检查评分和 Replay 一致性。
 
@@ -92,7 +92,7 @@ Native V7 通用入口的可选 `--region-fm-weight` 与 `--region-fm-manifest` 
 Checkpoint 默认每 5 个有效更新保存一份，由 `--save-every` 修改。`update-*.commit.json` 绑定权重 SHA 与计数，checkpoint 内保存模型、AdamW 的 moments、采样和 RNG 状态、ODE 门禁状态及尚未回放完成的组。`resume` 使用原有 SFT 配置和相同训练参数，写入新目录。旧的仅权重快照继续用于推理或历史对照。
 
 ```bash
-COMMON=(--config "$CFG" --groups-per-update 2 --group-size 2 --steps 3 --sde-step 1 --updates 10)
+COMMON=(--config "$CFG" --groups-per-update 2 --group-size 2 --steps 40 --eval-steps 40 --updates 10)
 "$PY" scripts/train/train_qwen21_native_v62_rl.py train "${COMMON[@]}" \
   --stop-after-updates 5 --output "$RUN/first"
 CKPT=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["checkpoint"]["path"])' "$RUN/first/summary.json")
@@ -139,7 +139,7 @@ env PYTHONNOUSERSITE=1 "$HOME/nihaochen/envs/qwen21/bin/python" \
 NATIVE_RL_TEST_DEVICE=cuda "$PY" -m pytest -q tests/test_native_v62_rl.py tests/test_native_rl_resume.py
 ```
 
-Qwen 集成测试使用小型真实 transformer 和 scheduler，验证 ODE、BF16 Replay、冻结参数和 KL。断点测试使用真实共享训练循环和小型合成策略，比对连续 10 步与第 5 步（Replay 组中间）暂停再恢复后的权重、AdamW、采样顺序和计数。真实任务的效果对照使用对应 SFT 基线及独立留出集。
+Qwen 集成测试使用小型真实 transformer 和 scheduler，验证 ODE、BF16 Replay、冻结参数和 KL。断点测试使用真实共享训练循环和小型合成策略，比对连续更新 10 次与更新 5 次后（Replay 组中间）暂停再恢复后的权重、AdamW、采样顺序和计数。真实任务的效果对照使用对应 SFT 基线及独立留出集。
 
 ## Native V9.1.1 双人在线 RL（生产级重构）
 
@@ -147,6 +147,6 @@ Native V9.1 / V9.1.1 通过统一 Backend 协议（`native_rl/backend_protocol.p
 
 - **统一入口**：`scripts/train/train_qwen21_native_rl.py` 与跨段自动化编排 `scripts/train/run_native_dual_rl_pipeline.py`（自动适配 `--arch` 为 `native_full_v91`，支持 V6.2 / V7 / V9.1 / V9.1.1）。
 - **三种条件模式**：完整支持 `single_2ref`、`dual_4ref` 与 `dual_source_5ref`；强制启用 `Body`、`PoseLink`、`Interaction`、`ContactHand` V3、`NativeFaceIDAdapter`（Identity-Only）、`DenoiseControlCoordinatorV91` 与 Unified Native Attention Capture，并剔除 `target_rgb`。
-- **分模块策略 Profile（`native_rl/policy_profiles.py` + `ParameterCatalogV91`）**：支持 `geometry-only`、`hand-only`、`faceid-only`、`local-only`、`joint-heads`（大规模默认）与 `joint-heads-gated`。初始建议学习率：`body`/`poselink`/`interaction` `5e-6`，`hand`/`faceid` `1e-5`，gate `1e-6`（SDE 预设：`early=(1,2,3)`、`distributed=(1,4,7)`、`detail=(5,6,7)`）。每次更新执行冻结权重审计并记录分模块梯度、更新幅度与 `kl`/`max_ratio_error`。
+- **分模块策略 Profile（`native_rl/policy_profiles.py` + `ParameterCatalogV91`）**：支持 `geometry-only`、`hand-only`、`faceid-only`、`local-only`、`joint-heads`（大规模默认）与 `joint-heads-gated`。初始建议学习率：`body`/`poselink`/`interaction` `5e-6`，`hand`/`faceid` `1e-5`，gate `1e-6`（SDE 预设：`early=(5,9,14)`、`distributed=(5,18,31)`、`detail=(22,27,31)`）。每次更新执行冻结权重审计并记录分模块梯度、更新幅度与 `kl`/`max_ratio_error`。
 - **Reward Profile 与 SpatialReward 模式（`face-id-hand`）**：`v911_dual` 配比为 `pose 20%`、`hands 15%`、`identity 20%`、`binding 10%`、`spatial_hand 15%`、`spatial_face 10%`、`layout 5%`、`background 5%`，独立 `person_count`/`identity_swap`/`identity_collapse` Cost 约束；SpatialReward-8B 在 `face-id-hand` 模式下仅评 Face ID SC 与 Hand 解剖/畸形 PQ。
 - **扩展回归验证**：运行 `tests/test_native_v91_rl_*.py` 与既有 V6.2/V7/V8/V9/V9.1/V9.1.1 套件（共 130 项）。正式大规模训练（E4）前须先产出并严格校验双人 FaceID SFT 已训练父 checkpoint（禁止直接用 `completed_updates=0` 的 init 权重启动正式长训）。

@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.pose_control.qwen21_semantic_rl.config import assert_no_secrets, load_config
+from src.pose_control.rl_schedule import DENOISING_STEPS
 
 SDPOSE_PYTHON = Path("/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python")
 
@@ -971,7 +972,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_catalog_arguments(p_eval)
     p_eval.add_argument("--baseline-lora", type=Path)
     p_eval.add_argument("--baseline-sha")
-    p_eval.add_argument("--steps", type=int, default=20)
+    p_eval.add_argument("--steps", type=int, default=DENOISING_STEPS)
     p_eval.add_argument("--seed", type=int)
     p_eval.set_defaults(func=_cmd_eval)
 

@@ -193,4 +193,6 @@ workflow/
 
 ## 7. 配对数据与 RL 口径
 
+新 RL 训练的候选采样、留出验证、独立测试和最终出图统一用 40 步。历史对照按原快照复现。
+
 单双人 SFT/RL 配对门限、RL 背景奖励（Source A）、SpatialReward `face-hand` 协议、手部与视觉选点、区域 RL 的 validation ODE 门禁、双人手部提示词 Q4_K_M 规范，全文见 [`docs/PAIR_DATA_AND_RL_SPEC.md`](docs/PAIR_DATA_AND_RL_SPEC.md)。做相关任务前必须先读该文档。

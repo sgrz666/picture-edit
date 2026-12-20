@@ -26,6 +26,10 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.pose_control.rl_schedule import DENOISING_STEPS, EARLY_SDE
+
 TERMINAL_STOPS = frozenset({'budget', 'ode_regression', 'kl_instability', 'storage_budget', 'no_reward_signal'})
 
 
@@ -729,9 +733,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--updates', type=int, default=100)
     p.add_argument('--groups-per-update', type=int, default=2)
     p.add_argument('--group-size', type=int, default=8)
-    p.add_argument('--steps', type=int, default=10)
-    p.add_argument('--eval-steps', type=int, default=20)
-    p.add_argument('--sde-cycle', type=int, nargs='+', default=[1, 2, 3])
+    p.add_argument('--steps', type=int, default=DENOISING_STEPS)
+    p.add_argument('--eval-steps', type=int, default=DENOISING_STEPS)
+    p.add_argument('--sde-cycle', type=int, nargs='+', default=list(EARLY_SDE))
     p.add_argument('--replay-epochs', type=int, default=2)
     p.add_argument('--lr', type=float, default=1e-5)
     p.add_argument('--clip', type=float, default=.001)

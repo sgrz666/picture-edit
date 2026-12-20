@@ -209,7 +209,7 @@ def test_cli_resume_mid_batch_matches_ten_continuous_updates(tmp_path, monkeypat
     assert [second[k] for k in keys] == [continuous[k] for k in keys] == expected
     assert second['baseline'] == continuous['baseline']
     baseline_rows = json.loads((tmp_path / 'continuous' / 'ode-sft.json').read_text(encoding='utf8'))['rows']
-    assert all(row['steps'] == 20 for row in baseline_rows)
+    assert all(row['steps'] == 40 for row in baseline_rows)
     assert continuous['best_rl'] is None
     for run_result in (continuous, second):
         eligible = run_result['visual_review']['eligible']

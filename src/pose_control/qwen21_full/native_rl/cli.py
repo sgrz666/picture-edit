@@ -12,6 +12,8 @@ import shutil
 import sys
 import time
 
+from src.pose_control.rl_schedule import DENOISING_STEPS
+
 from .rewards import reward_weights as _reward_weights
 from .validation import add_regression_arguments, regression_limits, regressions, upper_regression_limits
 
@@ -76,8 +78,8 @@ def _arguments(argv):
     add_spatial_arguments(parser)
     parser.add_argument('--group-size', type=int, default=8)
     parser.add_argument('--groups-per-update', type=int, default=4)
-    parser.add_argument('--steps', type=int, default=10)
-    parser.add_argument('--eval-steps', type=int, default=20, help='Independent ODE validation steps')
+    parser.add_argument('--steps', type=int, default=DENOISING_STEPS)
+    parser.add_argument('--eval-steps', type=int, default=DENOISING_STEPS, help='Independent ODE validation steps')
     add_sde_arguments(parser)
     parser.add_argument('--noise-level', type=float, default=.7)
     parser.add_argument('--aggregation', choices=('gdpo', 'gdpo-guarded', 'sum'), default='gdpo-guarded')
@@ -135,7 +137,8 @@ def _arguments(argv):
         args.lr = 1e-5
     args.reward_profile_explicit = args.reward_profile is not None
     args.spatial_mode_explicit = '--spatial-mode' in (argv if argv is not None else sys.argv[1:])
-    args.sde_indices = configure_sde(parser, args, steps=args.steps, default=(3,))
+    fixed_step = 14 if args.steps == DENOISING_STEPS else 3
+    args.sde_indices = configure_sde(parser, args, steps=args.steps, default=(fixed_step,))
     args.sde_step = args.sde_indices[0]
     if (args.group_size < 2 or args.eval_steps < 1 or
             min(args.updates, args.groups_per_update, args.replay_epochs, args.validate_every, args.save_every, args.patience,

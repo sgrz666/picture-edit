@@ -10,6 +10,8 @@ from typing import Any
 
 import yaml
 
+from src.pose_control.rl_schedule import DENOISING_STEPS, EARLY_SDE, window_indices
+
 
 _KEY_PATTERN = re.compile(r"(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{8,}")
 
@@ -78,9 +80,9 @@ class RLConfigSpec:
     weight_decay: float = 0.0
     group_size: int = 8
     groups_per_update: int = 2
-    steps: int = 10
-    eval_steps: int = 20
-    sde_steps: list[int] = field(default_factory=lambda: [1, 2, 3])
+    steps: int = DENOISING_STEPS
+    eval_steps: int = DENOISING_STEPS
+    sde_steps: list[int] = field(default_factory=lambda: list(EARLY_SDE))
     sde_mode: str = "cycle"  # cycle | multi
     noise_level: float = 0.7
     clip: float = 1e-3
@@ -461,10 +463,9 @@ class SemanticRLConfig:
         ):
             raise ValueError("Hand signal filtering requires one spatial group per update")
         if self.rl.sde_window is not None:
-            from .sampler import SDE_WINDOWS
-            if self.rl.sde_window not in SDE_WINDOWS or self.rl.steps != 10 or self.rl.sde_mode != "cycle" or self.rl.replay_epochs != 1:
-                raise ValueError("SDE intervention requires ten steps, cycle mode and one replay")
-            self.rl.sde_steps = list(SDE_WINDOWS[self.rl.sde_window])
+            if self.rl.sde_mode != "cycle" or self.rl.replay_epochs != 1:
+                raise ValueError("SDE intervention requires cycle mode and one replay")
+            self.rl.sde_steps = list(window_indices(self.rl.sde_window, self.rl.steps))
         if self.rl.trust_limits is not None:
             from .policy_audit import validate_limits
             validate_limits(self.rl)

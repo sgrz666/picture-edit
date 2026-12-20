@@ -93,11 +93,11 @@ def test_v911_rollout_replay_parity_and_memory_lifecycle(installed, monkeypatch)
         control_config=runtime.control_config,
     )
 
-    rollout = NativeRollout(backend, cond, steps=10, sde_step=4, noise_level=0.7)
+    rollout = NativeRollout(backend, cond, steps=40, sde_step=18, noise_level=0.7)
     rows = [rollout.generate(seed, stochastic=True)[1] for seed in (11, 12)]
     assert all(r.condition_fingerprint == 'cond_fp_1' for r in rows)
     assert all(r.control_config_fingerprint == 'ctrl_fp_1' for r in rows)
-    assert all(r.sde_step == 4 and r.sde_config == {'steps': 10, 'sde_step': 4, 'noise_level': 0.7} for r in rows)
+    assert all(r.sde_step == 18 and r.sde_config == {'steps': 40, 'sde_step': 18, 'noise_level': 0.7} for r in rows)
     assert all(r.faceid_cache_identity == {'faceid_schema': 'native_faceid_v1_1'} for r in rows)
     assert all(r.hand_condition_identity == {'schema': 'contact_hand_v3'} for r in rows)
 
@@ -133,9 +133,11 @@ def test_sde_cycle_presets_and_validation():
     import argparse
     from src.pose_control.qwen21_full.native_rl.runner import add_sde_arguments, configure_sde
 
-    assert SDE_PRESETS == {'early': (1, 2, 3), 'distributed': (1, 4, 7), 'detail': (5, 6, 7)}
+    assert SDE_PRESETS == {'early': (5, 9, 14), 'distributed': (5, 18, 31), 'detail': (22, 27, 31)}
+    historical = {'early': [1, 2, 3], 'distributed': [1, 4, 7], 'detail': [5, 6, 7]}
     for name, expected in SDE_PRESETS.items():
         p = argparse.ArgumentParser()
         add_sde_arguments(p)
         args = p.parse_args(['--sde-preset', name])
-        assert configure_sde(p, args, steps=10, default=(3,)) == list(expected)
+        assert configure_sde(p, args, steps=40, default=(14,)) == list(expected)
+        assert configure_sde(p, args, steps=10, default=(3,)) == historical[name]

@@ -86,9 +86,9 @@ def render(root,repo,label):
                     else:
                         if path.exists() or marker.exists():path=folder/(path.stem+'_attempt_'+uuid.uuid4().hex[:10]+'.png');marker=path.with_suffix('.json')
                         image=generate_native(backend.pipe,backend.runtime,batch,pair,options=options,base_options=base,
-                            seed=seed,steps=20,enabled=True,poselink_strength=route.poselink_strength)
+                            seed=seed,steps=cfg.generation_steps,enabled=True,poselink_strength=route.poselink_strength)
                         with path.open('xb') as f:image.save(f,format='PNG')
-                        row={'pair_id':pid,'path':str(path),'sha256':ref(path)['sha256'],'seed':seed,'steps':20,'label':label,
+                        row={'pair_id':pid,'path':str(path),'sha256':ref(path)['sha256'],'seed':seed,'steps':cfg.generation_steps,'label':label,
                             'split':split,'source_id':source,'target_rgb_used_as_condition':False,
                             'config_sha256':cfg.signature(),'model_sha256':cfg.initialization['sha256']}
                         write(marker,row)

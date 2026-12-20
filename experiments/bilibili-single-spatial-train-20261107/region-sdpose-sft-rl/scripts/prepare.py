@@ -146,6 +146,7 @@ def main():
     from src.pose_control.qwen21_full.native_v5.spatial_weights import read_spatial_components
     from src.pose_control.qwen21_full.region_supervision import write_region_sidecar
     from src.pose_control.qwen21_full.native_v7.training import TrainingConfigV7
+    from src.pose_control.rl_schedule import DENOISING_STEPS
     root.mkdir(parents=True,exist_ok=True)
     frames={r['frame_id']:r for r in map(json.loads,(args.data_root/'frames/frames.jsonl').read_text().splitlines()) if r}
     spatial=json.loads(args.spatial_index.read_text())['entries'];info={};evaluation=[];region_entries={};sources=[]
@@ -222,7 +223,7 @@ def main():
                     'budget_updates':budget,'accumulation':4,'exclude_groups':['geometry_dual','relation_raster','relation_tokens','interaction_controller','interaction_heads','strength_interaction'],
                     'optimizer':{'preset':'protect_inherited','multiplier':.1 if phase=='S3' else 1.}},
                 'probe_every_updates':25,'probe_samples':5,'save_every_updates':25,'generation_every_updates':0,
-                'generation_steps':20,'generation_seed':42,'diagnostics':False,
+                'generation_steps':DENOISING_STEPS,'generation_seed':42,'diagnostics':False,
                 'continuous_stage_authorization':{'source':'direct_user_message','text':'行接入吧,就用/data/shangguanrz/datasets/bilibili 作为训练试试,然后注意保存生成的图像,使用SDpose; 最好也用下我们rl的思路训练试试,也做个对比'}}
             config=TrainingConfigV7.from_dict(raw)
             write(root/f'configs/templates/{arm}/{phase}.json',config.record())

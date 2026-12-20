@@ -108,6 +108,7 @@ def main():
     from src.pose_control.qwen21_full.native_v5.conditioning import SCHEMA
     from src.pose_control.qwen21_full.region_supervision import write_region_sidecar
     from src.pose_control.qwen21_full.native_v7.training import TrainingConfigV7
+    from src.pose_control.rl_schedule import DENOISING_STEPS
     from scripts.data.build_native_spatial_weights import SamForeground
     from sam_quality import AssessedForeground
     from cache_preparation import write_once
@@ -272,7 +273,7 @@ def main():
                   'optimizer':{'preset':'protect_inherited','multiplier':.1 if phase=='S3' else 1.}},
                 'probe_every_updates':experiment.get('probe_every_updates',25),'probe_samples':experiment.get('probe_samples',5),
                 'save_every_updates':experiment.get('save_every_updates',25),'generation_every_updates':0,
-                'generation_steps':20,'generation_seed':42,'diagnostics':False,
+                'generation_steps':DENOISING_STEPS,'generation_seed':42,'diagnostics':False,
                 'continuous_stage_authorization':{'source':'direct_user_message','text':'小红书；最新架构和Bilibili20000步权重；开启自动化训练程序，等待1916769结束；测试集出图评测，扩大规模；空间加权和RL对照'}}
             write(root/f'configs/templates/{arm}/{phase}.json',TrainingConfigV7.from_dict(raw).record())
     write(root/'prepared.json',{'schema':'xiaohongshu_region_sdpose_pilot_v1','root':str(root),'data_root':selection['data_root'],

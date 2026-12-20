@@ -13,6 +13,7 @@ from PIL import Image
 import torch
 
 from src.data.canvas_contract import CanvasSpec
+from src.pose_control.rl_schedule import SDE_WINDOWS, window_indices
 
 from .conditioning import Condition, predict_velocity
 from .config import assert_no_secrets, sha256_bytes
@@ -33,14 +34,10 @@ class Rollout:
     schedule: dict
 
 
-SDE_WINDOWS = {"early": (1, 2, 3), "middle": (4, 5, 6), "late": (7, 8, 9), "spread": (2, 5, 8)}
-
-
 def intervention_step(window, sigmas, group_index):
-    """One valid transition per candidate, rotating only over the selected ten-step window."""
-    if window not in SDE_WINDOWS or len(sigmas) != 11:
-        raise ValueError("Expected a named ten-step intervention")
-    valid = [i for i in SDE_WINDOWS[window] if 0 <= sigmas[i+1] < sigmas[i] < 1]
+    """Select one valid transition from the same window used to sign the run."""
+    indices = window_indices(window, len(sigmas) - 1)
+    valid = [i for i in indices if 0 <= sigmas[i+1] < sigmas[i] < 1]
     if not valid:
         raise ValueError("No valid interior sigma in the selected window")
     return choose_sde_steps(valid, "cycle", group_index)

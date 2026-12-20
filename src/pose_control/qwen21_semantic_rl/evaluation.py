@@ -14,6 +14,7 @@ from src.data.canvas_contract import CanvasSpec
 from src.pose_control.qwen21_full.frozen_bfs_lora import _file_sha256
 from src.pose_control.qwen21_full.native_rl.pose_worker import SDPoseWorker
 from src.pose_control.qwen21_full.native_rl.rewards import RewardTarget
+from src.pose_control.rl_schedule import DENOISING_STEPS
 
 from .catalog import load_source_canvas, load_target_canvas, group_foreground
 from .correspondence import correspondence, task_prompt
@@ -306,7 +307,7 @@ def _run_arm(cfg, arm, lora, cases, targets, bank, by_group, *, output, device, 
 
 def run_eval_arms(
     cfg: SemanticRLConfig, *, manifests: list[Path], group_ids: list[str], arms: list[tuple[str, Path | None, str | None]],
-    output: Path, device: str, sdpose_python: Path, seed: int, steps: int = 20, foreground: dict | None = None,
+    output: Path, device: str, sdpose_python: Path, seed: int, steps: int = DENOISING_STEPS, foreground: dict | None = None,
     target_canvas: CanvasSpec | None = None,
     source_canvas: CanvasSpec | None = None,
 ) -> dict:
@@ -533,7 +534,7 @@ def _markdown(report: dict) -> str:
 
 def run_eval(
     cfg: SemanticRLConfig, *, manifests: list[Path], group_ids: list[str], output: Path, device: str,
-    sdpose_python: Path, seed: int, steps: int = 20, baseline_weights: Path | None = None,
+    sdpose_python: Path, seed: int, steps: int = DENOISING_STEPS, baseline_weights: Path | None = None,
     baseline_sha: str | None = None,
 ) -> dict:
     """Render a fresh synthetic holdout cohort with matching noise and offline evaluators."""

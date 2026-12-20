@@ -104,7 +104,7 @@ echo "[EVAL] Running fixed-seed (20261214) before/after ODE eval on GPU 2..."
   --device cuda:0 \
   --sdpose-python "$SDPOSE_PY" \
   --seed 20261214 \
-  --steps 20 \
+  --steps 40 \
   --init-lora "$CKPT_LORA" \
   --init-sha "$CKPT_SHA" \
   --baseline-lora "$INIT_LORA" \

@@ -156,11 +156,11 @@ def test_full_audit_and_nonfinite_gate():
     from src.pose_control.qwen21_semantic_rl.policy_audit import guarded_step
     import torch
     cfg=config().rl
-    cfg.trust_limits=dict(max_kl=1.,lr_factor=.5,max_kl_by_step={'1':1.,'2':1.,'3':1.})
+    cfg.trust_limits=dict(max_kl=1.,lr_factor=.5,max_kl_by_step={str(k):1. for k in cfg.sde_steps})
     param=torch.nn.Parameter(torch.ones(1))
     opt=torch.optim.AdamW([param],lr=.1)
     param.sum().backward()
-    row=dict(step=1,kl=0.,token_ratio_min=1.,token_ratio_max=1.,sequence_ratio=1.,
+    row=dict(step=cfg.sde_steps[0],kl=0.,token_ratio_min=1.,token_ratio_max=1.,sequence_ratio=1.,
              regions={},token_clip_fraction=0.)
     with pytest.raises(RuntimeError,match='Incomplete'):
         guarded_step(opt,[param],cfg,lambda:{'records':[row]})

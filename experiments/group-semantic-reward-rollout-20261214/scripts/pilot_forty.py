@@ -161,14 +161,12 @@ def train(old, cfg, plan, chosen, calibration_sha):
     sha = read(last / ".commit.json")["files"][NAME]
     check(last / NAME, sha)
     arm = "u" + str(logs[-1]["step"])
-    for steps in (40, 10):
-        result = run_eval_arms(cfg, **common, **inputs(hold), output=work / f"eval-{steps}",
-                               arms=[("parent", RESUME / NAME, PIN), (arm, last / NAME, sha)],
-                               seed=20261214, steps=steps)
-        print(steps, result["summary"][arm + "_minus_parent"], flush=True)
-        release()
-        if steps == 40:
-            verify_holdout(result["summary"], arm)
+    result = run_eval_arms(cfg, **common, **inputs(hold), output=work / "eval-40",
+                           arms=[("parent", RESUME / NAME, PIN), (arm, last / NAME, sha)],
+                           seed=20261214, steps=40)
+    print(40, result["summary"][arm + "_minus_parent"], flush=True)
+    release()
+    verify_holdout(result["summary"], arm)
     save("completed.json", dict(step=logs[-1]["step"], sha256=sha, reported_tokens=judge.tokens))
 
 

@@ -52,9 +52,9 @@ rl:
   weight_decay: 0.0
   group_size: 8
   groups_per_update: 1
-  steps: 10
-  eval_steps: 20
-  sde_steps: [1, 2, 3]
+  steps: 40
+  eval_steps: 40
+  sde_steps: [5, 9, 14]
   sde_mode: cycle
   sde_window: null
   noise_level: 0.7

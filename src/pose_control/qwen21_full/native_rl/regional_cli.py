@@ -5,13 +5,14 @@ import math
 from pathlib import Path
 
 from src.evaluation.native_kprpe import add_adaface_arguments, adaface_arguments
+from src.pose_control.rl_schedule import DENOISING_STEPS, EARLY_SDE
 from .runner import add_sde_arguments, configure_sde
 from .spatial_reward import add_spatial_arguments, configure_spatial, spatial_arguments
 from .validation import add_regression_arguments, regression_limits, upper_regression_limits
 
 
-ROLLOUT_STEPS = 10
-DEFAULT_SDE_INDICES = (1, 2, 3)
+ROLLOUT_STEPS = DENOISING_STEPS
+DEFAULT_SDE_INDICES = EARLY_SDE
 
 
 def latest_regional_commit(directory):

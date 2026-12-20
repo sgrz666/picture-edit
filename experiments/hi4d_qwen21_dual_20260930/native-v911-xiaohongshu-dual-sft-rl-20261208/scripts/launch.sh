@@ -44,6 +44,6 @@ exec "$python" -u scripts/train/run_native_dual_rl_pipeline.py run \
     --reward-profile v911_dual --spatial-mode face-hand --spatial-weight .25 \
     --count-cost-weight .10 --swap-cost-weight .15 --max-cost-advantage-abs 3 \
     --updates 600 --groups-per-update 2 --group-size 8 --replay-epochs 1 \
-    --steps 10 --eval-steps 20 --sde-preset distributed --clip .001 \
+    --steps 40 --eval-steps 40 --sde-preset distributed --clip .001 \
     --val-limit-data 25 --val-limit 25 --validate-every 25 --save-every 5 --patience 2 \
     --sampling-mode stratified --eval-test-limit 25

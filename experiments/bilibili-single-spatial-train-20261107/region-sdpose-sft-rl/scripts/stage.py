@@ -62,10 +62,10 @@ def generate(config,root,label,output,split='val'):
             if path.exists() or marker.exists():
                 path=path.with_name(path.stem+'_attempt_'+uuid.uuid4().hex[:12]+'.png');marker=path.with_suffix('.json')
             image=generate_native(backend.pipe,backend.runtime,batch,pair,options=options,base_options=base,
-                seed=42,steps=20,enabled=True,poselink_strength=route.poselink_strength)
+                seed=42,steps=config.generation_steps,enabled=True,poselink_strength=route.poselink_strength)
             with path.open('xb') as f:image.save(f,format='PNG')
             record={'pair_id':sample['pair_metadata']['pair_id'],'path':str(path),'sha256':file_sha(path),
-                    'seed':42,'steps':20,'label':label,'split':split,'source_id':validation_source,'target_rgb_used_as_condition':False,
+                    'seed':42,'steps':config.generation_steps,'label':label,'split':split,'source_id':validation_source,'target_rgb_used_as_condition':False,
                     'config_sha256':config.signature(),'model_sha256':config.initialization['sha256']}
             write_json(marker,record);records.append(record)
             print(json.dumps({'generated':str(path),'label':label}),flush=True)

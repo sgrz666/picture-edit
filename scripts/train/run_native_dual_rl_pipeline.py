@@ -30,6 +30,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from src.pose_control.rl_schedule import DENOISING_STEPS, SDE_PRESETS
 from scripts.train.run_native_v7_dual_rl_pipeline import (
     TERMINAL_STOPS,
     check_gpu_headroom,
@@ -597,10 +598,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--updates', type=int, default=100)
     p.add_argument('--groups-per-update', type=int, default=2)
     p.add_argument('--group-size', type=int, default=8)
-    p.add_argument('--steps', type=int, default=10)
-    p.add_argument('--eval-steps', type=int, default=20)
+    p.add_argument('--steps', type=int, default=DENOISING_STEPS)
+    p.add_argument('--eval-steps', type=int, default=DENOISING_STEPS)
     p.add_argument('--sde-preset', choices=('early', 'distributed', 'detail'), default='distributed')
-    p.add_argument('--sde-cycle', type=int, nargs='+', default=[1, 4, 7])
+    p.add_argument('--sde-cycle', type=int, nargs='+', default=list(SDE_PRESETS['distributed']))
     p.add_argument('--replay-epochs', type=int, default=2)
     p.add_argument('--lr', type=float, default=None)
     p.add_argument('--clip', type=float, default=.2)

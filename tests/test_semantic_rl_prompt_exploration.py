@@ -144,7 +144,7 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
     cfg.rl.sde_steps = [1]
     cfg.rl.post_update_samples = 4
     if window:
-        cfg.rl.steps = 10
+        cfg.rl.steps = 40
         cfg.rl.sde_window = window
         cfg.rl.region_objective = "spatialflow_paper"
         cfg.rl.category_weights = {"hand":.40, "face":.20, "interaction":.25, "anatomy":.15}
@@ -183,7 +183,7 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
             return (x - 0.3 * v,)
 
     if window:
-        Euler.sigmas = torch.linspace(1.0, 0.0, 11)
+        Euler.sigmas = torch.linspace(1.0, 0.0, cfg.rl.steps + 1)
         Euler.timesteps = Euler.sigmas[:-1] * 1000
     monkeypatch.setattr(sampler, "prepare_schedule", lambda *a, **k: (Euler(), 0.5))
     pipe = TinyPipeline()
@@ -230,7 +230,7 @@ def test_cpu_prompt_rollout_replay_and_kl(tmp_path, monkeypatch, window):
         assert meta["region_statistics"]["categories"]["face"]["scored_candidates"]==7
         assert meta["region_statistics"]["categories"]["anatomy"]["active_candidates"]==0
 
-        assert meta["sde_steps"] == [7] and all(len(r.replay) == 1 for r in batch.rollouts)
+        assert meta["sde_steps"] == [31] and all(len(r.replay) == 1 for r in batch.rollouts)
         (pending,) = json.loads((folder / "visibility_review.json").read_bytes())["pending"]
         assert pending["candidate"] == "0000"
         labels = tmp_path / "labels.json"

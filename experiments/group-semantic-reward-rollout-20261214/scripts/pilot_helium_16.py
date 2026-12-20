@@ -183,14 +183,12 @@ def train(old, cfg, plan, chosen, calibration_sha):
     sha = read(last / ".commit.json")["files"][NAME]
     check(last / NAME, sha)
     arm = "u" + str(logs[-1]["step"])
-    for steps in (40, 10):
-        result = run_eval_arms(cfg, **common, **inputs(hold), output=work / f"eval-{steps}",
-                               arms=[("parent", RESUME / NAME, PIN), ("step11", STEP11 / NAME, STEP11_PIN), (arm, last / NAME, sha)],
-                               seed=20261214, steps=steps)
-        print(steps, arm + "_minus_parent", result["summary"][arm + "_minus_parent"], flush=True)
-        release()
-        if steps == 40:
-            verify_holdout(result["summary"], arm)
+    result = run_eval_arms(cfg, **common, **inputs(hold), output=work / "eval-40",
+                           arms=[("parent", RESUME / NAME, PIN), ("step11", STEP11 / NAME, STEP11_PIN), (arm, last / NAME, sha)],
+                           seed=20261214, steps=40)
+    print(40, arm + "_minus_parent", result["summary"][arm + "_minus_parent"], flush=True)
+    release()
+    verify_holdout(result["summary"], arm)
     save("completed.json", dict(step=logs[-1]["step"], sha256=sha, reported_tokens=judge.tokens))
 
 
@@ -238,14 +236,12 @@ def resume_15(old_unused, cfg_unused, plan):
     sha = read(last / ".commit.json")["files"][NAME]
     check(last / NAME, sha)
     arm = "u" + str(logs[-1]["step"])
-    for steps in (40, 10):
-        result = run_eval_arms(cfg, **common, **inputs(hold), output=work / f"eval-{steps}",
-                               arms=[("parent", RESUME / NAME, PIN), ("step11", STEP11 / NAME, STEP11_PIN), (arm, last / NAME, sha)],
-                               seed=20261214, steps=steps)
-        print(steps, arm + "_minus_parent", result["summary"][arm + "_minus_parent"], flush=True)
-        release()
-        if steps == 40:
-            verify_holdout(result["summary"], arm)
+    result = run_eval_arms(cfg, **common, **inputs(hold), output=work / "eval-40",
+                           arms=[("parent", RESUME / NAME, PIN), ("step11", STEP11 / NAME, STEP11_PIN), (arm, last / NAME, sha)],
+                           seed=20261214, steps=40)
+    print(40, arm + "_minus_parent", result["summary"][arm + "_minus_parent"], flush=True)
+    release()
+    verify_holdout(result["summary"], arm)
     save("completed.json", dict(step=logs[-1]["step"], sha256=sha, reported_tokens=judge.tokens))
 
 

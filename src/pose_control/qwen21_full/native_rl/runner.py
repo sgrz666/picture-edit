@@ -6,6 +6,8 @@ import math
 
 import torch
 
+from src.pose_control.rl_schedule import LEGACY_PRESETS, SDE_PRESETS
+
 from .backend_protocol import PreparedCondition
 from .objective import clipped_loss, transition
 from .policy_profiles import (
@@ -14,12 +16,6 @@ from .policy_profiles import (
     collect_parameter_deltas,
     snapshot_branch_weights,
 )
-
-SDE_PRESETS = {
-    'early': (1, 2, 3),
-    'distributed': (1, 4, 7),
-    'detail': (5, 6, 7),
-}
 
 
 def add_sde_arguments(parser):
@@ -32,7 +28,8 @@ def add_sde_arguments(parser):
 def configure_sde(parser, args, *, steps, default):
     preset = getattr(args, 'sde_preset', None)
     if preset is not None:
-        indices = list(SDE_PRESETS[preset])
+        presets = LEGACY_PRESETS if steps == 10 else SDE_PRESETS
+        indices = list(presets[preset])
     else:
         indices = args.sde_cycle or ([args.sde_step] if args.sde_step is not None else list(default))
     if len(indices) != len(set(indices)) or any(not 0 < index < steps - 1 for index in indices):

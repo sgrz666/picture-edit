@@ -63,6 +63,7 @@ def test_forty_transition_keeps_optimizer_and_caps_locked():
     old = deepcopy(new)
     old.rl.two_image_prompt = False
     old.rl.dual_prompt_version = None
+    old.rl.steps, old.rl.sde_steps = 10, [1, 2, 3]
     old.rl.trust_limits["max_kl_by_step"] = {str(k): .01 for k in (1, 2, 3)}
     new.rl.steps, new.rl.sde_steps = 40, [5, 9, 14]
     new.rl.trust_limits["max_kl_by_step"] = {str(k): .005 for k in new.rl.sde_steps}
@@ -329,6 +330,7 @@ def test_helium_high_cli_support_turns_and_pilot_transition(tmp_path):
 
     old = config()
     old.lora.init_from, old.lora.init_sha256 = "lora", "a" * 64
+    old.rl.steps, old.rl.sde_steps = 10, [1, 2, 3]
     old.rl.trust_limits = {"max_kl": 1e-6, "lr_factor": 0.5, "max_kl_by_step": {"1": 1e-6, "2": 1e-6, "3": 1e-6}}
     old.rl.require_hand_signal = True
     old.judge.model = "gemini-4-hydrogen-high"

@@ -6,7 +6,7 @@ protocol:
   canvas_hw: [512, 512]
   heldout_groups: [single-012, dual-010]
   heldout_seed: 7345
-  heldout_ode_steps: 20
+  heldout_ode_steps: 40
   correction_steps_per_arm: 20
   correction_samples_per_case_and_arm: 1
   correction_arms_share_seed_and_teacher: true
