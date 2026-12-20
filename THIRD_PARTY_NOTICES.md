@@ -1,5 +1,13 @@
 # Third-party design provenance
 
+## Static Face-ID V2
+
+`third_party/faceid_v2` contains Apache-2.0 adaptations from Tencent IP-Adapter
+(`62e4af9d0c1ac7d5f8dd386a0ccf2211346af1a2`), ToTheBeginning/PuLID
+(`1aa2fc7df4bf51080df39f355f9abdc1cbfefbaa`), and ByteDance InfiniteYou
+(`aaa6ea5f75ba2ff58b9025fa7df45e4a139ed717`). See the [source map](third_party/faceid_v2/README.md)
+and [license](third_party/faceid_v2/LICENSE). No third-party weights are redistributed.
+
 The V6 adapter does not bundle third-party datasets or model weights. Its
 module boundaries and algorithms were informed by these Apache-2.0 projects:
 
