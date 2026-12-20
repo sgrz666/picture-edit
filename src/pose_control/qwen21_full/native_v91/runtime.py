@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import replace
+import warnings
 
 import torch
 from torch import nn
@@ -21,6 +22,7 @@ from .contracts import (
     FACEID_PREFIX,
     RETIRED_LEGACY_FACE_PREFIXES,
     RETIRED_LEGACY_HAND_PREFIXES,
+    RESIDUAL_SOURCE,
     ControlConfigV91,
 )
 from .coordinator import DenoiseControlCoordinatorV91
@@ -180,15 +182,17 @@ class NativeFullRuntimeV91(NativeFullRuntimeV8):
         """Strictly match V9.1.1 headers exactly; allow explicit V9.1 -> V9.1.1 schema compatibility."""
         if rebuilt_cfg == saved_cfg:
             return
+        normalized = deepcopy(saved_cfg)
+        # Only the known pre-static header may omit the residual source.
+        if 'control_config_v91' in normalized:
+            normalized['control_config_v91'].setdefault('residual_source', RESIDUAL_SOURCE)
         # Allow reading historical V9.1 checkpoints (schema native_faceid_v1) without mutating their weights.
         if saved_cfg.get('faceid_schema') == FACEID_SCHEMA_V1 and saved_cfg.get('faceid_config', {}).get('schema') == FACEID_SCHEMA_V1:
-            normalized = deepcopy(saved_cfg)
             normalized['faceid_schema'] = FACEID_SCHEMA
             normalized['faceid_config'] = FaceIDConfig.from_dict(saved_cfg['faceid_config']).to_dict()
             normalized['control_config_v91'] = ControlConfigV91.from_dict(saved_cfg.get('control_config_v91')).to_dict()
-            if rebuilt_cfg == normalized:
-                return
-        raise ValueError('Native V9.1/V9.1.1 strict architecture/schema header differs')
+        if rebuilt_cfg != normalized:
+            raise ValueError('Native V9.1/V9.1.1 strict architecture/schema header differs')
 
     @classmethod
     def _rebuild_checkpoint(cls, saved):
@@ -208,11 +212,15 @@ class NativeFullRuntimeV91(NativeFullRuntimeV8):
         )
         result.set_trainability(saved['profile'], overrides=saved['trainability'])
         cls._verify_header_match(cfg, result.get_extra_state())
-        load_state = (
-            {**state, '_extra_state': result.get_extra_state()}
-            if cfg.get('faceid_schema') == FACEID_SCHEMA_V1 and state.get('_extra_state') == cfg
-            else state
-        )
+        if state.get('_extra_state') != cfg:
+            raise ValueError('Native V9.1 checkpoint runtime_config and state header differ')
+        if 'residual_source' not in cfg.get('control_config_v91', {}):
+            warnings.warn(
+                f'Loading pre-static V9.1 weights for {RESIDUAL_SOURCE}. '
+                'Predictions differ from the original Qwen-hidden architecture.',
+                stacklevel=2,
+            )
+        load_state = {**state, '_extra_state': result.get_extra_state()}
         _check_state(load_state, result.state_dict())
         result.load_state_dict(load_state, strict=True)
         meta = saved.get('metadata', {})

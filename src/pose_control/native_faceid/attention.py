@@ -155,7 +155,7 @@ class NativeFaceIDAttention(nn.Module):
 
     def forward(
         self,
-        q_native_pre_rope: torch.Tensor,            # [B, N, H, D] post-QK-Norm, pre-RoPE target Query
+        q_native_pre_rope: torch.Tensor | None,     # None requests isolated, identity-only queries
         memory: PreparedFaceIDMemory,
         layer_index: int,
         sigma: torch.Tensor,                        # [B] normalized sigma in [0, 1]
@@ -167,18 +167,26 @@ class NativeFaceIDAttention(nn.Module):
         cap_eps: float = 1e-6,
     ) -> tuple[torch.Tensor, dict]:
         """Sparse per-person gather -> independent SDPA -> semantic gate -> optional per-person cap -> scatter add."""
-        if q_native_pre_rope.ndim != 4:
-            raise ValueError('q_native_pre_rope must be [B, N, H, D]')
-        b, n, h, d = q_native_pre_rope.shape
+        static = q_native_pre_rope is None
+        if static:
+            if pre_attn_hidden is not None:
+                raise ValueError('Condition-only FaceID cannot use a Qwen cap reference')
+            b, _, n = memory.routing.person_weights.shape
+            h, d = self.config.base_heads, self.config.head_dim
+        else:
+            if q_native_pre_rope.ndim != 4:
+                raise ValueError('q_native_pre_rope must be [B, N, H, D]')
+            b, n, h, d = q_native_pre_rope.shape
         if h != self.config.base_heads or d != self.config.head_dim:
             raise ValueError(f'Native Query heads/dim {(h, d)} disagrees with FaceIDConfig {(self.config.base_heads, self.config.head_dim)}')
         if memory.id_tokens.shape[0] != b or memory.routing.person_weights.shape[2] != n:
             raise ValueError('FaceID memory [B, N] disagrees with target pre-RoPE Query')
-        if per_person_cap is not None:
+        if per_person_cap is not None and not static:
             if pre_attn_hidden is None or pre_attn_hidden.shape != (b, n, self.config.base_width):
                 raise ValueError('per_person_cap requires pre_attn_hidden [B, N, base_width] in qwen_pre_attention_hidden space')
 
-        device = q_native_pre_rope.device
+        cap_space = 'absolute_rms' if static else 'qwen_pre_attention_hidden'
+        device = memory.id_tokens.device if static else q_native_pre_rope.device
         out = torch.zeros((b, n, self.config.base_width), device=device, dtype=torch.float32)
         strength_t = torch.as_tensor(strength, device=device, dtype=torch.float32)
         if strength_t.ndim == 0:
@@ -201,7 +209,7 @@ class NativeFaceIDAttention(nn.Module):
             if not bool(s_row > 0):
                 continue
             sigma_row = sigma[row].float()
-            q_row = q_native_pre_rope[row].float()  # [N, H, D]
+            q_row = None if static else q_native_pre_rope[row].float()
             for person in range(p_count):
                 is_valid = bool(memory.id_valid[row, person].item())
                 qual = memory.quality[row, person].float()
@@ -213,7 +221,7 @@ class NativeFaceIDAttention(nn.Module):
                         'valid': is_valid, 'quality': float(qual.item()),
                         'sem_gate_mean': 0.0, 'eff_gate_mean': 0.0, 'delta_rms': 0.0,
                         'cap_mode': 'per_person_roi_rms' if per_person_cap is not None else 'none',
-                        'cap_reference_space': 'qwen_pre_attention_hidden' if per_person_cap is not None else None,
+                        'cap_reference_space': cap_space if per_person_cap is not None else None,
                         'cap_threshold': per_person_cap,
                         'pre_cap_rms': 0.0, 'post_cap_rms': 0.0,
                         'pre_cap_ratio': 0.0, 'post_cap_ratio': 0.0,
@@ -224,12 +232,16 @@ class NativeFaceIDAttention(nn.Module):
                     continue
 
                 # Sparse gather for person p ONLY (strictly isolated from other persons).
-                q_p = q_row.index_select(0, roi)                                         # [R, H, D]
-                q_sdpa = q_p.transpose(0, 1).unsqueeze(0)                                # [1, H, R, D]
                 k_p = k_all[row, person].float().unsqueeze(0)                            # [1, H, T, D]
                 v_p = v_all[row, person].float().unsqueeze(0)                            # [1, H, T, D]
+                if static:
+                    # Pool within this person's bank only, even when two face ROIs overlap.
+                    q_p = F.rms_norm(k_p[0].mean(dim=1), (d,), eps=1e-6).unsqueeze(0)
+                else:
+                    q_p = q_row.index_select(0, roi)
+                q_sdpa = q_p.transpose(0, 1).unsqueeze(0)
                 attn_p = F.scaled_dot_product_attention(q_sdpa, k_p, v_p, dropout_p=0.0) # [1, H, R, D]
-                attn_flat = attn_p[0].transpose(0, 1).reshape(roi.numel(), self.config.base_width)
+                attn_flat = attn_p[0].transpose(0, 1).reshape(q_p.shape[0], self.config.base_width)
                 proj_p = head(attn_flat)                                                 # [R, 4096]
 
                 if self.semantic_gate is not None and self.config.semantic_gate_enabled:
@@ -248,9 +260,12 @@ class NativeFaceIDAttention(nn.Module):
                 pre_ratio_val = 0.0
                 post_ratio_val = 0.0
                 if per_person_cap is not None:
-                    h_p = pre_attn_hidden[row].float().index_select(0, roi)
-                    ref_rms_t = h_p.square().mean().sqrt()
-                    ratio_t = pre_cap_rms_t / (ref_rms_t + float(cap_eps))
+                    if static:
+                        ratio_t = pre_cap_rms_t
+                    else:
+                        h_p = pre_attn_hidden[row].float().index_select(0, roi)
+                        ref_rms_t = h_p.square().mean().sqrt()
+                        ratio_t = pre_cap_rms_t / (ref_rms_t + float(cap_eps))
                     scale_t = (float(per_person_cap) / (ratio_t + float(cap_eps))).clamp_max(1.0)
                     cap_scale_val = float(scale_t.detach().item())
                     pre_ratio_val = float(ratio_t.detach().item())
@@ -277,7 +292,7 @@ class NativeFaceIDAttention(nn.Module):
                         'eff_gate_max': float((eff_gate * s_row).detach().max().item()),
                         'delta_rms': post_cap_rms_val,
                         'cap_mode': 'per_person_roi_rms' if per_person_cap is not None else 'none',
-                        'cap_reference_space': 'qwen_pre_attention_hidden' if per_person_cap is not None else None,
+                        'cap_reference_space': cap_space if per_person_cap is not None else None,
                         'cap_threshold': per_person_cap,
                         'pre_cap_rms': float(pre_cap_rms_t.detach().item()),
                         'post_cap_rms': post_cap_rms_val,

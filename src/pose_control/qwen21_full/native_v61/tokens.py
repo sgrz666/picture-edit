@@ -10,7 +10,7 @@ from ..native_v6.poselink import _align, _budget_grid, _flat, _grid, _map, _pool
 
 @dataclass(frozen=True)
 class PoseKeySetV61:
-    hidden: torch.Tensor
+    hidden: torch.Tensor | None  # omitted when sampling geometry alone
     xy: torch.Tensor
     owner: torch.Tensor
     contact: torch.Tensor
@@ -31,10 +31,12 @@ def _pixel_to_tokens(value, hw):
 
 def _sample(values, weight, hw, xy):
     """Normalize every bilinear footprint before pooling; invalid cells cannot bleed."""
-    numerator = torch.where(weight[..., None] > 0, values, 0) * weight[..., None]
     grid = (xy * 2 - 1)[:, :, None]
-    top = F.grid_sample(_map(numerator, hw), grid, align_corners=False).squeeze(-1).transpose(1, 2)
     bottom = F.grid_sample(_map(weight[..., None], hw), grid, align_corners=False).squeeze(-1).transpose(1, 2)
+    if values is None:
+        return None, bottom[..., 0]
+    numerator = torch.where(weight[..., None] > 0, values, 0) * weight[..., None]
+    top = F.grid_sample(_map(numerator, hw), grid, align_corners=False).squeeze(-1).transpose(1, 2)
     return top / bottom.clamp_min(torch.finfo(top.dtype).eps), bottom[..., 0]
 
 
@@ -86,23 +88,24 @@ def _sparse_coordinates(spatial, geometry, people, kind, budget):
 
 
 def sample_pose_keys(joint, layout, geometry, spatial, config):
-    """Raw per-reference samples, bounded independently of image resolution."""
+    """Sample geometry and optionally the corresponding Qwen reference features."""
+    like = geometry.geometry if joint is None else joint
     b = geometry.batch_size
     hw = geometry.target_token_hw
     pieces = []
     for ref in layout.references:
         person = 0 if ref.role == 'person_0_pose' else 1 if ref.role == 'person_1_pose' else None
         people = (person,) if person is not None else (0, 1)
-        active = geometry.person_valid.to(joint.dtype)
+        active = geometry.person_valid.to(like.dtype)
         pixels = spatial.key_support if config.geometry_key_mask else spatial.valid_pixels.expand(-1, 2, -1, -1)
-        person_pixels = pixels.to(joint.dtype) * active[:, :, None, None]
+        person_pixels = pixels.to(like.dtype) * active[:, :, None, None]
         reference_pixels = person_pixels[:, list(people)].amax(1, keepdim=True)
         target_weight = _pixel_to_tokens(reference_pixels, hw)[..., 0]
         pose_weight = _pixel_to_tokens(reference_pixels, ref.token_hw)[..., 0]
-        pose = joint.index_select(1, ref.indices.to(joint.device))
+        pose = None if joint is None else joint.index_select(1, ref.indices.to(joint.device))
 
         def align(value):
-            return _align(value.to(joint.dtype), target_weight, hw, ref.token_hw)
+            return _align(value.to(like.dtype), target_weight, hw, ref.token_hw)
 
         raw_fields = dict(geometry=geometry.geometry, owner=geometry.owner, contact=geometry.contact,
                           projected=geometry.projected,
@@ -134,9 +137,9 @@ def sample_pose_keys(joint, layout, geometry, spatial, config):
             pool_hw = _budget_grid(ref.token_hw, budget)
             weights = _flat(F.adaptive_avg_pool2d(_map(pose_weight[..., None], ref.token_hw), pool_hw))[..., 0]
             def pooled(value): return _pool(value, pose_weight, ref.token_hw, pool_hw)
-            hidden = pooled(pose)
-            xy = pooled(_grid(ref.token_hw, b, joint))
-            ids = torch.full(weights.shape, -1 if person is None else person, device=joint.device, dtype=torch.long)
+            hidden = None if pose is None else pooled(pose)
+            xy = pooled(_grid(ref.token_hw, b, like))
+            ids = torch.full(weights.shape, -1 if person is None else person, device=like.device, dtype=torch.long)
             append(hidden, xy, weights, weights > 0, ids, 0, lambda name: pooled(aligned[name]))
 
         if config.multiscale_tokens:
@@ -144,9 +147,9 @@ def sample_pose_keys(joint, layout, geometry, spatial, config):
                 if not budget: continue
                 xy, ids, valid = _sparse_coordinates(spatial, geometry, people, kind, budget)
                 if not xy.shape[1]: continue
-                hidden = joint.new_zeros(b, xy.shape[1], joint.shape[-1])
-                weights = joint.new_zeros(b, xy.shape[1])
-                sampled = {name: joint.new_zeros(b, xy.shape[1], value.shape[-1])
+                hidden = None if joint is None else joint.new_zeros(b, xy.shape[1], joint.shape[-1])
+                weights = like.new_zeros(b, xy.shape[1])
+                sampled = {name: like.new_zeros(b, xy.shape[1], value.shape[-1])
                            for name, value in raw_fields.items()}
                 # Person binding must precede every bilinear footprint, including
                 # target->reference geometry alignment. Post-filtering a union
@@ -157,19 +160,21 @@ def sample_pose_keys(joint, layout, geometry, spatial, config):
                     pose_p = _pixel_to_tokens(pixels_p, ref.token_hw)[..., 0]
                     chosen = ids == p
                     value_p, weight_p = _sample(pose, pose_p, ref.token_hw, xy)
-                    hidden = torch.where(chosen[..., None], value_p, hidden)
+                    if hidden is not None:
+                        hidden = torch.where(chosen[..., None], value_p, hidden)
                     weights = torch.where(chosen, weight_p, weights)
                     for name, raw_value in raw_fields.items():
-                        aligned_p = _align(raw_value.to(joint.dtype), target_p, hw, ref.token_hw)
+                        aligned_p = _align(raw_value.to(like.dtype), target_p, hw, ref.token_hw)
                         value_p = _sample(aligned_p, pose_p, ref.token_hw, xy)[0]
                         sampled[name] = torch.where(chosen[..., None], value_p, sampled[name])
                 append(hidden, xy, weights, valid, ids, kind, lambda name: sampled[name])
 
     if not pieces:
         # A dummy invalid key keeps empty-row softmax and its zero gradients finite.
-        zero = joint.new_zeros(b, 1, 1)
-        ids = torch.full((b, 1), -1, device=joint.device, dtype=torch.long)
-        return PoseKeySetV61(zero.expand(-1, -1, config.hidden_dim), zero.expand(-1, -1, 2),
+        zero = like.new_zeros(b, 1, 1)
+        ids = torch.full((b, 1), -1, device=like.device, dtype=torch.long)
+        hidden = None if joint is None else zero.expand(-1, -1, config.hidden_dim)
+        return PoseKeySetV61(hidden, zero.expand(-1, -1, 2),
             zero.expand(-1, -1, 2), zero.expand(-1, -1, 2), zero.expand(-1, -1, 512),
             zero[..., None].expand(-1, -1, 2, 512), zero.expand(-1, -1, 2),
             None if geometry.interaction is None else zero.expand(-1, -1, 512),

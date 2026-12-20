@@ -47,39 +47,54 @@ class PoseLinkAttentionV62(PoseLinkAttentionV61):
 
     def forward(self,target_hidden,joint_hidden,layout,geometry,*,layer,sigma,strength=1.,spatial=None,routing=None):
         cfg=self.config
+        condition_only = target_hidden is None and joint_hidden is None
+        if condition_only and not (cfg.person_routing and cfg.use_geometry):
+            raise ValueError('Condition-only PoseLink requires person routing and geometry')
         if not cfg.person_routing:
             return super().forward(target_hidden,joint_hidden,layout,geometry,layer=layer,sigma=sigma,
                                    strength=strength,spatial=spatial)
         if spatial is None or routing is None:raise ValueError('V6.2 routing requires prepared spatial and routing records')
         geometry.validate();spatial.validate(geometry);routing.validate(geometry);layout.validate()
         b,n=geometry.geometry.shape[:2]
-        if target_hidden.shape!=(b,n,cfg.hidden_dim) or joint_hidden.shape!=(b,layout.joint_length,cfg.hidden_dim):
+        if not condition_only and (target_hidden is None or joint_hidden is None
+                or target_hidden.shape!=(b,n,cfg.hidden_dim) or joint_hidden.shape!=(b,layout.joint_length,cfg.hidden_dim)):
             raise ValueError('V6.2 Hidden layout differs')
         if layout.target_token_hw!=geometry.target_token_hw or layout.target_indices.numel()!=n:
             raise ValueError('V6.2 target grid differs')
-        if target_hidden.device!=joint_hidden.device or geometry.geometry.device!=target_hidden.device:
+        if not condition_only and (target_hidden.device!=joint_hidden.device or geometry.geometry.device!=target_hidden.device):
             raise ValueError('V6.2 Hidden/geometry device differs')
         if (not torch.is_tensor(sigma) or sigma.shape!=(b,) or not sigma.is_floating_point()
                 or not torch.isfinite(sigma).all() or ((sigma<0)|(sigma>1)).any()):
             raise ValueError('V6.2 sigma requires finite floating [B] in [0,1]')
         if not torch.is_tensor(strength) and type(strength) not in (float,int):raise ValueError('Invalid V6.2 strength')
-        gain=torch.as_tensor(strength,device=target_hidden.device)
+        gain=torch.as_tensor(strength,device=geometry.geometry.device)
         if gain.ndim>1 or (gain.ndim==1 and gain.shape!=(b,)) or not torch.isfinite(gain).all() or (gain<0).any():
             raise ValueError('V6.2 strength requires nonnegative finite scalar or [B]')
         if type(layer) is not int:raise ValueError('Layer requires int')
-        if layer not in cfg.injection_layers:return target_hidden.new_zeros(target_hidden.shape)
-        dtype=self.query_projection.weight.dtype
-        target,joint=target_hidden.to(dtype),joint_hidden.to(dtype)
+        if layer not in cfg.injection_layers:
+            return (geometry.geometry if condition_only else target_hidden).new_zeros(b,n,cfg.hidden_dim)
+        dtype=self.key_projection.weight.dtype
+        target = geometry.geometry.to(dtype) if condition_only else target_hidden.to(dtype)
+        joint = None if condition_only else joint_hidden.to(dtype)
         samples=self.build_pose_keys(joint,layout,geometry,spatial,routing)
-        keys=self._pose_key_features(self.pose_projection(self.pose_norm(samples.hidden)),samples)
+        if condition_only:
+            # The layout still defines pooling grids, quotas and person roles. Neither
+            # the target nor the reference sequence supplies any Qwen activations.
+            query = self.geometry_projection(target)
+            keys = self._pose_key_features(self.geometry_projection(samples.geometry), samples)
+        else:
+            query = self.query_projection(self.query_norm(target))
+            keys = self._pose_key_features(self.pose_projection(self.pose_norm(samples.hidden)),samples)
         if cfg.use_geometry:
             persons=self.person_projection(samples.person_tokens)
-            keys=keys+self.geometry_projection(samples.geometry)+(persons*samples.person_weights[...,None]).sum(2)
+            if not condition_only:
+                keys=keys+self.geometry_projection(samples.geometry)
+            keys=keys+(persons*samples.person_weights[...,None]).sum(2)
         if cfg.use_interaction and samples.interaction is not None:keys=keys+self.interaction_projection(samples.interaction)
         if cfg.use_role:keys=keys+self.role_embedding((samples.person_ids+1).clamp_min(0))
         if cfg.multiscale_tokens:keys=keys+self.token_type_embedding(samples.type_ids)
         condition=self.layer_embedding.weight[layer]+self.time_projection(sigma.to(target)[:,None])
-        query=self.query_projection(self.query_norm(target))+condition[:,None];keys=keys+condition[:,None]
+        query=query+condition[:,None];keys=keys+condition[:,None]
         heads,dim=cfg.heads,cfg.width//cfg.heads
         query=query.reshape(b,n,heads,dim).transpose(1,2)
         key=self.key_projection(keys).reshape(b,-1,heads,dim).transpose(1,2)

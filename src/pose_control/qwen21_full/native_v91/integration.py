@@ -1,15 +1,15 @@
-"""Native V9.1 installation: Unified Attention Capture (Hand + FaceID parallel) + V9.1 Coordinator."""
+"""Native V9.1 condition-only residuals at attention and block outputs."""
 from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import replace
 import math
 
 import torch
 
 from ...contact_hand_adapter.conditions import HandCondition
-from ...residual_ablation import residual_ablation_active, scale_residual
+from ...residual_ablation import scale_residual
 from ...contact_hand_adapter.integration import (
     _checkpoint_hand_block,
     _hand_installation_blocks,
@@ -20,10 +20,8 @@ from ...native_faceid.contracts import FaceIDCondition
 from ...native_faceid.diagnostics import current_faceid_diagnostics
 from ...native_faceid.layer_gate import is_layer_active
 from ...native_faceid.integration import (
-    FaceIDBinding,
     FaceIDExecution,
     _validate_faceid_backbone,
-    attach_unified_attention_hooks,
     bind_faceid_condition,
 )
 from ..native_body import _IdentitySafeAdd
@@ -34,22 +32,32 @@ from ..native_v62.integration import (
     _attach_native_control,
     _validate_native_installation,
     bind_native_full_v62,
-    body_delta,
 )
 from ..native_v62.observation import observe_branch
 from ..native_v62.prepared import PreparedNativeFullControlV62
 from ..native_v9.coordinator import SpatialMasksV9, extract_spatial_masks
-from ..native_v9.diagnostics import _rms_ratio, current_v9_diagnostics
+from ..native_v9.diagnostics import current_v9_diagnostics
 from ..native_v9.integration import (
     NativeV9BlockMixin,
     NativeV9TransformerMixin,
     V9Binding,
     V9Execution,
-    _install_hand_coordinator_wrapper,
 )
-from .contracts import ARCHITECTURE, ControlConfigV91
+from .contracts import ARCHITECTURE, RESIDUAL_SOURCE, ControlConfigV91
 from .coordinator import DenoiseControlCoordinatorV91
 from .runtime import NativeFullRuntimeV91
+from .static_attention import attach_static_attention
+
+
+def _body_delta(body, geometry, layer, sigma):
+    cfg = body.config
+    g = geometry.tokens
+    if layer not in cfg.injection_layers:
+        return g.new_zeros(*g.shape[:2], cfg.hidden_dim)
+    time = body.time_projection(sigma.float()[:, None])[:, None]
+    features = g * (1 + body.geometry_modulation(g).tanh())
+    fused = body.fusion(features + body.layer_embedding.weight[layer] + time)
+    return body.output_heads[cfg.num_groups * layer // cfg.num_layers](fused)
 
 
 class NativeV91BlockMixin(NativeV9BlockMixin):
@@ -64,8 +72,12 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
         diag_v9 = current_v9_diagnostics()
         diag_fid = current_faceid_diagnostics()
 
-        if execution is None or not execution.body.enabled or v9 is None:
-            return BlockMixin.forward(self, *args, native_v62_execution=native_v62_execution, **kwargs)
+        # Never delegate enabled controls to the historical hidden-reading BlockMixin.
+        if execution is None or not execution.body.enabled:
+            return super(BlockMixin, self).forward(*args, **kwargs)
+        if v9 is None:
+            # Explicit native_full_control=... calls have no V9 binding.
+            v9 = V9Execution(owner.native_v9_coordinator, None, 0, 0., torch.ones_like(execution.body.sigma))
 
         layer = self._native_v62_layer
         hand_layers = owner.contact_hand_adapter.config.layers
@@ -90,18 +102,8 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
             and bool((torch.as_tensor(faceid_exec.strength) > 0).any())
         )
 
-        # Fast-path bit-for-bit identity when block coordinator is identity and no diagnostics/probes are active.
-        if v9.coordinator.is_identity() and diag_v9 is None and not should_probe_faceid and not residual_ablation_active():
-            return BlockMixin.forward(self, *args, native_v62_execution=native_v62_execution, **kwargs)
-
-        # Snapshot Hand state before Qwen block runs so FaceID ON/OFF side probe never mutates Hand Memory!
-        pre_hand_state = None
-        if should_probe_faceid and hand_exec is not None and hand_exec.state is not None:
-            pre_hand_state = hand_exec.state.detach().clone()
-
-        # Run actual Qwen block (internally runs Qwen Native + Contact Hand V3 + FaceID in parallel).
+        # Hand and FaceID both read immutable conditions in the attention output hook.
         original = super(BlockMixin, self).forward(*args, **kwargs)
-        post_hand_state = None if hand_exec is None else hand_exec.state
 
         e = execution.body
         p = execution.prepared
@@ -111,7 +113,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
         coordinator = v9.coordinator
         masks = v9.spatial_masks
         is_id = coordinator.is_identity()
-        sigma_val = float(e.sigma.detach().float().mean().item())
+        sigma_val = float(e.sigma.detach().float().mean().item()) if diag_v9 is not None or should_probe_faceid else None
         faceid_active = (
             faceid_exec is not None
             and faceid_exec.memory is not None
@@ -135,7 +137,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                         if p_fid is not None:
                             p_fid.__exit__(None, None, None)
 
-        # Fixed-input FaceID ON/OFF block-output probe (restores Hand state before & after so Hand Memory is untouched!)
+        # Fixed-input FaceID ON/OFF block-output probe.
         if should_probe_faceid:
             with torch.no_grad(), diag_fid.pause():
                 p_v9 = diag_v9.pause() if diag_v9 is not None else None
@@ -143,13 +145,9 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                     p_v9.__enter__()
                 token_fid_off = owner._faceid_execution.set(None)
                 try:
-                    if hand_exec is not None and pre_hand_state is not None:
-                        hand_exec.state = pre_hand_state
                     original_faceid_off = super(BlockMixin, self).forward(*args, **kwargs)
                 finally:
                     owner._faceid_execution.reset(token_fid_off)
-                    if hand_exec is not None:
-                        hand_exec.state = post_hand_state
                     if p_v9 is not None:
                         p_v9.__exit__(None, None, None)
             with torch.no_grad():
@@ -165,8 +163,9 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                 )
 
         with torch.autocast(device_type=original.device.type, enabled=False):
-            hidden = original[:, e.target_mask].float()
-            query = owner.native_body.query_projection(owner.native_body.query_norm(hidden))
+            # Only observers see the detached reference. The write below preserves
+            # the backbone gradient through the original, unmodified activation.
+            hidden = original.detach()[:, e.target_mask]
             geometry = execution.static_geometry[6 * layer // config.num_layers] if execution.static_geometry else e.geometry
             branch_deltas: dict[str, torch.Tensor] = {}
 
@@ -175,9 +174,9 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
             if not is_id:
                 body_gain = body_gain * coordinator.branch_multiplier('body', e.sigma).to(body_gain.device, body_gain.dtype)
             body_update = (
-                body_delta(owner.native_body, query, geometry, layer, e.sigma) * body_gain[:, None, None]
+                _body_delta(owner.native_body, geometry, layer, e.sigma) * body_gain[:, None, None]
                 if body_gain.any()
-                else hidden.new_zeros(hidden.shape)
+                else geometry.tokens.new_zeros(*geometry.tokens.shape[:2], config.hidden_dim)
             )
             gate = p.gates.body[..., None]
             body_update = body_update * gate
@@ -196,7 +195,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                                                target='body', attenuation=body_att, masks=masks)
             if not is_id and body_gain.any():
                 body_update, cap_info = coordinator.apply_residual_cap(
-                    'body', body_update, hidden, active_mask=None if masks is None else masks.body_fg
+                    'body', body_update, None, active_mask=None if masks is None else masks.body_fg
                 )
                 if diag_v9 is not None:
                     diag_v9.record_cap(step=v9.step_index, layer=layer, sigma=sigma_val, branch='body', info=cap_info)
@@ -213,13 +212,13 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                 if not is_id:
                     inter_gain = inter_gain * coordinator.branch_multiplier('interaction', e.sigma).to(inter_gain.device, inter_gain.dtype)
                 if inter_gain.any() and p.relation_valid.any():
-                    update = owner.native_v62_interaction(query, p, layer=layer, sigma=e.sigma) * inter_gain[:, None, None]
+                    update = owner.native_v62_interaction(geometry.tokens, p, layer=layer, sigma=e.sigma) * inter_gain[:, None, None]
                     if e.valid_mask is not None:
                         update = update * e.valid_mask[..., None]
                     update = update * p.gates.interaction[..., None]
                     if not is_id:
                         update, cap_info = coordinator.apply_residual_cap(
-                            'interaction', update, hidden, active_mask=p.gates.interaction
+                            'interaction', update, None, active_mask=p.gates.interaction
                         )
                         if diag_v9 is not None:
                             diag_v9.record_cap(step=v9.step_index, layer=layer, sigma=sigma_val, branch='interaction', info=cap_info)
@@ -237,12 +236,12 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                 eff_pose_strength = (
                     execution.poselink_strength
                     if is_id
-                    else coordinator.branch_multiplier('poselink', e.sigma).to(hidden.device, torch.float32) * float(execution.poselink_strength)
+                    else coordinator.branch_multiplier('poselink', e.sigma).to(e.sigma.device, torch.float32) * float(execution.poselink_strength)
                 )
                 has_pose = bool(eff_pose_strength.any()) if torch.is_tensor(eff_pose_strength) else bool(eff_pose_strength)
                 if has_pose:
                     update = owner.native_v62_poselink(
-                        hidden, original.float(), execution.pose_layout, p.pose,
+                        None, None, execution.pose_layout, p.pose,
                         layer=layer, sigma=e.sigma, strength=eff_pose_strength,
                         spatial=p.spatial, routing=p.routing,
                     )
@@ -260,12 +259,12 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
                                                        target='poselink', attenuation=pl_att, masks=masks)
                     if not is_id:
                         update, cap_info = coordinator.apply_residual_cap(
-                            'poselink', update, hidden, active_mask=None if masks is None else masks.body_fg
+                            'poselink', update, None, active_mask=None if masks is None else masks.body_fg
                         )
                         if diag_v9 is not None:
                             diag_v9.record_cap(step=v9.step_index, layer=layer, sigma=sigma_val, branch='poselink', info=cap_info)
                 else:
-                    update = hidden.new_zeros(hidden.shape)
+                    update = torch.zeros_like(body_update)
                 update = scale_residual('poselink', update, hidden, layer=layer)
                 observe_branch('poselink', update, hidden, layer=layer, metadata=p.gates.metadata)
                 observe_residual('poselink', update, layer=layer, sigma=e.sigma)
@@ -291,7 +290,7 @@ class NativeV91BlockMixin(NativeV9BlockMixin):
         # Ablation layer gate: keep diagnostics/delta bookkeeping intact but block
         # the actual block-output write for inactive Qwen layers (default: all active).
         if not is_layer_active(layer):
-            delta = hidden.new_zeros(hidden.shape)
+            delta = torch.zeros_like(delta)
 
         result = original.clone()
         result[:, e.target_mask] = _IdentitySafeAdd.apply(original[:, e.target_mask], delta.to(original.dtype))
@@ -410,12 +409,14 @@ class NativeV91TransformerMixin(NativeV9TransformerMixin):
 
 
 def install_native_full_v91(model, runtime: NativeFullRuntimeV91, *, hand_prior=None) -> dict:
-    """Install V9.1 once on a clean Qwen backbone using ONE Unified Native Attention Capture."""
+    """Install V9.1 with output-only hooks on a clean Qwen backbone."""
     if not isinstance(runtime, NativeFullRuntimeV91):
         raise ValueError('NativeFullRuntimeV91 required')
     _validate_native_installation(model, runtime)
     _validate_faceid_backbone(model, runtime.faceid_adapter)
     hand_adapter = runtime.contact_hand_adapter
+    if hand_prior is not None or hand_adapter.native_lora:
+        raise ValueError('Condition-only V9.1 cannot use Qwen-dependent Hand Prior or native hand LoRA')
     hand_blocks = _hand_installation_blocks(model, hand_adapter, hand_prior)
 
     # Preserve exact parameter trainability flags across installation
@@ -444,16 +445,7 @@ def install_native_full_v91(model, runtime: NativeFullRuntimeV91, *, hand_prior=
     model._native_v9_binding = ContextVar('native_v9_binding_' + str(id(model)), default=None)
     model._native_v9_execution = ContextVar('native_v9_execution_' + str(id(model)), default=None)
 
-    # Attach ONE unified hook set per attention layer for both Contact Hand V3 and FaceID in parallel.
-    attn_report = attach_unified_attention_hooks(
-        model,
-        hand_adapter=hand_adapter,
-        hand_prior=hand_prior,
-        faceid_adapter=runtime.faceid_adapter,
-        hand_execution=model._contact_hand_execution,
-        faceid_execution=model._faceid_execution,
-    )
-    _install_hand_coordinator_wrapper(model)
+    attn_report = attach_static_attention(model)
 
     return {
         **report,
@@ -461,7 +453,10 @@ def install_native_full_v91(model, runtime: NativeFullRuntimeV91, *, hand_prior=
         'architecture': ARCHITECTURE,
         'contact_hand_layers': hand_adapter.config.layers,
         'faceid_layers': runtime.faceid_adapter.config.layers,
-        'attention_injection': 'parallel_unified_qwen_attention',
+        'attention_injection': 'static_attention_output',
+        'shared_query': None,
+        'residual_source': RESIDUAL_SOURCE,
+        'cap_reference': 'absolute_rms',
         'legacy_face_active': False,
         'v91_control_preset': runtime.control_config.preset,
         'v91_coordinator': runtime.control_config.to_dict(),

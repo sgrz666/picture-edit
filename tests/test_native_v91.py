@@ -195,11 +195,11 @@ def _bind_v91(model, data, roles, faceid_cond, **kwargs):
 
 
 # ---------------------------------------------------------------------------
-# Criteria 1 & 2 & 5: faceid_strength=0 matches V9 (legacy Face off),
-#                     zero-init FaceID is strictly 0, across 2/4/5-ref layouts
+# Criteria 1 & 2 & 5: disabling FaceID and zero initialization preserve
+# the same static baseline across 2/4/5-ref layouts.
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize('roles', ROLES)
-def test_acceptance_1_2_5_zero_strength_and_zero_init_match_v9_across_layouts(installed, roles):
+def test_acceptance_1_2_5_zero_strength_and_zero_init_match_static_baseline(installed, roles):
     v9_model, _, v91_model, _, _ = _make_v9_and_v91(
         installed, control_config_v91=ControlConfigV91.v91_e0_compat(), activate_faceid=False
     )
@@ -210,15 +210,19 @@ def test_acceptance_1_2_5_zero_strength_and_zero_init_match_v9_across_layouts(in
     with torch.no_grad(), _bind_v9(v9_model, data, roles, hand_strength=0.25):
         expected_v9 = v9_model(**inputs)[0]
 
-    # Criterion 1: faceid_strength=0 matches V9 bit-for-bit
+    # E0 retains constant scheduling. Its active residuals now use only conditions.
+    with torch.no_grad(), _bind_v91(v91_model, data, roles, None, hand_strength=0.25, faceid_strength=0.0):
+        expected_static = v91_model(**inputs)[0]
+    assert torch.equal(expected_static[:, :-8], expected_v9[:, :-8])
+    assert not torch.equal(expected_static[:, -8:], expected_v9[:, -8:])
     with torch.no_grad(), _bind_v91(v91_model, data, roles, faceid, hand_strength=0.25, faceid_strength=0.0):
         out_zero_str = v91_model(**inputs)[0]
-    assert torch.equal(out_zero_str, expected_v9)
+    assert torch.equal(out_zero_str, expected_static)
 
     # Criterion 2: fresh zero-init FaceID with faceid_strength=1.0 is strictly identical to 0
     with torch.no_grad(), _bind_v91(v91_model, data, roles, faceid, hand_strength=0.25, faceid_strength=1.0):
         out_zero_init = v91_model(**inputs)[0]
-    assert torch.equal(out_zero_init, expected_v9)
+    assert torch.equal(out_zero_init, expected_static)
 
 
 # ---------------------------------------------------------------------------
@@ -253,7 +257,7 @@ def test_acceptance_3_4_roi_locality_and_direct_residual_person_isolation(instal
         )
         if layer_index == 0:
             captured['delta'] = delta.detach().clone()
-            captured['q'] = q_pre_rope.detach().clone()
+            assert q_pre_rope is None
             captured['sigma'] = sigma.detach().clone()
             captured['strength'] = strength.detach().clone() if torch.is_tensor(strength) else strength
         return delta, stats
@@ -263,7 +267,6 @@ def test_acceptance_3_4_roi_locality_and_direct_residual_person_isolation(instal
         with torch.no_grad(), _bind_v91(v91_model, data, roles, faceid, hand_strength=0.25, faceid_strength=1.0):
             _ = v91_model(**inputs)[0]
         delta_1 = captured['delta']
-        q_layer0 = captured['q']
         sigma_0 = captured['sigma']
         str_0 = captured['strength']
     finally:
@@ -277,13 +280,13 @@ def test_acceptance_3_4_roi_locality_and_direct_residual_person_isolation(instal
     assert delta_1[0, p0_mask].abs().sum().item() > 0
     assert delta_1[0, p1_mask].abs().sum().item() > 0
 
-    # Replace ID Bank A completely; evaluate direct layer-0 FaceID residual on the exact same Q
+    # Replace ID Bank A completely. Both the query and values for B must stay isolated.
     faceid_mod = deepcopy(faceid)
     faceid_mod.features.global_id[:, 0] = torch.randn_like(faceid_mod.features.global_id[:, 0]) * 5.0
     faceid_mod.features.local_features[:, 0] = torch.randn_like(faceid_mod.features.local_features[:, 0]) * 5.0
     with torch.no_grad():
         mem_mod = v91_runtime.faceid_adapter.prepare(faceid_mod)
-        delta_2, _ = v91_runtime.faceid_adapter.forward_attention(q_layer0, mem_mod, 0, sigma_0, strength=str_0)
+        delta_2, _ = v91_runtime.faceid_adapter.forward_attention(None, mem_mod, 0, sigma_0, strength=str_0)
     assert not torch.equal(delta_1[0, p0_mask], delta_2[0, p0_mask])
     assert torch.equal(delta_1[0, p1_mask], delta_2[0, p1_mask])
     assert torch.count_nonzero(delta_2[0, bg_mask]).item() == 0

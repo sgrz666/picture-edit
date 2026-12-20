@@ -47,6 +47,7 @@ def _person_maps(spatial, geometry, person, reference_hw):
 
 def sample_routed_keys(joint,layout,geometry,spatial,routing,config):
     """Split global quota, never duplicate it; retain V6.1 sparse quotas."""
+    like = geometry.geometry if joint is None else joint
     pieces=[]
     for ref in layout.references:
         reference_person=0 if ref.role=='person_0_pose' else 1 if ref.role=='person_1_pose' else None
@@ -61,23 +62,23 @@ def sample_routed_keys(joint,layout,geometry,spatial,routing,config):
             view=_PoolingView((_PoolingReference(ref,person),))
             base=sample_pose_keys(joint,view,geometry,spatial,scoped)
             target_weight,reference_weight=_person_maps(spatial,geometry,person,ref.token_hw)
-            mapped=_align(routing.part_tokens[:,person].to(joint.dtype),target_weight,
+            mapped=_align(routing.part_tokens[:,person].to(like.dtype),target_weight,
                           geometry.target_token_hw,ref.token_hw)
             parts=_pool(mapped,reference_weight,ref.token_hw,_budget_grid(ref.token_hw,quota))
             pieces.append(_with_parts(base,parts))
         if config.multiscale_tokens and config.joint_token_budget+config.local_token_budget:
             scoped=replace(config,global_token_budget=0,geometry_key_mask=True)
             base=sample_pose_keys(joint,_PoolingView((_PoolingReference(ref),)),geometry,spatial,scoped)
-            parts=joint.new_zeros(*base.valid.shape,14)
+            parts=like.new_zeros(*base.valid.shape,14)
             for person in people:
                 target_weight,reference_weight=_person_maps(spatial,geometry,person,ref.token_hw)
-                mapped=_align(routing.part_tokens[:,person].to(joint.dtype),target_weight,
+                mapped=_align(routing.part_tokens[:,person].to(like.dtype),target_weight,
                               geometry.target_token_hw,ref.token_hw)
                 sampled=_sample(mapped,reference_weight,ref.token_hw,base.xy)[0]
                 parts=torch.where((base.person_ids==person)[...,None],sampled,parts)
             pieces.append(_with_parts(base,parts))
     if not pieces:
         base=sample_pose_keys(joint,layout,geometry,spatial,config)
-        return _with_parts(base,joint.new_zeros(*base.valid.shape,14))
+        return _with_parts(base,like.new_zeros(*base.valid.shape,14))
     return PoseKeySetV62(**{field.name:None if getattr(pieces[0],field.name) is None else
         torch.cat([getattr(piece,field.name) for piece in pieces],1) for field in fields(PoseKeySetV62)})

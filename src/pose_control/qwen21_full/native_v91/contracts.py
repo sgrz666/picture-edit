@@ -16,6 +16,7 @@ from ..native_v9.contracts import (
 
 ARCHITECTURE = 'native_full_v91'
 COORDINATOR_SCHEMA_V91 = 'native_v91_decoupled_control_v1'
+RESIDUAL_SOURCE = 'condition_only_v1'
 RETIRED_LEGACY_FACE_PREFIXES = ('face_preparer.', 'face_controller.', 'detail_bridge.')
 RETIRED_LEGACY_HAND_PREFIXES = ('hand_preparer.', 'hand_controller.')
 FACEID_PREFIX = 'faceid_adapter.'
@@ -128,6 +129,7 @@ class ControlConfigV91:
     def to_dict(self) -> dict[str, Any]:
         return {
             'schema': COORDINATOR_SCHEMA_V91,
+            'residual_source': RESIDUAL_SOURCE,
             'preset': self.preset,
             'pose_gain': float(self.pose_gain),
             'hand_gain': float(self.hand_gain),
@@ -148,6 +150,8 @@ class ControlConfigV91:
         schema = raw.get('schema')
         if schema is not None and schema != COORDINATOR_SCHEMA_V91:
             raise ValueError(f'Unsupported V9.1 control schema: {schema!r}')
+        if raw.get('residual_source', RESIDUAL_SOURCE) != RESIDUAL_SOURCE:
+            raise ValueError('Unsupported V9.1 residual_source')
         raw_schedules = raw.get('schedules', ())
         if isinstance(raw_schedules, dict):
             schedules = tuple((str(k), _schedule_to_dict(_schedule_from_dict(v))) for k, v in raw_schedules.items())
@@ -179,7 +183,7 @@ class ControlConfigV91:
 
     @classmethod
     def v91_e0_compat(cls) -> 'ControlConfigV91':
-        """Constant Pose/Hand schedules (matches V9 E0 when FaceID=0 and legacy Face=False)."""
+        """Keep V9 E0 constant Pose/Hand schedules with condition-only residuals."""
         return cls(
             preset='v91_e0_compat',
             pose_gain=1.0,

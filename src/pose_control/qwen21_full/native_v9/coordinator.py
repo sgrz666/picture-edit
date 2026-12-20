@@ -198,11 +198,11 @@ class DenoiseControlCoordinator(nn.Module):
         self,
         branch: str,
         delta: torch.Tensor,
-        hidden: torch.Tensor,
+        hidden: torch.Tensor | None,
         *,
         active_mask: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, dict]:
-        """Constrain relative residual RMS ratio R_b = RMS(delta) / (RMS(hidden) + eps) <= cap."""
+        """Limit RMS relative to hidden, or absolute RMS for condition-only writes."""
         cap = self.config.residual_cap.cap_for(branch)
         if cap is None or delta.numel() == 0:
             return delta, {'capped': False, 'cap': cap, 'scale': 1.0}
@@ -211,12 +211,16 @@ class DenoiseControlCoordinator(nn.Module):
         mode = self.config.residual_cap.mode
         soft = self.config.residual_cap.soft
         d = delta.float()
-        h = hidden.float()
+        h = None if hidden is None else hidden.float()
 
         if mode == 'per_token_norm':
-            d_norm = d.square().mean(dim=-1, keepdim=True).sqrt()
-            h_norm = h.square().mean(dim=-1, keepdim=True).sqrt()
-            ratio = d_norm / (h_norm + eps)
+            if h is None:
+                # vector_norm has a finite backward at fully masked and zero-init tokens.
+                ratio = torch.linalg.vector_norm(d, dim=-1, keepdim=True) / (d.shape[-1] ** .5)
+            else:
+                d_norm = d.square().mean(dim=-1, keepdim=True).sqrt()
+                h_norm = h.square().mean(dim=-1, keepdim=True).sqrt()
+                ratio = d_norm / (h_norm + eps)
             if soft:
                 knee = 0.8 * cap
                 excess = (ratio - knee).clamp_min(0.0)
@@ -246,10 +250,8 @@ class DenoiseControlCoordinator(nn.Module):
             return delta, {'capped': False, 'cap': cap, 'pre_ratio': 0.0, 'scale': 1.0}
 
         d_act = d[active]
-        h_act = h[active]
         d_rms = d_act.square().mean().sqrt()
-        h_rms = h_act.square().mean().sqrt()
-        ratio = d_rms / (h_rms + eps)
+        ratio = d_rms if h is None else d_rms / (h[active].square().mean().sqrt() + eps)
         if soft:
             knee = 0.8 * cap
             if float(ratio.detach().item()) <= knee:

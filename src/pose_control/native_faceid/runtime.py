@@ -43,7 +43,7 @@ class NativeFaceIDAdapter(nn.Module):
 
     def forward_attention(
         self,
-        q_native_pre_rope: torch.Tensor,
+        q_native_pre_rope: torch.Tensor | None,
         memory: PreparedFaceIDMemory,
         layer_index: int,
         sigma: torch.Tensor,
