@@ -1,0 +1,41 @@
+{
+  "splits": {
+    "train_full": {
+      "pairs": 5527,
+      "notes": 921,
+      "coverage": {
+        "source_rgb": 5527,
+        "target_rgb": 5527,
+        "sdpose": 5527
+      }
+    },
+    "val_40": {
+      "pairs": 40,
+      "notes": 16,
+      "coverage": {
+        "source_rgb": 40,
+        "target_rgb": 40,
+        "sdpose": 40
+      }
+    },
+    "test_64": {
+      "pairs": 64,
+      "notes": 20,
+      "coverage": {
+        "source_rgb": 64,
+        "target_rgb": 64,
+        "sdpose": 64
+      }
+    }
+  },
+  "pins": {
+    "/data/shangguanrz/pic-edit-models/repo-models/face_eval/identity_encoder.ts": "75a5b7c0f76f999c7d11a1575f71d3a9da8ff97ec6574d0288a866086598771e",
+    "/data/shangguanrz/models/insightface/models/buffalo_l/w600k_r50.onnx": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+    "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/glintr100.onnx": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf",
+    "/data/shangguanrz/pic-edit-models/repo-models/antelopev2/scrfd_10g_bnkps.onnx": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+    "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/frame_faceid_index.json": "125dd9615792a49985bdffc6c5ed5c545e3af5d7206141ce3769d403406496bd",
+    "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/train_full.jsonl": "9f4e5db1160414ffd315dff1162deb550bcdd45323621a2b32a806fd14348308",
+    "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/val_40.jsonl": "71037d3d453e5cc9f1f1280147c882953e325a92aa05ca4cdfa97699486ca318",
+    "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/test_64.jsonl": "461830964b60322d9e465f921857239744de705000b8e7d3ad63db980bcf0f50"
+  }
+}
