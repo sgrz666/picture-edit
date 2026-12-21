@@ -1,0 +1,105 @@
+{
+  "experiment": "原生Qwen高分辨率姿态编辑与人脸身份保持-20261221",
+  "pilot4_ids": [
+    "pair_1122_6aa38162",
+    "pair_293_6846b316",
+    "pair_349_6aec48bf",
+    "pair_518_6acccb62"
+  ],
+  "val16_ids": [
+    "pair_1122_6aa38162",
+    "pair_293_6846b316",
+    "pair_349_6aec48bf",
+    "pair_518_6acccb62",
+    "pair_469_690609d1",
+    "pair_1247_6ac6949b",
+    "pair_897_6911ecf8",
+    "pair_1290_6789f52b",
+    "pair_228_6a61e37b",
+    "pair_489_6a9956ea",
+    "pair_1238_6ad4db27",
+    "pair_1086_6833ee27",
+    "pair_079_6aaf5958",
+    "pair_845_6857cfaa",
+    "pair_342_69e3542a",
+    "pair_847_690c877b"
+  ],
+  "special6_ids": [
+    "pair_504_6a99518c",
+    "pair_533_69e1f95c",
+    "pair_625_683035f6",
+    "pair_461_69cf2df4",
+    "pair_416_69cf2df4",
+    "pair_1223_6a8c1c0f"
+  ],
+  "arms": [
+    {
+      "code": "A",
+      "folder": "1_输入512输出512",
+      "label": "A: 512→512 (历史原生基线)",
+      "source_res": "512",
+      "pose_res": "512",
+      "output_res": "512"
+    },
+    {
+      "code": "B",
+      "folder": "2_原图输入输出512",
+      "label": "B: 原图Source→512输出",
+      "source_res": "native",
+      "pose_res": "512",
+      "output_res": "512"
+    },
+    {
+      "code": "C",
+      "folder": "3_输入512原图输出",
+      "label": "C: 512 Source→原图输出",
+      "source_res": "512",
+      "pose_res": "native",
+      "output_res": "native"
+    },
+    {
+      "code": "D",
+      "folder": "4_原图输入原图输出",
+      "label": "D: 原图→原图 (原生上限)",
+      "source_res": "native",
+      "pose_res": "native",
+      "output_res": "native"
+    },
+    {
+      "code": "E",
+      "folder": "5_输入1024输出1024",
+      "label": "E: 1024→1024",
+      "source_res": "1024",
+      "pose_res": "1024",
+      "output_res": "1024"
+    },
+    {
+      "code": "F",
+      "folder": "6_输入1536输出1536",
+      "label": "F: 1536→1536",
+      "source_res": "1536",
+      "pose_res": "1536",
+      "output_res": "1536"
+    }
+  ],
+  "f_equivalent_to_d_val16": [
+    "pair_1122_6aa38162",
+    "pair_349_6aec48bf",
+    "pair_1247_6ac6949b",
+    "pair_897_6911ecf8",
+    "pair_1290_6789f52b",
+    "pair_1086_6833ee27",
+    "pair_079_6aaf5958",
+    "pair_342_69e3542a",
+    "pair_847_690c877b"
+  ],
+  "f_distinct_from_d_val16": [
+    "pair_293_6846b316",
+    "pair_518_6acccb62",
+    "pair_469_690609d1",
+    "pair_228_6a61e37b",
+    "pair_489_6a9956ea",
+    "pair_1238_6ad4db27",
+    "pair_845_6857cfaa"
+  ]
+}

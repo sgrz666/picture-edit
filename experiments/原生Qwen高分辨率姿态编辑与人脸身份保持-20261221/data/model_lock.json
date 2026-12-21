@@ -1,0 +1,28 @@
+{
+  "qwen_model_dir": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+  "qwen_fingerprint_sha256": "ee1727122c0e8f0533199fc284224de93dda7db5362c4485c4ff9be6e2adfaa5",
+  "diffusers_version": "0.41.0.dev0",
+  "torch_version": "2.8.0+cu128",
+  "sdpose_python": "/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python",
+  "sdpose_model_dir": "/data/shangguanrz/models/SDpose/SDPose-Wholebody",
+  "antelopev2_dir": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2",
+  "w600k_path": "/data/shangguanrz/models/insightface/models/buffalo_l/w600k_r50.onnx",
+  "gpus_at_stage0": [
+    {
+      "index": 0,
+      "name": "NVIDIA RTX 6000D",
+      "free_gb": 87.34,
+      "total_gb": 89.17
+    }
+  ],
+  "inference_protocol": {
+    "adapter": "disabled",
+    "sampling_method": "ODE",
+    "steps": 40,
+    "seed": 42,
+    "dtype": "bfloat16",
+    "postprocess": "none",
+    "profile": "single_2ref",
+    "text_encoder_cpu_offload_after_encode": true
+  }
+}

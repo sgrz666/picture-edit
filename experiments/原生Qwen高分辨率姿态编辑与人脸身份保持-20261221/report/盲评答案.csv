@@ -1,0 +1,106 @@
+样本,分组,盲测列,组别代码,配置说明,实际输出尺寸
+pair_1122_6aa38162,val_16,A,D,D: 原图→原图 (原生上限),1080x1440
+pair_1122_6aa38162,val_16,B,B,B: 原图Source→512输出,384x512
+pair_1122_6aa38162,val_16,C,C,C: 512 Source→原图输出,1080x1440
+pair_1122_6aa38162,val_16,D,E,E: 1024→1024,768x1024
+pair_1122_6aa38162,val_16,E,A,A: 512→512 (历史原生基线),384x512
+pair_293_6846b316,val_16,A,D,D: 原图→原图 (原生上限),1080x1620
+pair_293_6846b316,val_16,B,C,C: 512 Source→原图输出,1080x1620
+pair_293_6846b316,val_16,C,F,F: 1536→1536,1024x1536
+pair_293_6846b316,val_16,D,B,B: 原图Source→512输出,341x512
+pair_293_6846b316,val_16,E,A,A: 512→512 (历史原生基线),341x512
+pair_293_6846b316,val_16,F,E,E: 1024→1024,683x1024
+pair_349_6aec48bf,val_16,A,C,C: 512 Source→原图输出,925x1235
+pair_349_6aec48bf,val_16,B,E,E: 1024→1024,767x1024
+pair_349_6aec48bf,val_16,C,D,D: 原图→原图 (原生上限),925x1235
+pair_349_6aec48bf,val_16,D,B,B: 原图Source→512输出,383x512
+pair_349_6aec48bf,val_16,E,A,A: 512→512 (历史原生基线),383x512
+pair_518_6acccb62,val_16,A,F,F: 1536→1536,1024x1536
+pair_518_6acccb62,val_16,B,D,D: 原图→原图 (原生上限),1080x1620
+pair_518_6acccb62,val_16,C,C,C: 512 Source→原图输出,1080x1620
+pair_518_6acccb62,val_16,D,B,B: 原图Source→512输出,341x512
+pair_518_6acccb62,val_16,E,A,A: 512→512 (历史原生基线),341x512
+pair_518_6acccb62,val_16,F,E,E: 1024→1024,683x1024
+pair_469_690609d1,val_16,A,B,B: 原图Source→512输出,341x512
+pair_469_690609d1,val_16,B,E,E: 1024→1024,681x1024
+pair_469_690609d1,val_16,C,F,F: 1536→1536,1022x1536
+pair_469_690609d1,val_16,D,C,C: 512 Source→原图输出,1080x1623
+pair_469_690609d1,val_16,E,D,D: 原图→原图 (原生上限),1080x1623
+pair_469_690609d1,val_16,F,A,A: 512→512 (历史原生基线),341x512
+pair_1247_6ac6949b,val_16,A,C,C: 512 Source→原图输出,1080x1439
+pair_1247_6ac6949b,val_16,B,E,E: 1024→1024,769x1024
+pair_1247_6ac6949b,val_16,C,A,A: 512→512 (历史原生基线),384x512
+pair_1247_6ac6949b,val_16,D,D,D: 原图→原图 (原生上限),1080x1439
+pair_1247_6ac6949b,val_16,E,B,B: 原图Source→512输出,384x512
+pair_897_6911ecf8,val_16,A,D,D: 原图→原图 (原生上限),1080x1367
+pair_897_6911ecf8,val_16,B,A,A: 512→512 (历史原生基线),405x512
+pair_897_6911ecf8,val_16,C,C,C: 512 Source→原图输出,1080x1367
+pair_897_6911ecf8,val_16,D,B,B: 原图Source→512输出,405x512
+pair_897_6911ecf8,val_16,E,E,E: 1024→1024,809x1024
+pair_1290_6789f52b,val_16,A,D,D: 原图→原图 (原生上限),1080x1440
+pair_1290_6789f52b,val_16,B,C,C: 512 Source→原图输出,1080x1440
+pair_1290_6789f52b,val_16,C,A,A: 512→512 (历史原生基线),384x512
+pair_1290_6789f52b,val_16,D,B,B: 原图Source→512输出,384x512
+pair_1290_6789f52b,val_16,E,E,E: 1024→1024,768x1024
+pair_228_6a61e37b,val_16,A,E,E: 1024→1024,683x1024
+pair_228_6a61e37b,val_16,B,D,D: 原图→原图 (原生上限),1080x1620
+pair_228_6a61e37b,val_16,C,F,F: 1536→1536,1024x1536
+pair_228_6a61e37b,val_16,D,A,A: 512→512 (历史原生基线),341x512
+pair_228_6a61e37b,val_16,E,B,B: 原图Source→512输出,341x512
+pair_228_6a61e37b,val_16,F,C,C: 512 Source→原图输出,1080x1620
+pair_489_6a9956ea,val_16,A,E,E: 1024→1024,682x1024
+pair_489_6a9956ea,val_16,B,D,D: 原图→原图 (原生上限),1080x1621
+pair_489_6a9956ea,val_16,C,A,A: 512→512 (历史原生基线),341x512
+pair_489_6a9956ea,val_16,D,F,F: 1536→1536,1023x1536
+pair_489_6a9956ea,val_16,E,B,B: 原图Source→512输出,341x512
+pair_489_6a9956ea,val_16,F,C,C: 512 Source→原图输出,1080x1621
+pair_1238_6ad4db27,val_16,A,F,F: 1536→1536,1024x1536
+pair_1238_6ad4db27,val_16,B,B,B: 原图Source→512输出,341x512
+pair_1238_6ad4db27,val_16,C,C,C: 512 Source→原图输出,1080x1620
+pair_1238_6ad4db27,val_16,D,E,E: 1024→1024,683x1024
+pair_1238_6ad4db27,val_16,E,D,D: 原图→原图 (原生上限),1080x1620
+pair_1238_6ad4db27,val_16,F,A,A: 512→512 (历史原生基线),341x512
+pair_1086_6833ee27,val_16,A,A,A: 512→512 (历史原生基线),384x512
+pair_1086_6833ee27,val_16,B,B,B: 原图Source→512输出,384x512
+pair_1086_6833ee27,val_16,C,D,D: 原图→原图 (原生上限),1080x1440
+pair_1086_6833ee27,val_16,D,E,E: 1024→1024,768x1024
+pair_1086_6833ee27,val_16,E,C,C: 512 Source→原图输出,1080x1440
+pair_079_6aaf5958,val_16,A,A,A: 512→512 (历史原生基线),384x512
+pair_079_6aaf5958,val_16,B,E,E: 1024→1024,768x1024
+pair_079_6aaf5958,val_16,C,D,D: 原图→原图 (原生上限),1080x1440
+pair_079_6aaf5958,val_16,D,C,C: 512 Source→原图输出,1080x1440
+pair_079_6aaf5958,val_16,E,B,B: 原图Source→512输出,384x512
+pair_845_6857cfaa,val_16,A,B,B: 原图Source→512输出,341x512
+pair_845_6857cfaa,val_16,B,A,A: 512→512 (历史原生基线),341x512
+pair_845_6857cfaa,val_16,C,C,C: 512 Source→原图输出,1080x1620
+pair_845_6857cfaa,val_16,D,F,F: 1536→1536,1024x1536
+pair_845_6857cfaa,val_16,E,E,E: 1024→1024,683x1024
+pair_845_6857cfaa,val_16,F,D,D: 原图→原图 (原生上限),1080x1620
+pair_342_69e3542a,val_16,A,C,C: 512 Source→原图输出,1080x1444
+pair_342_69e3542a,val_16,B,A,A: 512→512 (历史原生基线),383x512
+pair_342_69e3542a,val_16,C,E,E: 1024→1024,766x1024
+pair_342_69e3542a,val_16,D,D,D: 原图→原图 (原生上限),1080x1444
+pair_342_69e3542a,val_16,E,B,B: 原图Source→512输出,383x512
+pair_847_690c877b,val_16,A,D,D: 原图→原图 (原生上限),1080x1440
+pair_847_690c877b,val_16,B,B,B: 原图Source→512输出,384x512
+pair_847_690c877b,val_16,C,C,C: 512 Source→原图输出,1080x1440
+pair_847_690c877b,val_16,D,E,E: 1024→1024,768x1024
+pair_847_690c877b,val_16,E,A,A: 512→512 (历史原生基线),384x512
+pair_504_6a99518c,special_test6,A,E,E: 1024→1024,768x1024
+pair_504_6a99518c,special_test6,B,A,A: 512→512 (历史原生基线),384x512
+pair_504_6a99518c,special_test6,C,D,D: 原图→原图 (原生上限),1080x1440
+pair_533_69e1f95c,special_test6,A,D,D: 原图→原图 (原生上限),1080x1920
+pair_533_69e1f95c,special_test6,B,A,A: 512→512 (历史原生基线),288x512
+pair_533_69e1f95c,special_test6,C,E,E: 1024→1024,576x1024
+pair_625_683035f6,special_test6,A,A,A: 512→512 (历史原生基线),383x512
+pair_625_683035f6,special_test6,B,D,D: 原图→原图 (原生上限),1080x1443
+pair_625_683035f6,special_test6,C,E,E: 1024→1024,766x1024
+pair_461_69cf2df4,special_test6,A,D,D: 原图→原图 (原生上限),1080x1441
+pair_461_69cf2df4,special_test6,B,A,A: 512→512 (历史原生基线),384x512
+pair_461_69cf2df4,special_test6,C,E,E: 1024→1024,767x1024
+pair_416_69cf2df4,special_test6,A,A,A: 512→512 (历史原生基线),384x512
+pair_416_69cf2df4,special_test6,B,D,D: 原图→原图 (原生上限),1080x1441
+pair_416_69cf2df4,special_test6,C,E,E: 1024→1024,767x1024
+pair_1223_6a8c1c0f,special_test6,A,D,D: 原图→原图 (原生上限),1080x1918
+pair_1223_6a8c1c0f,special_test6,B,E,E: 1024→1024,577x1024
+pair_1223_6a8c1c0f,special_test6,C,A,A: 512→512 (历史原生基线),288x512

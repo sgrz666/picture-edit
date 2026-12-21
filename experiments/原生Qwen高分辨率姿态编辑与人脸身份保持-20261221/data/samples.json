@@ -1,0 +1,2318 @@
+{
+  "val_16": [
+    {
+      "pair_id": "pair_1122_6aa38162",
+      "note_id": "6aa3816200000000250359cd",
+      "split_group": "val_16",
+      "is_pilot4": true,
+      "tags": [
+        "小脸",
+        "正脸",
+        "张嘴笑",
+        "闭嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aa3816200000000250359cd/6aa3816200000000250359cd_3.jpg",
+        "sha256": "18d9ba3ee8830c9bff018e8aff36d6c3a90c061ab81752e8dd84238908d95834",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aa3816200000000250359cd/6aa3816200000000250359cd_8.jpg",
+        "sha256": "3663cb8cadbdbe46888221ec2f1b56d3f27bf36c69a91595d634262c9efee38c",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6aa3816200000000250359cd/6aa3816200000000250359cd_8_skeleton.png",
+        "sha256": "dadf1d19761e9081030730bf147904658011d4a7b9f4212f5deb2cd610a23c6c",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6aa3816200000000250359cd_8.png",
+        "sha256": "5c37f7e05e8e4de9bc35e7164cf5b3d582513534740f3fb81a151e01e7e54872"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_65e50da3492d52ab5da8c5d3.pt",
+        "sha256": "c2f374374c77427aa6418b02584f8cb46733d5ff559b83019fdee6da20ef799f"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_1122_6aa38162.jsonl",
+        "sha256": "c6559755ff8984082d33e75be68ee02da24248ce25c03cdb04af6710d865f1cd"
+      },
+      "source_landmarks5": [
+        [
+          597.5228271484375,
+          541.2955322265625
+        ],
+        [
+          637.2169799804688,
+          576.9901123046875
+        ],
+        [
+          602.00537109375,
+          573.0551147460938
+        ],
+        [
+          570.5858764648438,
+          580.7739868164062
+        ],
+        [
+          603.1809692382812,
+          609.6070556640625
+        ]
+      ],
+      "source_bbox_xyxy": [
+        543.281494140625,
+        509.69195556640625,
+        666.205322265625,
+        636.5607299804688
+      ],
+      "target_landmarks5": [
+        [
+          547.0896606445312,
+          482.3472900390625
+        ],
+        [
+          582.680908203125,
+          472.088134765625
+        ],
+        [
+          567.9006958007812,
+          494.6141662597656
+        ],
+        [
+          556.7130737304688,
+          510.52093505859375
+        ],
+        [
+          590.2698364257812,
+          502.0522155761719
+        ]
+      ],
+      "target_bbox_xyxy": [
+        530.1463012695312,
+        433.06146240234375,
+        609.4279174804688,
+        535.0610961914062
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_293_6846b316",
+      "note_id": "6846b316000000000303c6b8",
+      "split_group": "val_16",
+      "is_pilot4": true,
+      "tags": [
+        "中小脸",
+        "正脸",
+        "张嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6846b316000000000303c6b8/6846b316000000000303c6b8_4.jpg",
+        "sha256": "8e113b3119d8761759463ba8ad8699a42de0f771798bfc8f5203e1b0eefa6286",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6846b316000000000303c6b8/6846b316000000000303c6b8_6.jpg",
+        "sha256": "f366d0d7a448f0fcedb05167f6b685fb6584443768c3a3293cbd549e2adb14dd",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6846b316000000000303c6b8/6846b316000000000303c6b8_6_skeleton.png",
+        "sha256": "0d3bb0322e1242df0cd29702558fe688a24deed76e1ae52d76bef39493b2b5c6",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6846b316000000000303c6b8_6.png",
+        "sha256": "82111c18fda32a0f3070b9db26d17df11cf57c6d7a005d4c64668fddb185810e"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_dfe7f43abe83882f8aca519c.pt",
+        "sha256": "d04f79627a2ee9da11250f7534b6a8814c7071d6c04582a745f35519c27e0d87"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_293_6846b316.jsonl",
+        "sha256": "07d04026956abf92e8350685ba5a08911d16fb5e222425e03f935c83d4ee4e64"
+      },
+      "source_landmarks5": [
+        [
+          493.5968017578125,
+          540.9232177734375
+        ],
+        [
+          537.5234985351562,
+          534.1936645507812
+        ],
+        [
+          511.7487487792969,
+          564.9610595703125
+        ],
+        [
+          510.041015625,
+          587.3507080078125
+        ],
+        [
+          544.939453125,
+          581.2061157226562
+        ]
+      ],
+      "source_bbox_xyxy": [
+        473.7879943847656,
+        475.388427734375,
+        582.7214965820312,
+        616.149658203125
+      ],
+      "target_landmarks5": [
+        [
+          476.97137451171875,
+          442.48626708984375
+        ],
+        [
+          525.6651000976562,
+          449.7138671875
+        ],
+        [
+          490.9480895996094,
+          474.9422302246094
+        ],
+        [
+          475.67138671875,
+          498.3911437988281
+        ],
+        [
+          515.0117797851562,
+          504.29034423828125
+        ]
+      ],
+      "target_bbox_xyxy": [
+        456.140380859375,
+        381.57928466796875,
+        562.4325561523438,
+        540.4484252929688
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_349_6aec48bf",
+      "note_id": "6aec48bf000000000300523d",
+      "split_group": "val_16",
+      "is_pilot4": true,
+      "tags": [
+        "中小脸",
+        "正脸",
+        "手部遮挡",
+        "闭嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aec48bf000000000300523d/6aec48bf000000000300523d_10.jpg",
+        "sha256": "172db04dd044193f549b55d9894d122a05d53ef14b9b4046a0d87d3f07ceaf78",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aec48bf000000000300523d/6aec48bf000000000300523d_8.jpg",
+        "sha256": "2f355e8a14216289b37559c6c3f4a9cae6e0f6fe590b8f74cde7c60517c6738b",
+        "hw": [
+          1235,
+          925
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6aec48bf000000000300523d/6aec48bf000000000300523d_8_skeleton.png",
+        "sha256": "c683284935d43aa6caa80a691d90daaa4869e2fd48a3ee361f130b1370603f18",
+        "hw": [
+          1235,
+          925
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6aec48bf000000000300523d_8.png",
+        "sha256": "f78a8889c4bce9572e11ea168db0d57c6ec1c92058226507a282f1aaf433be45"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_ce49a647408a789e34a2e12f.pt",
+        "sha256": "889528abbfd5f58b57bfbf7b52230c35246678f132317a903f38eea52f1c6533"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_349_6aec48bf.jsonl",
+        "sha256": "9ad2a17c3201007632fb39d6fd934dda0c0c7fcdf9314caa86ca15b9c9999d89"
+      },
+      "source_landmarks5": [
+        [
+          483.5528869628906,
+          390.1902160644531
+        ],
+        [
+          520.0609130859375,
+          369.6439514160156
+        ],
+        [
+          507.3338928222656,
+          401.1607666015625
+        ],
+        [
+          506.71551513671875,
+          420.5570068359375
+        ],
+        [
+          536.3151245117188,
+          403.5397644042969
+        ]
+      ],
+      "source_bbox_xyxy": [
+        464.88031005859375,
+        338.0039978027344,
+        563.599609375,
+        441.9161376953125
+      ],
+      "target_landmarks5": [
+        [
+          482.8181457519531,
+          353.4955749511719
+        ],
+        [
+          514.8156127929688,
+          338.6871643066406
+        ],
+        [
+          502.7038269042969,
+          366.1536865234375
+        ],
+        [
+          498.50714111328125,
+          380.2048034667969
+        ],
+        [
+          527.2897338867188,
+          367.9602355957031
+        ]
+      ],
+      "target_bbox_xyxy": [
+        465.9715881347656,
+        313.2293395996094,
+        545.915771484375,
+        399.7440490722656
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_518_6acccb62",
+      "note_id": "6acccb62000000000a025f2f",
+      "split_group": "val_16",
+      "is_pilot4": true,
+      "tags": [
+        "大脸",
+        "正脸",
+        "手部遮挡"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6acccb62000000000a025f2f/6acccb62000000000a025f2f_10.jpg",
+        "sha256": "2b8d0c378c719456d7387378ae40b2b504767327040b4cc5c975b5b61411fb1f",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6acccb62000000000a025f2f/6acccb62000000000a025f2f_9.jpg",
+        "sha256": "c0df51cb1af660275aa26fc566243c89b9506a2fb24c4c6d404fc23891147ffa",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6acccb62000000000a025f2f/6acccb62000000000a025f2f_9_skeleton.png",
+        "sha256": "fbd6a739099a2c9b766f0f02ae95515114a7d30a35f9ef4c8f383e320da647bb",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6acccb62000000000a025f2f_9.png",
+        "sha256": "87d632955996a9fe03b7337d873791eb42d06c822f77f0dae25275ebff594aeb"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_8f2de6b102c39bb80db26c94.pt",
+        "sha256": "93c4113a4aeff0eb59929070ed292ad8cae1f72c62924ecdadf4e06a9c31f617"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_518_6acccb62.jsonl",
+        "sha256": "e7d9ba44fbdbc070d4aa505be7b3411e9f209c58014eb53e9f88286d8733df44"
+      },
+      "source_landmarks5": [
+        [
+          453.9190979003906,
+          529.3709716796875
+        ],
+        [
+          583.1333618164062,
+          525.6382446289062
+        ],
+        [
+          523.7863159179688,
+          602.7369995117188
+        ],
+        [
+          467.3447265625,
+          652.3189086914062
+        ],
+        [
+          579.607421875,
+          647.1173095703125
+        ]
+      ],
+      "source_bbox_xyxy": [
+        374.1735534667969,
+        352.3039855957031,
+        657.4937133789062,
+        738.47119140625
+      ],
+      "target_landmarks5": [
+        [
+          398.37249755859375,
+          513.5441284179688
+        ],
+        [
+          528.4918212890625,
+          494.362548828125
+        ],
+        [
+          490.2961120605469,
+          586.4907836914062
+        ],
+        [
+          431.35455322265625,
+          651.9251098632812
+        ],
+        [
+          532.4402465820312,
+          634.0211791992188
+        ]
+      ],
+      "target_bbox_xyxy": [
+        292.2547912597656,
+        336.27734375,
+        587.7409057617188,
+        710.3328247070312
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_469_690609d1",
+      "note_id": "690609d100000000030104e9",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "大脸",
+        "仰头",
+        "张嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/690609d100000000030104e9/690609d100000000030104e9_1.jpg",
+        "sha256": "e3678265d04b254a0a05727ed13a071d50aa005e46a8a25a6549842eba3ab3e6",
+        "hw": [
+          1624,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/690609d100000000030104e9/690609d100000000030104e9_2.jpg",
+        "sha256": "1c39667e5d61db723f78449cdedcda28af7e2d5c4bedf4bf926d2914bbab1bd5",
+        "hw": [
+          1623,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/690609d100000000030104e9/690609d100000000030104e9_2_skeleton.png",
+        "sha256": "d3771204f1069c2b5bd4abd29bc9776e5cbab05f6d7d18614e88b2ea3c09dbab",
+        "hw": [
+          1623,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/690609d100000000030104e9_2.png",
+        "sha256": "d031250261b2a939e2f19043c54053d2edd4c2fda41fd05c68845c0434f7fdc9"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_8d8f1d568fb631b6b00b2c06.pt",
+        "sha256": "7dfbaa4bf5bd2aba33d3f1388ac8b3c2b81da0deb380995c791e890858ef0b27"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_469_690609d1.jsonl",
+        "sha256": "5e2fcbdf0e1f53e83b389db6b75e4251f2da43c74bc76d4af260391f50ffea0d"
+      },
+      "source_landmarks5": [
+        [
+          471.1497497558594,
+          728.0509033203125
+        ],
+        [
+          521.0091552734375,
+          726.0310668945312
+        ],
+        [
+          525.4238891601562,
+          731.0015869140625
+        ],
+        [
+          500.4285888671875,
+          781.2177124023438
+        ],
+        [
+          539.3374633789062,
+          778.929931640625
+        ]
+      ],
+      "source_bbox_xyxy": [
+        419.1174011230469,
+        672.7028198242188,
+        555.1992797851562,
+        831.45361328125
+      ],
+      "target_landmarks5": [
+        [
+          476.4839782714844,
+          655.3665161132812
+        ],
+        [
+          558.40234375,
+          664.5475463867188
+        ],
+        [
+          554.9620971679688,
+          684.3676147460938
+        ],
+        [
+          497.80291748046875,
+          746.7235717773438
+        ],
+        [
+          566.1798706054688,
+          753.5510864257812
+        ]
+      ],
+      "target_bbox_xyxy": [
+        381.15997314453125,
+        561.7778930664062,
+        590.7975463867188,
+        824.2341918945312
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_1247_6ac6949b",
+      "note_id": "6ac6949b000000001b020949",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "大脸",
+        "侧脸",
+        "仰头",
+        "张嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6ac6949b000000001b020949/6ac6949b000000001b020949_1.jpg",
+        "sha256": "a3950ee5aeafe0069536e5bffe7c4a11f1ad8ca99c1fdb0be0cb64802707b1e1",
+        "hw": [
+          1439,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6ac6949b000000001b020949/6ac6949b000000001b020949_2.jpg",
+        "sha256": "ae45aa568ae12c2757ee6b21ed11925037ffdf5c239b325f3f319c75d326289e",
+        "hw": [
+          1439,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6ac6949b000000001b020949/6ac6949b000000001b020949_2_skeleton.png",
+        "sha256": "008d4583830beaeec304e1ec8c9ee1efa20e61865d4438c1c52ad11650fe4467",
+        "hw": [
+          1439,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6ac6949b000000001b020949_2.png",
+        "sha256": "d7ce5c4987a40e89497b93e3fc36ecd41cea95562768118e82447d318b790235"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_8dca3ed4a292749865715306.pt",
+        "sha256": "09371fd067e2b55b678579b9b16c5ddf4220aafb3db7986c8240c2fce0040f39"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_1247_6ac6949b.jsonl",
+        "sha256": "9071a63becddc4ee00eaeada2435d216794e217afee1203aee005d1b5b5f9c82"
+      },
+      "source_landmarks5": [
+        [
+          551.387451171875,
+          571.4666137695312
+        ],
+        [
+          634.8820190429688,
+          599.2007446289062
+        ],
+        [
+          565.6607055664062,
+          636.4913330078125
+        ],
+        [
+          530.0025024414062,
+          651.9042358398438
+        ],
+        [
+          614.7666625976562,
+          677.3428344726562
+        ]
+      ],
+      "source_bbox_xyxy": [
+        505.30755615234375,
+        491.15399169921875,
+        700.6395263671875,
+        739.2360229492188
+      ],
+      "target_landmarks5": [
+        [
+          436.3457946777344,
+          578.088623046875
+        ],
+        [
+          470.183349609375,
+          590.9527587890625
+        ],
+        [
+          400.5569152832031,
+          604.1475830078125
+        ],
+        [
+          393.3191223144531,
+          650.25927734375
+        ],
+        [
+          418.3307800292969,
+          660.0701293945312
+        ]
+      ],
+      "target_bbox_xyxy": [
+        376.6621398925781,
+        518.9331665039062,
+        553.4246826171875,
+        712.9967651367188
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_897_6911ecf8",
+      "note_id": "6911ecf80000000005032935",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "大脸",
+        "低头",
+        "仰头",
+        "侧脸",
+        "闭嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6911ecf80000000005032935/6911ecf80000000005032935_11.jpg",
+        "sha256": "eec1b2a2b0037287982e8dca30f3ad7d6184356230d20f14d454397e98e2cb9c",
+        "hw": [
+          1364,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6911ecf80000000005032935/6911ecf80000000005032935_12.jpg",
+        "sha256": "e6e2a1cca23a78a887983aa477bad893ac9cf4e668d5108b8e04953345fa002e",
+        "hw": [
+          1367,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6911ecf80000000005032935/6911ecf80000000005032935_12_skeleton.png",
+        "sha256": "d99521ed18da76532be70fbe40100a78747a6b5a028a8d40050e64107cffb4c9",
+        "hw": [
+          1367,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6911ecf80000000005032935_12.png",
+        "sha256": "204545cee64173c7b48f7b16c0b0f03c1b0e1d4347ecc2ae9eb4d01d8b9f8166"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_a9308ef9dd4f4926e4157829.pt",
+        "sha256": "e6f47675a949696a5b22ad86c921772e798d87c0378c7b233b30e222ef1f6a3f"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_897_6911ecf8.jsonl",
+        "sha256": "916780570c826043d9ddaf03798a545d62501b987f46c60365ef396a85e184fc"
+      },
+      "source_landmarks5": [
+        [
+          485.0396728515625,
+          595.6864624023438
+        ],
+        [
+          616.0443725585938,
+          552.5042114257812
+        ],
+        [
+          567.218017578125,
+          660.5634765625
+        ],
+        [
+          530.9443969726562,
+          689.7280883789062
+        ],
+        [
+          659.5543823242188,
+          650.4049682617188
+        ]
+      ],
+      "source_bbox_xyxy": [
+        413.6571044921875,
+        417.073974609375,
+        727.5460205078125,
+        767.77490234375
+      ],
+      "target_landmarks5": [
+        [
+          536.208740234375,
+          478.0996398925781
+        ],
+        [
+          600.24951171875,
+          457.5901794433594
+        ],
+        [
+          602.2496948242188,
+          493.8582458496094
+        ],
+        [
+          578.6004028320312,
+          548.0291748046875
+        ],
+        [
+          629.0709228515625,
+          530.7401123046875
+        ]
+      ],
+      "target_bbox_xyxy": [
+        473.90924072265625,
+        399.71209716796875,
+        646.5411376953125,
+        598.5167236328125
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_1290_6789f52b",
+      "note_id": "6789f52b000000001603f0f1",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "中大脸",
+        "帽檐遮挡",
+        "侧脸"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6789f52b000000001603f0f1/6789f52b000000001603f0f1_3.jpg",
+        "sha256": "f3b3b9fbd75b93b651cc4993247c580bc19ded6d500cadf91c4294242afe5d5a",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6789f52b000000001603f0f1/6789f52b000000001603f0f1_7.jpg",
+        "sha256": "ebea183aa46594af9f0094369e57ab6bf6cec7091e3c98827de238a778ebbdce",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6789f52b000000001603f0f1/6789f52b000000001603f0f1_7_skeleton.png",
+        "sha256": "dded7b83f0a0f488e771a046a44b19805384e387409769ea6e9b64da7c23cede",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6789f52b000000001603f0f1_7.png",
+        "sha256": "ee56f577aa850b15c151c3a14fa503ace8ee2203d7e8b89cc98821ac78265941"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_00b4697c308564227a14a4cf.pt",
+        "sha256": "2cd265998d662dbdeec7eb7a9efd11c62b587a84399368860eefe2ea5f7d1224"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_1290_6789f52b.jsonl",
+        "sha256": "652935671d9443bf6daeb2692b3ff570b0981960f3b64f61b271c7e328dbadf9"
+      },
+      "source_landmarks5": [
+        [
+          601.1434936523438,
+          783.3212890625
+        ],
+        [
+          661.8729858398438,
+          786.3781127929688
+        ],
+        [
+          627.1629638671875,
+          820.3814697265625
+        ],
+        [
+          602.125,
+          847.254638671875
+        ],
+        [
+          655.5560913085938,
+          849.7144775390625
+        ]
+      ],
+      "source_bbox_xyxy": [
+        567.2657470703125,
+        741.4739379882812,
+        701.9638671875,
+        893.3287963867188
+      ],
+      "target_landmarks5": [
+        [
+          765.1522827148438,
+          715.0203857421875
+        ],
+        [
+          808.4080200195312,
+          717.5509643554688
+        ],
+        [
+          762.215576171875,
+          749.2489624023438
+        ],
+        [
+          767.7054443359375,
+          777.0338745117188
+        ],
+        [
+          805.8748779296875,
+          778.7890625
+        ]
+      ],
+      "target_bbox_xyxy": [
+        752.0146484375,
+        653.4520263671875,
+        879.6922607421875,
+        822.8217163085938
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_228_6a61e37b",
+      "note_id": "6a61e37b000000002201ac03",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "中脸",
+        "正脸",
+        "手部遮挡",
+        "闭嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a61e37b000000002201ac03/6a61e37b000000002201ac03_10.jpg",
+        "sha256": "528471b19f159c688b4c28fd27567c0986132ed6d03ca04c19fabbf76e117a53",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a61e37b000000002201ac03/6a61e37b000000002201ac03_8.jpg",
+        "sha256": "43e9ce8d80d3e91d404fcd4992c80a1b8c3804da7a8a1e184e056d977d015828",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6a61e37b000000002201ac03/6a61e37b000000002201ac03_8_skeleton.png",
+        "sha256": "159c07847b9359dd761c426f73fa8e0b5b78e0720fca6dd0330d0147554f6685",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6a61e37b000000002201ac03_8.png",
+        "sha256": "2edbcc715828681ae2c209b96f3a27a40f7184ee2de880888724e5b1d5bbd50e"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_61de40b9a9e1f3b3a919bc6a.pt",
+        "sha256": "c951711ff071dcc33c5656e5b465c6770012988b5674b4796e00d952b077f7d8"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_228_6a61e37b.jsonl",
+        "sha256": "74bc51c6a6a871ad80f2ca4b1cad53ccc419c8008d94fa599cb69757a2d65185"
+      },
+      "source_landmarks5": [
+        [
+          636.0444946289062,
+          574.5892944335938
+        ],
+        [
+          714.5906982421875,
+          577.4553833007812
+        ],
+        [
+          672.15673828125,
+          628.5863647460938
+        ],
+        [
+          641.2142333984375,
+          649.903076171875
+        ],
+        [
+          706.0199584960938,
+          652.1758422851562
+        ]
+      ],
+      "source_bbox_xyxy": [
+        592.503662109375,
+        486.2279052734375,
+        762.4765014648438,
+        701.964111328125
+      ],
+      "target_landmarks5": [
+        [
+          646.7012329101562,
+          529.5267944335938
+        ],
+        [
+          728.2593994140625,
+          521.6278076171875
+        ],
+        [
+          684.0493774414062,
+          587.070068359375
+        ],
+        [
+          668.2645874023438,
+          609.309814453125
+        ],
+        [
+          737.9464111328125,
+          601.89990234375
+        ]
+      ],
+      "target_bbox_xyxy": [
+        612.6309204101562,
+        439.11419677734375,
+        800.7814331054688,
+        663.6831665039062
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_489_6a9956ea",
+      "note_id": "6a9956ea000000002a025b48",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "中脸",
+        "侧脸",
+        "正脸"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a9956ea000000002a025b48/6a9956ea000000002a025b48_2.jpg",
+        "sha256": "724cbdac5c87734c1e36be5e7baef7b2e458033c28e7f870524bbeab72099dc1",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a9956ea000000002a025b48/6a9956ea000000002a025b48_3.jpg",
+        "sha256": "13df598627c29434103f8967d3365117232f1c97f2c981e9205435401b6dba39",
+        "hw": [
+          1621,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6a9956ea000000002a025b48/6a9956ea000000002a025b48_3_skeleton.png",
+        "sha256": "da371a97a69c75766db8830b8e7052e7759304922fff1c36504a7b0e16b7b345",
+        "hw": [
+          1621,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6a9956ea000000002a025b48_3.png",
+        "sha256": "b0184f9642bfa4a1ab14739f1ab6fce4de795549290ce129269559eafb36edc7"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_117fc4830132170b9f4ebf1b.pt",
+        "sha256": "4ea09341543fc7e4794080f1eff3e83504d4b7438bee4649cf431058df61e278"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_489_6a9956ea.jsonl",
+        "sha256": "07178974739f2f4c46eb2bac9fbaf2311456a65fe46a000f694f0cc200408bbe"
+      },
+      "source_landmarks5": [
+        [
+          516.7525024414062,
+          421.40789794921875
+        ],
+        [
+          584.9459228515625,
+          425.9672546386719
+        ],
+        [
+          572.8773803710938,
+          475.65606689453125
+        ],
+        [
+          522.400146484375,
+          519.5018310546875
+        ],
+        [
+          568.4403076171875,
+          522.8863525390625
+        ]
+      ],
+      "source_bbox_xyxy": [
+        420.8303527832031,
+        314.3819274902344,
+        606.6680908203125,
+        575.9442138671875
+      ],
+      "target_landmarks5": [
+        [
+          606.2675170898438,
+          416.6867370605469
+        ],
+        [
+          668.8802490234375,
+          429.1410217285156
+        ],
+        [
+          641.99462890625,
+          467.0814208984375
+        ],
+        [
+          600.5578002929688,
+          493.02532958984375
+        ],
+        [
+          641.9229125976562,
+          503.4175109863281
+        ]
+      ],
+      "target_bbox_xyxy": [
+        537.306640625,
+        340.776123046875,
+        693.7131958007812,
+        537.1963500976562
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_1238_6ad4db27",
+      "note_id": "6ad4db270000000027036107",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "中脸",
+        "正脸",
+        "闭嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6ad4db270000000027036107/6ad4db270000000027036107_4.jpg",
+        "sha256": "f200c9011251d02ab20527b60f0a27a75276965df4154ae2573d5f9a1cdb6b7d",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6ad4db270000000027036107/6ad4db270000000027036107_6.jpg",
+        "sha256": "56bc1c87be1d2815d83abba12753908eb9bf1e30869b6be2732540ca12ea872a",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6ad4db270000000027036107/6ad4db270000000027036107_6_skeleton.png",
+        "sha256": "d86c2fed842c2a2f7b45ba821f00eac339d10fadccc4222eed83ad357b26fbf0",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6ad4db270000000027036107_6.png",
+        "sha256": "66ee65174b4e8964a0a84b85684085c93d61da9481b20f784d3019da4fef8597"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_a9b0d0209de0c6680b4e2803.pt",
+        "sha256": "6bc5e06d74f11dd0931fc50333297918fd55c40b5531a88feaa60a742cbda1fe"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_1238_6ad4db27.jsonl",
+        "sha256": "bcdff5301aebd4270cc16cdaeb83fe3921dbe0d731753d39f949069ef580741b"
+      },
+      "source_landmarks5": [
+        [
+          608.3290405273438,
+          514.0320434570312
+        ],
+        [
+          669.012451171875,
+          533.9385375976562
+        ],
+        [
+          637.5890502929688,
+          566.4661254882812
+        ],
+        [
+          589.123046875,
+          576.8953857421875
+        ],
+        [
+          639.1240844726562,
+          593.6699829101562
+        ]
+      ],
+      "source_bbox_xyxy": [
+        544.2225952148438,
+        465.8367004394531,
+        694.2447509765625,
+        624.10888671875
+      ],
+      "target_landmarks5": [
+        [
+          619.2843017578125,
+          397.8393249511719
+        ],
+        [
+          688.4688110351562,
+          390.309326171875
+        ],
+        [
+          659.9237060546875,
+          436.6689453125
+        ],
+        [
+          635.2090454101562,
+          463.2655334472656
+        ],
+        [
+          683.2052612304688,
+          457.3043212890625
+        ]
+      ],
+      "target_bbox_xyxy": [
+        579.3104248046875,
+        316.9480285644531,
+        723.0940551757812,
+        492.97344970703125
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_1086_6833ee27",
+      "note_id": "6833ee270000000022005ce5",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "中小脸",
+        "正脸",
+        "手部遮挡"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_3.jpg",
+        "sha256": "ca92180fb471633662c341fd418aa422d49c66054f855865024dbe5d5420f0e4",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_5.jpg",
+        "sha256": "6c7bb92f18585cd5b6cc07d1d2ba2e53c38b19a1f415b1daa3ae22cb9d114083",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6833ee270000000022005ce5/6833ee270000000022005ce5_5_skeleton.png",
+        "sha256": "20556536de57e0547b7f2575cff244f70b149d201b59e07d6e4df9b8e6c77469",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6833ee270000000022005ce5_5.png",
+        "sha256": "7972e576960944b145a5e360a5e4e05d018ccd60018e3afc918ab07a447932fa"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_abafda8435d18e9ad82314e8.pt",
+        "sha256": "c98ab2f506e064d6b1e0c11f576b60b957d529775c4f5138bc4e0d56d253655e"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_1086_6833ee27.jsonl",
+        "sha256": "0042d2bcdbb0403e639fc0a8b313ca9132183d41f1fad40c6ff70e4c089daf52"
+      },
+      "source_landmarks5": [
+        [
+          535.70947265625,
+          465.1518859863281
+        ],
+        [
+          587.8901977539062,
+          461.6761779785156
+        ],
+        [
+          555.5162963867188,
+          500.62847900390625
+        ],
+        [
+          550.9769287109375,
+          524.5247802734375
+        ],
+        [
+          589.2821044921875,
+          521.4002075195312
+        ]
+      ],
+      "source_bbox_xyxy": [
+        515.8103637695312,
+        393.0682373046875,
+        638.6764526367188,
+        556.5118408203125
+      ],
+      "target_landmarks5": [
+        [
+          564.5702514648438,
+          489.3766174316406
+        ],
+        [
+          608.07421875,
+          496.868408203125
+        ],
+        [
+          585.2882690429688,
+          526.0441284179688
+        ],
+        [
+          560.437744140625,
+          541.0619506835938
+        ],
+        [
+          592.10546875,
+          547.5409545898438
+        ]
+      ],
+      "target_bbox_xyxy": [
+        526.9839477539062,
+        432.7041931152344,
+        627.5365600585938,
+        572.2635498046875
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_079_6aaf5958",
+      "note_id": "6aaf59580000000029014dfe",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "小脸",
+        "侧脸"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aaf59580000000029014dfe/6aaf59580000000029014dfe_6.jpg",
+        "sha256": "194063de619d0b9665705bf5ae003427992c62eb50ac1c4fb8147e82fdfe4400",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aaf59580000000029014dfe/6aaf59580000000029014dfe_7.jpg",
+        "sha256": "14573eef1593ad1371a97ec54a032fb059cc7b71d46b892ad442f57dede3547e",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6aaf59580000000029014dfe/6aaf59580000000029014dfe_7_skeleton.png",
+        "sha256": "46c96055d65769457c9d9c0c9c1fa78257c38e06a68e90ef4d2e0547627d7f3f",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6aaf59580000000029014dfe_7.png",
+        "sha256": "631486af9e2a68ed281006c8bb0df97b3600709e26defadb704ded65f1fd8e0b"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_22e125140be6807c35cca3a5.pt",
+        "sha256": "459045d45abba4700438085d1053e1273a851206a9ce07fc02668e68589cbc4d"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_079_6aaf5958.jsonl",
+        "sha256": "43cc3cb8038e79874f53685c5480cdee20f9a57c0c56cab5787c70ff3cbb089c"
+      },
+      "source_landmarks5": [
+        [
+          617.6438598632812,
+          444.9192199707031
+        ],
+        [
+          650.2783813476562,
+          448.75311279296875
+        ],
+        [
+          621.1553344726562,
+          460.22967529296875
+        ],
+        [
+          615.2811279296875,
+          482.5519104003906
+        ],
+        [
+          638.7205810546875,
+          485.52923583984375
+        ]
+      ],
+      "source_bbox_xyxy": [
+        603.9864501953125,
+        405.32391357421875,
+        685.5831298828125,
+        509.9494934082031
+      ],
+      "target_landmarks5": [
+        [
+          623.6948852539062,
+          408.295654296875
+        ],
+        [
+          657.6287841796875,
+          418.3064270019531
+        ],
+        [
+          628.0311279296875,
+          430.65484619140625
+        ],
+        [
+          619.7314453125,
+          446.11407470703125
+        ],
+        [
+          644.6123046875,
+          453.9366149902344
+        ]
+      ],
+      "target_bbox_xyxy": [
+        607.5653076171875,
+        365.0009460449219,
+        690.3045043945312,
+        475.55908203125
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_845_6857cfaa",
+      "note_id": "6857cfaa0000000017034c33",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "小脸",
+        "低头",
+        "侧脸"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6857cfaa0000000017034c33/6857cfaa0000000017034c33_10.jpg",
+        "sha256": "ac3745c6128f5ece19731ad015f0262b7a806f5a40be6aa13b1a08706b3cbe79",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6857cfaa0000000017034c33/6857cfaa0000000017034c33_9.jpg",
+        "sha256": "0b287d119dcd06160ae39c4ee914d236bf065fddbacfc4a972761bb132e8df06",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6857cfaa0000000017034c33/6857cfaa0000000017034c33_9_skeleton.png",
+        "sha256": "3c59eb5f520d7f4b99830ce04cc034abd430ac9c514950a0edb97507aee78fce",
+        "hw": [
+          1620,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6857cfaa0000000017034c33_9.png",
+        "sha256": "b6a4f79a15d296a698880afb562af4bb8f0b647a5ce1a3d35d18c3fcd661bd9f"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_b255ec57db6a365dda8119c9.pt",
+        "sha256": "2be29ce8f2dc08539fad4b040facdce904cb41f9333b1a65b52fc1978d846e73"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_845_6857cfaa.jsonl",
+        "sha256": "515e896387efb3ad2c318550deef3445f957513acdd00336bc0698c1494f1761"
+      },
+      "source_landmarks5": [
+        [
+          536.1452026367188,
+          622.4853515625
+        ],
+        [
+          586.3036499023438,
+          621.106689453125
+        ],
+        [
+          552.3687133789062,
+          650.5923461914062
+        ],
+        [
+          544.350830078125,
+          680.5161743164062
+        ],
+        [
+          579.797119140625,
+          679.5028686523438
+        ]
+      ],
+      "source_bbox_xyxy": [
+        518.3292846679688,
+        553.2236328125,
+        629.947265625,
+        713.1107177734375
+      ],
+      "target_landmarks5": [
+        [
+          627.33203125,
+          812.6834716796875
+        ],
+        [
+          667.3695068359375,
+          812.681396484375
+        ],
+        [
+          645.9402465820312,
+          837.987060546875
+        ],
+        [
+          633.7708129882812,
+          851.4956665039062
+        ],
+        [
+          663.7174072265625,
+          851.4490356445312
+        ]
+      ],
+      "target_bbox_xyxy": [
+        608.5026245117188,
+        764.3776245117188,
+        693.8677978515625,
+        873.183349609375
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_342_69e3542a",
+      "note_id": "69e3542a000000002102eac9",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "小脸",
+        "侧脸",
+        "手部遮挡"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e3542a000000002102eac9/69e3542a000000002102eac9_2.jpg",
+        "sha256": "273e81110252b5df8e9ed5bdc26263bf12dcd466cb504426dfa37b876466b984",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e3542a000000002102eac9/69e3542a000000002102eac9_4.jpg",
+        "sha256": "cf812ad788e1c2dea4e75acab24a382c8cbe4884d280b41eda3f488d17a46887",
+        "hw": [
+          1444,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/69e3542a000000002102eac9/69e3542a000000002102eac9_4_skeleton.png",
+        "sha256": "aedf8fc0e7a3f42664f980c8a79704cbe7ff55bedff52b356ff3f971a0cabcdf",
+        "hw": [
+          1444,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/69e3542a000000002102eac9_4.png",
+        "sha256": "7b6f7b68402677f3dbe5010ce85dbf4d7efcf40b19a057cccaea47eed9dabd7d"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_55c2638cb752c4719b204bad.pt",
+        "sha256": "79dd53ac764b641b24760c80eea8b6facd499250e5e5c3b2e16632fd05bf5249"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_342_69e3542a.jsonl",
+        "sha256": "856fd9aa8e1a6dbc117aed66a9b8a5fff017fcff4a3007e932675403d5639424"
+      },
+      "source_landmarks5": [
+        [
+          534.9353637695312,
+          701.8903198242188
+        ],
+        [
+          570.8761596679688,
+          686.745849609375
+        ],
+        [
+          557.0621948242188,
+          715.6129760742188
+        ],
+        [
+          555.8787231445312,
+          736.51708984375
+        ],
+        [
+          582.7685546875,
+          723.7808227539062
+        ]
+      ],
+      "source_bbox_xyxy": [
+        515.056640625,
+        650.6702880859375,
+        605.99365234375,
+        754.32080078125
+      ],
+      "target_landmarks5": [
+        [
+          594.0471801757812,
+          788.4990844726562
+        ],
+        [
+          622.5195922851562,
+          792.0811157226562
+        ],
+        [
+          598.2725219726562,
+          811.9873657226562
+        ],
+        [
+          599.4614868164062,
+          823.9932250976562
+        ],
+        [
+          622.3951416015625,
+          826.2557373046875
+        ]
+      ],
+      "target_bbox_xyxy": [
+        585.970703125,
+        745.7479858398438,
+        664.8316040039062,
+        847.9174194335938
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_847_690c877b",
+      "note_id": "690c877b000000000402bf1f",
+      "split_group": "val_16",
+      "is_pilot4": false,
+      "tags": [
+        "小脸",
+        "仰头",
+        "张嘴笑"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/690c877b000000000402bf1f/690c877b000000000402bf1f_4.jpg",
+        "sha256": "045eeca6655647bb726595ec156a23b14cad6811aca94637e28b87f638a57e42",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/690c877b000000000402bf1f/690c877b000000000402bf1f_5.jpg",
+        "sha256": "4d4277cdd7ee07d50c2320a77579207c57e750768160edb69782341207be3b6c",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/690c877b000000000402bf1f/690c877b000000000402bf1f_5_skeleton.png",
+        "sha256": "7ae45e51373bccbf981f76a27227b7e16c3e6d917a18fa53f3fb2a09e6e0bd8f",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/690c877b000000000402bf1f_5.png",
+        "sha256": "9d20a20e4ed22e7c5e6151e8dd05e14cbeb01d1f0ee425fb2d28112c9f63bdb7"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_9b7b616a5aeb0bd1502e0260.pt",
+        "sha256": "e5a6fedc253fd860b7ff7cc84109fe122136f0892f4d2a4047e3f7a38b2744fe"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/val_pair_847_690c877b.jsonl",
+        "sha256": "ac9d80e541eff8bb6eacc7fea23ce7f74b56ecb6a5c96fc2e77206fdc044fb58"
+      },
+      "source_landmarks5": [
+        [
+          555.4864501953125,
+          943.4149169921875
+        ],
+        [
+          584.779541015625,
+          931.2664184570312
+        ],
+        [
+          576.1863403320312,
+          945.548828125
+        ],
+        [
+          567.442138671875,
+          966.9789428710938
+        ],
+        [
+          591.3380126953125,
+          957.2711791992188
+        ]
+      ],
+      "source_bbox_xyxy": [
+        539.9694213867188,
+        911.46337890625,
+        605.527099609375,
+        983.9881591796875
+      ],
+      "target_landmarks5": [
+        [
+          650.348876953125,
+          864.8947143554688
+        ],
+        [
+          679.3197631835938,
+          865.1001586914062
+        ],
+        [
+          660.4149169921875,
+          880.6455688476562
+        ],
+        [
+          652.9066772460938,
+          892.2529907226562
+        ],
+        [
+          678.556884765625,
+          892.22216796875
+        ]
+      ],
+      "target_bbox_xyxy": [
+        639.6098022460938,
+        831.5592651367188,
+        704.6517944335938,
+        913.8138427734375
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    }
+  ],
+  "special_test6": [
+    {
+      "pair_id": "pair_504_6a99518c",
+      "note_id": "6a99518c0000000012034846",
+      "split_group": "special_test6",
+      "is_pilot4": false,
+      "tags": [
+        "眼镜",
+        "历史失败"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a99518c0000000012034846/6a99518c0000000012034846_3.jpg",
+        "sha256": "e34f0375749c42627c46d40b715fac8cddfffac3fb1ab05e7773a7586a352c46",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a99518c0000000012034846/6a99518c0000000012034846_4.jpg",
+        "sha256": "95235cbab7eb1da5039e1f20dd6fcfe9478e884c3c8f75a72a6e119cd440ee56",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6a99518c0000000012034846/6a99518c0000000012034846_4_skeleton.png",
+        "sha256": "8f1f10229e73b954cd9276e711ddd6dad5d423d47937ed79f0cd8ec0f5fc6f8d",
+        "hw": [
+          1440,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6a99518c0000000012034846_4.png",
+        "sha256": "a6dcfb5d569b10abe4bfd0f68a509a94c0f4d5b467f11b0a9a8bb39a1c7bd13a"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_5b3b3dd74148a1460ad8490d.pt",
+        "sha256": "fc83420e96ac912939fbb3f7ab49949080a71dcb6cdfebe0c00aba5d683ee571"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/test_pair_504_6a99518c.jsonl",
+        "sha256": "f17091f4252d174d290cade98fb415829b8d6641b08e42a29095f1bca6497ec1"
+      },
+      "source_landmarks5": [
+        [
+          464.8930969238281,
+          462.7468566894531
+        ],
+        [
+          531.5711669921875,
+          449.74627685546875
+        ],
+        [
+          501.8659362792969,
+          488.72540283203125
+        ],
+        [
+          486.0187072753906,
+          531.2026977539062
+        ],
+        [
+          539.095947265625,
+          519.9759521484375
+        ]
+      ],
+      "source_bbox_xyxy": [
+        432.7942199707031,
+        375.8445129394531,
+        580.0783081054688,
+        573.4690551757812
+      ],
+      "target_landmarks5": [
+        [
+          450.33624267578125,
+          466.8636779785156
+        ],
+        [
+          510.210693359375,
+          445.73626708984375
+        ],
+        [
+          474.8643493652344,
+          486.0926818847656
+        ],
+        [
+          472.37347412109375,
+          531.4776000976562
+        ],
+        [
+          521.750244140625,
+          513.5698852539062
+        ]
+      ],
+      "target_bbox_xyxy": [
+        429.19873046875,
+        389.1361999511719,
+        579.50244140625,
+        569.8951416015625
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_533_69e1f95c",
+      "note_id": "69e1f95c0000000021006904",
+      "split_group": "special_test6",
+      "is_pilot4": false,
+      "tags": [
+        "帽檐",
+        "眼睛重影",
+        "历史失败"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e1f95c0000000021006904/69e1f95c0000000021006904_1.jpg",
+        "sha256": "e642a73ba9bca900db3614bbc7b086359e1ed6b0efc5b021bac68d7fa9886e63",
+        "hw": [
+          1920,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e1f95c0000000021006904/69e1f95c0000000021006904_2.jpg",
+        "sha256": "cd5b0ff874c709898f8d35283ba2ade591eb2ee3f8417a18ee4a0f67796cd172",
+        "hw": [
+          1920,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/69e1f95c0000000021006904/69e1f95c0000000021006904_2_skeleton.png",
+        "sha256": "744f700e03003466055e79f312650f6614e9962003bc19bc7fdf147e4dc5f3dd",
+        "hw": [
+          1920,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/69e1f95c0000000021006904_2.png",
+        "sha256": "c774f744132df8569e3d494efaa34713855c9f82004f9112c87496cc39e7b04b"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_147c4348704c867a7290abfa.pt",
+        "sha256": "72ee3b1bc2370cfc7df4d912ffea46c10a9877079615df1ad4646b6463856f62"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/test_pair_533_69e1f95c.jsonl",
+        "sha256": "30fdae52f0d236da3ba6eea173b6415dd2bc35b4fe14c357f11ce455e11ea9fb"
+      },
+      "source_landmarks5": [
+        [
+          420.6485595703125,
+          664.5449829101562
+        ],
+        [
+          484.047119140625,
+          671.7947387695312
+        ],
+        [
+          444.9732360839844,
+          706.5628662109375
+        ],
+        [
+          423.0129089355469,
+          728.4951782226562
+        ],
+        [
+          471.75653076171875,
+          734.5021362304688
+        ]
+      ],
+      "source_bbox_xyxy": [
+        395.0244140625,
+        583.06005859375,
+        520.2915649414062,
+        769.2283325195312
+      ],
+      "target_landmarks5": [
+        [
+          614.94384765625,
+          607.6580200195312
+        ],
+        [
+          663.8306884765625,
+          614.7813720703125
+        ],
+        [
+          633.9342651367188,
+          639.7027587890625
+        ],
+        [
+          613.1577758789062,
+          655.6500854492188
+        ],
+        [
+          652.141357421875,
+          661.5140380859375
+        ]
+      ],
+      "target_bbox_xyxy": [
+        593.7491455078125,
+        549.63525390625,
+        689.91943359375,
+        689.0020141601562
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_625_683035f6",
+      "note_id": "683035f600000000230135c7",
+      "split_group": "special_test6",
+      "is_pilot4": false,
+      "tags": [
+        "大脸",
+        "笑容",
+        "历史失败"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/683035f600000000230135c7/683035f600000000230135c7_1.jpg",
+        "sha256": "e34f58ce16db9e7f0c2dba94cb624aaf529bb80da10cb99569ecf6e372ae5ddb",
+        "hw": [
+          1443,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/683035f600000000230135c7/683035f600000000230135c7_3.jpg",
+        "sha256": "0e95421a7cae197a938230a43b8e7faf8fd8179be05b3309bf4927626ef9a1af",
+        "hw": [
+          1443,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/683035f600000000230135c7/683035f600000000230135c7_3_skeleton.png",
+        "sha256": "0ac537860f381a72d54ea88d51657fc245a9d6af32db7f36a16c0fb118081b01",
+        "hw": [
+          1443,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/683035f600000000230135c7_3.png",
+        "sha256": "c1b3cefe5c743fd03ae762b2ea96a4f87b5cc74968c5097f364040cd04daa221"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_0c2b66eaede41ffc877ce97a.pt",
+        "sha256": "1bdf7d238aaea8da5e02f7f7127653c63fc70014dffd4a736174236e826e03d9"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/test_pair_625_683035f6.jsonl",
+        "sha256": "c444c9dd6c2d25c3132938d7b1a79a6b03212881fc68386539b7cabb0e082f78"
+      },
+      "source_landmarks5": [
+        [
+          347.9036560058594,
+          582.7244262695312
+        ],
+        [
+          458.16729736328125,
+          492.906005859375
+        ],
+        [
+          446.5434875488281,
+          610.015625
+        ],
+        [
+          426.0744934082031,
+          672.965576171875
+        ],
+        [
+          531.7444458007812,
+          595.79736328125
+        ]
+      ],
+      "source_bbox_xyxy": [
+        250.70541381835938,
+        397.7245788574219,
+        590.5826416015625,
+        731.5880126953125
+      ],
+      "target_landmarks5": [
+        [
+          436.43634033203125,
+          504.3236083984375
+        ],
+        [
+          532.2178955078125,
+          443.00738525390625
+        ],
+        [
+          518.6321411132812,
+          529.2937622070312
+        ],
+        [
+          489.0386962890625,
+          583.3037109375
+        ],
+        [
+          581.1070556640625,
+          529.350830078125
+        ]
+      ],
+      "target_bbox_xyxy": [
+        356.9822082519531,
+        364.6172790527344,
+        619.08251953125,
+        637.22314453125
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_461_69cf2df4",
+      "note_id": "69cf2df40000000022029fc9",
+      "split_group": "special_test6",
+      "is_pilot4": false,
+      "tags": [
+        "手遮脸",
+        "历史失败"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69cf2df40000000022029fc9/69cf2df40000000022029fc9_4.jpg",
+        "sha256": "2ca43bf75989cb559692367c6ede0e24980508cbcf91eec28f8eb5a91e72da72",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69cf2df40000000022029fc9/69cf2df40000000022029fc9_8.jpg",
+        "sha256": "bce6a35a0d7c3ce9b3f9a0cd5bd33287d63495dea0100012a5a46080b85a3b53",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/69cf2df40000000022029fc9/69cf2df40000000022029fc9_8_skeleton.png",
+        "sha256": "660d5c9676948c2d44f19506eda0e4498b86d6c0d3fd80ea3e36ab1a92c50ed1",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/69cf2df40000000022029fc9_8.png",
+        "sha256": "8d6a4ba9e8e155bf22d6dd90fed64a4eefcd2d5827da305384b1497e991bea3b"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_459834fc4df21fb89fe975d2.pt",
+        "sha256": "577cbc4c27e2ca35c2925325e15e4adf30dc3e9c968c64781476cc26f67b1344"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/test_pair_461_69cf2df4.jsonl",
+        "sha256": "f82c2ad158504f8001adfc63fd2393533e29b3fedf96ba8c7d92bf7b23fa8a72"
+      },
+      "source_landmarks5": [
+        [
+          752.6411743164062,
+          548.1812744140625
+        ],
+        [
+          787.7157592773438,
+          637.20263671875
+        ],
+        [
+          726.2739868164062,
+          605.3455200195312
+        ],
+        [
+          669.3023071289062,
+          600.2581176757812
+        ],
+        [
+          704.3645629882812,
+          672.69482421875
+        ]
+      ],
+      "source_bbox_xyxy": [
+        621.3905029296875,
+        513.260986328125,
+        872.586181640625,
+        715.7268676757812
+      ],
+      "target_landmarks5": [
+        [
+          623.5657348632812,
+          549.0270385742188
+        ],
+        [
+          703.5059814453125,
+          563.0283813476562
+        ],
+        [
+          641.3267211914062,
+          611.8362426757812
+        ],
+        [
+          628.228271484375,
+          638.3954467773438
+        ],
+        [
+          692.7841796875,
+          648.8345336914062
+        ]
+      ],
+      "target_bbox_xyxy": [
+        596.7736206054688,
+        443.17431640625,
+        775.9041137695312,
+        700.4268798828125
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_416_69cf2df4",
+      "note_id": "69cf2df40000000022029fc9",
+      "split_group": "special_test6",
+      "is_pilot4": false,
+      "tags": [
+        "手遮嘴",
+        "历史失败"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69cf2df40000000022029fc9/69cf2df40000000022029fc9_3.jpg",
+        "sha256": "227a5f553bebfcc3957f8250905cfdc1edc27aad558bf32715376d9be9cac64c",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69cf2df40000000022029fc9/69cf2df40000000022029fc9_4.jpg",
+        "sha256": "2ca43bf75989cb559692367c6ede0e24980508cbcf91eec28f8eb5a91e72da72",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/69cf2df40000000022029fc9/69cf2df40000000022029fc9_4_skeleton.png",
+        "sha256": "0cc4e07e10c8d6f8ef8b5e10e6ad4363540d82fa0d7807f5a1f2380b80cdf97d",
+        "hw": [
+          1441,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/69cf2df40000000022029fc9_4.png",
+        "sha256": "1e08b42e3a920ca5f24595085ad363829d0c195b38d7d3bdfc49bd2d7d242732"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_f96a539374c752871301a2f3.pt",
+        "sha256": "4128c89ff9c2c9846af07ae939f9a47ad5841e9c27a4aa1105bfa2a270a43e49"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/test_pair_416_69cf2df4.jsonl",
+        "sha256": "0f21d03eed1de4d6e15365b8861d80c86331c022d1e33fc33c832c0c3bcb5b41"
+      },
+      "source_landmarks5": [
+        [
+          572.3907470703125,
+          525.8905029296875
+        ],
+        [
+          651.9490356445312,
+          500.43646240234375
+        ],
+        [
+          619.0612182617188,
+          564.8590087890625
+        ],
+        [
+          604.0703125,
+          599.9567260742188
+        ],
+        [
+          678.9686889648438,
+          576.5723266601562
+        ]
+      ],
+      "source_bbox_xyxy": [
+        532.1846923828125,
+        413.33453369140625,
+        730.6119384765625,
+        651.8093872070312
+      ],
+      "target_landmarks5": [
+        [
+          752.6411743164062,
+          548.1812744140625
+        ],
+        [
+          787.7157592773438,
+          637.20263671875
+        ],
+        [
+          726.2739868164062,
+          605.3455200195312
+        ],
+        [
+          669.3023071289062,
+          600.2581176757812
+        ],
+        [
+          704.3645629882812,
+          672.69482421875
+        ]
+      ],
+      "target_bbox_xyxy": [
+        621.3905029296875,
+        513.260986328125,
+        872.586181640625,
+        715.7268676757812
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    },
+    {
+      "pair_id": "pair_1223_6a8c1c0f",
+      "note_id": "6a8c1c0f0000000026038eda",
+      "split_group": "special_test6",
+      "is_pilot4": false,
+      "tags": [
+        "笑容",
+        "眼形",
+        "历史失败"
+      ],
+      "source_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a8c1c0f0000000026038eda/6a8c1c0f0000000026038eda_2.jpg",
+        "sha256": "8fdf152b855360a00153be6027c55235377cad4f733c51ebb58169fca30f9b42",
+        "hw": [
+          1918,
+          1080
+        ]
+      },
+      "target_rgb": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a8c1c0f0000000026038eda/6a8c1c0f0000000026038eda_5.jpg",
+        "sha256": "50ac51e9dc06089324591529d723e1d0041d3a571fc52b2fbee9f8cc3cd40f05",
+        "hw": [
+          1918,
+          1080
+        ]
+      },
+      "raw_skeleton": {
+        "path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/geometry/skeleton/sdpose_2d/6a8c1c0f0000000026038eda/6a8c1c0f0000000026038eda_5_skeleton.png",
+        "sha256": "5f5d27287e74e9e7fced730aab326cbfb7c8e0a7d29658a030dfb2471012e753",
+        "hw": [
+          1918,
+          1080
+        ]
+      },
+      "guide_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/conditioning/guides/6a8c1c0f0000000026038eda_5.png",
+        "sha256": "353503445222cbdb5e82fd6de346306e87caf8d411956dee8e366e03dfd4a515"
+      },
+      "qwen_cache_512": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1/cache/pair_bf770d11b5298c2280c8739d.pt",
+        "sha256": "334942f3400855b17f0610a28a07a5c8505c959451e4fb6a4e5ef74d6b0099e1"
+      },
+      "v4_manifest": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k/data/holdout_v4_remapped/test_pair_1223_6a8c1c0f.jsonl",
+        "sha256": "f53873aea890e152d35c5f3d179e5f7b7d7807d7e449bc878775350fca5334a5"
+      },
+      "source_landmarks5": [
+        [
+          533.8562622070312,
+          588.1929931640625
+        ],
+        [
+          587.990234375,
+          635.6736450195312
+        ],
+        [
+          538.0142211914062,
+          647.0559692382812
+        ],
+        [
+          491.0350036621094,
+          645.3416137695312
+        ],
+        [
+          536.238037109375,
+          684.2101440429688
+        ]
+      ],
+      "source_bbox_xyxy": [
+        458.384765625,
+        533.1101684570312,
+        641.0512084960938,
+        713.6400146484375
+      ],
+      "target_landmarks5": [
+        [
+          401.1462097167969,
+          675.8953247070312
+        ],
+        [
+          478.5740661621094,
+          612.4102172851562
+        ],
+        [
+          470.9023132324219,
+          687.9889526367188
+        ],
+        [
+          462.2557373046875,
+          736.5023803710938
+        ],
+        [
+          530.480712890625,
+          683.3290405273438
+        ]
+      ],
+      "target_bbox_xyxy": [
+        340.4205017089844,
+        534.919921875,
+        565.721435546875,
+        781.9917602539062
+      ],
+      "prompt_text": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "prompt_sha256": "7010b0cc7b533122e6f1371af50ed535ac339b65a8706eefd5453e935db00825"
+    }
+  ]
+}
