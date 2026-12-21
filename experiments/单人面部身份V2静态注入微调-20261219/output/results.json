@@ -1,0 +1,524 @@
+{
+  "steps": 4000,
+  "draws": 16000,
+  "distinct_pairs": 3983,
+  "id_steps": 3500,
+  "id_gradient_checks": 36,
+  "peak_gib": 21.178797721862793,
+  "signature": {
+    "schema": "qwen21_single_static_faceid_v2_1",
+    "base": "ee1727122c0e8f0533199fc284224de93dda7db5362c4485c4ff9be6e2adfaa5",
+    "init": "211b00f7ccd5612d5005a2255364ac3d6cc386614ab0ce16d80ef460433bdb0d",
+    "gate": "cb92ec40f58786ad51b632374e1bba65321798879779950144b3e67647f542af",
+    "archive": "6ff587f714eb146a77929a09a8012aeef5507e7b46917d459ff722ba6d93a027",
+    "config": {
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "width": 512,
+      "tokens": 16,
+      "base": 4096,
+      "rank": 64,
+      "local_scale": 0.5,
+      "gains": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sigma_min": 0.0,
+      "sigma_max": 1.0
+    },
+    "seed": 42,
+    "batch": 4,
+    "steps": [
+      500,
+      1000,
+      2000,
+      4000
+    ],
+    "warmup_fm": 500,
+    "id_sigma": 0.3,
+    "train_attention": "math",
+    "validation_attention": "default",
+    "weights": {
+      "global_fm": 1.0,
+      "face_fm": 0.5,
+      "source_id": 0.1
+    },
+    "code": {
+      "train.py": "196366745b92ab667ab81da9413c5e9734c41cf8196bba7a7c77d4094af77c30",
+      "review.py": "9142c2b001df64c9b7b1b5d3734207a96db93b6482fca591207f6e4ab4c3577b",
+      "engine.py": "fb9c43a63056276ec6f7638afa875b975f1e879bdeb19f792a1e243d19b6d86a",
+      "evaluate.py": "596122b8ed92d79208637e0223e3add53b23dd98b6037d6c96997bf2c76cc48c",
+      "gate.py": "17ae3138f030865d6e2653e80bd56d49d4f548f6d004d578627037434fd1f84e",
+      "pose.py": "e31de82686d13fd046f7f071c748cde14948407b409bf0a5820c99e421b7e910",
+      "assets.py": "1ccbc97c8fe8d62d9c21540319801106881316498ec6caecaf84e082ca69ac9b",
+      "check_upstream.py": "143ba7eb275bb5cdf31f5fc2c92cc8c250a6c9f6414af83f7b95476514f9485b",
+      "pose_control/faceid_v2/adapter.py": "775e1720604ca7023b50f9a26b392a7f8402bc97cad945dd99621f55e9551ca5",
+      "pose_control/faceid_v2/__init__.py": "b86deebdad1a6f7bf7209ed8f06a9227af8e8568c1b04ca6ba1caba292970255",
+      "third_party/faceid_v2/pulid.py": "ab23f61bf05ab7bd11a0b9054ba2f93b4ce99823227f0bdf9d87941d118097a2",
+      "third_party/faceid_v2/ip_face.py": "f3384676c9641648eaf34fdce2308935046829093732b58b58329a218e32d8c0",
+      "third_party/faceid_v2/schedule.py": "498416647f3603a0761c119da00358ea3ec6a4828286f97bc3ab0eeabfe782f9",
+      "third_party/faceid_v2/__init__.py": "3ce11401daf846657d798f03b0c7fdbed56bd7bc730b85bb4e7806e5e9af3930"
+    }
+  },
+  "best": {
+    "step": 4000,
+    "path": "/data/shangguanrz/pic-edit-experiments/one/单人面部身份V2静态注入微调-20261219/20261219T1643Z/sft4000/update_04000.pt",
+    "sha256": "32b9abca8ef5477074a1d3aae264fa69a9974244626826dda3f23561fc5712ff"
+  },
+  "验证集": {
+    "原生Qwen": {
+      "score": 0.6361534688136695,
+      "raw_w600k": 0.2589022021740675,
+      "glint": 0.23871263915207236,
+      "nme": 0.03730701446766034,
+      "misses": 0,
+      "count": 40,
+      "pose": {
+        "body17": {
+          "n": 40,
+          "mean": 0.8511999703727645
+        },
+        "hands42": {
+          "n": 40,
+          "mean": 0.8415818799122714
+        },
+        "head5": {
+          "n": 40,
+          "mean": 0.99
+        },
+        "bg_box_l1": {
+          "n": 38,
+          "mean": 0.036373641479541106
+        },
+        "matched": {
+          "n": 40,
+          "mean": 1
+        }
+      }
+    },
+    "静态身份第500步": {
+      "score": 0.6068724918926213,
+      "raw_w600k": 0.19247599500231444,
+      "glint": 0.18185739181935787,
+      "nme": 0.027642882079817355,
+      "misses": 0,
+      "count": 40,
+      "pose": {
+        "body17": {
+          "n": 40,
+          "mean": 0.8657635746606335
+        },
+        "hands42": {
+          "n": 40,
+          "mean": 0.8219653323071167
+        },
+        "head5": {
+          "n": 40,
+          "mean": 1.0
+        },
+        "bg_box_l1": {
+          "n": 38,
+          "mean": 0.039624155820205155
+        },
+        "matched": {
+          "n": 40,
+          "mean": 1
+        }
+      },
+      "paired": {
+        "notes": 16,
+        "note_wins": 4,
+        "score_delta": -0.02928097692104832,
+        "note_bootstrap_95": [
+          -0.04614484210712059,
+          -0.011628952663158991
+        ],
+        "same_png": 0,
+        "joint_wins": 6,
+        "joint_n": 40,
+        "w600k": {
+          "n": 40,
+          "delta": -0.06642620717175304,
+          "median": -0.060834940522909164,
+          "increases": 10,
+          "decreases": 30
+        },
+        "glint": {
+          "n": 40,
+          "delta": -0.0568552473327145,
+          "median": -0.0650743842124939,
+          "increases": 12,
+          "decreases": 28
+        },
+        "nme": {
+          "n": 40,
+          "delta": -0.009664132387842982,
+          "median": -0.005200366955250502,
+          "increases": 12,
+          "decreases": 28
+        }
+      }
+    },
+    "静态身份第1000步": {
+      "score": 0.6217576360165064,
+      "raw_w600k": 0.22220871951431037,
+      "glint": 0.21304358383640648,
+      "nme": 0.032916333654429766,
+      "misses": 0,
+      "count": 40,
+      "pose": {
+        "body17": {
+          "n": 40,
+          "mean": 0.8543624757595346
+        },
+        "hands42": {
+          "n": 40,
+          "mean": 0.812277240125443
+        },
+        "head5": {
+          "n": 40,
+          "mean": 0.99
+        },
+        "bg_box_l1": {
+          "n": 38,
+          "mean": 0.04019925641312384
+        },
+        "matched": {
+          "n": 40,
+          "mean": 1
+        }
+      },
+      "paired": {
+        "notes": 16,
+        "note_wins": 3,
+        "score_delta": -0.01439583279716316,
+        "note_bootstrap_95": [
+          -0.0286126996021873,
+          0.0017249113152502243
+        ],
+        "same_png": 0,
+        "joint_wins": 6,
+        "joint_n": 40,
+        "w600k": {
+          "n": 40,
+          "delta": -0.03669348265975714,
+          "median": -0.04485754668712616,
+          "increases": 8,
+          "decreases": 32
+        },
+        "glint": {
+          "n": 40,
+          "delta": -0.0256690553156659,
+          "median": -0.019914768636226654,
+          "increases": 14,
+          "decreases": 26
+        },
+        "nme": {
+          "n": 40,
+          "delta": -0.004390680813230574,
+          "median": -0.0018710717558860779,
+          "increases": 14,
+          "decreases": 26
+        }
+      }
+    },
+    "静态身份第2000步": {
+      "score": 0.6304006403588573,
+      "raw_w600k": 0.23775767826009542,
+      "glint": 0.22408543340861797,
+      "nme": 0.030424295028205962,
+      "misses": 0,
+      "count": 40,
+      "pose": {
+        "body17": {
+          "n": 40,
+          "mean": 0.871938833225598
+        },
+        "hands42": {
+          "n": 40,
+          "mean": 0.8400692812037485
+        },
+        "head5": {
+          "n": 40,
+          "mean": 1.0
+        },
+        "bg_box_l1": {
+          "n": 38,
+          "mean": 0.041718782460329146
+        },
+        "matched": {
+          "n": 40,
+          "mean": 1
+        }
+      },
+      "paired": {
+        "notes": 16,
+        "note_wins": 4,
+        "score_delta": -0.00575282845481221,
+        "note_bootstrap_95": [
+          -0.018719742404452212,
+          0.008668452802036583
+        ],
+        "same_png": 0,
+        "joint_wins": 6,
+        "joint_n": 40,
+        "w600k": {
+          "n": 40,
+          "delta": -0.02114452391397208,
+          "median": -0.019792321138083935,
+          "increases": 13,
+          "decreases": 27
+        },
+        "glint": {
+          "n": 40,
+          "delta": -0.014627205743454396,
+          "median": -0.0180104598402977,
+          "increases": 18,
+          "decreases": 22
+        },
+        "nme": {
+          "n": 40,
+          "delta": -0.006882719439454376,
+          "median": -0.002809051424264908,
+          "increases": 15,
+          "decreases": 25
+        }
+      }
+    },
+    "静态身份第4000步": {
+      "score": 0.6314452303752963,
+      "raw_w600k": 0.2413138665491715,
+      "glint": 0.2380384740419686,
+      "nme": 0.028621989325620233,
+      "misses": 0,
+      "count": 40,
+      "pose": {
+        "body17": {
+          "n": 40,
+          "mean": 0.8681179298642534
+        },
+        "hands42": {
+          "n": 40,
+          "mean": 0.808706436731148
+        },
+        "head5": {
+          "n": 40,
+          "mean": 1.0
+        },
+        "bg_box_l1": {
+          "n": 38,
+          "mean": 0.04291864517678615
+        },
+        "matched": {
+          "n": 40,
+          "mean": 1
+        }
+      },
+      "paired": {
+        "notes": 16,
+        "note_wins": 7,
+        "score_delta": -0.004708238438373272,
+        "note_bootstrap_95": [
+          -0.018383055867161602,
+          0.00936936763658499
+        ],
+        "same_png": 0,
+        "joint_wins": 10,
+        "joint_n": 40,
+        "w600k": {
+          "n": 40,
+          "delta": -0.01758833562489599,
+          "median": -0.021886564791202545,
+          "increases": 15,
+          "decreases": 25
+        },
+        "glint": {
+          "n": 40,
+          "delta": -0.000674165110103786,
+          "median": -0.010374356061220169,
+          "increases": 19,
+          "decreases": 21
+        },
+        "nme": {
+          "n": 40,
+          "delta": -0.008685025142040104,
+          "median": -0.003855118528008461,
+          "increases": 8,
+          "decreases": 32
+        }
+      }
+    }
+  },
+  "测试集": {
+    "原生Qwen": {
+      "score": 0.6553426112793386,
+      "raw_w600k": 0.3116424305480905,
+      "glint": 0.31004736736940686,
+      "nme": 0.03624118216976058,
+      "misses": 0,
+      "count": 64,
+      "pose": {
+        "body17": {
+          "n": 64,
+          "mean": 0.8377982923938806
+        },
+        "hands42": {
+          "n": 64,
+          "mean": 0.8110341525195788
+        },
+        "head5": {
+          "n": 64,
+          "mean": 0.96875
+        },
+        "bg_box_l1": {
+          "n": 64,
+          "mean": 0.04684129700743921
+        },
+        "matched": {
+          "n": 64,
+          "mean": 1
+        }
+      }
+    },
+    "原生Qwen复跑": {
+      "score": 0.6553426112793386,
+      "raw_w600k": 0.3116424305480905,
+      "glint": 0.31004736736940686,
+      "nme": 0.03624118216976058,
+      "misses": 0,
+      "count": 64,
+      "pose": {
+        "body17": {
+          "n": 64,
+          "mean": 0.8377982923938806
+        },
+        "hands42": {
+          "n": 64,
+          "mean": 0.8110341525195788
+        },
+        "head5": {
+          "n": 64,
+          "mean": 0.96875
+        },
+        "bg_box_l1": {
+          "n": 64,
+          "mean": 0.04684129700743921
+        },
+        "matched": {
+          "n": 64,
+          "mean": 1
+        }
+      },
+      "paired": {
+        "notes": 20,
+        "note_wins": 0,
+        "score_delta": 0.0,
+        "note_bootstrap_95": [
+          0.0,
+          0.0
+        ],
+        "same_png": 64,
+        "joint_wins": 0,
+        "joint_n": 64,
+        "w600k": {
+          "n": 64,
+          "delta": 0.0,
+          "median": 0.0,
+          "increases": 0,
+          "decreases": 0
+        },
+        "glint": {
+          "n": 64,
+          "delta": 0.0,
+          "median": 0.0,
+          "increases": 0,
+          "decreases": 0
+        },
+        "nme": {
+          "n": 64,
+          "delta": 0.0,
+          "median": 0.0,
+          "increases": 0,
+          "decreases": 0
+        }
+      }
+    },
+    "验证集最高身份分": {
+      "score": 0.651684390536199,
+      "raw_w600k": 0.29949436971219257,
+      "glint": 0.30543330634827726,
+      "nme": 0.02343335899786325,
+      "misses": 0,
+      "count": 64,
+      "pose": {
+        "body17": {
+          "n": 64,
+          "mean": 0.863914237570028
+        },
+        "hands42": {
+          "n": 64,
+          "mean": 0.8242824027930998
+        },
+        "head5": {
+          "n": 64,
+          "mean": 1.0
+        },
+        "bg_box_l1": {
+          "n": 64,
+          "mean": 0.06673386225463852
+        },
+        "matched": {
+          "n": 64,
+          "mean": 1
+        }
+      },
+      "paired": {
+        "notes": 20,
+        "note_wins": 9,
+        "score_delta": -0.0036582207431395952,
+        "note_bootstrap_95": [
+          -0.018720481439183156,
+          0.01087471906716624
+        ],
+        "same_png": 0,
+        "joint_wins": 26,
+        "joint_n": 64,
+        "w600k": {
+          "n": 64,
+          "delta": -0.012148060835897923,
+          "median": -3.8176774978637695e-05,
+          "increases": 32,
+          "decreases": 32
+        },
+        "glint": {
+          "n": 64,
+          "delta": -0.004614061021129601,
+          "median": 0.014496073126792908,
+          "increases": 36,
+          "decreases": 28
+        },
+        "nme": {
+          "n": 64,
+          "delta": -0.012807823171897326,
+          "median": -0.005318908952176571,
+          "increases": 12,
+          "decreases": 52
+        }
+      }
+    }
+  }
+}
