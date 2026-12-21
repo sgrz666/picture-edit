@@ -1,0 +1,15 @@
+# data 盘清理清单 — 批次 B（用户 2026-12-21 明确批准）
+# 格式: 路径<TAB>说明    # 空行与 # 开头为注释
+#
+# 注意：以下两组目标内部含图片/视频负载（GigaHands 为 multiview 视频 tar，HIA 为原始帧数据集），
+#       与 AGENTS.md「图片/视频永不删移」红线有张力。用户已在看到「盘上无解包副本」提示后明确选择清理，
+#       此处以 --execute 授权执行，并在清理日志中标注。
+
+# --- B1 HIA 四个旧版本（635G） ---
+/data/shangguanrz/pic-edit-datasets-test/HIA_native_v5_20261029	HIA 旧版本；用户 2026-12-21 批准删除（含图片负载）
+/data/shangguanrz/pic-edit-datasets-test/HIA_geometry_v1_20261029	HIA 旧版本；用户 2026-12-21 批准删除（含图片负载）
+/data/shangguanrz/pic-edit-datasets-test/HIA_geometry_sapiens2_refined_v1	HIA 旧版本；用户 2026-12-21 批准删除（含图片负载）
+/data/shangguanrz/pic-edit-datasets-test/HIA-RAW	HIA 原始帧；用户 2026-12-21 批准删除（含图片负载）
+
+# --- B2 GigaHands 原始 multiview 归档（591G） ---
+/data/shangguanrz/datasets/hand/GigaHands/multiview_rgb_vids	123 个 multiview 视频 tar，盘上无解包副本；用户 2026-12-21 批准删除

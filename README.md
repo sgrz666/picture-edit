@@ -374,7 +374,7 @@ cd /home/shangguanrz/project/pic-edit
 | `/data/shangguanrz/pic-edit-workflow-v2` | `workflow-v2/runs/` | 动态 | 双人 A+B+C 动作迁移二期 runs 产物 |
 | `/data/shangguanrz/HIA` | 外部引用 | 动态 | Human Interaction Assets 高精度双人手脸交互切片集 |
 | `/data/shangguanrz/pic-edit-caches` | `caches/` | 0（已清空） | 原 1390 个 Hi4D 双人控制条件缓存已于 2026-11-18 删除，目录保留作重生成落点 |
-| `/data/shangguanrz/models/Qwen-Image-Edit-20B` | `models/Qwen-Image-Edit-20B`（→ `model-qwen-edit`） | 54 GB | Qwen 20B 编辑模型（2026-11-18 自 pic-edit-archive 迁入；原归档区已删除） |
+| `/data/shangguanrz/models/Qwen-Image-Edit-20B` | `models/Qwen-Image-Edit-20B`（→ `model-qwen-edit`） | 0（已删） | 官方 `Qwen/Qwen-Image-Edit-2511`（目录名与注册表名 `legacy_qwen_edit_20b` 均误标）。2026-12-21 因 `/data` 占用 97% 删除，**跑 P0 外部基线前须从 HF 重下约 54 GB**。零代码引用，删除不破坏任何流水线；`model-qwen-edit` 与 `models/Qwen-Image-Edit-20B` 两条软链现为悬空 |
 | `/data/shangguanrz/pic-edit-audits` | 外部引用 | 150 MB | 跨盘迁移双端 sha256 清单及空间清理现场留档 |
 | `/data/shangguanrz/models/home-models` | `~/models` 软链 | 15.3 GB | 10-25 迁移自 `~/models` 的家目录模型集合 |
 | `/data/shangguanrz/nihaochen` | `~/nihaochen` 软链 | 22.3 GB | 10-25 迁移自 `~/nihaochen/` 的训练切片与模型 |

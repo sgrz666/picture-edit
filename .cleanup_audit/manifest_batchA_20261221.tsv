@@ -1,0 +1,80 @@
+# data 盘清理清单 — 批次 A（早期/冗余，低风险）
+# 格式: 路径<TAB>说明    # 空行与 # 开头为注释
+# 由 2026-12-21 只读审计生成，全部为「已被取代的早期产物 / 重复副本 / 可再生成缓存」
+
+# --- A1 旧基座：当前基座已是 Qwen-Image-2.1，代码库仅 README/索引提到 20B ---
+/data/shangguanrz/models/Qwen-Image-Edit-20B	旧 Qwen-Image-Edit-20B 基座，2026-09-12，已被 Qwen-Image-2.1 取代
+
+# --- A2 同源重复权重文件 ---
+/data/shangguanrz/models/dinov2-giant/pytorch_model.bin	与同目录 model.safetensors 同源重复
+
+# --- A3 冗余压缩包（已解包副本在同级/上级） ---
+/data/shangguanrz/Internet_Data/picture_edit_webdata_20261106_191503.tar	同级已有解包目录 picture_edit_webdata_20261106_191503/
+/data/shangguanrz/datasets/hand/FoundHand-10M/arctic.tar.gz	已解包至 extracted/oscar/data/ssrinath/datasets/Arctic
+/data/shangguanrz/datasets/hand/FoundHand-10M/AssemblyHands.tar.gz	已解包至 extracted/AssemblyHands
+/data/shangguanrz/datasets/hand/FoundHand-10M/dart.tar.gz	已解包至 extracted/oscar/
+/data/shangguanrz/datasets/hand/FoundHand-10M/dexycb.tar.gz	已解包至 extracted/oscar/
+/data/shangguanrz/datasets/hand/FoundHand-10M/Ego4D.tar.gz	已解包至 extracted/Ego4D
+/data/shangguanrz/datasets/hand/FoundHand-10M/EpicKitchenVisor.tar.gz	已解包至 extracted/EpicKitchenVisor
+/data/shangguanrz/datasets/hand/FoundHand-10M/FoundHand10M.tar.gz	已解包至 extracted/oscar
+/data/shangguanrz/datasets/hand/FoundHand-10M/hagrid.tar.gz	已解包至 extracted/oscar/
+/data/shangguanrz/datasets/hand/FoundHand-10M/HOI4D.tar.gz	已解包至 extracted/HOI4D
+/data/shangguanrz/datasets/hand/FoundHand-10M/interhand.tar.gz	已解包至 extracted/interhand
+/data/shangguanrz/datasets/hand/FoundHand-10M/ReInterHand.tar.gz	已解包至 extracted/ReInterHand
+/data/shangguanrz/datasets/hand/FoundHand-10M/renderih.tar.gz	已解包至 extracted/oscar/
+/data/shangguanrz/datasets/hand/FoundHand-10M/rhd.tar.gz	已解包至 extracted/oscar/
+/data/shangguanrz/datasets/hand/FoundHand-10M/signlanguage.tar.gz	已解包至 extracted/oscar/
+/data/shangguanrz/datasets/hand/FoundHand-10M/wlasl.tar.gz	已解包至 extracted/oscar/
+
+# --- A4 可再生成的缓存 ---
+/data/shangguanrz/.cache	huggingface + torch 缓存，可重新下载
+/data/shangguanrz/LoRA/pip-cache	pip 下载缓存，可重新下载
+
+# --- A5 被 1108-ungated 取代的 gated 早期 run（条件缓存 + native pair 缓存） ---
+/data/shangguanrz/pic-edit-experiments/one/bilibili-single-spatial-train-20261107-v1/frozen_qwen	gated run 的 frozen 条件缓存，1108-ungated 已取代
+/data/shangguanrz/pic-edit-experiments/one/bilibili-single-spatial-train-20261107-v1/native/pairs	gated run 的 native pair 缓存，1108-ungated 已取代
+
+# --- A6 早期 LoRA 的条件缓存与逐步 checkpoint（保留 output 中的成品权重） ---
+/data/shangguanrz/LoRA/experiments/bilibili-dwpose-edit-lora/cache	LoRA 条件缓存，checkpoint 已固化在 output/train_full_20261111_v1
+/data/shangguanrz/LoRA/experiments/hand-prior-lora-foundhand10M/output/foundhand-expanded-20261205T171857Z	逐步保存的 checkpoint（约 6000 个权重文件）
+/data/shangguanrz/LoRA/experiments/hand-prior-lora-foundhand10M/output/foundhand-l1-all-20261205T124826Z	逐步保存的 checkpoint（约 2000 个权重文件）
+
+# --- A7 早期 pilot 数据 ---
+/data/shangguanrz/nihaochen/iper1024	2026-09-29 早期 pilot 训练数据与 checkpoint
+
+# --- A8 消融/中间 checkpoint（final 与锁定 SHA 保留） ---
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-preflight-step1.pt	Stage0 preflight 中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-enhanced-step100.pt	Stage0 消融中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-v3-control-step100.pt	Stage0 消融中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-wrist3-step100.pt	Stage0 消融中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-enhanced-fixed-step100.pt	Stage0 消融中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-control-fixed-step100.pt	Stage0 消融中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s0-wrist3-fixed-step100.pt	Stage0 消融中间产物
+/data/shangguanrz/pic-edit-experiments/contact-hand-adapter-v3-interhand-20261128T075900Z/output/s1-enhanced-selected-step500.pt	Stage1 消融中间产物
+/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-90min/checkpoints/step_0020.pt	训练中间 step（保留 final.pt）
+/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-90min/checkpoints/step_0040.pt	训练中间 step（保留 final.pt）
+/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-90min/checkpoints/step_0060.pt	训练中间 step（保留 final.pt）
+/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-90min/checkpoints/step_0080.pt	训练中间 step（保留 final.pt）
+/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-90min/checkpoints/step_0100.pt	训练中间 step（保留 final.pt）
+/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-90min/checkpoints/step_0120.pt	训练中间 step（保留 final.pt）
+/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-v1/initialization/v6.pt	早期初始化链 v6（保留 v7.pt）
+/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-v1/initialization/v61.pt	早期初始化链 v6.1（保留 v7.pt）
+/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-v1/initialization/v62.pt	早期初始化链 v6.2（保留 v7.pt）
+/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v7-source-preservation-20261121-v1/output/training/checkpoints/update_00000192_33a7b27b85844f4abb32d5e267480c07.pt	192 步同批次早期尝试（锁定 eca8f5ec 那份）
+/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v7-source-preservation-20261121-v1/output/training/checkpoints/update_00000192_c7faeba176864c92b87f25c492a61275.pt	192 步同批次早期尝试（锁定 eca8f5ec 那份）
+/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v7-source-preservation-20261121-v1/output/training/checkpoints/update_00000192_f09291621e804cd296426c52147d8f00.pt	192 步同批次早期尝试（锁定 eca8f5ec 那份）
+
+# --- A9 非 Qwen2.1 基座的 BFS LoRA（仓库引用的是 /home/.../models/bfs 另一份） ---
+/data/shangguanrz/models/home-models/bfs/bfs_head_v1.1_optional_flux-klein_4b.safetensors	Flux-Klein 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_swap_v1_ltx2_ic_lora_5000.safetensors	LTX2 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_swap_v1_ltx2_ic_lora_6000.safetensors	LTX2 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_swap_v1_ltx2_ic_lora_12000_train_3.safetensors	LTX2 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_swap_v1.1_krea2.safetensors	Krea2 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_body_swap_v1_krea2.safetensors	Krea2 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_v1_flux-klein_4b.safetensors	Flux-Klein 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_v1_flux-klein_9b_step3500_rank128.safetensors	Flux-Klein 基座 LoRA
+/data/shangguanrz/models/home-models/bfs/bfs_head_v1_flux-klein_9b_step3750_rank64.safetensors	Flux-Klein 基座 LoRA
+
+# --- A10 早期代码快照 ---
+/data/shangguanrz/code-snapshots/native-full-v7-20261117T112800Z	2026-11-17 早期代码快照
+/data/shangguanrz/code-snapshots/native-full-v7-final-20261117T113622Z	2026-11-17 早期代码快照
