@@ -1,0 +1,1214 @@
+{
+  "experiment": "原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221",
+  "model": "/data/shangguanrz/models/Kandinsky-ImageSR-2.0",
+  "upscale_factor": 2,
+  "creativity": 0,
+  "pad": 0.25,
+  "pilot6_ids": [
+    "pair_1122_6aa38162",
+    "pair_293_6846b316",
+    "pair_349_6aec48bf",
+    "pair_518_6acccb62",
+    "pair_847_690c877b",
+    "pair_079_6aaf5958"
+  ],
+  "kandinsky_load_sec": 34.2,
+  "pairs": {
+    "pair_1122_6aa38162": {
+      "pair_id": "pair_1122_6aa38162",
+      "tags": [
+        "小脸",
+        "正脸",
+        "张嘴笑",
+        "闭嘴笑"
+      ],
+      "source_orig_wh": [
+        1080,
+        1440
+      ],
+      "target_orig_wh": [
+        1080,
+        1440
+      ],
+      "crop_box_native": [
+        509,
+        477,
+        700,
+        669
+      ],
+      "orig_crop_wh": [
+        191,
+        192
+      ],
+      "sr_face_wh": [
+        382,
+        384
+      ],
+      "sr_ref_wh": [
+        384,
+        384
+      ],
+      "sr_sec": 2.305,
+      "zoom_factor": 2.0,
+      "src_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1440,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          768
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          768,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "pose_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1440,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          768
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          768,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "src_face_box_1024": [
+        386.33,
+        362.45,
+        473.75,
+        452.67
+      ],
+      "src_crop_box_1024": [
+        361.96,
+        339.2,
+        497.78,
+        475.73
+      ],
+      "src_mag_crop_box_1024": [
+        294,
+        271,
+        566,
+        544
+      ],
+      "src_mag_face_box_1024": [
+        342.82,
+        317.48,
+        517.87,
+        497.88
+      ],
+      "pose_mag_info": {
+        "orig_head_crop_box_1024": [
+          350,
+          289,
+          460,
+          399
+        ],
+        "mag_head_box_1024": [
+          295,
+          234,
+          515,
+          454
+        ],
+        "mag_center_1024": [
+          405.0,
+          344.0
+        ],
+        "orig_face_box_1024": [
+          376.99,
+          307.95,
+          433.37,
+          380.49
+        ],
+        "mag_face_box_1024": [
+          348.99,
+          271.91,
+          461.74,
+          416.98
+        ],
+        "affine_sx_sy_tx_ty": [
+          2.0,
+          2.0,
+          -405.0,
+          -344.0
+        ],
+        "requested_zoom": 2.0,
+        "effective_zoom_x": 2.0,
+        "effective_zoom_y": 2.0
+      },
+      "files": {
+        "orig_face_crop": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/orig_face_crop.png",
+          "sha256": "e55e744c11d5186a95fdeab4d6e803c489c8a0b8c6536205ccd8794d50d3d436"
+        },
+        "sr_face_x2_c0": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/sr_face_x2_c0.png",
+          "sha256": "774fc056f54e44d1e1ec2e4cea55bf90d4b4c8cf9549405b94bb9a5215eb3f76"
+        },
+        "sr_face_ref": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/sr_face_ref.png",
+          "sha256": "a03b2fc09bb9e18373b1a500e116311876e05dc8b49e21c8fa2c88b464798683"
+        },
+        "source_sr_pasteback_native": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/source_sr_pasteback_native.png",
+          "sha256": "807a9bdd13338880bb26c0fb3d6800c2407e3cf340f66ddcfee42e010243a5ab"
+        },
+        "source_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/source_1024_orig.png",
+          "sha256": "7363d81aee4b02e6b02417aecd906a2f3ad37357b6de562a717d0c1dbf9f6d26"
+        },
+        "source_1024_sr_samebox": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/source_1024_sr_samebox.png",
+          "sha256": "47aa6b7d690d7c6bea82c6eed5c9d854da1f4936e558af1a5e14e6cd1ced0033"
+        },
+        "source_1024_sr_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/source_1024_sr_magnified.png",
+          "sha256": "5c9e3bc143549a2aad11955ff974cb2402b6050c2183e186760060be1ffbf820"
+        },
+        "pose_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/pose_1024_orig.png",
+          "sha256": "5af520e2b59d9acdeb33f3cec03908e0e981ee3c5d7a1dcc2ca4c7e1c9cffba9"
+        },
+        "pose_1024_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_1122_6aa38162/pose_1024_magnified.png",
+          "sha256": "786e628a5961f0a9bcee610031a904764e1d7284f3554f69ee3cb627fbb0109d"
+        }
+      }
+    },
+    "pair_293_6846b316": {
+      "pair_id": "pair_293_6846b316",
+      "tags": [
+        "中小脸",
+        "正脸",
+        "张嘴笑"
+      ],
+      "source_orig_wh": [
+        1080,
+        1620
+      ],
+      "target_orig_wh": [
+        1080,
+        1620
+      ],
+      "crop_box_native": [
+        422,
+        440,
+        634,
+        652
+      ],
+      "orig_crop_wh": [
+        212,
+        212
+      ],
+      "sr_face_wh": [
+        424,
+        424
+      ],
+      "sr_ref_wh": [
+        448,
+        448
+      ],
+      "sr_sec": 1.139,
+      "zoom_factor": 2.0,
+      "src_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1620,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          683
+        ],
+        "canvas_hw": [
+          1024,
+          704
+        ],
+        "offset_xy": [
+          10,
+          0
+        ],
+        "valid_rect": [
+          10,
+          0,
+          693,
+          1024
+        ],
+        "token_hw": [
+          64,
+          44
+        ]
+      },
+      "pose_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1620,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          683
+        ],
+        "canvas_hw": [
+          1024,
+          704
+        ],
+        "offset_xy": [
+          10,
+          0
+        ],
+        "valid_rect": [
+          10,
+          0,
+          693,
+          1024
+        ],
+        "token_hw": [
+          64,
+          44
+        ]
+      },
+      "src_face_box_1024": [
+        309.63,
+        300.49,
+        378.52,
+        389.47
+      ],
+      "src_crop_box_1024": [
+        276.88,
+        278.12,
+        410.95,
+        412.13
+      ],
+      "src_mag_crop_box_1024": [
+        210,
+        211,
+        478,
+        479
+      ],
+      "src_mag_face_box_1024": [
+        275.47,
+        255.74,
+        413.18,
+        433.68
+      ],
+      "pose_mag_info": {
+        "orig_head_crop_box_1024": [
+          256,
+          216,
+          408,
+          367
+        ],
+        "mag_head_box_1024": [
+          180,
+          140,
+          484,
+          442
+        ],
+        "mag_center_1024": [
+          332.0,
+          291.0
+        ],
+        "orig_face_box_1024": [
+          298.47,
+          241.2,
+          365.69,
+          341.62
+        ],
+        "mag_face_box_1024": [
+          264.93,
+          190.39,
+          399.37,
+          391.23
+        ],
+        "affine_sx_sy_tx_ty": [
+          2.0,
+          2.0,
+          -332.0,
+          -292.0
+        ],
+        "requested_zoom": 2.0,
+        "effective_zoom_x": 2.0,
+        "effective_zoom_y": 2.0
+      },
+      "files": {
+        "orig_face_crop": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/orig_face_crop.png",
+          "sha256": "ab83e274af640ea9b91302d3abf6d5461bb1135423462918afc680377bb1c630"
+        },
+        "sr_face_x2_c0": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/sr_face_x2_c0.png",
+          "sha256": "7db3661bad06cafabd2cfb263418d02fe1c096bc1ba8eac5de2c4545f9e3f5ed"
+        },
+        "sr_face_ref": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/sr_face_ref.png",
+          "sha256": "d64965a3e5e015fbc07e30b31411e4f67a70dcc3c22007b7185dec15e5488647"
+        },
+        "source_sr_pasteback_native": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/source_sr_pasteback_native.png",
+          "sha256": "5172d238d1afcbd7aa63c565e9d10b7192c635193cbd440880f3b27ef2d705f9"
+        },
+        "source_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/source_1024_orig.png",
+          "sha256": "2d3e7a46e0db82195343a708293975cca19170bb10632ef2ebe738b35721dd41"
+        },
+        "source_1024_sr_samebox": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/source_1024_sr_samebox.png",
+          "sha256": "a38474771fe55902f7098999157e9ee8230d27b7d5c2169fafac8b0bce12ab47"
+        },
+        "source_1024_sr_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/source_1024_sr_magnified.png",
+          "sha256": "8e435ddc4e6d2cdc3c65211016d77badbac1e96b330e933159eed9e38a0e318d"
+        },
+        "pose_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/pose_1024_orig.png",
+          "sha256": "31121b681d2dbe22cafdb3937f512a70c0079981f116f2a8281a9f179bd6e0fd"
+        },
+        "pose_1024_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_293_6846b316/pose_1024_magnified.png",
+          "sha256": "f847497b61a45f86918fdd1de19d85863c53d3e819ba50ff52728b6fbb0279dc"
+        }
+      }
+    },
+    "pair_349_6aec48bf": {
+      "pair_id": "pair_349_6aec48bf",
+      "tags": [
+        "中小脸",
+        "正脸",
+        "手部遮挡",
+        "闭嘴笑"
+      ],
+      "source_orig_wh": [
+        1080,
+        1441
+      ],
+      "target_orig_wh": [
+        925,
+        1235
+      ],
+      "crop_box_native": [
+        436,
+        312,
+        593,
+        468
+      ],
+      "orig_crop_wh": [
+        157,
+        156
+      ],
+      "sr_face_wh": [
+        314,
+        312
+      ],
+      "sr_ref_wh": [
+        320,
+        320
+      ],
+      "sr_sec": 1.14,
+      "zoom_factor": 2.0,
+      "src_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1441,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          767
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          767,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "pose_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1235,
+          925
+        ],
+        "resized_hw": [
+          1024,
+          767
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          767,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "src_face_box_1024": [
+        330.15,
+        240.19,
+        400.26,
+        314.03
+      ],
+      "src_crop_box_1024": [
+        309.64,
+        221.71,
+        421.14,
+        332.57
+      ],
+      "src_mag_crop_box_1024": [
+        254,
+        166,
+        477,
+        388
+      ],
+      "src_mag_face_box_1024": [
+        295.02,
+        203.01,
+        435.24,
+        350.88
+      ],
+      "pose_mag_info": {
+        "orig_head_crop_box_1024": [
+          365,
+          241,
+          474,
+          350
+        ],
+        "mag_head_box_1024": [
+          310,
+          186,
+          528,
+          404
+        ],
+        "mag_center_1024": [
+          419.0,
+          295.0
+        ],
+        "orig_face_box_1024": [
+          386.38,
+          259.71,
+          452.67,
+          331.45
+        ],
+        "mag_face_box_1024": [
+          352.76,
+          223.43,
+          485.33,
+          366.9
+        ],
+        "affine_sx_sy_tx_ty": [
+          2.0,
+          2.0,
+          -420.0,
+          -296.0
+        ],
+        "requested_zoom": 2.0,
+        "effective_zoom_x": 2.0,
+        "effective_zoom_y": 2.0
+      },
+      "files": {
+        "orig_face_crop": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/orig_face_crop.png",
+          "sha256": "6d0885c73cbb700e85c34d18ba63e334a63285d38a4ddc765b2f216f802c12b6"
+        },
+        "sr_face_x2_c0": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/sr_face_x2_c0.png",
+          "sha256": "d053f73cb542b89e556cf2e3cc2fa2ca739d9632aad3c0116d46e35c749bc9d8"
+        },
+        "sr_face_ref": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/sr_face_ref.png",
+          "sha256": "f7f5fa921110098a3d381026d662523395b817bb7b93d1e65a41b069b7699f8d"
+        },
+        "source_sr_pasteback_native": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/source_sr_pasteback_native.png",
+          "sha256": "0035d774dbc9fd70d6d27616f96ee75fe22ea69276ac199cc1763c55bf2d4cb8"
+        },
+        "source_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/source_1024_orig.png",
+          "sha256": "431cef96e68789e508742b416b4aa22a9d61696e35e880fafc316bd9ec8687be"
+        },
+        "source_1024_sr_samebox": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/source_1024_sr_samebox.png",
+          "sha256": "950c7ee8599d7a2c2870fdf50282b75461b86ce79e28f357b539bd23dc255851"
+        },
+        "source_1024_sr_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/source_1024_sr_magnified.png",
+          "sha256": "51311b5bc45172f6550a70df58f99625f0f37dc24f2eb10884701803992077ed"
+        },
+        "pose_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/pose_1024_orig.png",
+          "sha256": "3a47e1ad441b2fb62ca2160ab50101b08d81faaaef89060498dfc041c57c27a7"
+        },
+        "pose_1024_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_349_6aec48bf/pose_1024_magnified.png",
+          "sha256": "a9d99cc41d7103a3bec19a21eafcae5b5f649a39584fda5698083aad6fd82e4c"
+        }
+      }
+    },
+    "pair_518_6acccb62": {
+      "pair_id": "pair_518_6acccb62",
+      "tags": [
+        "大脸",
+        "正脸",
+        "手部遮挡"
+      ],
+      "source_orig_wh": [
+        1080,
+        1620
+      ],
+      "target_orig_wh": [
+        1080,
+        1620
+      ],
+      "crop_box_native": [
+        226,
+        255,
+        806,
+        836
+      ],
+      "orig_crop_wh": [
+        580,
+        581
+      ],
+      "sr_face_wh": [
+        1160,
+        1162
+      ],
+      "sr_ref_wh": [
+        512,
+        512
+      ],
+      "sr_sec": 4.469,
+      "zoom_factor": 1.4,
+      "src_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1620,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          683
+        ],
+        "canvas_hw": [
+          1024,
+          704
+        ],
+        "offset_xy": [
+          10,
+          0
+        ],
+        "valid_rect": [
+          10,
+          0,
+          693,
+          1024
+        ],
+        "token_hw": [
+          64,
+          44
+        ]
+      },
+      "pose_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1620,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          683
+        ],
+        "canvas_hw": [
+          1024,
+          704
+        ],
+        "offset_xy": [
+          10,
+          0
+        ],
+        "valid_rect": [
+          10,
+          0,
+          693,
+          1024
+        ],
+        "token_hw": [
+          64,
+          44
+        ]
+      },
+      "src_face_box_1024": [
+        246.63,
+        222.69,
+        425.8,
+        466.79
+      ],
+      "src_crop_box_1024": [
+        152.92,
+        161.19,
+        519.72,
+        528.43
+      ],
+      "src_mag_crop_box_1024": [
+        80,
+        88,
+        594,
+        602
+      ],
+      "src_mag_face_box_1024": [
+        211.31,
+        174.08,
+        462.39,
+        515.72
+      ],
+      "pose_mag_info": {
+        "orig_head_crop_box_1024": [
+          110,
+          153,
+          466,
+          509
+        ],
+        "mag_head_box_1024": [
+          39,
+          82,
+          537,
+          580
+        ],
+        "mag_center_1024": [
+          288.0,
+          331.0
+        ],
+        "orig_face_box_1024": [
+          194.82,
+          212.56,
+          381.69,
+          449.0
+        ],
+        "mag_face_box_1024": [
+          157.66,
+          165.32,
+          419.06,
+          496.07
+        ],
+        "affine_sx_sy_tx_ty": [
+          1.398876404494382,
+          1.398876404494382,
+          -114.87640449438203,
+          -132.02808988764045
+        ],
+        "requested_zoom": 1.4,
+        "effective_zoom_x": 1.3989,
+        "effective_zoom_y": 1.3989
+      },
+      "files": {
+        "orig_face_crop": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/orig_face_crop.png",
+          "sha256": "39d40c02949fbeb73e2213a2d2bc3f7b6f87e6aa4173f4a38347dd8535416daa"
+        },
+        "sr_face_x2_c0": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/sr_face_x2_c0.png",
+          "sha256": "26d2e15be953f279857943f9593daaee5b586a69e08af6a3a0b780a5462488af"
+        },
+        "sr_face_ref": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/sr_face_ref.png",
+          "sha256": "a593795d7b23b251af76f5aac0b3f55b78f98e4306bb2dcc8cc5cd2bdc842da6"
+        },
+        "source_sr_pasteback_native": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/source_sr_pasteback_native.png",
+          "sha256": "5d2aec071684da2e5f27d367c42d068ea312fcba67c1d480244666890bf2b915"
+        },
+        "source_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/source_1024_orig.png",
+          "sha256": "9d6021e00ab575e52b64c153ed2cb9a544c92f4b4b6cba2fb28fbce21eadd94f"
+        },
+        "source_1024_sr_samebox": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/source_1024_sr_samebox.png",
+          "sha256": "5789436ed2c1ef156fdd9ed8736c4725c608e53ccbbab6a1b1c74014e1e1ce43"
+        },
+        "source_1024_sr_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/source_1024_sr_magnified.png",
+          "sha256": "b5f5ff471584530be908f6783cc4ca71e78d359a9f4b952e113b1d0b8de92412"
+        },
+        "pose_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/pose_1024_orig.png",
+          "sha256": "92b112590c9f5979ba72268c5177211085a13d821b87251e674f32ec7a87cdd8"
+        },
+        "pose_1024_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_518_6acccb62/pose_1024_magnified.png",
+          "sha256": "9cbbd4d893faa4566d6f227011842e559208fc1f6362d3eddc5b4f082138f70f"
+        }
+      }
+    },
+    "pair_847_690c877b": {
+      "pair_id": "pair_847_690c877b",
+      "tags": [
+        "小脸",
+        "仰头",
+        "张嘴笑"
+      ],
+      "source_orig_wh": [
+        1080,
+        1440
+      ],
+      "target_orig_wh": [
+        1080,
+        1440
+      ],
+      "crop_box_native": [
+        518,
+        893,
+        628,
+        1003
+      ],
+      "orig_crop_wh": [
+        110,
+        110
+      ],
+      "sr_face_wh": [
+        220,
+        220
+      ],
+      "sr_ref_wh": [
+        256,
+        256
+      ],
+      "sr_sec": 1.109,
+      "zoom_factor": 2.0,
+      "src_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1440,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          768
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          768,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "pose_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1440,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          768
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          768,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "src_face_box_1024": [
+        383.98,
+        648.15,
+        430.6,
+        699.72
+      ],
+      "src_crop_box_1024": [
+        368.36,
+        635.02,
+        446.58,
+        713.24
+      ],
+      "src_mag_crop_box_1024": [
+        329,
+        596,
+        485,
+        752
+      ],
+      "src_mag_face_box_1024": [
+        360.16,
+        622.18,
+        453.13,
+        725.04
+      ],
+      "pose_mag_info": {
+        "orig_head_crop_box_1024": [
+          434,
+          576,
+          522,
+          665
+        ],
+        "mag_head_box_1024": [
+          390,
+          532,
+          566,
+          710
+        ],
+        "mag_center_1024": [
+          478.0,
+          621.0
+        ],
+        "orig_face_box_1024": [
+          454.83,
+          591.33,
+          501.09,
+          649.82
+        ],
+        "mag_face_box_1024": [
+          431.67,
+          562.66,
+          524.17,
+          679.65
+        ],
+        "affine_sx_sy_tx_ty": [
+          2.0,
+          2.0,
+          -478.0,
+          -620.0
+        ],
+        "requested_zoom": 2.0,
+        "effective_zoom_x": 2.0,
+        "effective_zoom_y": 2.0
+      },
+      "files": {
+        "orig_face_crop": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/orig_face_crop.png",
+          "sha256": "9e678ff1defc3c881403fdc31dc30374818945849b49522d58ed6705a81f2645"
+        },
+        "sr_face_x2_c0": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/sr_face_x2_c0.png",
+          "sha256": "71ce28cdee57512ac6cddae452b927ece2caeff93711fa846008590213ae1836"
+        },
+        "sr_face_ref": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/sr_face_ref.png",
+          "sha256": "7d37c798f421f36b628a6a6ec85ef9d54122a2cee2a9558657e8664ac3b19bf8"
+        },
+        "source_sr_pasteback_native": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/source_sr_pasteback_native.png",
+          "sha256": "ee6f66173857090d73d563c9fb34e31a7a3d9d12bef8e0b41911665f02a08c5f"
+        },
+        "source_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/source_1024_orig.png",
+          "sha256": "5cb9ba9430a645a0503f72f2fa4ea04dfa0313201874a7c473198922baab8f93"
+        },
+        "source_1024_sr_samebox": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/source_1024_sr_samebox.png",
+          "sha256": "813371b4142c96055259586ede0c91cf1d801c36eb57b0d3e7b741c822e19112"
+        },
+        "source_1024_sr_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/source_1024_sr_magnified.png",
+          "sha256": "b40eb93978e6ed3ee8ae56c53afb94551b7c28c07f6cfc242b2324ff2e3c0cb5"
+        },
+        "pose_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/pose_1024_orig.png",
+          "sha256": "f979bd21585e5fd6cb55adbd2435c0cf3f44cd4776cd8a9ec38a97ac4ea03fa3"
+        },
+        "pose_1024_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_847_690c877b/pose_1024_magnified.png",
+          "sha256": "b76189cd053addd6d10201642bc7a9a13658a0557197a37b6a1349b895ba6dbe"
+        }
+      }
+    },
+    "pair_079_6aaf5958": {
+      "pair_id": "pair_079_6aaf5958",
+      "tags": [
+        "小脸",
+        "侧脸"
+      ],
+      "source_orig_wh": [
+        1080,
+        1440
+      ],
+      "target_orig_wh": [
+        1080,
+        1440
+      ],
+      "crop_box_native": [
+        566,
+        379,
+        724,
+        537
+      ],
+      "orig_crop_wh": [
+        158,
+        158
+      ],
+      "sr_face_wh": [
+        316,
+        316
+      ],
+      "sr_ref_wh": [
+        320,
+        320
+      ],
+      "sr_sec": 1.14,
+      "zoom_factor": 2.0,
+      "src_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1440,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          768
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          768,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "pose_1024_canvas": {
+        "version": "canvas_v2",
+        "policy": "aspect_preserving",
+        "stride": 16,
+        "original_hw": [
+          1440,
+          1080
+        ],
+        "resized_hw": [
+          1024,
+          768
+        ],
+        "canvas_hw": [
+          1024,
+          768
+        ],
+        "offset_xy": [
+          0,
+          0
+        ],
+        "valid_rect": [
+          0,
+          0,
+          768,
+          1024
+        ],
+        "token_hw": [
+          64,
+          48
+        ]
+      },
+      "src_face_box_1024": [
+        429.5,
+        288.23,
+        487.53,
+        362.63
+      ],
+      "src_crop_box_1024": [
+        402.49,
+        269.51,
+        514.84,
+        381.87
+      ],
+      "src_mag_crop_box_1024": [
+        346,
+        213,
+        571,
+        438
+      ],
+      "src_mag_face_box_1024": [
+        400.09,
+        250.49,
+        516.29,
+        399.48
+      ],
+      "pose_mag_info": {
+        "orig_head_crop_box_1024": [
+          402,
+          239,
+          521,
+          358
+        ],
+        "mag_head_box_1024": [
+          342,
+          180,
+          580,
+          418
+        ],
+        "mag_center_1024": [
+          461.0,
+          299.0
+        ],
+        "orig_face_box_1024": [
+          432.05,
+          259.56,
+          490.88,
+          338.18
+        ],
+        "mag_face_box_1024": [
+          402.09,
+          221.11,
+          519.77,
+          378.35
+        ],
+        "affine_sx_sy_tx_ty": [
+          2.0,
+          2.0,
+          -462.0,
+          -298.0
+        ],
+        "requested_zoom": 2.0,
+        "effective_zoom_x": 2.0,
+        "effective_zoom_y": 2.0
+      },
+      "files": {
+        "orig_face_crop": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/orig_face_crop.png",
+          "sha256": "3667ed8b5c1eafdcfd65086d7f479f2521902f48e48eaa45bf1eb83bb93a1ce2"
+        },
+        "sr_face_x2_c0": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/sr_face_x2_c0.png",
+          "sha256": "4100ef87fca72fe9d14dc9aef409bb46b77788fa78ec1441163402706f0786e0"
+        },
+        "sr_face_ref": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/sr_face_ref.png",
+          "sha256": "dd8b9936d6c8ae272c6ad5bdb7f8e49b0fa9278236264b6010bc6b7c4d2a7075"
+        },
+        "source_sr_pasteback_native": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/source_sr_pasteback_native.png",
+          "sha256": "7959ffd2c5d8b7aaa82cd04311e027594a31a90a73f39bb644b3ebdae4c99067"
+        },
+        "source_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/source_1024_orig.png",
+          "sha256": "9c140c898a4138b3c4a5f026c1e2094f3463d26c44d7944a8b84a68542d82c6b"
+        },
+        "source_1024_sr_samebox": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/source_1024_sr_samebox.png",
+          "sha256": "83cc2fe3cf282c62411d2ccf146dfe6a06568c2ada5b58f230654b72b8661bcd"
+        },
+        "source_1024_sr_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/source_1024_sr_magnified.png",
+          "sha256": "bfd88551914e6464a8d193242fade429867566c3f8ede65720ef5176926a16b1"
+        },
+        "pose_1024_orig": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/pose_1024_orig.png",
+          "sha256": "c009094b775d588fc23213c16d9c59e0976dc56f3a18d170e151c7446c74a046"
+        },
+        "pose_1024_magnified": {
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen人脸Kandinsky超分三图与局部放大贴回先导实验-20261221/output/sr_inputs/pair_079_6aaf5958/pose_1024_magnified.png",
+          "sha256": "7befd97046c9db015189747f9f763fe3bb21775b886a7869b1c90d1ed000c295"
+        }
+      }
+    }
+  },
+  "peak_vram_gib": 10.962
+}
