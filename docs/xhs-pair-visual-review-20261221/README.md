@@ -67,6 +67,7 @@
 - `verdicts.jsonl` —— **逐对判定表**（2,928 行，每行一个 sid：`good` / `review` / `bad` + 判据原文 + 判定来源 `round1` / `round2` / `round2+<裁定规则>`）。
 - `todelete_manifest.json` —— 186 条判坏 pair 的落盘清单（src / dst 路径、原因、copy 状态）。
 - `review_stats.json` —— 按批次的 good / review / bad 计数。
+- `reviewer/` —— **人工复核页面**（`server.py` + `index.html` + `items.json` + `README.md`）：队列是机器标出的 237 对，A|B 原始大图一屏一对，`1` 保留 / `2` 删除 / `3` 存疑，判定写进 `reviewer/verdicts_manual.jsonl`。
 - 服务器 `/data/shangguanrz/xhs_review_v8_v10/` —— 目检资产（inventory + 全部拼图）与 `final/` 下上述三份文件。
 - 服务器 `raw-picures/pic-v{8,9,10}/todelete/visual_review_20261221/<tier>/<set>/<pair_id>/` —— 判坏 pair 的**副本**，186 个 pair 目录 / 372 个文件，MD5 逐文件校验通过；**原始 pair 目录 186/186 全部仍在**。
 
@@ -74,6 +75,9 @@
 
 1. **51 个 `review` 对**：绝大多数是 pic-v9 的跨 note cosplay 配对——两侧都是重度美颜 + 假发 + 不同造型，眼型/瞳型这类细粒度锚点在原图分辨率下不可靠，机器无法定论，需人工或人脸识别模型判。
 2. **186 个坏对的删除**：本轮**只复制不删**（项目红线：图片/视频永不删移，且删除需人工授权）。副本已在各批次 `todelete/visual_review_20261221/` 下，确认后再删原目录。
+
+人工判完（页面里标「删除」的条目）告诉我，我按「先 copy 备份 → MD5 校验 → 再删原目录 → 复核」执行；人工新加删的条目我会先补备份再删。
+
 
 ## 与其他实验的关系
 

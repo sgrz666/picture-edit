@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小红书配对目检复核 · pic-v8/v9/v10</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#16202b; --muted:#6b7a8c; --line:#dde3ea;
+          --ok:#177245; --bad:#c62828; --doubt:#b26a00; --accent:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:10px 18px;
+           position:sticky; top:0; z-index:10; }
+  h1 { font-size:16px; margin:0 0 8px; display:flex; align-items:center; gap:12px; }
+  h1 small { font-weight:400; color:var(--muted); font-size:12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; }
+  select,button { font:inherit; }
+  select { padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { padding:6px 12px; border:1px solid var(--line); border-radius:7px; background:#fff; cursor:pointer; }
+  button:hover { background:#eef1f5; }
+  .spacer { flex:1; }
+  .stat { color:var(--muted); }
+  .stat b { color:var(--ink); }
+  .stat b.ok { color:var(--ok); } .stat b.bad { color:var(--bad); } .stat b.doubt { color:var(--doubt); }
+  main { max-width:1560px; margin:14px auto; padding:0 14px 60px; }
+  .meta { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px; font-size:13px; }
+  .pill { background:#e8ecf1; border-radius:20px; padding:3px 10px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cell { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; }
+  .cell .label { font-weight:700; font-size:13px; margin-bottom:6px; }
+  .cell img { max-width:100%; height:min(62vh,660px); object-fit:contain; display:block;
+              margin:0 auto; background:#111; border-radius:6px; }
+  .cell .sub { color:var(--muted); font-size:12px; margin-top:5px; }
+  .why { margin-top:10px; background:#fff; border:1px solid var(--line); border-radius:9px; padding:10px 14px;
+         font-size:13px; color:var(--muted); line-height:1.7; }
+  .why b { color:var(--ink); }
+  .why .machine { display:inline-block; margin-right:8px; padding:1px 8px; border-radius:11px;
+                  font-size:12px; font-weight:700; }
+  .m-bad { background:#fde3e3; color:var(--bad); }
+  .m-review { background:#fdf0d8; color:var(--doubt); }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0 8px; }
+  .actions button { font-size:15px; padding:10px 22px; }
+  .actions .keep { background:var(--ok); color:#fff; border-color:var(--ok); }
+  .actions .del { background:var(--bad); color:#fff; border-color:var(--bad); }
+  .actions .doubt { background:var(--doubt); color:#fff; border-color:var(--doubt); }
+  .tag { font-size:12px; font-weight:700; padding:2px 9px; border-radius:12px; }
+  .t-keep { background:#dcf3e5; color:var(--ok); }
+  .t-del { background:#fde3e3; color:var(--bad); }
+  .t-doubt { background:#fdf0d8; color:var(--doubt); }
+  .t-none { background:#e8ecf1; color:var(--muted); }
+  .hint { text-align:center; color:var(--muted); font-size:12px; margin-top:6px; }
+  kbd { background:#eef1f5; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px;
+        padding:0 5px; font-size:11px; font-family:inherit; }
+  .empty { text-align:center; color:var(--muted); padding:60px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>小红书配对目检复核
+    <small>pic-v8 / pic-v9 / pic-v10 · 机器标出的 237 对（原 2,928 对全量已过两轮机器审核）</small>
+  </h1>
+  <div class="bar">
+    <label>批次 <select id="fBatch"><option value="">全部</option></select></label>
+    <label>机器判定 <select id="fMachine">
+      <option value="">全部</option><option value="bad">机器判坏</option>
+      <option value="review">机器存疑</option></select></label>
+    <label>人工判定 <select id="fHuman">
+      <option value="">全部</option><option value="keep">保留</option><option value="delete">删除</option>
+      <option value="doubt">存疑</option><option value="none">未判</option></select></label>
+    <span class="spacer"></span>
+    <span class="stat">已判 <b id="nDone">0</b>/<b id="nAll">0</b></span>
+    <span class="stat">保留 <b class="ok" id="nKeep">0</b></span>
+    <span class="stat">删除 <b class="bad" id="nDel">0</b></span>
+    <span class="stat">存疑 <b class="doubt" id="nDoubt">0</b></span>
+    <button id="btnUnjudged">下一条未判</button>
+    <button id="btnReset">清空人工判定</button>
+  </div>
+</header>
+
+<main>
+  <div class="meta">
+    <span class="pill" id="mBatch">—</span>
+    <span class="pill" id="mSet">—</span>
+    <span class="pill" id="mPair">—</span>
+    <span class="pill" id="mNote">—</span>
+    <span class="pill" id="mIdx">—</span>
+    <span class="spacer"></span>
+    <span id="mHuman"></span>
+  </div>
+  <div class="pair">
+    <div class="cell">
+      <div class="label">A</div>
+      <img id="imgA" alt="A">
+      <div class="sub" id="subA"></div>
+    </div>
+    <div class="cell">
+      <div class="label">B</div>
+      <img id="imgB" alt="B">
+      <div class="sub" id="subB"></div>
+    </div>
+  </div>
+  <div class="why" id="why"></div>
+  <div class="actions">
+    <input id="reason" type="text" placeholder="理由（可选，会一起记进判定文件）"
+           style="flex:1;min-width:260px;padding:9px 12px;border:1px solid var(--line);border-radius:7px;font:inherit">
+    <button class="keep" data-v="keep">保留（不删） <kbd>1</kbd></button>
+    <button class="del" data-v="delete">删除 <kbd>2</kbd></button>
+    <button class="doubt" data-v="doubt">存疑 <kbd>3</kbd></button>
+    <button data-v="skip">跳过 <kbd>→</kbd></button>
+  </div>
+  <div class="hint">快捷键：<kbd>1</kbd> 保留　<kbd>2</kbd> 删除　<kbd>3</kbd> 存疑　<kbd>←</kbd><kbd>→</kbd> 翻页　<kbd>U</kbd> 撤销上一条　<kbd>J</kbd>/<kbd>K</kbd> 下一条/上一条未判</div>
+  <div class="empty" id="empty" style="display:none">当前筛选下没有可看的条目。</div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [], human = {}, idx = 0;
+
+async function boot() {
+  const [it, vd] = await Promise.all([
+    fetch('/api/items').then(r => r.json()),
+    fetch('/api/verdicts').then(r => r.json()),
+  ]);
+  items = it.items;
+  (vd.records || []).forEach(r => { human[r.sid] = r; });
+  const batches = [...new Set(items.map(i => i.batch))].sort();
+  const sel = $('fBatch');
+  batches.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
+  $('nAll').textContent = items.length;
+  render();
+}
+
+function filtered() {
+  const b = $('fBatch').value, m = $('fMachine').value, h = $('fHuman').value;
+  return items.filter(i => {
+    if (b && i.batch !== b) return false;
+    if (m && i.machine !== m) return false;
+    if (h === 'none') { if (human[i.sid]) return false; }
+    else if (h) { if (!human[i.sid] || human[i.sid].v !== h) return false; }
+    return true;
+  });
+}
+
+function stats() {
+  let keep = 0, del = 0, doubt = 0;
+  for (const k in human) {
+    const v = human[k].v;
+    if (v === 'keep') keep++; else if (v === 'delete') del++; else if (v === 'doubt') doubt++;
+  }
+  $('nDone').textContent = keep + del + doubt;
+  $('nKeep').textContent = keep; $('nDel').textContent = del; $('nDoubt').textContent = doubt;
+}
+
+function show(i) {
+  if (!i) { $('empty').style.display = 'block'; $('imgA').style.display='none'; $('imgB').style.display='none'; return; }
+  $('empty').style.display = 'none';
+  $('imgA').style.display=''; $('imgB').style.display='';
+  $('imgA').src = '/img?p=' + encodeURIComponent(i.a);
+  $('imgB').src = '/img?p=' + encodeURIComponent(i.b);
+  $('mBatch').textContent = i.batch + ' / ' + i.set;
+  $('mPair').textContent = i.pair_id;
+  $('mNote').textContent = (i.note_a === i.note_b)
+      ? '同 note ' + i.note_a.slice(0, 12)
+      : '跨 note ' + i.note_a.slice(0, 10) + ' ↔ ' + i.note_b.slice(0, 10);
+  $('subA').textContent = 'frame ' + i.frame_a + ' · ' + i.note_a.slice(0, 16);
+  $('subB').textContent = 'frame ' + i.frame_b + ' · ' + i.note_b.slice(0, 16);
+  const sc = i.scores || {};
+  const scTxt = ['face_min','face_mean','bg_sim','l1_bg','person_col_sim','pose_mean']
+      .filter(k => sc[k] !== undefined && sc[k] !== null)
+      .map(k => `${k}=${sc[k]}`).join('  ');
+  const mv = i.machine === 'bad' ? '机器：判坏' : '机器：存疑';
+  const hv = human[i.sid];
+  $('mHuman').innerHTML = hv
+      ? '<span class="tag t-' + hv.v + '">人工：' + ({keep:'保留',delete:'删除',doubt:'存疑'}[hv.v] || hv.v) + '</span>'
+      : '<span class="tag t-none">未判</span>';
+  $('why').innerHTML =
+      '<span class="machine ' + (i.machine === 'bad' ? 'm-bad' : 'm-review') + '">' + mv + '</span>' +
+      '<b>机器理由：</b>' + (i.reason || '（无）') + '<br>' +
+      '<b>配对分数：</b>' + (scTxt || '—') +
+      (hv ? '<br><b>我的理由：</b>' + (hv.r || '（未填）') + '　<span style="color:#9aa7b4">(' + hv._ts + ')</span>' : '');
+  $('mIdx').textContent = (idx + 1) + ' / ' + filtered().length;
+}
+
+function render() {
+  const list = filtered();
+  if (idx >= list.length) idx = Math.max(0, list.length - 1);
+  show(list[idx]);
+  stats();
+}
+
+async function vote(v, r) {
+  const list = filtered();
+  const cur = list[idx];
+  if (!cur) return;
+  const box = $('reason');
+  const why = (r !== undefined ? r : (box ? box.value : '')).trim();
+  const rec = { sid: cur.sid, pair_id: cur.pair_id, batch: cur.batch, set: cur.set,
+                machine: cur.machine, v: v, r: why };
+  await fetch('/api/verdict', { method: 'POST', headers: {'Content-Type':'application/json'},
+                                body: JSON.stringify(rec) });
+  human[cur.sid] = rec;
+  if (box) box.value = '';
+  stats();
+  if (v === 'skip') { idx = Math.min(idx + 1, list.length - 1); render(); return; }
+  const next = list.findIndex((x, n) => n > idx && !human[x.sid]);
+  idx = (next >= 0) ? next : Math.min(idx + 1, list.length - 1);
+  render();
+}
+
+document.querySelectorAll('.actions button').forEach(b =>
+  b.addEventListener('click', () => vote(b.dataset.v)));
+$('fBatch').addEventListener('change', () => { idx = 0; render(); });
+$('fMachine').addEventListener('change', () => { idx = 0; render(); });
+$('fHuman').addEventListener('change', () => { idx = 0; render(); });
+$('btnUnjudged').addEventListener('click', () => {
+  const list = filtered();
+  const n = list.findIndex(x => !human[x.sid]);
+  idx = n >= 0 ? n : 0;
+  render();
+});
+$('btnReset').addEventListener('click', async () => {
+  if (!confirm('清空全部人工判定？机器判定不受影响。')) return;
+  await fetch('/api/reset', { method: 'POST' });
+  human = {}; stats(); render();
+});
+$('imgA').addEventListener('click', () => $('imgA').requestFullscreen && $('imgA').requestFullscreen());
+$('imgB').addEventListener('click', () => $('imgB').requestFullscreen && $('imgB').requestFullscreen());
+
+document.addEventListener('keydown', async (e) => {
+  const list = filtered();
+  if (e.key === '1') vote('keep');
+  else if (e.key === '2') vote('delete');
+  else if (e.key === '3') vote('doubt');
+  else if (e.key === 'ArrowRight' || e.key === 'j') { idx = Math.min(idx + 1, list.length - 1); render(); }
+  else if (e.key === 'ArrowLeft') { idx = Math.max(idx - 1, 0); render(); }
+  else if (e.key === 'u' || e.key === 'U') {
+    const keys = Object.keys(human);
+    if (keys.length) {
+      const last = keys[keys.length - 1];
+      await fetch('/api/undo', { method: 'POST', headers: {'Content-Type':'application/json'},
+                                 body: JSON.stringify({ sid: last }) });
+      delete human[last];
+      stats(); render();
+    }
+  }
+});
+boot();
+</script>
+</body>
+</html>
