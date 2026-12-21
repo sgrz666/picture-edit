@@ -1,0 +1,86 @@
+{
+  "experiment": "原生Qwen叠加Mayradai质量与身份LoRA先导实验-20261222",
+  "qwen_model_dir": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+  "qwen_fingerprint_sha256": "ee1727122c0e8f0533199fc284224de93dda7db5362c4485c4ff9be6e2adfaa5",
+  "lora_weights_dir": "/data/shangguanrz/pic-edit-experiments/two/qwen21_hi4d_dual/native-v911-xiaohongshu-dual-sft-rl-20261208-v1/probe-20261219T0800Z/mayradai-20261219T1346Z/weights",
+  "lora_hf_revision": "698288b45ee689cc37aa207f1b562e6df431753b",
+  "lora_files": {
+    "Q2.1_Quality_lora.safetensors": [
+      32,
+      "f057cb05c9c16e6370d860e5ced8db4f920bd4b6d86435c51b3e3ec92d966dd4"
+    ],
+    "Q2.1_id_lora.safetensors": [
+      16,
+      "e51caf407d6661bca05f9e0e606f53e2a97c14e7d01bd0ea305a877a6e85a9a7"
+    ]
+  },
+  "seed": 42,
+  "steps": 40,
+  "sampler": "ODE",
+  "dtype": "bfloat16",
+  "project_adapters": "disabled",
+  "pilot6_ids": [
+    "pair_1122_6aa38162",
+    "pair_293_6846b316",
+    "pair_349_6aec48bf",
+    "pair_518_6acccb62",
+    "pair_847_690c877b",
+    "pair_079_6aaf5958"
+  ],
+  "arms": [
+    {
+      "code": "M1",
+      "folder": "1_512_Quality1_ID06",
+      "label": "M1: 512 + Q1.0 + ID0.6",
+      "base_arm": "A",
+      "canvas_mode": "512",
+      "quality_scale": 1.0,
+      "id_scale": 0.6
+    },
+    {
+      "code": "M2",
+      "folder": "2_1024_仅Quality1",
+      "label": "M2: 1024 + Q1.0 + ID0.0",
+      "base_arm": "E",
+      "canvas_mode": "1024",
+      "quality_scale": 1.0,
+      "id_scale": 0.0
+    },
+    {
+      "code": "M3",
+      "folder": "3_1024_仅ID06",
+      "label": "M3: 1024 + Q0.0 + ID0.6",
+      "base_arm": "E",
+      "canvas_mode": "1024",
+      "quality_scale": 0.0,
+      "id_scale": 0.6
+    },
+    {
+      "code": "M4",
+      "folder": "4_1024_Quality1_ID06",
+      "label": "M4: 1024 + Q1.0 + ID0.6",
+      "base_arm": "E",
+      "canvas_mode": "1024",
+      "quality_scale": 1.0,
+      "id_scale": 0.6
+    },
+    {
+      "code": "M5",
+      "folder": "5_1024_Quality1_ID04",
+      "label": "M5: 1024 + Q1.0 + ID0.4",
+      "base_arm": "E",
+      "canvas_mode": "1024",
+      "quality_scale": 1.0,
+      "id_scale": 0.4
+    },
+    {
+      "code": "M6",
+      "folder": "6_原图_Quality1_ID06",
+      "label": "M6: 原图 + Q1.0 + ID0.6",
+      "base_arm": "D",
+      "canvas_mode": "native",
+      "quality_scale": 1.0,
+      "id_scale": 0.6
+    }
+  ]
+}
