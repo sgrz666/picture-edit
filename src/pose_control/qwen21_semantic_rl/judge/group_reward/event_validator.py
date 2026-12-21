@@ -9,6 +9,7 @@ from typing import Any, Mapping, Sequence
 
 from ...config import sha256_bytes
 from ..backends import BackendError
+from .manifest import FACE_HAND_PROTOCOL, verify_manifest
 
 
 ALLOWED_READ_TOOLS = frozenset(("read_file", "view_file"))
@@ -84,6 +85,10 @@ def validate_tool_events(
     max_roi_reads: int | None = None,
 ) -> EventValidationReport:
     """Verify CLI model, session independence, tool allowlist, path containment, and full image coverage."""
+    face_hand = manifest.get("protocol_version") == FACE_HAND_PROTOCOL
+    if face_hand:
+        verify_manifest(manifest)
+        require_all_images = True
     required_files = set(manifest["required_files"])
     optional_files = set(manifest["optional_files"])
     metadata_files = set(manifest["metadata_files"])
@@ -125,9 +130,13 @@ def validate_tool_events(
             raise BackendError(f"cli_tool_read_failed:{info.get('error')}")
         params = info.get("parameters")
         raw_paths = _extract_path_candidates(params)
+        if face_hand and params is not None and len(raw_paths) != 1:
+            raise BackendError("cli_unverifiable_tool_parameters")
         if raw_paths:
             for rp in raw_paths:
                 rel = _resolve_workspace_relpath(rp, workspace_root, allowed_files)
+                if face_hand and entry["files"] and rel not in entry["files"]:
+                    raise BackendError("cli_changed_read_path")
                 entry["files"].add(rel)
         elif params is not None:
             # Fallback string scan only if parameters had an alternate key name, still strictly checking allowlist.

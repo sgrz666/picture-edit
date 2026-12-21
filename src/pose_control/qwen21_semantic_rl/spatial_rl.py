@@ -213,7 +213,7 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                                           "group_index": number, "rotation": rotation}
     else:
         sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
-    if not sde_steps:
+    if not sde_steps and not cfg.judge.group_reward.face_hand:
         raise ValueError("Spatial RL needs a stochastic step")
     if frozen_group is not None:
         if tuple(sde_steps) != tuple(frozen_group.sde_steps):
@@ -269,8 +269,15 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
             s.person_id for s in anchors if s.person_id.startswith("p") and s.person_id[1:].isdigit()
         })
         person_count = max(1, min(2, person_count))
+        board_args = {}
+        if gcfg.face_hand:
+            source_hw = source_canvas.canvas_hw if source_canvas else hw
+            faces = build_anchors(group["source_people"], hw=source_hw, cfg=cfg.region)
+            board_args = dict(face_hand=True, source_face_boxes={
+                a.person_id: a.bbox for a in faces if a.body_part == "face" and a.bbox})
         group_workspace = build_group_workspace(
             directory,
+            **board_args,
             group_id=group["group_id"],
             original_prompt=task_prompt(group),
             source=source,
@@ -484,8 +491,18 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     anatomy = None
     if cfg.rl.severe_candidate_gate:
         anatomy = diagnosis(group_eval.validated_response, ordered_cids, cfg.rl.group_size)
-        if cfg.rl.count_penalty_floor is not None and person_count == 2:
-            anatomy = count_guard(anatomy, global_rewards, cfg.rl.count_penalty_floor)
+        if (cfg.rl.count_penalty_floor is not None or gcfg.face_hand) and person_count == 2:
+            anatomy = count_guard(anatomy, global_rewards, cfg.rl.count_penalty_floor or 0.)
+    if group_mode and gcfg.face_hand:
+        from .face_hand_credit import compile_credit
+        failed = torch.tensor([cid in anatomy["failures"] for cid in ordered_cids], dtype=torch.bool)
+        advantage, attrs, values = compile_credit(
+            credits[0].region_ids, scores, details, target.poses, hw, cfg.region, severe, failed)
+        stats["face_hand"] = attrs
+        stats["active_regions"] = [attrs.get(k, {}).get("active", False) for k in credits[0].region_ids]
+        for row, value in zip(details, values, strict=True):
+            row["face_hand_scores"] = value
+        provenance["anatomy"] = anatomy
     if cfg.rl.face_identity_fallback:
         face_fallback(credits[0].region_ids, details, masks, scores, advantage, stats, anatomy, cfg.region)
     if cfg.rl.hand_gesture_fallback:
@@ -1099,6 +1116,8 @@ def run_spatial_rl(
 ) -> dict:
     from .checkpoint import load_checkpoint, save_checkpoint
 
+    if cfg.judge.group_reward.face_hand:
+        raise ValueError("Use the five-arm face-hand runner for local-only advantages")
     if not cfg.enable_spatial_rl or not cfg.train_lora or min(updates, cfg.rl.replay_epochs, cfg.rl.save_every) < 1:
         raise ValueError("Spatial RL requires LoRA training and positive update and checkpoint counts")
     from .calibration import validate_body_calibration

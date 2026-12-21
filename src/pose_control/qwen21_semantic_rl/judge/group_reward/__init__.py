@@ -6,6 +6,7 @@ from .cli_runner import GroupCLIRunner, GroupEvaluationResult, GroupRewardJudge,
 from .event_validator import EventValidationReport, validate_tool_events
 from .group_schema import GROUP_PRESERVATION, GROUP_SEVERITY, GROUP_VISIBILITY, build_group_schema
 from .manifest import (
+    FACE_HAND_PROTOCOL,
     GROUP_CACHE_NAMESPACE,
     GROUP_PROTOCOL_VERSION,
     GROUP_SCHEMA_VERSION,
@@ -38,6 +39,7 @@ from .workspace import GroupWorkspace, build_group_workspace, verify_workspace_i
 __all__ = [
     "BODY_COST_SIM_SCHEMA",
     "EventValidationReport",
+    "FACE_HAND_PROTOCOL",
     "GROUP_CACHE_NAMESPACE",
     "GROUP_PRESERVATION",
     "GROUP_PROMPT_VERSION",

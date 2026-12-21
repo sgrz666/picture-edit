@@ -5,12 +5,15 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from ...config import assert_no_secrets, sha256_json
+from ...correspondence import mapping_pairs
 from ..schema import RegionSpec
+from .roi_boards import BOARD_FILES
 
 
 GROUP_PROTOCOL_VERSION = "group-semantic-reward-v1"
 GROUP_SCHEMA_VERSION = "group-semantic-reward-v1"
 GROUP_CACHE_NAMESPACE = "group_semantic_reward_v1"
+FACE_HAND_PROTOCOL = "group-face-hand-v1"
 
 _ALLOWED_RANKING_PARTS = ("left_hand", "right_hand", "face", "interaction", "body")
 
@@ -76,6 +79,7 @@ def build_manifest(
     prompt_version: str = GROUP_PROTOCOL_VERSION,
     schema_version: str = GROUP_SCHEMA_VERSION,
     protocol_version: str = GROUP_PROTOCOL_VERSION,
+    roi_boards: Mapping[str, list[dict]] | None = None,
     metadata_files: Sequence[str] = ("task.md", "rubric.md", "judge_prompt.md", "manifest.json", "schema.json"),
 ) -> dict[str, Any]:
     """Build a blind, secret-free group workspace manifest."""
@@ -122,6 +126,8 @@ def build_manifest(
             "roi_availability": dict(cand.get("roi_availability") or {}),
         })
 
+    if roi_boards is not None:
+        required_images.extend(BOARD_FILES)
     meta_clean = [_safe_relpath(m) for m in metadata_files]
     sha_clean = {_safe_relpath(k): str(v) for k, v in file_sha256.items()}
     allowed_files = sorted(set(required_images) | set(optional_images) | set(meta_clean))
@@ -151,6 +157,8 @@ def build_manifest(
         "allowed_files": allowed_files,
         "file_sha256": sha_clean,
     }
+    if roi_boards is not None:
+        manifest["roi_boards"] = dict(roi_boards)
     verify_manifest(manifest)
     return manifest
 
@@ -189,6 +197,39 @@ def verify_manifest(manifest: Mapping[str, Any]) -> None:
 
     candidates = manifest["candidates"]
     expected_req_count = 2 + 2 * len(candidates)
+    if manifest["protocol_version"] == FACE_HAND_PROTOCOL:
+        expected_req_count += 2
+        ids = [f"C{i:02d}" for i in range(1, 9)]
+        expected = ["references/source.png", "references/target_pose.png"]
+        expected.extend(f"candidates/{cid}/{kind}.png" for cid in ids for kind in ("full", "detail"))
+        if (manifest["schema_version"] != FACE_HAND_PROTOCOL or manifest["read_order"] != ids
+                or [c["candidate_id"] for c in candidates] != ids or req_files != [*expected, *BOARD_FILES]
+                or set(manifest.get("roi_boards", {})) != set(BOARD_FILES)):
+            raise ValueError("Face-hand manifest requires all 8 candidates and both ROI boards")
+        mapping = mapping_pairs(manifest["person_mapping"], manifest["person_count"])
+        source_for = {dst: src for src, dst in mapping}
+        regions = {(r["person_id"], r["body_part"]): r["region_id"] for r in manifest["applicable_regions"]}
+        for name, rows in manifest["roi_boards"].items():
+            face = name == BOARD_FILES[0]
+            columns = ["SRC", *ids] if face else ids
+            parts = ("face",) if face else ("left_hand", "right_hand")
+            layout = [(f"p{i+1}", part, cid) for i in range(manifest["person_count"])
+                      for part in parts for cid in columns]
+            if len(rows) != len(layout):
+                raise ValueError(f"Incorrect ROI board columns in manifest for {name}")
+            for row, (pid, part, cid) in zip(rows, layout, strict=True):
+                path = "references/source.png" if cid == "SRC" else f"candidates/{cid}/full.png"
+                source_id = source_for.get(pid, pid) if cid == "SRC" else None
+                digest = row["crop_sha256"]
+                if (row["image_sha256"] != file_shas[path] or row["column"] != cid
+                        or row["region_id"] != regions.get((pid, part), f"{pid}:{part}")
+                        or row["source_person_id"] != source_id
+                        or (digest is None) != (row["bbox_1000"] is None)
+                        or (digest is None) != (row["crop_xyxy"] is None)
+                        or digest is not None and (not isinstance(digest, str) or len(digest) != 64)):
+                    raise ValueError(f"ROI board manifest does not match {path} for {pid}:{part}")
+    elif "roi_boards" in manifest or manifest["schema_version"] == FACE_HAND_PROTOCOL:
+        raise ValueError("ROI board manifest requires the face-hand protocol")
     if len(req_files) != expected_req_count:
         raise ValueError(f"Expected {expected_req_count} required image files, got {len(req_files)}")
 
@@ -237,4 +278,6 @@ def group_cache_key(
         "image_digests": image_digests,
         "policy_version": policy_version,
     }
+    if manifest["protocol_version"] == FACE_HAND_PROTOCOL:
+        payload["roi_boards"] = manifest["roi_boards"]
     return sha256_json(payload)

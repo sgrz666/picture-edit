@@ -137,6 +137,7 @@ class JudgeBudgetSpec:
 
 @dataclass
 class GroupRewardConfigSpec:
+    face_hand: bool = False
     protocol: str = "group-semantic-reward-v1"
     workspace_isolation: bool = True
     fresh_session: bool = True
@@ -328,6 +329,8 @@ class SemanticRLConfig:
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
+        if not self.judge.group_reward.face_hand:
+            payload["judge"]["group_reward"].pop("face_hand")
         if not self.prompt_exploration.enabled:
             payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
@@ -372,6 +375,16 @@ class SemanticRLConfig:
         return sha256_json(self.to_dict())
 
     def validate(self) -> None:
+        fh = self.judge.group_reward.face_hand
+        if type(fh) is not bool or (fh and (
+                self.judge.evaluation_mode != "group_workspace" or self.rl.group_size != 8
+                or self.rl.steps != 40 or self.rl.eval_steps != 40 or self.rl.lambda_global != 0
+                or self.rl.count_penalty_floor is not None or not self.rl.severe_candidate_gate
+                or self.rl.face_identity_fallback or self.rl.hand_gesture_fallback
+                or self.judge.group_reward.score_mode != "expected" or self.judge.group_reward.rank_advantage_weight
+                or self.region.visibility_policy != "review" or self.rl.require_hand_signal
+                or not self.rl.two_image_prompt or self.prompt_exploration.enabled)):
+            raise ValueError("Face-hand training needs eight reviewed candidates, 40 steps and isolated local rewards")
         if self.rl.group_size != self.rollout_group_size:
             self.rl.group_size = self.rollout_group_size
         if self.correction.max_rounds != self.max_correction_rounds:

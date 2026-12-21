@@ -1,11 +1,13 @@
 """Reward Adapter: de-anonymize group evaluation results into existing candidate Critique contracts."""
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Mapping, Sequence
 
 from ..client import JudgeResult
 from ..schema import RegionSpec, validate_critique
-from .manifest import GROUP_PROTOCOL_VERSION
+from .group_schema import LOCAL_ATTRIBUTES
+from .manifest import FACE_HAND_PROTOCOL, GROUP_PROTOCOL_VERSION
 
 
 _VISIBILITY_TO_LEGACY = {
@@ -91,7 +93,7 @@ def _adapt_region_row(
     score = row["score"] if evaluable else None
     score_value = row["score_value"] if evaluable else None
 
-    return {
+    adapted = {
         "region_id": row["region_id"],
         "person_id": row["person_id"],
         "body_part": row["body_part"],
@@ -120,17 +122,25 @@ def _adapt_region_row(
         "protocol_version": row.get("protocol_version", GROUP_PROTOCOL_VERSION),
         "gate_records": dict(row.get("gate_records") or {}),
     }
+    if row.get("protocol_version") == FACE_HAND_PROTOCOL:
+        adapted["attributes"] = {
+            key: item["score"] / 4.0 if item is not None else None for key, item in row["attributes"].items()
+        }
+        adapted["attributes_raw"] = deepcopy(row["attributes"])
+        adapted["gesture_mismatch"] = row["gesture_mismatch"]
+    return adapted
 
 
-def _background_placeholder_row(
+def _placeholder_row(
     spec: RegionSpec,
     preservation: Mapping[str, Any],
     *,
     preserve_constraints: Sequence[str],
+    face_hand: bool = False,
 ) -> dict[str, Any]:
-    bg_score = preservation.get("background")
+    bg_score = None if face_hand else preservation.get("background")
     evaluable = bg_score is not None
-    return {
+    row = {
         "region_id": spec.region_id,
         "person_id": spec.person_id,
         "body_part": spec.body_part,
@@ -150,6 +160,12 @@ def _background_placeholder_row(
         "score_distribution": None,
         "protocol_version": GROUP_PROTOCOL_VERSION,
     }
+    if face_hand:
+        empty = dict.fromkeys(LOCAL_ATTRIBUTES.get(spec.body_part, ()))
+        row.update(protocol_version=FACE_HAND_PROTOCOL, score_source="not_applicable",
+                   visual_evidence="该区域不参与本轮局部评分。", diagnosis="未评分。",
+                   attributes=empty, attributes_raw=empty.copy(), gesture_mismatch=None)
+    return row
 
 
 def core_critique(payload: Mapping[str, Any]) -> dict:
@@ -189,6 +205,7 @@ def adapt_group_to_critiques(
     )
     by_cid = {c["candidate_id"]: c for c in compiled_scores["candidates"]}
     overall_rank_dim = compiled_rankings["dimensions"].get("overall")
+    face_hand = compiled_scores["protocol_version"] == FACE_HAND_PROTOCOL
 
     results: list[JudgeResult] = []
     for true_idx, cid in enumerate(ordered_cids):
@@ -196,9 +213,11 @@ def adapt_group_to_critiques(
         region_by_id = {r["region_id"]: r for r in cand["regions"]}
         adapted_regions: list[dict[str, Any]] = []
         for spec in anchors:
-            if spec.body_part == "background":
+            if spec.body_part == "background" or (face_hand and (
+                    spec.body_part == "body" or not spec.expected_visible or spec.bbox is None)):
                 adapted_regions.append(
-                    _background_placeholder_row(spec, cand["preservation"], preserve_constraints=preserve_constraints)
+                    _placeholder_row(spec, cand["preservation"], preserve_constraints=preserve_constraints,
+                                     face_hand=face_hand)
                 )
             else:
                 if spec.region_id not in region_by_id:

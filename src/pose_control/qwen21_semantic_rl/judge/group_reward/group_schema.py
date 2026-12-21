@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from ..schema import ERRORS, PARTS, _BOX, _OPTIONAL_SCORE, _SCORE, _TEXT, _TEXT_LIST, _object
-from .manifest import GROUP_SCHEMA_VERSION
+from .manifest import FACE_HAND_PROTOCOL, GROUP_SCHEMA_VERSION
 
 
 GROUP_VISIBILITY = (
@@ -16,6 +16,13 @@ GROUP_VISIBILITY = (
 )
 GROUP_SEVERITY = ("none", "minor", "obvious", "severe", "critical")
 GROUP_PRESERVATION = ("pose", "identity", "clothing", "background")
+_HAND_ATTRIBUTES = ("topology", "wrist", "shape", "texture")
+LOCAL_ATTRIBUTES = {
+    "face": ("identity", "structure", "detail"),
+    "left_hand": _HAND_ATTRIBUTES,
+    "right_hand": _HAND_ATTRIBUTES,
+    "interaction": ("contact",),
+}
 
 _PERCENT = {"type": "integer", "minimum": 0, "maximum": 100}
 _DISTRIBUTION = _object({str(k): _PERCENT for k in range(5)})
@@ -48,7 +55,7 @@ def build_group_schema(
         raise ValueError("ranking_dimensions must be non-empty and unique")
 
     cid_schema = {"type": "string", "enum": cand_list}
-    region_schema = _object({
+    region_properties = {
         "region_id": {"type": "string", "enum": region_ids},
         "person_id": {"type": "string", "enum": person_ids},
         "body_part": {"type": "string", "enum": body_parts},
@@ -62,7 +69,16 @@ def build_group_schema(
         "bbox": {"anyOf": [_BOX, {"type": "null"}]},
         "evidence": _TEXT,
         "correction_hint": _TEXT,
-    })
+    }
+    if schema_version == FACE_HAND_PROTOCOL:
+        attribute = _object({"score": _SCORE, "confidence": region_properties["confidence"], "evidence": _TEXT})
+        attribute_sets = dict.fromkeys(LOCAL_ATTRIBUTES[part] for part in body_parts)
+        region_properties["attributes"] = {"anyOf": [
+            _object({key: {"anyOf": [attribute, {"type": "null"}]} for key in keys})
+            for keys in attribute_sets
+        ]}
+        region_properties["gesture_mismatch"] = {"anyOf": [{"type": "boolean"}, {"type": "null"}]}
+    region_schema = _object(region_properties)
 
     anatomy_schema = _object({
         "severe_anatomy_defect": {"type": "boolean"},

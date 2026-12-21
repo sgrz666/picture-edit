@@ -13,9 +13,10 @@ from ...config import assert_no_secrets, sha256_bytes, sha256_json
 from ..auth import ImageAsset, prepare_images
 from ..schema import RegionSpec
 from .group_schema import build_group_schema
-from .manifest import GROUP_PROTOCOL_VERSION, GROUP_SCHEMA_VERSION, build_manifest, verify_manifest
+from .manifest import FACE_HAND_PROTOCOL, GROUP_PROTOCOL_VERSION, GROUP_SCHEMA_VERSION, build_manifest, verify_manifest
 from .panels import build_detail_panel, extract_candidate_rois, verify_roi_pixel_match
 from .prompts import GROUP_PROMPT_VERSION, build_judge_prompt_md, build_rubric_md, build_task_md
+from .roi_boards import build_roi_boards
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,8 @@ def build_group_workspace(
     freeze_files: bool = True,
     allow_roi_recheck: bool = False,
     max_roi_reads: int | None = None,
+    face_hand: bool = False,
+    source_face_boxes: Mapping[str, Sequence[int] | None] | None = None,
 ) -> GroupWorkspace:
     """Construct an isolated, blind Group Workspace + private reverse-mapping directory.
 
@@ -131,6 +134,19 @@ def build_group_workspace(
         raise ValueError("Group workspace requires at least one candidate")
     if candidate_metadata is not None and len(candidate_metadata) != len(candidate_assets):
         raise ValueError("candidate_metadata length must match candidate_assets")
+    protocol = FACE_HAND_PROTOCOL if face_hand else GROUP_PROTOCOL_VERSION
+    schema_version = FACE_HAND_PROTOCOL if face_hand else GROUP_SCHEMA_VERSION
+    scoring_anchors = anchors
+    if face_hand:
+        if len(candidate_assets) != 8:
+            raise ValueError("Face-hand evaluation requires 8 candidates")
+        scoring_anchors = tuple(a for a in anchors if a.expected_visible and a.bbox is not None and
+                                (a.body_part in ("face", "left_hand", "right_hand") or
+                                 (person_count == 2 and a.body_part == "interaction")))
+        if not scoring_anchors:
+            raise ValueError("No eligible face-hand regions")
+        if rubric_version == GROUP_PROTOCOL_VERSION:
+            rubric_version = FACE_HAND_PROTOCOL
 
     group_dir = Path(group_dir).resolve()
     judge_workspace = group_dir / "judge_workspace"
@@ -164,6 +180,7 @@ def build_group_workspace(
 
     manifest_candidates: list[dict[str, Any]] = []
     candidate_mapping: dict[str, dict[str, Any]] = {}
+    board_inputs = {}
 
     for slot, true_idx in enumerate(perm):
         cid = f"C{slot + 1:02d}"
@@ -175,6 +192,8 @@ def build_group_workspace(
         full_rel = f"candidates/{cid}/full.png"
         full_sha = _write_bytes_strict(judge_workspace / full_rel, prepared_full.png)
         file_digests[full_rel] = full_sha
+        if face_hand:
+            board_inputs[cid] = (prepared_full.png, ref_map)
 
         # Extract native-pixel ROIs and verify pixel-exact correspondence to full image.
         rois = extract_candidate_rois(
@@ -218,6 +237,9 @@ def build_group_workspace(
             "roi_availability": roi_avail,
         })
         meta_row = dict(candidate_metadata[true_idx]) if candidate_metadata is not None else {}
+        if face_hand and meta_row.keys() & {"candidate_id", "true_index", "candidate_dir", "asset_sha256",
+                                          "workspace_full_sha256", "workspace_detail_sha256"}:
+            raise ValueError("Candidate metadata cannot override the anonymous mapping")
         candidate_mapping[cid] = {
             "candidate_id": cid,
             "true_index": true_idx,
@@ -228,21 +250,33 @@ def build_group_workspace(
             **meta_row,
         }
 
-    # Build manifest first (with image digests), then metadata docs + schema, then record their digests too.
-    prelim_manifest = build_manifest(
+    roi_boards = None
+    if face_hand:
+        roi_boards = {}
+        for name, (png, cells) in build_roi_boards(
+            source_png=prepared_refs[0].png, source_face_boxes=source_face_boxes or {},
+            person_count=person_count, person_mapping=person_mapping, anchors=scoring_anchors,
+            candidates=board_inputs, hw=hw,
+        ).items():
+            file_digests[name] = _write_bytes_strict(judge_workspace / name, png)
+            roi_boards[name] = cells
+
+    # Both manifests share the same blind inputs. The second includes the completed metadata digests.
+    manifest_args = dict(
         group_id=group_id,
         original_prompt=original_prompt,
         person_count=person_count,
         person_mapping=person_mapping,
-        anchors=anchors,
+        anchors=scoring_anchors,
         references={"source": src_rel, "target_pose": pose_rel},
         candidates=manifest_candidates,
-        file_sha256=file_digests,
         rubric_version=rubric_version,
-        prompt_version=GROUP_PROMPT_VERSION,
-        schema_version=GROUP_SCHEMA_VERSION,
-        protocol_version=GROUP_PROTOCOL_VERSION,
+        prompt_version=FACE_HAND_PROTOCOL if face_hand else GROUP_PROMPT_VERSION,
+        schema_version=schema_version,
+        protocol_version=protocol,
+        roi_boards=roi_boards,
     )
+    prelim_manifest = build_manifest(**manifest_args, file_sha256=file_digests)
 
     task_md = build_task_md(
         group_id=group_id,
@@ -256,13 +290,14 @@ def build_group_workspace(
         criteria=rubric_criteria,
         preserve_constraints=preserve_constraints,
         applicable_regions=prelim_manifest["applicable_regions"],
+        face_hand=face_hand,
     )
     schema = build_group_schema(
         group_id=group_id,
         candidate_ids=[c["candidate_id"] for c in prelim_manifest["candidates"]],
         applicable_regions=prelim_manifest["applicable_regions"],
         ranking_dimensions=prelim_manifest["ranking_dimensions"],
-        schema_version=GROUP_SCHEMA_VERSION,
+        schema_version=schema_version,
     )
     judge_prompt_md = build_judge_prompt_md(
         prelim_manifest,
@@ -276,20 +311,7 @@ def build_group_workspace(
     file_digests["schema.json"] = _write_json_strict(judge_workspace / "schema.json", schema)
     file_digests["judge_prompt.md"] = _write_text_strict(judge_workspace / "judge_prompt.md", judge_prompt_md)
 
-    final_manifest = build_manifest(
-        group_id=group_id,
-        original_prompt=original_prompt,
-        person_count=person_count,
-        person_mapping=person_mapping,
-        anchors=anchors,
-        references={"source": src_rel, "target_pose": pose_rel},
-        candidates=manifest_candidates,
-        file_sha256=file_digests,
-        rubric_version=rubric_version,
-        prompt_version=GROUP_PROMPT_VERSION,
-        schema_version=GROUP_SCHEMA_VERSION,
-        protocol_version=GROUP_PROTOCOL_VERSION,
-    )
+    final_manifest = build_manifest(**manifest_args, file_sha256=file_digests)
     file_digests["manifest.json"] = _write_json_strict(judge_workspace / "manifest.json", final_manifest)
 
     rubric_sha256 = file_digests["rubric.md"]
@@ -299,8 +321,8 @@ def build_group_workspace(
         "schema": "group_policy_binding_v1",
         "group_id": group_id,
         "policy_version": policy_version,
-        "protocol_version": GROUP_PROTOCOL_VERSION,
-        "schema_version": GROUP_SCHEMA_VERSION,
+        "protocol_version": protocol,
+        "schema_version": schema_version,
         "source_asset_sha256": source.sha256,
         "pose_asset_sha256": pose.sha256,
         "manifest_sha256": file_digests["manifest.json"],
@@ -345,6 +367,14 @@ def verify_workspace_integrity(workspace: GroupWorkspace, *, root_override: Path
     """Verify every frozen file in judge_workspace matches its recorded SHA256 digest."""
     root = (root_override or workspace.judge_workspace).resolve()
     verify_manifest(workspace.manifest)
+    if workspace.policy_binding["protocol_version"] == FACE_HAND_PROTOCOL:
+        if (json.loads((root / "manifest.json").read_bytes()) != workspace.manifest
+                or workspace.file_digests != workspace.policy_binding["file_digests"]
+                or sha256_json(workspace.schema) != workspace.schema_sha256):
+            raise ValueError("Frozen face-hand manifest, digests or schema changed")
+        binding = json.loads((workspace.private_dir / "candidate_mapping.json").read_bytes())
+        if binding["mapping"] != workspace.candidate_mapping:
+            raise ValueError("Frozen anonymous candidate mapping changed")
     actual_files: set[str] = set()
     for dirpath, _, filenames in os.walk(root):
         for name in filenames:

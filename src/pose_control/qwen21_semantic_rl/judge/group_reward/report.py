@@ -64,6 +64,8 @@ def write_group_artifacts(
                         "bbox": r["bbox"],
                         "evidence": r["evidence"],
                         "correction_hint": r["correction_hint"],
+                        **({k: r[k] for k in ("attributes", "gesture_mismatch", "confidence")}
+                           if "attributes" in r else {}),
                     }
                     for r in c["regions"]
                 ],

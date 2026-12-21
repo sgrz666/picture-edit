@@ -171,7 +171,8 @@ def _verify_rng(rng: dict, *, resume: bool) -> None:
 
 
 def save_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLConfig, step: int,
-                    base_sha256: str, policy_version: str, reference=None, extra: dict | None = None) -> dict:
+                    base_sha256: str, policy_version: str, reference=None, extra: dict | None = None,
+                    policy_state=None) -> dict:
     """Commit a new directory at a completed optimizer-update boundary."""
     _verify_base(cfg, base_sha256)
     if type(step) is not int or step < 0:
@@ -205,8 +206,13 @@ def save_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLC
     with export_path.open("r+b") as stream:
         os.fsync(stream.fileno())
     training_path = directory / TRAINING_FILENAME
+    payload = {"metadata": metadata, "optimizer": optimizer_state, "rng": rng, "reference": ref}
+    if policy_state is not None:
+        if policy_state.reference is not reference or policy_state.updates != step:
+            raise ValueError("Policy snapshot and update counter differ")
+        payload["policy_state"] = policy_state.state_dict()
     with training_path.open("xb") as stream:
-        torch.save({"metadata": metadata, "optimizer": optimizer_state, "rng": rng, "reference": ref}, stream)
+        torch.save(payload, stream)
         stream.flush()
         os.fsync(stream.fileno())
     sync_directory(directory)
@@ -254,7 +260,7 @@ def _read_payloads(directory: Path, files: dict) -> tuple[dict, dict]:
 
 
 def load_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLConfig, base_sha256: str,
-                    reference=None) -> dict:
+                    reference=None, policy_state=None) -> dict:
     """Verify and restore LoRA. Pass AdamW to also restore training state and global RNG."""
     _verify_base(cfg, base_sha256)
     directory = Path(directory)
@@ -288,6 +294,14 @@ def load_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLC
         raise ValueError("Optimizer parameter groups or order differ from the checkpoint")
     _verify_rng(training["rng"], resume=optimizer is not None)
 
+    if policy_state is not None:
+        state = training.get("policy_state")
+        if (not state or state.get("updates") != record["step"] or policy_state.reference is not reference
+                or optimizer is None):
+            raise ValueError("Missing or incompatible Old policy snapshot")
+        policy_state.load_state_dict(state)
+    elif optimizer is not None and "policy_state" in training:
+        raise ValueError("A face-hand resume requires Old policy restoration")
     if optimizer is not None:
         optimizer.load_state_dict(training["optimizer"])
     with torch.no_grad():

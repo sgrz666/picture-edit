@@ -8,8 +8,9 @@ from typing import Any, Mapping
 from ...config import assert_no_secrets
 from ..schema import ANATOMY_ERRORS, ERRORS, PARTS, validate_box
 from ..strict import SEVERE
-from .group_schema import GROUP_PRESERVATION, GROUP_SEVERITY, GROUP_VISIBILITY
-from .manifest import GROUP_SCHEMA_VERSION
+from .group_schema import GROUP_PRESERVATION, GROUP_SEVERITY, GROUP_VISIBILITY, LOCAL_ATTRIBUTES
+from .manifest import FACE_HAND_PROTOCOL, GROUP_SCHEMA_VERSION
+from .roi_boards import BOARD_FILES
 
 
 _DIST_KEYS = frozenset(("0", "1", "2", "3", "4"))
@@ -108,6 +109,48 @@ def _validate_optional_score(val: Any, context: str) -> None:
         raise ValueError(f"{context}: must be integer 0..4 or null, got {val!r}")
 
 
+def _validate_local_attributes(row, *, source_faces, context):
+    part, attrs, gesture = row["body_part"], row["attributes"], row["gesture_mismatch"]
+    if not isinstance(attrs, Mapping) or attrs.keys() != set(LOCAL_ATTRIBUTES[part]):
+        raise ValueError(f"{context}: wrong attributes for {part}")
+    visible = row["evaluable"] and row["visibility"] in ("visible", "partially_visible")
+    if gesture is not None and (type(gesture) is not bool or not visible or not part.endswith("_hand")):
+        raise ValueError(f"{context}: gesture_mismatch requires a visible hand and a boolean")
+    err = row["error_type"]
+    if (err in ("pose", "clothing", "background")
+            or err in ("contact", "penetration") and part == "face"
+            or err in ("identity", "face_structure", "face_texture") and part != "face"
+            or err in ("extra_finger", "missing_finger", "fused_fingers", "wrist_disconnect",
+                       "joint_deformation") and not part.endswith("_hand")):
+        raise ValueError(f"{context}: error_type does not describe a local defect of {part}")
+    if not row["evaluable"] and (row["severity"] != "none" or err not in ("normal_occlusion", "unassessable")):
+        raise ValueError(f"{context}: occlusion or insufficient evidence cannot establish a defect")
+    if (row["visibility"] == "occluded_normal") != (err == "normal_occlusion"):
+        raise ValueError(f"{context}: normal occlusion and visibility must agree")
+    if (row["visibility"] == "missing_abnormal") != (err == "missing_abnormal"):
+        raise ValueError(f"{context}: abnormal absence and visibility must agree")
+    if visible and (err == "unassessable" or err == "none" and is_severe_region_row(row)):
+        raise ValueError(f"{context}: inconsistent assessment of visible defect")
+    if part == "interaction" and row["evaluable"] and attrs["contact"] is None:
+        raise ValueError(f"{context}: an interaction score requires contact evidence")
+    if part == "face" and row["region_id"] not in source_faces and attrs["identity"] is not None:
+        raise ValueError(f"{context}: identity requires the matched source crop")
+    if visible != any(item is not None for item in attrs.values()):
+        raise ValueError(f"{context}: only visible, evaluable regions require scored attributes")
+    for key, item in attrs.items():
+        if item is None:
+            continue
+        label = f"{context}.attributes.{key}"
+        if not isinstance(item, Mapping) or item.keys() != {"score", "evidence", "confidence"}:
+            raise ValueError(f"{label}: incomplete attribute")
+        if type(item["score"]) is not int or not 0 <= item["score"] <= 4:
+            raise ValueError(f"{label}: expected an integer score in 0..4")
+        conf = item["confidence"]
+        if type(conf) not in (int, float) or not 0 <= conf <= 1:
+            raise ValueError(f"{label}: expected finite confidence in [0,1]")
+        _validate_evidence_text(item["evidence"], required=True, context=label)
+
+
 def validate_group_response(
     data: Mapping[str, Any],
     manifest: Mapping[str, Any],
@@ -138,6 +181,11 @@ def validate_group_response(
     expected_cid_set = set(expected_cids)
     expected_regions = {r["region_id"]: r for r in manifest["applicable_regions"]}
     expected_dims = list(manifest["ranking_dimensions"])
+    face_hand = manifest.get("protocol_version") == FACE_HAND_PROTOCOL
+    if face_hand:
+        require_evidence = require_score_distribution = strict_anatomy_gate = True
+        source_faces = {cell["region_id"] for cell in manifest["roi_boards"][BOARD_FILES[0]]
+                        if cell["column"] == "SRC" and cell["crop_sha256"] is not None}
 
     summary = data["group_summary"]
     if not isinstance(summary, Mapping) or set(summary.keys()) != {"common_defects", "quality_observations"}:
@@ -212,6 +260,8 @@ def validate_group_response(
                 "evaluable", "confidence", "visibility", "error_type", "severity",
                 "bbox", "evidence", "correction_hint",
             }
+            if face_hand:
+                req_reg_keys.update(("attributes", "gesture_mismatch"))
             if set(row.keys()) != req_reg_keys:
                 raise ValueError(f"{cid}: unexpected region keys: {sorted(row.keys())}")
             rid = row["region_id"]
@@ -270,6 +320,8 @@ def validate_group_response(
                 if not ev:
                     raise ValueError(f"{cid}.{rid}: visible region must have evaluable=true")
             # partially_visible may be evaluable=True or evaluable=False depending on evidence.
+            if face_hand:
+                _validate_local_attributes(row, source_faces=source_faces, context=f"{cid}.{rid}")
 
             severe = is_severe_region_row(row) if ev else False
             if severe:

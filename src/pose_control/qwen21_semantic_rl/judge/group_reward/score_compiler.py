@@ -5,7 +5,7 @@ from copy import deepcopy
 import math
 from typing import Any, Mapping
 
-from .manifest import GROUP_PROTOCOL_VERSION
+from .manifest import FACE_HAND_PROTOCOL, GROUP_PROTOCOL_VERSION
 from .response_validator import is_severe_region_row, validate_score_distribution
 
 
@@ -62,6 +62,9 @@ def compile_expected_scores(
     """
     if score_mode not in VALID_SCORE_MODES:
         raise ValueError(f"Unsupported score_mode: {score_mode!r}; expected one of {VALID_SCORE_MODES}")
+    if validated_response.get("schema_version") == FACE_HAND_PROTOCOL:
+        protocol_version = FACE_HAND_PROTOCOL
+        strict_anatomy_gate = True
 
     use_expected = score_mode in ("expected", "expected_rank")
     compiled_candidates: list[dict[str, Any]] = []

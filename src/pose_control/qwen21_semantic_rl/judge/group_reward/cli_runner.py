@@ -20,7 +20,7 @@ from ...config import JudgeConfigSpec, assert_no_secrets, sha256_json
 from ..backends import BackendError
 from ..gemini_cli import AGY_SHA256
 from .event_validator import EventValidationReport, validate_tool_events
-from .manifest import GROUP_CACHE_NAMESPACE, group_cache_key
+from .manifest import FACE_HAND_PROTOCOL, GROUP_CACHE_NAMESPACE, group_cache_key
 from .repair import apply_patch, repair_request, score_issues
 from .rank_compiler import compile_group_rankings
 from .response_validator import GroupValidationReport, validate_group_response
@@ -461,6 +461,16 @@ class GroupRewardJudge:
     def evaluate_group(self, workspace: GroupWorkspace) -> GroupEvaluationResult:
         """Evaluate one frozen GroupWorkspace end-to-end with strict verification and bounded retries."""
         verify_workspace_integrity(workspace)
+        face_hand = workspace.manifest["protocol_version"] == FACE_HAND_PROTOCOL
+        if getattr(self.group_cfg, "face_hand", False) is not face_hand:
+            raise ValueError("Configured face-hand protocol differs from the frozen workspace")
+        if face_hand and not all(flag is True for flag in (
+            self.group_cfg.require_all_images, self.group_cfg.validate_tool_events, self.group_cfg.require_evidence,
+            self.group_cfg.require_score_distribution, self.group_cfg.strict_anatomy_gate,
+            self.group_cfg.workspace_isolation, self.group_cfg.use_sandbox, self.group_cfg.fresh_session,
+        )):
+            raise ValueError("Incomplete face-hand audit or scoring configuration")
+        protocol = FACE_HAND_PROTOCOL if face_hand else self.group_cfg.protocol
         cli_version, cli_sha = self._cli_identity()
         cache_key = group_cache_key(
             model=self.cfg.model,
@@ -475,8 +485,16 @@ class GroupRewardJudge:
         started = time.perf_counter()
 
         cache_key = sha256_json([cache_key,self.group_cfg.max_roi_reads,self.group_cfg.repair_scores])
+        if face_hand:
+            cache_key = sha256_json([cache_key, workspace.file_digests["manifest.json"]])
         cached = self._get_cached(cache_key)
         if cached is not None:
+            if face_hand:
+                receipt = cached.get("metrics", {})
+                if (not cached.get("session_sha256") or receipt.get("cache_key") != cache_key
+                        or receipt.get("protocol_version") != protocol
+                        or receipt.get("required_files_read") != sorted(workspace.manifest["required_files"])):
+                    raise ValueError("Missing or inconsistent cached face-hand read receipt")
             raw_data = cached["validated_response"]
             original = cached.get("raw_response", raw_data)
             val_report = validate_group_response(
@@ -495,7 +513,7 @@ class GroupRewardJudge:
                 raw_data,
                 score_mode=self.group_cfg.score_mode,
                 strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
-                protocol_version=self.group_cfg.protocol,
+                protocol_version=protocol,
             )
             compiled_rankings = compile_group_rankings(raw_data, workspace.manifest["read_order"])
             metrics = {
@@ -570,6 +588,8 @@ class GroupRewardJudge:
             try:
                 if self._custom_executor is not None:
                     events, returncode, elapsed_s, iso_ws = self._custom_executor(workspace, prompt, events_path, stderr_path)
+                    if face_hand:
+                        verify_workspace_integrity(workspace, root_override=iso_ws)
                 else:
                     assert self.runner is not None
                     events, returncode, elapsed_s, iso_ws = self.runner.run_once(
@@ -643,7 +663,7 @@ class GroupRewardJudge:
                     parsed,
                     score_mode=self.group_cfg.score_mode,
                     strict_anatomy_gate=self.group_cfg.strict_anatomy_gate,
-                    protocol_version=self.group_cfg.protocol,
+                    protocol_version=protocol,
                 )
                 compiled_rankings = compile_group_rankings(parsed, workspace.manifest["read_order"])
 
@@ -653,7 +673,7 @@ class GroupRewardJudge:
 
                 metrics = {
                     "status": "ok",
-                    "protocol_version": self.group_cfg.protocol,
+                    "protocol_version": protocol,
                     "group_id": workspace.group_id,
                     "policy_version": workspace.policy_version,
                     "model": self.cfg.model,
@@ -678,6 +698,8 @@ class GroupRewardJudge:
                     "validation_warnings": list(val_report.warnings),
                     "ranking_conflicts": list(val_report.ranking_conflicts),
                 }
+                if face_hand:
+                    metrics["required_files_read"] = list(ev_report.required_files_read)
                 _write_json_overwrite(workspace.judge_results / "response_raw.json", raw_payload)
                 _write_json_overwrite(workspace.judge_results / "response_validated.json", parsed)
                 _write_json_overwrite(workspace.judge_results / "metrics.json", metrics)
