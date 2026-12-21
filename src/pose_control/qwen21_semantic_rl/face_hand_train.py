@@ -13,24 +13,39 @@ from .spatial_loss import _clipped_policy, gaussian_reference_kl
 from .spatial_nft import renoise, spatial_nft_loss, weighted_mean
 
 
-def support(batch, arm):
-    return allocate(batch.region_ids, batch.masks, batch.advantages, arm, protected=batch.severe_tokens)
+def support(batch, arm, *, valid=None, allow_interaction_only=True):
+    return allocate(
+        batch.region_ids, batch.masks, batch.advantages, arm,
+        protected=batch.severe_tokens, valid=valid, allow_interaction_only=allow_interaction_only,
+    )
 
 
-def eligible(batch, arm, *, shared):
-    _, weights = support(batch, arm)
-    active = {kind(name) for name, w in zip(batch.region_ids, weights.sum(0), strict=True) if w>0}
+def eligible(batch, arm, *, shared, valid=None, allow_interaction_only=False):
+    _, weights = support(batch, arm, valid=valid, allow_interaction_only=allow_interaction_only)
+    active = {kind(name) for name, w in zip(batch.region_ids, weights.sum(0), strict=True) if w > 0}
     if shared:
-        return "face" in active and "hand" in active
+        if not ("face" in active and "hand" in active):
+            return False
+        for peer in ("A", "B", "C", "D", "E"):
+            _, pw = support(batch, peer, valid=valid, allow_interaction_only=allow_interaction_only)
+            if not pw.any():
+                return False
+        return True
     return bool(active)
 
 
-def _audit_slots(audit, names, slots, regularizer, count):
-    for name, v in zip(names, slots.flatten(), strict=True):
-        if kind(name) in ("face","hand","interaction") and v.detach().item() != 0:
-            audit.add(name,v/count)
-    if regularizer.detach().item():
-        audit.add("reference",regularizer/count)
+def _audit_slots(audit, names, slots, slot_weights, regularizer, count):
+    by_group = {}
+    for name, v, w in zip(names, slots.flatten(), slot_weights.flatten(), strict=True):
+        if kind(name) in ("face", "hand", "interaction") and (float(w) > 0 or v.requires_grad):
+            audit.add(name, v / count)
+            part = name.split(":")[-1]
+            by_group[part] = by_group.get(part, 0.0) + (v / count)
+    for part, term in by_group.items():
+        if torch.is_tensor(term) and term.requires_grad:
+            audit.add(f"group/{part}", term)
+    if torch.is_tensor(regularizer) and regularizer.requires_grad:
+        audit.add("reference", regularizer / count)
 
 
 def _grpo(model, cond, rollout, masks, advantages, weights, valid, rl, reference):
@@ -75,66 +90,76 @@ def _nft(model, cond, rollout, masks, advantages, weights, valid, state, seed, b
 
 @torch.no_grad()
 def _check_update(model, records, arm, rl, limits):
+    if len(records) != 8:
+        raise ValueError(f"Policy audit requires all 8 candidates, got {len(records)}")
     values = []
-    metric = "kl" if arm=="A" else "velocity_mse"
-    for cond, x, arg, before in records:
-        if arm=="A":
+    metric = "kl" if arm == "A" else "velocity_mse"
+    for idx, (cond, x, arg, before) in enumerate(records):
+        if arm == "A":
             row, = x.replay
-            _,mean,var = replay_transition(model,cond,row,x.policy_version,noise_level=rl.noise_level)
-            if var!=before:
+            _, mean, var = replay_transition(model, cond, row, x.policy_version, noise_level=rl.noise_level)
+            if var != before:
                 raise ValueError("Replay variance changed")
-            value = float(gaussian_reference_kl(mean,arg,var))
+            value = float(gaussian_reference_kl(mean, arg.to(mean.device), var))
             cap = limits["kl_by_step"][str(row.step_index)]
         else:
-            updated = predict_velocity(model,cond,x.to(cond.prompt_embeds.device),arg)
-            value = float((updated.float()-before.to(updated.device).float()).square().mean())
+            updated = predict_velocity(model, cond, x.to(cond.prompt_embeds.device), arg)
+            value = float((updated.float() - before.to(updated.device).float()).square().mean())
             cap = limits[metric]
         if not math.isfinite(value) or not 0 < cap < math.inf:
             raise ValueError("Nonfinite or uncalibrated policy audit")
-        values.append({metric:value,"limit":cap})
+        values.append({"candidate": idx, metric: value, "limit": cap})
     passed = all(r[metric] <= r["limit"] for r in values)
-    return dict(accepted=passed,checks=values,rejected_by=[] if passed else [metric])
+    return dict(accepted=passed, checks=values, max_shift=max(r[metric] for r in values),
+                rejected_by=[] if passed else [metric])
 
 
-def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta=1.,clip=1.,preserve=1e-4):
+def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta=1., clip=1., preserve=1e-4,
+           allow_interaction_only=False):
     """Accumulate one combined loss per image to bound peak memory. One AdamW proposal per group."""
-    masks, weights = support(batch,arm)
+    masks, weights = support(batch, arm, valid=valid, allow_interaction_only=allow_interaction_only)
     count = len(batch.rollouts)
-    if count!=8 or len(weights)!=count or not weights.any() or len({r.policy_version for r in batch.rollouts})!=1:
+    if count != 8 or len(weights) != count or not weights.any() or len({r.policy_version for r in batch.rollouts}) != 1:
         raise ValueError("Incomplete, inactive or mixed-policy group")
-    preserve = 0. if arm=="E" else preserve
+    preserve = 0. if arm == "E" else preserve
     diagnostics, checks = [], []
     audit = GradientAudit(state.parameters)
     total = regularization = 0.
     optimizer.zero_grad(set_to_none=True)
-    for i,r in enumerate(batch.rollouts):
+    for i, r in enumerate(batch.rollouts):
         cond = batch.condition_for(i)
         cond.verify_frozen()
-        if cond.condition_sha256!=r.condition_sha256:
+        if cond.condition_sha256 != r.condition_sha256:
             raise ValueError("Wrong candidate condition")
         device = cond.prompt_embeds.device
-        args = (model,cond,r,masks[i:i+1].to(device),batch.advantages[i:i+1].to(device),
-                weights[i:i+1].to(device),valid.reshape(1,-1).to(device))
-        if arm=="A":
-            slots,reg,check,info = _grpo(*args,rl,state.reference)
+        args = (model, cond, r, masks[i:i + 1].to(device), batch.advantages[i:i + 1].to(device),
+                weights[i:i + 1].to(device), valid.reshape(1, -1).to(device))
+        if arm == "A":
+            slots, reg, check, info = _grpo(*args, rl, state.reference)
         else:
-            slots,reg,check,info = _nft(*args,state,seed+i,beta,clip,preserve)
+            slots, reg, check, info = _nft(*args, state, seed + i, beta, clip, preserve)
         checks.append(check)
-        loss = (slots.sum()+reg)/count
+        loss = (slots.sum() + reg) / count
         if not loss.isfinite():
             raise FloatingPointError("Nonfinite update loss")
-        _audit_slots(audit,batch.region_ids,slots,reg,count)
+        _audit_slots(audit, batch.region_ids, slots, weights[i:i + 1], reg, count)
         loss.backward()
         total += float(loss.detach())
-        regularization += float(reg.detach())/count
+        regularization += float(reg.detach()) / count
         diagnostics.append(dict(info, candidate=i, contributions=slots.detach().cpu().flatten().tolist(),
-                               weights=weights[i].tolist(),mask_mass=masks[i].sum(-1).tolist()))
-    norm = float(torch.nn.utils.clip_grad_norm_(state.parameters,rl.max_grad,error_if_nonfinite=True))
-    if not norm>0:
-        raise RuntimeError("No gradient from valid local signals")
+                                weights=weights[i].tolist(), mask_mass=masks[i].sum(-1).tolist()))
     gradients = audit.report()
+    local_grad_max = max((v for k, v in gradients["norms"].items() if k != "reference" and not k.startswith("group/")),
+                         default=0.0)
+    if not local_grad_max > 0:
+        optimizer.zero_grad(set_to_none=True)
+        raise RuntimeError("No local face/hand gradient; refusing to step on preservation alone")
+    norm = float(torch.nn.utils.clip_grad_norm_(state.parameters, rl.max_grad, error_if_nonfinite=True))
+    if not norm > 0:
+        optimizer.zero_grad(set_to_none=True)
+        raise RuntimeError("No gradient from valid local signals")
     # NVlabs decay schedule 1. The GRPO snapshot always follows the accepted current policy.
-    decay = 0. if arm=="A" else min(.5,.001*(state.updates+1))
-    outcome = state.propose(optimizer,lambda:_check_update(model,checks,arm,rl,limits),decay=decay)
-    return dict(outcome, arm=arm, loss=total,preserve=regularization,gradient_norm=norm,gradients=gradients,
-                step=state.updates,regions=list(batch.region_ids),transitions=diagnostics)
+    decay = 0. if arm == "A" else min(.5, .001 * (state.updates + 1))
+    outcome = state.propose(optimizer, lambda: _check_update(model, checks, arm, rl, limits), decay=decay)
+    return dict(outcome, arm=arm, loss=total, preserve=regularization, gradient_norm=norm, gradients=gradients,
+                step=state.updates, regions=list(batch.region_ids), transitions=diagnostics)

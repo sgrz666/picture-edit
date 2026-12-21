@@ -46,6 +46,8 @@ def test_boards_are_bound_to_source_mapping_candidate_pixels_and_anatomical_rows
     assert m["required_files"][-2:] == [FACE, HAND] and len(set(m["required_files"])) == 20
     assert not {"body", "background"} & {r["body_part"] for r in m["applicable_regions"]}
     assert "anatomy" not in m["ranking_dimensions"]
+    err_enum = ws.schema["properties"]["candidates"]["items"]["properties"]["regions"]["items"]["properties"]["error_type"]["enum"]
+    assert "fused_limbs" not in err_enum and "pose" not in err_enum and "extra_finger" in err_enum
     prompt = (ws.judge_workspace / "judge_prompt.md").read_text("utf8")
     assert all(path in prompt for path in m["required_files"]) and "gesture_mismatch" in prompt
     boards = m["roi_boards"]

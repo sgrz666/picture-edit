@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
-from ..schema import ERRORS, PARTS, _BOX, _OPTIONAL_SCORE, _SCORE, _TEXT, _TEXT_LIST, _object
+from ..schema import ANATOMY_ERRORS, ERRORS, PARTS, _BOX, _OPTIONAL_SCORE, _SCORE, _TEXT, _TEXT_LIST, _object
 from .manifest import FACE_HAND_PROTOCOL, GROUP_SCHEMA_VERSION
 
 
@@ -71,6 +71,8 @@ def build_group_schema(
         "correction_hint": _TEXT,
     }
     if schema_version == FACE_HAND_PROTOCOL:
+        fh_errors = [e for e in ERRORS if e not in ANATOMY_ERRORS and e not in ("pose", "clothing", "background")]
+        region_properties["error_type"] = {"type": "string", "enum": fh_errors}
         attribute = _object({"score": _SCORE, "confidence": region_properties["confidence"], "evidence": _TEXT})
         attribute_sets = dict.fromkeys(LOCAL_ATTRIBUTES[part] for part in body_parts)
         region_properties["attributes"] = {"anyOf": [

@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 from typing import Any
@@ -284,6 +285,22 @@ class PromptExploration:
 
 
 @dataclass
+class FaceHandConfigSpec:
+    arm: str = "D"  # A | B | C | D | E
+    algorithm: str = "spatial_nft"  # spatial_grpo (A) | spatial_nft (B-E)
+    nft_beta: float = 1.0
+    nft_clip: float = 1.0
+    preserve_weight: float = 1e-4
+    cosine_raw_std_floor: float = 0.05
+    allow_interaction_only: bool = False
+    limits: dict[str, Any] | None = None
+    max_attempts: int = 30
+    max_consecutive_low_signal: int = 5
+    parent_commit_sha256: str | None = None
+    parent_stage: str = "semantic_rl_step16"
+
+
+@dataclass
 class SemanticRLConfig:
     model_path: str = "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1"
     base_sha256_file: str = "/data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256"
@@ -315,6 +332,7 @@ class SemanticRLConfig:
     distill: DistillConfigSpec = field(default_factory=DistillConfigSpec)
     joint: JointConfigSpec = field(default_factory=JointConfigSpec)
     prompt_exploration: PromptExploration = field(default_factory=PromptExploration)
+    face_hand: FaceHandConfigSpec = field(default_factory=FaceHandConfigSpec)
 
     def require_single_prompt(self):
         if self.prompt_exploration.enabled:
@@ -331,6 +349,7 @@ class SemanticRLConfig:
         payload = asdict(self)
         if not self.judge.group_reward.face_hand:
             payload["judge"]["group_reward"].pop("face_hand")
+            payload.pop("face_hand", None)
         if not self.prompt_exploration.enabled:
             payload.pop("prompt_exploration")
         # Retain historical signatures when loading frozen configs without these fields.
@@ -375,18 +394,59 @@ class SemanticRLConfig:
         return sha256_json(self.to_dict())
 
     def validate(self) -> None:
+        if self.rl.group_size != self.rollout_group_size:
+            if self.judge.group_reward.face_hand:
+                raise ValueError("rollout_group_size and rl.group_size must both be 8 in face-hand mode")
+            self.rl.group_size = self.rollout_group_size
         fh = self.judge.group_reward.face_hand
         if type(fh) is not bool or (fh and (
                 self.judge.evaluation_mode != "group_workspace" or self.rl.group_size != 8
+                or self.rollout_group_size != 8
                 or self.rl.steps != 40 or self.rl.eval_steps != 40 or self.rl.lambda_global != 0
                 or self.rl.count_penalty_floor is not None or not self.rl.severe_candidate_gate
                 or self.rl.face_identity_fallback or self.rl.hand_gesture_fallback
                 or self.judge.group_reward.score_mode != "expected" or self.judge.group_reward.rank_advantage_weight
+                or self.judge.group_reward.protocol != "group-face-hand-v1"
                 or self.region.visibility_policy != "review" or self.rl.require_hand_signal
-                or not self.rl.two_image_prompt or self.prompt_exploration.enabled)):
+                or not self.rl.two_image_prompt or self.prompt_exploration.enabled
+                or self.enable_native_adapter or self.enable_semantic_correction
+                or self.enable_correction_sft or self.enable_velocity_distillation
+                or self.enable_on_policy_distillation)):
             raise ValueError("Face-hand training needs eight reviewed candidates, 40 steps and isolated local rewards")
-        if self.rl.group_size != self.rollout_group_size:
-            self.rl.group_size = self.rollout_group_size
+        if fh:
+            fhc = self.face_hand
+            if fhc.arm not in ("A", "B", "C", "D", "E"):
+                raise ValueError(f"Unsupported face-hand arm: {fhc.arm!r}")
+            expected_algo = "spatial_grpo" if fhc.arm == "A" else "spatial_nft"
+            if fhc.algorithm != expected_algo:
+                raise ValueError(f"Arm {fhc.arm} requires algorithm {expected_algo}, got {fhc.algorithm!r}")
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+                       for v in (fhc.nft_beta, fhc.nft_clip, fhc.preserve_weight, fhc.cosine_raw_std_floor)):
+                raise ValueError("Face-hand hyperparameters must be finite numbers")
+            if fhc.nft_beta <= 0 or fhc.nft_clip <= 0 or fhc.preserve_weight < 0 or fhc.cosine_raw_std_floor <= 0:
+                raise ValueError("Invalid face-hand NFT or variance floor hyperparameters")
+            if fhc.arm == "E" and fhc.preserve_weight != 0:
+                raise ValueError("Arm E must set preserve_weight=0.0")
+            if fhc.arm in ("B", "C", "D") and fhc.preserve_weight <= 0:
+                raise ValueError(f"Arm {fhc.arm} requires positive preserve_weight")
+            if type(fhc.allow_interaction_only) is not bool:
+                raise ValueError("face_hand.allow_interaction_only must be boolean")
+            if type(fhc.max_attempts) is not int or fhc.max_attempts < 1:
+                raise ValueError("face_hand.max_attempts must be positive")
+            if type(fhc.max_consecutive_low_signal) is not int or fhc.max_consecutive_low_signal < 1:
+                raise ValueError("face_hand.max_consecutive_low_signal must be positive")
+            if fhc.limits is not None:
+                if not isinstance(fhc.limits, dict):
+                    raise ValueError("face_hand.limits must be a dict")
+                if fhc.arm == "A":
+                    kl_map = fhc.limits.get("kl_by_step")
+                    if (not isinstance(kl_map, dict) or set(kl_map) != set(map(str, self.rl.sde_steps))
+                            or any(type(v) not in (int, float) or not 0 < v < math.inf for v in kl_map.values())):
+                        raise ValueError("Arm A limits require positive finite kl_by_step for each SDE step")
+                else:
+                    vmse = fhc.limits.get("velocity_mse")
+                    if type(vmse) not in (int, float) or not 0 < vmse < math.inf:
+                        raise ValueError("NFT arms require positive finite limits.velocity_mse")
         if self.correction.max_rounds != self.max_correction_rounds:
             self.correction.max_rounds = self.max_correction_rounds
         if self.judge.backend != self.judge_backend:
@@ -622,6 +682,7 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         distill=_merge_dataclass(DistillConfigSpec, raw.get("distill")),
         joint=_merge_dataclass(JointConfigSpec, raw.get("joint")),
         prompt_exploration=PromptExploration(**raw.get("prompt_exploration", {})),
+        face_hand=_merge_dataclass(FaceHandConfigSpec, raw.get("face_hand")),
     )
     cfg.validate()
     return cfg

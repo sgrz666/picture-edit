@@ -210,7 +210,13 @@ def save_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLC
     if policy_state is not None:
         if policy_state.reference is not reference or policy_state.updates != step:
             raise ValueError("Policy snapshot and update counter differ")
-        payload["policy_state"] = policy_state.state_dict()
+        ps_names = [
+            next(name for name, param in live.items() if param is target)
+            for target in policy_state.parameters
+        ]
+        ps_dict = policy_state.state_dict()
+        ps_dict["names"] = ps_names
+        payload["policy_state"] = ps_dict
     with training_path.open("xb") as stream:
         torch.save(payload, stream)
         stream.flush()
@@ -299,6 +305,13 @@ def load_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLC
         if (not state or state.get("updates") != record["step"] or policy_state.reference is not reference
                 or optimizer is None):
             raise ValueError("Missing or incompatible Old policy snapshot")
+        expected_names = [
+            next(name for name, param in live.items() if param is target)
+            for target in policy_state.parameters
+        ]
+        saved_names = state.get("names")
+        if saved_names is not None and list(saved_names) != expected_names:
+            raise ValueError("Checkpoint Old policy parameter names or order differ")
         policy_state.load_state_dict(state)
     elif optimizer is not None and "policy_state" in training:
         raise ValueError("A face-hand resume requires Old policy restoration")

@@ -1,0 +1,188 @@
+# Face-Hand Spatial DiffusionNFT vs Spatial GRPO · 第一阶段五组消融公共配置模板
+# 仅训练现有 DiT LoRA，不开启 Native Adapter / 教师纠错 / SFT / 蒸馏。
+# 运行前须由五组 runner 绑定经实测校准的 face_hand.limits 与允许的 upload_classes。
+
+model_path: /data/shangguanrz/pic-edit-models/Qwen-Image-2.1
+base_sha256_file: /data/shangguanrz/LoRA/experiments/qwen21-hand-prior-lora/output/dual-20261128T053122Z/train-l1/base.sha256
+base_manifest_sha256: 12075ae6ef2eed213190c27893db7816893dcc409ba2094a6bd6b8a90db51139
+models_root: /data/shangguanrz/pic-edit-models/repo-models
+output_root: /data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220
+
+train_lora: true
+enable_native_adapter: false
+judge_backend: gemini_cli
+enable_dynamic_rubric: false
+enable_spatial_rl: true
+enable_semantic_correction: false
+enable_correction_sft: false
+enable_velocity_distillation: false
+enable_on_policy_distillation: false
+enable_temporal_credit: false
+rollout_group_size: 8
+max_correction_rounds: 1
+enable_reference_kl: true
+seed: 20261221
+eval_seed: 20261214
+
+lora:
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  target_modules:
+    - attn.to_q
+    - attn.to_k
+    - attn.to_v
+    - attn.to_out.0
+    - img_mlp.proj
+    - img_mlp.gate_layer
+    - img_mlp.out
+  include_text_stream: false
+  init_from: /data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/to-16/checkpoint-000016/pytorch_lora_weights.safetensors
+  init_sha256: 010651a26fc60bd0e6dcd4b95dbf883b45a5177800273f8816b8d595344ff388
+  adapter_name: semantic_rl
+
+rl:
+  lr: 1.0e-5
+  weight_decay: 0.0
+  group_size: 8
+  groups_per_update: 1
+  steps: 40
+  eval_steps: 40
+  sde_steps: [5, 9, 14]
+  sde_mode: cycle
+  sde_window: null
+  noise_level: 0.7
+  clip: 1.0e-3
+  beta_kl: 1.0e-3
+  replay_epochs: 1
+  max_grad: 1.0
+  precision: bf16
+  resolution: 512
+  gradient_checkpointing: true
+  save_every: 1
+  replay_tolerance: 1.0e-4
+  region_objective: spatialflow_paper
+  lambda_region: 1.0
+  lambda_global: 0.0
+  global_weights:
+    judge_overall: 0.50
+    identity: 0.20
+    pose: 0.12
+    preserve_clothing: 0.10
+    background: 0.05
+    person_count: 0.03
+  category_weights: null
+  pose_oks_target: null
+  spatialflow_beta: 0.7
+  spatialflow_tau: 0.01
+  spatialflow_alpha_max: 0.5
+  spatialflow_warmup_steps: 0
+  gradient_diagnostics: true
+  localize_rewards: true
+  severe_mix: preserve_negative
+  severe_candidate_gate: true
+  count_penalty_floor: null
+  preserve_local_direction: true
+  face_identity_fallback: false
+  neutralize_overlap: true
+  hand_gesture_fallback: false
+  two_image_prompt: true
+  dual_prompt_version: replace_pose_v1
+  endpoint_weight: 0.5
+  masked_min_valid: null
+  shuffle_pool: false
+  max_skipped_batches: 20
+  trust_limits: null
+  require_visibility_review: false
+  post_update_samples: 8
+  save_all_step_latents: false
+
+judge:
+  backend: gemini_cli
+  hand_attributes: false
+  model: gemini-helium-high
+  model_revision: gemini-helium-high@agy-1.5.30
+  base_url: ""
+  local_model_path: null
+  input_mode: 3
+  concurrency: 1
+  rpm: 60
+  timeout_s: 1200.0
+  max_retries: 0
+  schema_retries: 1
+  temperature: 0.0
+  max_tokens: 8192
+  logprobs: false
+  top_logprobs: 5
+  reasoning_effort: high
+  use_json_schema: true
+  crop_margin: 0.25
+  cache_root: /data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/group-judge-cache
+  allowed_upload_classes:
+    - xiaohongshu_real_person_rgb
+    - pose_skeleton_render
+  receipt_root: null
+  repeat_count: 1
+  repeat_max_score: 2
+  repeat_max_candidates: 4
+  evaluation_mode: group_workspace
+  group_size: 8
+  group_reward:
+    face_hand: true
+    protocol: group-face-hand-v1
+    workspace_isolation: true
+    fresh_session: true
+    randomize_candidate_ids: true
+    order_mode: random
+    require_all_images: true
+    allow_roi_recheck: false
+    max_roi_reads: 0
+    repair_scores: true
+    validate_tool_events: true
+    require_evidence: true
+    require_bbox: true
+    allow_null_bbox: true
+    require_score_distribution: true
+    probability_unit: percent
+    require_overall_ranking: true
+    require_regional_rankings: true
+    allow_ties: true
+    score_mode: expected
+    rank_advantage_weight: 0.0
+    strict_anatomy_gate: true
+    enable_overall_rank_reward: false
+    use_sandbox: true
+  budget:
+    max_total_tokens: 30000000
+    max_cost_cny: 150.0
+  on_invalid_policy: skip_group
+
+region:
+  credit_protocol: separated
+  visibility_policy: review
+  calibration_authority: gemini_adjudicator
+  min_valid: 4
+  std_floor: 0.05
+  min_confidence: 0.5
+  dilate: 0.15
+  soft_sigma_px: 8.0
+  min_hand_joints: 8
+  min_hand_diagonal_px: 24.0
+  min_face_joints: 3
+  interaction_proximity_ratio: 0.08
+  bbox_iou_threshold: 0.10
+  bbox_prior_expand: 1.5
+
+face_hand:
+  arm: D
+  algorithm: spatial_nft
+  nft_beta: 1.0
+  nft_clip: 1.0
+  preserve_weight: 1.0e-4
+  cosine_raw_std_floor: 0.05
+  allow_interaction_only: false
+  limits: null
+  max_attempts: 30
+  max_consecutive_low_signal: 5
+  parent_commit_sha256: cce995f8ed324ce2a27c380000e5f159ce7e73cfb9a96f782deff7a35ae9004f
+  parent_stage: semantic_rl_step16

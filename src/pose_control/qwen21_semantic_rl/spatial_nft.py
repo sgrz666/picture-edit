@@ -32,6 +32,10 @@ def spatial_nft_loss(current, old, reference, noisy, clean, t, masks, advantages
     if (not all(((x >= 0) & (x <= 1)).all() for x in (masks, valid, weights))
             or not advantages.isfinite().all() or (weights.sum(1) > 1.00001).any()):
         raise ValueError("Invalid spatial evidence")
+    if (valid.sum(-1) <= 0).any():
+        raise ValueError("Valid canvas mask cannot be all padding")
+    if not all(x.isfinite().all() for x in (current, old, reference, noisy, clean)):
+        raise FloatingPointError("Nonfinite tensor input to spatial NFT loss")
     active = weights > 0
     if (active & ((advantages == 0) | ((masks * valid[:, None]).sum(-1) <= 0))).any():
         raise ValueError("Inactive slots must have zero weight")
@@ -59,7 +63,8 @@ def spatial_nft_loss(current, old, reference, noisy, clean, t, masks, advantages
     if not loss.isfinite():
         raise FloatingPointError("Nonfinite NFT loss")
     return {"loss": loss, "slots": contributions, "preserve": protection,
-            "positive": positive, "negative": negative, "reward": reward}
+            "positive": positive, "negative": negative, "reward": reward,
+            "outside_mass": outside.sum(-1).detach(), "support_mass": support.sum(-1).detach()}
 
 
 def renoise(rollout, device, seed):

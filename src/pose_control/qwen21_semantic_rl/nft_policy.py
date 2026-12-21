@@ -10,20 +10,31 @@ from src.pose_control.qwen21_full.native_rl.runner import FrozenReference
 
 
 class PolicyState:
-    def __init__(self, parameters):
+    def __init__(self, parameters, *, names=None):
         self.parameters = tuple(parameters)
         if not self.parameters or not all(p.requires_grad for p in self.parameters):
             raise ValueError("Expected active LoRA parameters")
-        self.reference = FrozenReference(self.parameters,storage_device="cpu")
-        self.old = FrozenReference(self.parameters,storage_device="cpu")
+        if names is not None:
+            names = tuple(names)
+            if len(names) != len(self.parameters) or len(set(names)) != len(names):
+                raise ValueError("PolicyState parameter names must match parameters uniquely")
+        self.names = names
+        self.reference = FrozenReference(self.parameters, storage_device="cpu")
+        self.old = FrozenReference(self.parameters, storage_device="cpu")
         self.updates = 0
 
     def state_dict(self):
-        return {"old": [w.clone() for w in self.old.weights], "updates":self.updates}
+        payload = {"old": [w.clone() for w in self.old.weights], "updates": self.updates}
+        if self.names is not None:
+            payload["names"] = list(self.names)
+        return payload
 
     def load_state_dict(self, state):
         if type(state["updates"]) is not int or state["updates"] < 0:
             raise ValueError("Invalid Old policy step")
+        saved_names = state.get("names")
+        if self.names is not None and saved_names is not None and tuple(saved_names) != self.names:
+            raise ValueError("Old policy parameter names or order differ")
         for p, w in zip(self.parameters, state["old"], strict=True):
             if w.shape != p.shape or w.dtype != p.dtype or not w.isfinite().all():
                 raise ValueError("Invalid Old policy tensor")
