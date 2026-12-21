@@ -20,7 +20,9 @@
 | pic-v5 one + two | 7,964 | 994 note | **未审**：资产已构建，待下一轮 |
 | **剩余** | **12,614** | | |
 
-本轮结果与逐对判定表见 `docs/xhs-pair-visual-review-20261221/README.md`；186 个坏对已 copy 到各批次 `todelete/visual_review_20261221/`（原目录未删），51 个跨 note 身份存疑的对留给人工。
+本轮结果与逐对判定表见 `docs/xhs-pair-visual-review-20261221/README.md`；186 个机器判坏对已 copy 到各批次 `todelete/visual_review_20261221/`（原目录未删），51 个跨 note 身份存疑的对留给人工。
+**2026-12-22 人工复核已完成**：237 对队列判删 230、保留 7（否决机器判断），删除按「备份 → MD5 校验 → 删原目录 → 复核 → 同步 manifest」执行完毕。
+三批最终保留 **2,698 对**（pic-v8 1,090 / pic-v9 1,308 / pic-v10 300）。
 
 
 已确认的关键事实：
