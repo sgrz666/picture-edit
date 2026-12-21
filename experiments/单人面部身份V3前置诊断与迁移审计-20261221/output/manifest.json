@@ -1,0 +1,643 @@
+{
+  "checkpoint": "/data/shangguanrz/pic-edit-experiments/one/单人面部身份V2静态注入微调-20261219/20261219T1643Z/sft4000/update_04000.pt",
+  "checkpoint_sha256": "32b9abca8ef5477074a1d3aae264fa69a9974244626826dda3f23561fc5712ff",
+  "val16": [
+    {
+      "pair_id": "pair_518_6acccb62",
+      "donor_id": "pair_342_69e3542a",
+      "tags": [
+        "大脸",
+        "正脸",
+        "手部遮挡"
+      ]
+    },
+    {
+      "pair_id": "pair_469_690609d1",
+      "donor_id": "pair_1238_6ad4db27",
+      "tags": [
+        "大脸",
+        "仰头",
+        "张嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_1247_6ac6949b",
+      "donor_id": "pair_845_6857cfaa",
+      "tags": [
+        "大脸",
+        "侧脸",
+        "仰头",
+        "张嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_897_6911ecf8",
+      "donor_id": "pair_1290_6789f52b",
+      "tags": [
+        "大脸",
+        "低头",
+        "仰头",
+        "侧脸",
+        "闭嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_1290_6789f52b",
+      "donor_id": "pair_897_6911ecf8",
+      "tags": [
+        "中大脸",
+        "帽檐遮挡",
+        "侧脸"
+      ]
+    },
+    {
+      "pair_id": "pair_228_6a61e37b",
+      "donor_id": "pair_079_6aaf5958",
+      "tags": [
+        "中脸",
+        "正脸",
+        "手部遮挡",
+        "闭嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_489_6a9956ea",
+      "donor_id": "pair_847_690c877b",
+      "tags": [
+        "中脸",
+        "侧脸",
+        "正脸"
+      ]
+    },
+    {
+      "pair_id": "pair_1238_6ad4db27",
+      "donor_id": "pair_469_690609d1",
+      "tags": [
+        "中脸",
+        "正脸",
+        "闭嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_293_6846b316",
+      "donor_id": "pair_349_6aec48bf",
+      "tags": [
+        "中小脸",
+        "正脸",
+        "张嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_1086_6833ee27",
+      "donor_id": "pair_1122_6aa38162",
+      "tags": [
+        "中小脸",
+        "正脸",
+        "手部遮挡"
+      ]
+    },
+    {
+      "pair_id": "pair_349_6aec48bf",
+      "donor_id": "pair_293_6846b316",
+      "tags": [
+        "中小脸",
+        "正脸",
+        "手部遮挡",
+        "闭嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_079_6aaf5958",
+      "donor_id": "pair_228_6a61e37b",
+      "tags": [
+        "小脸",
+        "侧脸"
+      ]
+    },
+    {
+      "pair_id": "pair_1122_6aa38162",
+      "donor_id": "pair_1086_6833ee27",
+      "tags": [
+        "小脸",
+        "正脸",
+        "张嘴笑",
+        "闭嘴笑"
+      ]
+    },
+    {
+      "pair_id": "pair_845_6857cfaa",
+      "donor_id": "pair_1247_6ac6949b",
+      "tags": [
+        "小脸",
+        "低头",
+        "侧脸"
+      ]
+    },
+    {
+      "pair_id": "pair_342_69e3542a",
+      "donor_id": "pair_518_6acccb62",
+      "tags": [
+        "小脸",
+        "侧脸",
+        "手部遮挡"
+      ]
+    },
+    {
+      "pair_id": "pair_847_690c877b",
+      "donor_id": "pair_489_6a9956ea",
+      "tags": [
+        "小脸",
+        "仰头",
+        "张嘴笑"
+      ]
+    }
+  ],
+  "arms": [
+    {
+      "arm_id": "01A_关闭Adapter",
+      "task": "shared",
+      "label": "A: Adapter OFF (原生Qwen)",
+      "global_mode": "off",
+      "local_mode": "off",
+      "strength": 0.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01B_正确全局与局部",
+      "task": "shared",
+      "label": "B/02E/03全层: V2默认 (1.00全程全层)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01C_正确全局_局部置零",
+      "task": "0.1",
+      "label": "C: 正确全局 + 局部置零",
+      "global_mode": "correct",
+      "local_mode": "zero",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01D_全局置零_正确局部",
+      "task": "0.1",
+      "label": "D: 全局置零 + 正确局部",
+      "global_mode": "zero",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01E_他人全局与局部",
+      "task": "0.1",
+      "label": "E: 他人全局 + 他人局部",
+      "global_mode": "donor",
+      "local_mode": "donor",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01F_正确全局_他人局部",
+      "task": "0.1",
+      "label": "F: 正确全局 + 他人局部",
+      "global_mode": "correct",
+      "local_mode": "donor",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01G_他人全局_正确局部",
+      "task": "0.1",
+      "label": "G: 他人全局 + 正确局部",
+      "global_mode": "donor",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "01H_正确全局_局部打乱",
+      "task": "0.1",
+      "label": "H: 正确全局 + 局部49格随机打乱",
+      "global_mode": "correct",
+      "local_mode": "permute",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02B_强度0.15全程",
+      "task": "0.2",
+      "label": "0.2-B: 强度0.15 全程40步 (累计6.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.15,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02M_强度0.25全程匹配",
+      "task": "0.2",
+      "label": "0.2-匹配10: 强度0.25 全程40步 (累计10.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.25,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02C_强度0.30全程",
+      "task": "0.2",
+      "label": "0.2-C: 强度0.30 全程40步 (累计12.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.3,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02D_强度0.50全程",
+      "task": "0.2",
+      "label": "0.2-D: 强度0.50 全程40步 (累计20.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.5,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02F_强度0.50前20步",
+      "task": "0.2",
+      "label": "0.2-F: 强度0.50 前20步[0..19] (累计10.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.5,
+      "step_start": 0,
+      "step_end": 20,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02G_强度0.50后20步",
+      "task": "0.2",
+      "label": "0.2-G: 强度0.50 后20步[20..39] (累计10.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.5,
+      "step_start": 20,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02H_强度0.50中20步",
+      "task": "0.2",
+      "label": "0.2-H: 强度0.50 中20步[10..29] (累计10.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 0.5,
+      "step_start": 10,
+      "step_end": 30,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02F匹配_强度1.00前20步",
+      "task": "0.2",
+      "label": "0.2-F匹配20: 强度1.00 前20步[0..19] (累计20.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 20,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02G匹配_强度1.00后20步",
+      "task": "0.2",
+      "label": "0.2-G匹配20: 强度1.00 后20步[20..39] (累计20.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 20,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "02H匹配_强度1.00中20步",
+      "task": "0.2",
+      "label": "0.2-H匹配20: 强度1.00 中20步[10..29] (累计20.0)",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 10,
+      "step_end": 30,
+      "active_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "03A_浅层3_7",
+      "task": "0.3",
+      "label": "0.3-浅层: 层[3, 7] 强度1.00全程",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "03B_中层11_15_19_23",
+      "task": "0.3",
+      "label": "0.3-中层: 层[11, 15, 19, 23] 强度1.00全程",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        11,
+        15,
+        19,
+        23
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "03C_深层27_31",
+      "task": "0.3",
+      "label": "0.3-深层: 层[27, 31] 强度1.00全程",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    },
+    {
+      "arm_id": "03D_浅深联合3_7_27_31",
+      "task": "0.3",
+      "label": "0.3-浅深联合: 层[3, 7, 27, 31] 强度1.00全程",
+      "global_mode": "correct",
+      "local_mode": "correct",
+      "strength": 1.0,
+      "step_start": 0,
+      "step_end": 40,
+      "active_layers": [
+        3,
+        7,
+        27,
+        31
+      ],
+      "perm_seed": 20261221,
+      "seed": 42,
+      "steps": 40
+    }
+  ]
+}
