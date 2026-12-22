@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "gesture": {
+      "type": "string",
+      "enum": [
+        "peace_sign",
+        "pointing_index",
+        "open_palm",
+        "relaxed_open",
+        "curled_grip",
+        "pinch",
+        "loose_fist",
+        "salute_flat",
+        "cupping_face",
+        "supporting_press",
+        "resting_flat",
+        "other",
+        "unknown"
+      ]
+    },
+    "palm_direction": {
+      "type": "string",
+      "enum": [
+        "toward_camera",
+        "away_from_camera",
+        "inward_toward_body",
+        "upward",
+        "downward",
+        "sideways",
+        "unknown"
+      ]
+    },
+    "thumb": {
+      "type": "string",
+      "enum": [
+        "extended",
+        "curved",
+        "folded",
+        "tucked",
+        "occluded",
+        "unknown"
+      ]
+    },
+    "index": {
+      "type": "string",
+      "enum": [
+        "extended",
+        "curved",
+        "folded",
+        "occluded",
+        "unknown"
+      ]
+    },
+    "middle": {
+      "type": "string",
+      "enum": [
+        "extended",
+        "curved",
+        "folded",
+        "occluded",
+        "unknown"
+      ]
+    },
+    "ring": {
+      "type": "string",
+      "enum": [
+        "extended",
+        "curved",
+        "folded",
+        "occluded",
+        "unknown"
+      ]
+    },
+    "little": {
+      "type": "string",
+      "enum": [
+        "extended",
+        "curved",
+        "folded",
+        "occluded",
+        "unknown"
+      ]
+    },
+    "contact": {
+      "type": "string",
+      "enum": [
+        "none",
+        "cheek",
+        "chin_jaw",
+        "forehead",
+        "other_hand",
+        "torso_waist_hip",
+        "lap_thigh",
+        "surface_support",
+        "held_item",
+        "unknown"
+      ]
+    },
+    "occlusion": {
+      "type": "string",
+      "enum": [
+        "none",
+        "partial_self",
+        "partial_body_or_sleeve",
+        "partial_foreground",
+        "mostly_occluded",
+        "unknown"
+      ]
+    }
+  },
+  "required": [
+    "gesture",
+    "palm_direction",
+    "thumb",
+    "index",
+    "middle",
+    "ring",
+    "little",
+    "contact",
+    "occlusion"
+  ],
+  "additionalProperties": false
+}

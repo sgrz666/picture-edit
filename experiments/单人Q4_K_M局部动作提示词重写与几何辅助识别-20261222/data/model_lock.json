@@ -1,0 +1,101 @@
+{
+  "created_at_utc": "2026-12-22T11:06:35Z",
+  "experiment": "单人Q4_K_M局部动作提示词重写与几何辅助识别-20261222",
+  "scope": "Stage 0 + Stage 1 (Prompt rewrite & local visual understanding only; NO Qwen generation, NO training, NO V3)",
+  "q4km_lock": {
+    "model_dir": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1-PE-MTP-Q4_K_M",
+    "gguf_path": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1-PE-MTP-Q4_K_M/qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M.gguf",
+    "gguf_sha256": "7219bf4f49e67b8b2696eea5287f892c30fdc91c16405bdaf6883f1240bb4041",
+    "mmproj_path": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1-PE-MTP-Q4_K_M/qwen3.5_9b_qwen_image_2.1_pe_i2i.mmproj.bf16.gguf",
+    "mmproj_sha256": "2589e2582925db166f57ae18c9d3fe5fec617ddde72d0f095c8dbc87a71f6579",
+    "llama_server_bin": "/data/shangguanrz/tools/llama-cpp/b11617-cuda12.8/llama-b11617/llama-server",
+    "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+    "server_flags": [
+      "--mmproj-offload",
+      "-ngl",
+      "99",
+      "-c",
+      "16384",
+      "--parallel",
+      "1",
+      "-fa",
+      "on",
+      "--image-min-tokens",
+      "1024",
+      "--no-context-shift",
+      "--spec-type",
+      "draft-mtp",
+      "--spec-draft-n-max",
+      "2",
+      "--reasoning",
+      "off",
+      "--reasoning-format",
+      "deepseek",
+      "--no-webui"
+    ],
+    "request_params": {
+      "enable_thinking": false,
+      "stop": [
+        "\n"
+      ],
+      "max_tokens": 340,
+      "repeat_penalty": 1.05,
+      "retry_temps": [
+        0.2,
+        0.35,
+        0.5,
+        0.65,
+        0.8,
+        0.3,
+        0.6
+      ]
+    }
+  },
+  "glimmer_lock": {
+    "model_alias": "glimmer",
+    "port": 18302,
+    "gguf_path": "/data/shangguanrz/models/Muse-Glimmer-1.5-30B-Q8_0/Muse-Glimmer-1.5-30B-Q8_0.gguf",
+    "gguf_sha256": "96a42f913739867535d7d8ee2037ac74f7d2d8d858f08da9afb511af79459af5",
+    "mmproj_path": "/data/shangguanrz/models/Muse-Glimmer-1.5-30B-Q8_0/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf",
+    "mmproj_sha256": "c4710bf65bd1434e801932207a8912944b0b00153c748949fd76b266f7e5eb48",
+    "server_flags_observed": "--host 127.0.0.1 --port 18302 --alias glimmer -ngl 999 --parallel 1 -c 98304 --image-max-tokens 4096 --reasoning-effort low --jinja -t 8"
+  },
+  "sdpose_lock": {
+    "backend": "sdpose",
+    "estimator": "SDPose-Wholebody",
+    "detector": "YOLO11x",
+    "order": "geometry",
+    "score_threshold": 0.3,
+    "seed": 42,
+    "files": {
+      "/data/shangguanrz/models/SDpose/SDPose-OOD/configs/_base_/datasets/coco_wholebody.py": "f3b35db4221b76e3a0bd476a852b1aa9b2b8fd5df265cb52f88addbbd3e32222",
+      "/data/shangguanrz/models/SDpose/SDPose-OOD/models/HeatmapHead.py": "34582dc37523e9cb6f63991da3d6091c15aad6e86a67615cc0e441143174dfde",
+      "/data/shangguanrz/models/SDpose/SDPose-OOD/models/ModifiedUNet.py": "0491dae5d12695245e58a2e064f6d66869b35bdcbbe7b75057f6b12adb33b2e4",
+      "/data/shangguanrz/models/SDpose/SDPose-OOD/pipelines/SDPose_D_Pipeline.py": "fa39f7f6e53547f5b14ed31458a6dbf47f812afd2ae89218473b741c6da48d20",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/.cache/huggingface/trees/0c8153e39458bc8ae87fb68790c141bf0f03c11b.json": "b047b280fa8c06c22024cce8ce1b36166ca4f724edb5bd09d19f73e4c03222c9",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/decoder/decoder.safetensors": "3ee297f62ade11c405ad56ae490aa1bef7be881df794f145ceb8e12e38a853fc",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/scheduler/scheduler_config.json": "ce14ed1d0a58d10a1e22b2d16786ecde6b14ef52cd0e21f2631eca39b49fac63",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/text_encoder/config.json": "6b34b0bf6cff02e2afe88145740ef5e0316caf7add8307c8ec0b021a7923cc42",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/text_encoder/model.safetensors": "cce6febb0b6d876ee5eb24af35e27e764eb4f9b1d0b7c026c8c3333d4cfc916c",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/tokenizer/merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/tokenizer/special_tokens_map.json": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/tokenizer/tokenizer_config.json": "87a3154f0990fd992fd59f9d42c39520155b3d77cd543efe3f2bf011726f379d",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/tokenizer/vocab.json": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/unet/config.json": "ea5a7d59cbfadbc815eba250f156973a8326ae43f631947fb28dbf9d1e786bee",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/unet/diffusion_pytorch_model.safetensors": "e951ac1802f004243bbbea6f0d86abfa08360776424f2d228c62ed63c5b1ab66",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/vae/config.json": "d69281aa3f6a0f3c41aaf6778e35464fc6ee8a92e6ac8a8b1eb679f6df6423eb",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/vae/diffusion_pytorch_model.safetensors": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+      "/data/shangguanrz/models/SDpose/SDPose-Wholebody/yolo11x.pt": "7bc158aa95c0ebfdd87f70f01653c1131b93e92522dbe15c228bcd742e773a24"
+    },
+    "pose_backend": "sdpose",
+    "slots": "geometry134",
+    "pck_diagonal": 0.02,
+    "code": "a4921274395bb8602f7b9e1c92bb34636af3496a4782e99c461f716fb7540185"
+  },
+  "upstream_reuse_sources": {
+    "F0_H0_pe_jsonl": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/report/pe.jsonl",
+    "G0_glimmer_jsonl": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/report/glimmer.jsonl",
+    "Q0_R1_dir": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/prompts/R1_整图重写",
+    "Q1_R2_dir": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/prompts/R2_局部增强重写"
+  }
+}

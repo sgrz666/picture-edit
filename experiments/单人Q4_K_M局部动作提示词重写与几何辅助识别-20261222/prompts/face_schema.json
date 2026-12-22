@@ -1,0 +1,133 @@
+{
+  "type": "object",
+  "properties": {
+    "head_turn": {
+      "type": "string",
+      "enum": [
+        "frontal",
+        "image_left",
+        "image_right",
+        "unknown"
+      ]
+    },
+    "head_pitch": {
+      "type": "string",
+      "enum": [
+        "level",
+        "slightly_up",
+        "up",
+        "slightly_down",
+        "down",
+        "unknown"
+      ]
+    },
+    "head_tilt": {
+      "type": "string",
+      "enum": [
+        "level",
+        "image_left",
+        "image_right",
+        "unknown"
+      ]
+    },
+    "gaze": {
+      "type": "string",
+      "enum": [
+        "camera",
+        "image_left",
+        "image_right",
+        "up",
+        "down",
+        "upper_left",
+        "upper_right",
+        "lower_left",
+        "lower_right",
+        "unknown"
+      ]
+    },
+    "eye_image_left": {
+      "type": "string",
+      "enum": [
+        "open",
+        "narrowed",
+        "closed",
+        "unknown"
+      ]
+    },
+    "eye_image_right": {
+      "type": "string",
+      "enum": [
+        "open",
+        "narrowed",
+        "closed",
+        "unknown"
+      ]
+    },
+    "eyebrows": {
+      "type": "string",
+      "enum": [
+        "relaxed",
+        "raised",
+        "furrowed",
+        "unknown"
+      ]
+    },
+    "lips": {
+      "type": "string",
+      "enum": [
+        "closed",
+        "slightly_parted",
+        "parted",
+        "wide_open",
+        "unknown"
+      ]
+    },
+    "mouth_corners": {
+      "type": "string",
+      "enum": [
+        "neutral",
+        "slightly_raised",
+        "raised",
+        "lowered",
+        "unknown"
+      ]
+    },
+    "teeth": {
+      "type": "string",
+      "enum": [
+        "hidden",
+        "slightly_visible",
+        "visible",
+        "unknown"
+      ]
+    },
+    "expression": {
+      "type": "string",
+      "enum": [
+        "neutral",
+        "smile",
+        "big_smile",
+        "laugh",
+        "playful",
+        "pout",
+        "calm",
+        "other",
+        "unknown"
+      ]
+    }
+  },
+  "required": [
+    "head_turn",
+    "head_pitch",
+    "head_tilt",
+    "gaze",
+    "eye_image_left",
+    "eye_image_right",
+    "eyebrows",
+    "lips",
+    "mouth_corners",
+    "teeth",
+    "expression"
+  ],
+  "additionalProperties": false
+}

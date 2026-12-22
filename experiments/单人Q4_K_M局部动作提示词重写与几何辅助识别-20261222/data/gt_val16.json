@@ -1,0 +1,689 @@
+{
+  "description": "Pixel-verified visual ground truth for val_16 (Target B only) synthesized from full-res Face F1/F2 & Hand H1/H2/H3 inspection, cross-checked with review_actions.py and reviewed_actions.jsonl. Used strictly for Stage 1 quantitative evaluation on the 16-pair development set.",
+  "samples": {
+    "pair_079_6aaf5958": {
+      "short_id": "079",
+      "is_key_audit": false,
+      "face": {
+        "head_turn": ["image_left"],
+        "head_pitch": ["slightly_up", "level"],
+        "head_tilt": ["image_right", "level"],
+        "gaze": ["image_left", "upper_left"],
+        "eyes": ["open", "narrowed"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile", "calm", "neutral"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["curled_grip", "loose_fist", "other"],
+            "extended_count": 0,
+            "palm": ["inward_toward_body", "sideways", "away_from_camera"],
+            "contact": ["held_item", "torso_waist_hip"],
+            "occlusion": ["none", "partial_self", "partial_body_or_sleeve"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["curled_grip", "relaxed_open", "resting_flat", "other"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "downward", "sideways"],
+            "contact": ["torso_waist_hip"],
+            "occlusion": ["partial_body_or_sleeve", "partial_self", "none"]
+          }
+        ],
+        "summary_zh": "画面左侧手在胸前弯曲握持，画面右侧手轻靠腰胯侧。"
+      }
+    },
+    "pair_342_69e3542a": {
+      "short_id": "342",
+      "is_key_audit": false,
+      "face": {
+        "head_turn": ["image_left"],
+        "head_pitch": ["slightly_down", "level"],
+        "head_tilt": ["image_right", "level"],
+        "gaze": ["image_left", "lower_left"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile", "calm", "neutral"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["cupping_face", "curled_grip", "relaxed_open"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "upward"],
+            "contact": ["cheek", "chin_jaw"],
+            "occlusion": ["none", "partial_self"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["relaxed_open", "resting_flat"],
+            "extended_count": null,
+            "palm": ["downward", "inward_toward_body"],
+            "contact": ["lap_thigh"],
+            "occlusion": ["none"]
+          }
+        ],
+        "summary_zh": "画面左侧手掌心向内托靠脸颊/下颌，画面右侧手放松搭在膝上。"
+      }
+    },
+    "pair_847_690c877b": {
+      "short_id": "847",
+      "is_key_audit": true,
+      "audit_focus": "闭嘴微笑、前景遮挡/叶柄、手部归属",
+      "face": {
+        "head_turn": ["frontal", "image_left"],
+        "head_pitch": ["level"],
+        "head_tilt": ["level"],
+        "gaze": ["camera"],
+        "eyes": ["open", "narrowed"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["curled_grip", "relaxed_open", "open_palm"],
+            "extended_count": null,
+            "palm": ["upward", "inward_toward_body", "sideways"],
+            "contact": ["held_item", "other_hand"],
+            "occlusion": ["partial_foreground", "partial_self", "none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_center",
+            "expected_visible": true,
+            "gesture": ["curled_grip", "relaxed_open", "open_palm"],
+            "extended_count": null,
+            "palm": ["upward", "inward_toward_body", "sideways"],
+            "contact": ["held_item", "other_hand"],
+            "occlusion": ["partial_foreground", "partial_self", "none"]
+          }
+        ],
+        "summary_zh": "双手并拢向画面左侧前伸抓握（一上一下），前景有虚化黄叶遮挡。"
+      }
+    },
+    "pair_1122_6aa38162": {
+      "short_id": "1122",
+      "is_key_audit": true,
+      "audit_focus": "眯眼、闭唇微笑、高举比耶、另手遮挡",
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["level", "slightly_up"],
+        "head_tilt": ["image_left"],
+        "gaze": ["camera", "unknown"],
+        "eyes": ["narrowed", "closed"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile", "big_smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 1,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["peace_sign"],
+            "extended_count": 2,
+            "palm": ["toward_camera"],
+            "contact": ["none"],
+            "occlusion": ["none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": false,
+            "gesture": ["unknown"],
+            "extended_count": null,
+            "palm": ["unknown"],
+            "contact": ["torso_waist_hip", "unknown"],
+            "occlusion": ["mostly_occluded", "partial_body_or_sleeve"]
+          }
+        ],
+        "summary_zh": "画面左上方手高举过头顶比 V 剪刀手（食指中指伸直、掌心朝镜头）；画面右侧手完全遮挡在衣摆/身体后。"
+      }
+    },
+    "pair_845_6857cfaa": {
+      "short_id": "845",
+      "is_key_audit": true,
+      "audit_focus": "低头睁眼、手部误检（H2 落肩发）",
+      "face": {
+        "head_turn": ["frontal", "image_left"],
+        "head_pitch": ["slightly_down", "down"],
+        "head_tilt": ["level", "image_right"],
+        "gaze": ["down", "lower_left"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["neutral", "calm"]
+      },
+      "hands": {
+        "clearly_visible_count": 1,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["relaxed_open", "resting_flat", "curled_grip"],
+            "extended_count": null,
+            "palm": ["downward", "inward_toward_body"],
+            "contact": ["lap_thigh", "held_item"],
+            "occlusion": ["none", "partial_body_or_sleeve"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": false,
+            "suspected_false_crop": true,
+            "gesture": ["unknown"],
+            "extended_count": null,
+            "palm": ["unknown"],
+            "contact": ["unknown", "none"],
+            "occlusion": ["mostly_occluded", "unknown"]
+          }
+        ],
+        "summary_zh": "仅一只手清晰搭在腿上花茎处，掌心向下手指放松；SDPose 第二只手误检在肩发处（无手）。"
+      }
+    },
+    "pair_228_6a61e37b": {
+      "short_id": "228",
+      "is_key_audit": true,
+      "audit_focus": "额头附近平手手势、另一手撑台",
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["level", "slightly_down"],
+        "head_tilt": ["image_left", "level"],
+        "gaze": ["camera"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile", "calm"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_center",
+            "expected_visible": true,
+            "gesture": ["salute_flat", "open_palm", "resting_flat"],
+            "extended_count": 4,
+            "palm": ["downward", "inward_toward_body"],
+            "contact": ["forehead"],
+            "occlusion": ["none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["supporting_press", "resting_flat", "open_palm"],
+            "extended_count": 5,
+            "palm": ["downward"],
+            "contact": ["surface_support"],
+            "occlusion": ["none", "partial_self"]
+          }
+        ],
+        "summary_zh": "画面偏左上方手横置于眉额前（手指并拢伸直）；画面右下方手平按在台面支撑。"
+      }
+    },
+    "pair_293_6846b316": {
+      "short_id": "293",
+      "is_key_audit": true,
+      "audit_focus": "张嘴露齿、单根食指指点、另手叉腰遮挡",
+      "face": {
+        "head_turn": ["frontal", "image_left"],
+        "head_pitch": ["level", "slightly_up"],
+        "head_tilt": ["image_right"],
+        "gaze": ["camera"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["parted", "wide_open"],
+        "teeth": "visible",
+        "expression": ["smile", "big_smile", "laugh", "playful"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["pointing_index"],
+            "extended_count": 1,
+            "palm": ["inward_toward_body", "toward_camera", "sideways"],
+            "contact": ["none"],
+            "occlusion": ["none", "partial_self"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["curled_grip", "resting_flat", "other", "unknown"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "away_from_camera", "unknown"],
+            "contact": ["torso_waist_hip"],
+            "occlusion": ["partial_body_or_sleeve", "mostly_occluded"]
+          }
+        ],
+        "summary_zh": "画面左侧手向前伸出、仅食指伸直指向斜上方；画面右侧手叉腰，手指大部分被身体遮挡。"
+      }
+    },
+    "pair_518_6acccb62": {
+      "short_id": "518",
+      "is_key_audit": true,
+      "audit_focus": "大脸睁眼、闭唇微笑、下颌旁袖口遮挡手",
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["level", "slightly_down"],
+        "head_tilt": ["image_left", "level"],
+        "gaze": ["camera"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile", "calm"]
+      },
+      "hands": {
+        "clearly_visible_count": 1,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_center",
+            "expected_visible": false,
+            "gesture": ["loose_fist", "cupping_face", "unknown"],
+            "extended_count": 0,
+            "palm": ["inward_toward_body", "unknown"],
+            "contact": ["chin_jaw", "other_hand", "unknown"],
+            "occlusion": ["mostly_occluded", "partial_body_or_sleeve"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_center",
+            "expected_visible": true,
+            "gesture": ["cupping_face", "loose_fist", "curled_grip"],
+            "extended_count": 0,
+            "palm": ["inward_toward_body", "away_from_camera"],
+            "contact": ["chin_jaw", "cheek"],
+            "occlusion": ["partial_body_or_sleeve", "partial_self"]
+          }
+        ],
+        "summary_zh": "双手并拢举在下颌下方：画面偏左侧手几乎完全被毛衣袖口包住，画面偏右侧手露出弯曲指尖轻贴下颌/脸颊。"
+      }
+    },
+    "pair_349_6aec48bf": {
+      "short_id": "349",
+      "is_key_audit": true,
+      "audit_focus": "双手托腮、头部大幅向画面左侧倾斜",
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["level"],
+        "head_tilt": ["image_left"],
+        "gaze": ["camera"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_center",
+            "expected_visible": true,
+            "gesture": ["cupping_face", "open_palm"],
+            "extended_count": 4,
+            "palm": ["inward_toward_body", "sideways"],
+            "contact": ["cheek", "chin_jaw"],
+            "occlusion": ["none", "partial_self"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["cupping_face", "open_palm"],
+            "extended_count": 4,
+            "palm": ["inward_toward_body", "sideways"],
+            "contact": ["cheek", "chin_jaw"],
+            "occlusion": ["none", "partial_self"]
+          }
+        ],
+        "summary_zh": "双手对称贴于两侧脸颊托腮，掌心向内，手指沿脸颊向上伸展。"
+      }
+    },
+    "pair_469_690609d1": {
+      "short_id": "469",
+      "is_key_audit": false,
+      "face": {
+        "head_turn": ["image_right"],
+        "head_pitch": ["up", "slightly_up"],
+        "head_tilt": ["image_right", "level"],
+        "gaze": ["upper_right", "image_right", "up"],
+        "eyes": ["open", "narrowed"],
+        "wink": false,
+        "lips": ["parted", "wide_open"],
+        "teeth": "visible",
+        "expression": ["big_smile", "laugh", "smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["open_palm", "relaxed_open", "curled_grip"],
+            "extended_count": 5,
+            "palm": ["away_from_camera", "inward_toward_body"],
+            "contact": ["held_item", "other_hand"],
+            "occlusion": ["partial_foreground", "none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["curled_grip", "relaxed_open", "unknown"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "upward", "unknown"],
+            "contact": ["held_item", "other_hand"],
+            "occlusion": ["partial_foreground", "mostly_occluded"]
+          }
+        ],
+        "summary_zh": "双手同举画面右侧：近侧手背朝镜头、手指张开；远侧手被遮挡在后。"
+      }
+    },
+    "pair_1247_6ac6949b": {
+      "short_id": "1247",
+      "is_key_audit": true,
+      "audit_focus": "大侧脸仰头、轻微露齿、双手靠拢指尖捏持",
+      "face": {
+        "head_turn": ["image_left"],
+        "head_pitch": ["up", "slightly_up"],
+        "head_tilt": ["image_right", "level"],
+        "gaze": ["upper_left", "up", "image_left"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["slightly_parted", "parted"],
+        "teeth": "visible",
+        "expression": ["smile", "calm", "neutral"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["pinch", "curled_grip"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "sideways", "away_from_camera"],
+            "contact": ["other_hand", "held_item"],
+            "occlusion": ["partial_self", "none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["pinch", "curled_grip", "relaxed_open"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "upward", "sideways"],
+            "contact": ["other_hand", "held_item"],
+            "occlusion": ["partial_self", "partial_body_or_sleeve"]
+          }
+        ],
+        "summary_zh": "双手在画面左侧胸前靠拢，指尖轻捏并相互承托，近侧手局部遮挡远侧手。"
+      }
+    },
+    "pair_897_6911ecf8": {
+      "short_id": "897",
+      "is_key_audit": true,
+      "audit_focus": "仰头向右上望、上排牙齿清晰可见、右侧单手扶竖直面",
+      "face": {
+        "head_turn": ["image_right"],
+        "head_pitch": ["up", "slightly_up"],
+        "head_tilt": ["image_left", "level"],
+        "gaze": ["upper_right", "up", "image_right"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["parted", "slightly_parted"],
+        "teeth": "visible",
+        "expression": ["smile", "big_smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["relaxed_open", "curled_grip"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "sideways"],
+            "contact": ["none"],
+            "occlusion": ["partial_foreground", "partial_body_or_sleeve", "none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["open_palm", "supporting_press", "resting_flat"],
+            "extended_count": 4,
+            "palm": ["sideways", "inward_toward_body", "away_from_camera"],
+            "contact": ["surface_support"],
+            "occlusion": ["none", "partial_self"]
+          }
+        ],
+        "summary_zh": "画面左下角手自然下垂微卷（指尖贴近画框下缘）；画面右侧手手指向上伸展轻触竖直表面。"
+      }
+    },
+    "pair_1290_6789f52b": {
+      "short_id": "1290",
+      "is_key_audit": false,
+      "face": {
+        "head_turn": ["image_left"],
+        "head_pitch": ["level", "slightly_up"],
+        "head_tilt": ["level"],
+        "gaze": ["image_left", "upper_left"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["parted", "slightly_parted"],
+        "teeth": "visible",
+        "expression": ["smile", "big_smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 1,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": false,
+            "suspected_false_crop": true,
+            "gesture": ["unknown"],
+            "extended_count": null,
+            "palm": ["unknown"],
+            "contact": ["unknown"],
+            "occlusion": ["mostly_occluded", "unknown"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["open_palm", "relaxed_open"],
+            "extended_count": 5,
+            "palm": ["upward"],
+            "contact": ["none"],
+            "occlusion": ["none", "partial_body_or_sleeve"]
+          }
+        ],
+        "summary_zh": "仅画面左侧一只手抬起至肩高、掌心朝上、手指伸展微张；另一只手被身体遮挡（H1 为误检塌缩）。"
+      }
+    },
+    "pair_489_6a9956ea": {
+      "short_id": "489",
+      "is_key_audit": false,
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["slightly_down", "level"],
+        "head_tilt": ["image_right", "level"],
+        "gaze": ["camera"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["neutral", "calm"]
+      },
+      "hands": {
+        "clearly_visible_count": 2,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_left",
+            "expected_visible": true,
+            "gesture": ["supporting_press", "resting_flat", "open_palm"],
+            "extended_count": 5,
+            "palm": ["downward"],
+            "contact": ["surface_support"],
+            "occlusion": ["none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["supporting_press", "curled_grip", "resting_flat"],
+            "extended_count": null,
+            "palm": ["downward"],
+            "contact": ["surface_support"],
+            "occlusion": ["none", "partial_self"]
+          }
+        ],
+        "summary_zh": "双手分别撑在身体左右两侧的横向支撑面上，掌心向下按压。"
+      }
+    },
+    "pair_1238_6ad4db27": {
+      "short_id": "1238",
+      "is_key_audit": true,
+      "audit_focus": "低头睁眼非眨眼、下颌手指接触、另一手书后高度遮挡",
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["slightly_down", "down"],
+        "head_tilt": ["image_left", "level"],
+        "gaze": ["down", "lower_left", "lower_right"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["neutral", "calm"]
+      },
+      "hands": {
+        "clearly_visible_count": 1,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_right",
+            "expected_visible": false,
+            "gesture": ["curled_grip", "unknown"],
+            "extended_count": null,
+            "palm": ["inward_toward_body", "unknown"],
+            "contact": ["held_item", "lap_thigh", "unknown"],
+            "occlusion": ["mostly_occluded", "partial_foreground"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": true,
+            "gesture": ["cupping_face", "curled_grip", "relaxed_open"],
+            "extended_count": 1,
+            "palm": ["inward_toward_body", "away_from_camera"],
+            "contact": ["chin_jaw", "cheek"],
+            "occlusion": ["none", "partial_self"]
+          }
+        ],
+        "summary_zh": "画面右侧手抬起、弯曲手指轻贴下颌与脸颊；另一只手藏在腿上翻开的书后，几乎完全遮挡仅微露指尖。"
+      }
+    },
+    "pair_1086_6833ee27": {
+      "short_id": "1086",
+      "is_key_audit": false,
+      "face": {
+        "head_turn": ["frontal"],
+        "head_pitch": ["level", "slightly_down"],
+        "head_tilt": ["image_right", "level"],
+        "gaze": ["camera"],
+        "eyes": ["open"],
+        "wink": false,
+        "lips": ["closed"],
+        "teeth": "hidden",
+        "expression": ["neutral", "calm", "smile"]
+      },
+      "hands": {
+        "clearly_visible_count": 1,
+        "bystander_hand_present": false,
+        "per_hand": [
+          {
+            "hand_id": 1,
+            "screen_side": "image_center",
+            "expected_visible": true,
+            "gesture": ["resting_flat", "relaxed_open", "open_palm"],
+            "extended_count": 5,
+            "palm": ["downward"],
+            "contact": ["lap_thigh"],
+            "occlusion": ["none"]
+          },
+          {
+            "hand_id": 2,
+            "screen_side": "image_right",
+            "expected_visible": false,
+            "gesture": ["unknown"],
+            "extended_count": null,
+            "palm": ["unknown"],
+            "contact": ["torso_waist_hip", "lap_thigh", "unknown"],
+            "occlusion": ["mostly_occluded", "partial_body_or_sleeve"]
+          }
+        ],
+        "summary_zh": "画面偏左/中手掌心向下平放于大腿面，五指放松舒展；画面右侧手被身体与裙摆遮挡不可见。"
+      }
+    }
+  }
+}

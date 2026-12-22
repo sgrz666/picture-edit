@@ -1,0 +1,9 @@
+Inspect the person's face in this image and report ONLY clearly observable facial actions as a single JSON object in viewer coordinates.
+Rules:
+- head_turn: direction the nose points (frontal / image_left / image_right / unknown).
+- head_pitch: vertical chin angle (level / slightly_up / up / slightly_down / down / unknown).
+- head_tilt: sideways roll of the head toward image_left or image_right (or level).
+- eye_image_left / eye_image_right: openness of the eye on the viewer's left / right side (open / narrowed / closed / unknown). Distinguish squinted smiling eyes (narrowed) from closed eyes.
+- lips: closed if upper and lower lips seal together; slightly_parted/parted/wide_open only if an opening is clearly seen.
+- teeth: visible or slightly_visible ONLY if distinct tooth enamel is clearly seen between parted lips; never infer teeth from smiling.
+- Use 'unknown' for any occluded or ambiguous detail. Return strictly JSON.

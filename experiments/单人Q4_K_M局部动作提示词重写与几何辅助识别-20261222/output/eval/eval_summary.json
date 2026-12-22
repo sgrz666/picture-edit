@@ -1,0 +1,5810 @@
+{
+  "face_eval": {
+    "F0": {
+      "group": "F0",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 13,
+        "lips": 13,
+        "eyes": 15,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 14,
+        "head_pitch": 14,
+        "gaze": 16
+      },
+      "evaluable_non_unknown": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 0.8125,
+        "lips": 0.8125,
+        "eyes": 0.9375,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 0.875,
+        "head_pitch": 0.875,
+        "gaze": 1.0
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 0.8125,
+        "lips": 0.8125,
+        "eyes": 0.9375,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 0.875,
+        "head_pitch": 0.875,
+        "gaze": 1.0
+      },
+      "unknown_rate": 0.0,
+      "unknown_fields": 0,
+      "total_fields": 112,
+      "mean_sec": 2.846,
+      "p50_sec": 3.1,
+      "p95_sec": 3.475,
+      "mean_prompt_tokens": 1819.1,
+      "mean_completion_tokens": 83.2,
+      "mean_prompt_ms": null,
+      "mean_predicted_ms": null,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": false,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": false,
+            "lips": false,
+            "eyes": false,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "laugh",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": false,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "up"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "up"
+          },
+          "n_unknown": 0
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "up"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        }
+      }
+    },
+    "F1": {
+      "group": "F1",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 15,
+        "lips": 13,
+        "eyes": 15,
+        "wink_ok": 16,
+        "expression": 14,
+        "head_turn": 12,
+        "head_pitch": 11,
+        "gaze": 11
+      },
+      "evaluable_non_unknown": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 14,
+        "head_pitch": 15,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 0.9375,
+        "lips": 0.8125,
+        "eyes": 0.9375,
+        "wink_ok": 1.0,
+        "expression": 0.875,
+        "head_turn": 0.75,
+        "head_pitch": 0.6875,
+        "gaze": 0.6875
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 0.9375,
+        "lips": 0.8125,
+        "eyes": 0.9375,
+        "wink_ok": 1.0,
+        "expression": 0.875,
+        "head_turn": 0.8571,
+        "head_pitch": 0.7333,
+        "gaze": 0.6875
+      },
+      "unknown_rate": 0.0268,
+      "unknown_fields": 3,
+      "total_fields": 112,
+      "mean_sec": 4.955,
+      "p50_sec": 4.954,
+      "p95_sec": 6.236,
+      "mean_prompt_tokens": 1236.7,
+      "mean_completion_tokens": 123.1,
+      "mean_prompt_ms": 988.4,
+      "mean_predicted_ms": 3806.8,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "unknown",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": false,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "unknown",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 1
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": false,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "laugh",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_up",
+            "gaze": "upper_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_up",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": true,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "unknown",
+            "head_pitch": "slightly_down",
+            "gaze": "camera"
+          },
+          "n_unknown": 1
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        }
+      }
+    },
+    "F2": {
+      "group": "F2",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 13,
+        "lips": 14,
+        "eyes": 14,
+        "wink_ok": 15,
+        "expression": 14,
+        "head_turn": 9,
+        "head_pitch": 14,
+        "gaze": 12
+      },
+      "evaluable_non_unknown": {
+        "teeth": 15,
+        "lips": 15,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 13,
+        "head_pitch": 15,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 0.8125,
+        "lips": 0.875,
+        "eyes": 0.875,
+        "wink_ok": 0.9375,
+        "expression": 0.875,
+        "head_turn": 0.5625,
+        "head_pitch": 0.875,
+        "gaze": 0.75
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 0.8667,
+        "lips": 0.9333,
+        "eyes": 0.875,
+        "wink_ok": 0.9375,
+        "expression": 0.875,
+        "head_turn": 0.6923,
+        "head_pitch": 0.9333,
+        "gaze": 0.75
+      },
+      "unknown_rate": 0.0536,
+      "unknown_fields": 6,
+      "total_fields": 112,
+      "mean_sec": 4.913,
+      "p50_sec": 4.883,
+      "p95_sec": 6.325,
+      "mean_prompt_tokens": 1236.1,
+      "mean_completion_tokens": 126.4,
+      "mean_prompt_ms": 913.2,
+      "mean_predicted_ms": 3859.8,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "unknown",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": false,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "unknown",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 1
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "unknown",
+            "head_pitch": "slightly_down",
+            "gaze": "camera"
+          },
+          "n_unknown": 1
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": false,
+            "wink_ok": false,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "parted",
+            "eyes": "wink",
+            "wink_ok": "True",
+            "expression": "playful",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "playful",
+            "head_turn": "unknown",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 1
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "laugh",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": false,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "slightly_parted",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_up",
+            "gaze": "upper_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": false,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "upper_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_up",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "image_right",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "unknown",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 1
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        }
+      }
+    },
+    "F3": {
+      "group": "F3",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 15,
+        "gaze": 7
+      },
+      "evaluable_non_unknown": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 1.0,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 1.0,
+        "head_pitch": 0.9375,
+        "gaze": 0.4375
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 1.0,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 1.0,
+        "head_pitch": 0.9375,
+        "gaze": 0.4375
+      },
+      "unknown_rate": 0.0,
+      "unknown_fields": 0,
+      "total_fields": 176,
+      "mean_sec": 3.644,
+      "p50_sec": 3.68,
+      "p95_sec": 3.827,
+      "mean_prompt_tokens": 1281.7,
+      "mean_completion_tokens": 86.6,
+      "mean_prompt_ms": 908.4,
+      "mean_predicted_ms": 2572.3,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_up",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "playful",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "slightly_visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        }
+      }
+    },
+    "F4": {
+      "group": "F4",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 8
+      },
+      "evaluable_non_unknown": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 1.0,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 1.0,
+        "head_pitch": 1.0,
+        "gaze": 0.5
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 1.0,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 1.0,
+        "head_pitch": 1.0,
+        "gaze": 0.5
+      },
+      "unknown_rate": 0.0,
+      "unknown_fields": 0,
+      "total_fields": 176,
+      "mean_sec": 3.702,
+      "p50_sec": 3.724,
+      "p95_sec": 3.898,
+      "mean_prompt_tokens": 1281.1,
+      "mean_completion_tokens": 86.4,
+      "mean_prompt_ms": 900.5,
+      "mean_predicted_ms": 2634.9,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "playful",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "slightly_visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_up",
+            "gaze": "up"
+          },
+          "n_unknown": 0
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        }
+      }
+    },
+    "F5": {
+      "group": "F5",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 5,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 10,
+        "head_pitch": 10,
+        "gaze": 6
+      },
+      "evaluable_non_unknown": {
+        "teeth": 5,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 0.3125,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 0.625,
+        "head_pitch": 0.625,
+        "gaze": 0.375
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 1.0,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 0.625,
+        "head_pitch": 0.625,
+        "gaze": 0.375
+      },
+      "unknown_rate": 0.0625,
+      "unknown_fields": 11,
+      "total_fields": 176,
+      "mean_sec": 5.896,
+      "p50_sec": 5.889,
+      "p95_sec": 6.37,
+      "mean_prompt_tokens": 2806.2,
+      "mean_completion_tokens": 95.7,
+      "mean_prompt_ms": 2012.9,
+      "mean_predicted_ms": 3478.5,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_down",
+            "gaze": "image_right"
+          },
+          "n_unknown": 1
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "playful",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "slightly_visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": false,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "image_left",
+            "head_pitch": "down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "calm",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 1
+        }
+      }
+    },
+    "G0_face": {
+      "group": "G0_face",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 15,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 16
+      },
+      "evaluable_non_unknown": {
+        "teeth": 16,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 16,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 16
+      },
+      "accuracy_overall": {
+        "teeth": 0.9375,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 1.0,
+        "head_pitch": 1.0,
+        "gaze": 1.0
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 0.9375,
+        "lips": 1.0,
+        "eyes": 1.0,
+        "wink_ok": 1.0,
+        "expression": 1.0,
+        "head_turn": 1.0,
+        "head_pitch": 1.0,
+        "gaze": 1.0
+      },
+      "unknown_rate": 0.0,
+      "unknown_fields": 0,
+      "total_fields": 128,
+      "mean_sec": 10.337,
+      "p50_sec": 10.515,
+      "p95_sec": 13.218,
+      "mean_prompt_tokens": 2404.6,
+      "mean_completion_tokens": 370.9,
+      "mean_prompt_ms": null,
+      "mean_predicted_ms": null,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "image_left",
+            "head_pitch": "down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "up",
+            "gaze": "image_right"
+          },
+          "n_unknown": 0
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "up"
+          },
+          "n_unknown": 0
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_right",
+            "head_pitch": "up",
+            "gaze": "up"
+          },
+          "n_unknown": 0
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "smile",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "image_left"
+          },
+          "n_unknown": 0
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "down",
+            "gaze": "down"
+          },
+          "n_unknown": 0
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": true,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "neutral",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "camera"
+          },
+          "n_unknown": 0
+        }
+      }
+    },
+    "G1_face": {
+      "group": "G1_face",
+      "n_samples": 16,
+      "correct": {
+        "teeth": 8,
+        "lips": 16,
+        "eyes": 15,
+        "wink_ok": 16,
+        "expression": 0,
+        "head_turn": 14,
+        "head_pitch": 15,
+        "gaze": 2
+      },
+      "evaluable_non_unknown": {
+        "teeth": 8,
+        "lips": 16,
+        "eyes": 16,
+        "wink_ok": 16,
+        "expression": 0,
+        "head_turn": 16,
+        "head_pitch": 16,
+        "gaze": 1
+      },
+      "accuracy_overall": {
+        "teeth": 0.5,
+        "lips": 1.0,
+        "eyes": 0.9375,
+        "wink_ok": 1.0,
+        "expression": 0.0,
+        "head_turn": 0.875,
+        "head_pitch": 0.9375,
+        "gaze": 0.125
+      },
+      "accuracy_on_non_unknown": {
+        "teeth": 1.0,
+        "lips": 1.0,
+        "eyes": 0.9375,
+        "wink_ok": 1.0,
+        "expression": 0.0,
+        "head_turn": 0.875,
+        "head_pitch": 0.9375,
+        "gaze": 2.0
+      },
+      "unknown_rate": 0.4148,
+      "unknown_fields": 73,
+      "total_fields": 176,
+      "mean_sec": 19.309,
+      "p50_sec": 19.404,
+      "p95_sec": 25.376,
+      "mean_prompt_tokens": null,
+      "mean_completion_tokens": null,
+      "mean_prompt_ms": null,
+      "mean_predicted_ms": null,
+      "retry_rate": 0.0,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_342_69e3542a": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_left",
+            "head_pitch": "slightly_down",
+            "gaze": "image_left"
+          },
+          "n_unknown": 4
+        },
+        "pair_847_690c877b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        },
+        "pair_1122_6aa38162": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": true
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_845_6857cfaa": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": false,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_228_6a61e37b": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_293_6846b316": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        },
+        "pair_518_6acccb62": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        },
+        "pair_349_6aec48bf": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        },
+        "pair_469_690609d1": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "wide_open",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_right",
+            "head_pitch": "slightly_up",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        },
+        "pair_1247_6ac6949b": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "slightly_parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_left",
+            "head_pitch": "up",
+            "gaze": "unknown"
+          },
+          "n_unknown": 6
+        },
+        "pair_897_6911ecf8": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_right",
+            "head_pitch": "up",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        },
+        "pair_1290_6789f52b": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": false,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "visible",
+            "lips": "parted",
+            "eyes": "narrowed",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_left",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_489_6a9956ea": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": false,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "image_right",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_1238_6ad4db27": {
+          "checks": {
+            "teeth": false,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "unknown",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "slightly_down",
+            "gaze": "unknown"
+          },
+          "n_unknown": 5
+        },
+        "pair_1086_6833ee27": {
+          "checks": {
+            "teeth": true,
+            "lips": true,
+            "eyes": true,
+            "wink_ok": true,
+            "expression": false,
+            "head_turn": true,
+            "head_pitch": true,
+            "gaze": false
+          },
+          "vals": {
+            "teeth": "hidden",
+            "lips": "closed",
+            "eyes": "open",
+            "wink_ok": "False",
+            "expression": "unknown",
+            "head_turn": "frontal",
+            "head_pitch": "level",
+            "gaze": "unknown"
+          },
+          "n_unknown": 4
+        }
+      }
+    }
+  },
+  "hand_eval": {
+    "H0": {
+      "group": "H0",
+      "mode": "h0",
+      "total_calls": 16,
+      "visible_hands_evaluated": 26,
+      "gesture_acc": 0.9615,
+      "gesture_ok": 25,
+      "contact_acc": null,
+      "contact_ok": null,
+      "palm_acc": null,
+      "palm_ok": null,
+      "occluded_hands_evaluated": 6,
+      "occluded_no_hallucination_rate": 0.6667,
+      "occluded_no_halluc_ok": 4,
+      "impossible_contact_count": 0,
+      "anat_lr_leak_count": 11,
+      "clothing_or_prop_leak_count": 13,
+      "unknown_rate": null,
+      "mean_pair_sec": 2.846,
+      "p50_pair_sec": 3.1,
+      "p95_pair_sec": 3.475,
+      "mean_pair_prompt_tokens": 1819.1,
+      "retry_rate": 0.0
+    },
+    "H1": {
+      "group": "H1",
+      "mode": "nl",
+      "total_calls": 32,
+      "visible_hands_evaluated": 26,
+      "gesture_acc": 0.9615,
+      "gesture_ok": 25,
+      "contact_acc": 0.9231,
+      "contact_ok": 24,
+      "palm_acc": 0.9231,
+      "palm_ok": 24,
+      "occluded_hands_evaluated": 6,
+      "occluded_no_hallucination_rate": 0.8333,
+      "occluded_no_halluc_ok": 5,
+      "impossible_contact_count": 0,
+      "anat_lr_leak_count": 0,
+      "clothing_or_prop_leak_count": 24,
+      "unknown_rate": null,
+      "mean_pair_sec": 11.16,
+      "p50_pair_sec": 11.462,
+      "p95_pair_sec": 13.657,
+      "mean_pair_prompt_tokens": 2456,
+      "retry_rate": 0.0
+    },
+    "H2": {
+      "group": "H2",
+      "mode": "nl",
+      "total_calls": 32,
+      "visible_hands_evaluated": 26,
+      "gesture_acc": 1.0,
+      "gesture_ok": 26,
+      "contact_acc": 0.9615,
+      "contact_ok": 25,
+      "palm_acc": 0.9615,
+      "palm_ok": 25,
+      "occluded_hands_evaluated": 6,
+      "occluded_no_hallucination_rate": 0.8333,
+      "occluded_no_halluc_ok": 5,
+      "impossible_contact_count": 0,
+      "anat_lr_leak_count": 3,
+      "clothing_or_prop_leak_count": 27,
+      "unknown_rate": null,
+      "mean_pair_sec": 11.194,
+      "p50_pair_sec": 11.404,
+      "p95_pair_sec": 13.275,
+      "mean_pair_prompt_tokens": 2452,
+      "retry_rate": 0.0
+    },
+    "H3": {
+      "group": "H3",
+      "mode": "json",
+      "total_calls": 32,
+      "visible_hands_evaluated": 26,
+      "gesture_acc": 0.7308,
+      "gesture_ok": 19,
+      "contact_acc": 0.1923,
+      "contact_ok": 5,
+      "palm_acc": 0.3462,
+      "palm_ok": 9,
+      "occluded_hands_evaluated": 6,
+      "occluded_no_hallucination_rate": 0.5,
+      "occluded_no_halluc_ok": 3,
+      "impossible_contact_count": 12,
+      "anat_lr_leak_count": 0,
+      "clothing_or_prop_leak_count": 0,
+      "unknown_rate": 0.059,
+      "mean_pair_sec": 6.338,
+      "p50_pair_sec": 6.231,
+      "p95_pair_sec": 7.41,
+      "mean_pair_prompt_tokens": 2350,
+      "retry_rate": 0.0
+    },
+    "H4": {
+      "group": "H4",
+      "mode": "h4",
+      "total_calls": 8,
+      "visible_hands_evaluated": 8,
+      "gesture_acc": 1.0,
+      "gesture_ok": 8,
+      "contact_acc": 1.0,
+      "contact_ok": 8,
+      "palm_acc": null,
+      "palm_ok": null,
+      "occluded_hands_evaluated": 0,
+      "occluded_no_hallucination_rate": null,
+      "occluded_no_halluc_ok": 0,
+      "impossible_contact_count": 0,
+      "anat_lr_leak_count": 0,
+      "clothing_or_prop_leak_count": 6,
+      "unknown_rate": null,
+      "mean_pair_sec": 8.287,
+      "p50_pair_sec": 6.146,
+      "p95_pair_sec": 17.578,
+      "mean_pair_prompt_tokens": 1200.2,
+      "retry_rate": 0.25
+    },
+    "H5_json": {
+      "group": "H5_json",
+      "mode": "json",
+      "total_calls": 32,
+      "visible_hands_evaluated": 26,
+      "gesture_acc": 0.6538,
+      "gesture_ok": 17,
+      "contact_acc": 0.2308,
+      "contact_ok": 6,
+      "palm_acc": 0.3462,
+      "palm_ok": 9,
+      "occluded_hands_evaluated": 6,
+      "occluded_no_hallucination_rate": 0.5,
+      "occluded_no_halluc_ok": 3,
+      "impossible_contact_count": 12,
+      "anat_lr_leak_count": 0,
+      "clothing_or_prop_leak_count": 0,
+      "unknown_rate": 0.0347,
+      "mean_pair_sec": 6.213,
+      "p50_pair_sec": 6.194,
+      "p95_pair_sec": 7.057,
+      "mean_pair_prompt_tokens": 2622.2,
+      "retry_rate": 0.0
+    },
+    "H5_nl": {
+      "group": "H5_nl",
+      "mode": "nl",
+      "total_calls": 32,
+      "visible_hands_evaluated": 26,
+      "gesture_acc": 1.0,
+      "gesture_ok": 26,
+      "contact_acc": 0.9615,
+      "contact_ok": 25,
+      "palm_acc": 1.0,
+      "palm_ok": 26,
+      "occluded_hands_evaluated": 6,
+      "occluded_no_hallucination_rate": 1.0,
+      "occluded_no_halluc_ok": 6,
+      "impossible_contact_count": 0,
+      "anat_lr_leak_count": 1,
+      "clothing_or_prop_leak_count": 32,
+      "unknown_rate": null,
+      "mean_pair_sec": 12.119,
+      "p50_pair_sec": 11.996,
+      "p95_pair_sec": 15.247,
+      "mean_pair_prompt_tokens": 2724.2,
+      "retry_rate": 0.0312
+    }
+  },
+  "pipeline_eval": {
+    "Q0": {
+      "group": "Q0",
+      "n_samples": 16,
+      "mean_words": 147.4,
+      "face_teeth_ok": 10,
+      "face_lips_ok": 11,
+      "clothing_bg_leak_pairs": 12,
+      "clothing_bg_leak_terms_avg": 2.94,
+      "appearance_id_leak_pairs": 2,
+      "prop_obj_leak_pairs": 11,
+      "prop_obj_leak_terms_avg": 1.56,
+      "anat_lr_conflict_pairs": 12,
+      "meta_leak_pairs": 3,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 1,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 0,
+      "mean_calls": 1,
+      "mean_sec": 3.391,
+      "p50_sec": 2.345,
+      "p95_sec": 7.21,
+      "mean_prompt_tokens": null,
+      "mean_completion_tokens": null,
+      "retry_rate": 0.5625,
+      "gpu_hours_per_10k_pairs": 9.42,
+      "gpu_hours_per_10k_with_3x_sha_cache": 3.14,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 165,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bag",
+            "strap"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_342_69e3542a": {
+          "words": 157,
+          "clothing_bg_hits": [
+            "background",
+            "dock",
+            "dress",
+            "water"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_847_690c877b": {
+          "words": 164,
+          "clothing_bg_hits": [
+            "background",
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ginkgo",
+            "leaf",
+            "stem"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_1122_6aa38162": {
+          "words": 158,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left arm",
+            "right arm"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_845_6857cfaa": {
+          "words": 144,
+          "clothing_bg_hits": [
+            "dress",
+            "fabric",
+            "lace",
+            "sleeve",
+            "wall"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bouquet",
+            "flower",
+            "flowers",
+            "stems"
+          ],
+          "anat_lr_hits": [
+            "left arm",
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_228_6a61e37b": {
+          "words": 118,
+          "clothing_bg_hits": [
+            "ledge"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bracelet"
+          ],
+          "anat_lr_hits": [
+            "right arm"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_293_6846b316": {
+          "words": 150,
+          "clothing_bg_hits": [
+            "skirt"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_518_6acccb62": {
+          "words": 164,
+          "clothing_bg_hits": [
+            "background",
+            "beanie",
+            "cuffs",
+            "forest",
+            "knit",
+            "sleeve",
+            "sleeves",
+            "sweater",
+            "tree"
+          ],
+          "appearance_id_hits": [
+            "long hair"
+          ],
+          "prop_obj_hits": [
+            "leaf",
+            "leaves"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [
+            "keep every other"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_349_6aec48bf": {
+          "words": 142,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "branch"
+          ],
+          "anat_lr_hits": [
+            "left leg",
+            "right leg"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_469_690609d1": {
+          "words": 150,
+          "clothing_bg_hits": [
+            "coat",
+            "cuff",
+            "foliage",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaves",
+            "maple"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1247_6ac6949b": {
+          "words": 153,
+          "clothing_bg_hits": [
+            "brick",
+            "building",
+            "coat",
+            "collar",
+            "sunlight",
+            "tree"
+          ],
+          "appearance_id_hits": [
+            "long hair"
+          ],
+          "prop_obj_hits": [
+            "earring",
+            "leaves",
+            "scooter"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [
+            "keep every other"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_897_6911ecf8": {
+          "words": 142,
+          "clothing_bg_hits": [
+            "bark",
+            "tree",
+            "trunk"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ginkgo",
+            "leaves"
+          ],
+          "anat_lr_hits": [
+            "left hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1290_6789f52b": {
+          "words": 149,
+          "clothing_bg_hits": [
+            "cap",
+            "jacket",
+            "lake",
+            "sky",
+            "water"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bird",
+            "earrings",
+            "seagull"
+          ],
+          "anat_lr_hits": [
+            "right arm"
+          ],
+          "meta_leak_hits": [
+            "keep every other"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_489_6a9956ea": {
+          "words": 128,
+          "clothing_bg_hits": [
+            "railing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1238_6ad4db27": {
+          "words": 133,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "book",
+            "pages"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_1086_6833ee27": {
+          "words": 142,
+          "clothing_bg_hits": [
+            "background",
+            "clothing",
+            "dress",
+            "fabric",
+            "grass",
+            "skirt"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left arm",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        }
+      }
+    },
+    "Q1": {
+      "group": "Q1",
+      "n_samples": 16,
+      "mean_words": 146.3,
+      "face_teeth_ok": 13,
+      "face_lips_ok": 13,
+      "clothing_bg_leak_pairs": 10,
+      "clothing_bg_leak_terms_avg": 1.38,
+      "appearance_id_leak_pairs": 0,
+      "prop_obj_leak_pairs": 9,
+      "prop_obj_leak_terms_avg": 1.38,
+      "anat_lr_conflict_pairs": 9,
+      "meta_leak_pairs": 6,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 1,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 0,
+      "mean_calls": 1,
+      "mean_sec": 5.985,
+      "p50_sec": 3.52,
+      "p95_sec": 12.87,
+      "mean_prompt_tokens": null,
+      "mean_completion_tokens": null,
+      "retry_rate": 1.4375,
+      "gpu_hours_per_10k_pairs": 16.62,
+      "gpu_hours_per_10k_with_3x_sha_cache": 5.54,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 149,
+          "clothing_bg_hits": [
+            "trousers"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bag",
+            "bracelet",
+            "cup",
+            "strap",
+            "straw",
+            "tumbler"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "left wrist",
+            "right arm",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_342_69e3542a": {
+          "words": 152,
+          "clothing_bg_hits": [
+            "background",
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [
+            "original photo"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_847_690c877b": {
+          "words": 137,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ginkgo",
+            "leaf"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [
+            "original photo"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_1122_6aa38162": {
+          "words": 164,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [
+            "original photo"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_845_6857cfaa": {
+          "words": 152,
+          "clothing_bg_hits": [
+            "dress",
+            "lace"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bouquet",
+            "flower",
+            "flowers",
+            "stems"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_228_6a61e37b": {
+          "words": 156,
+          "clothing_bg_hits": [
+            "ledge"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bracelet",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [
+            "close-up crops"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_293_6846b316": {
+          "words": 154,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_518_6acccb62": {
+          "words": 140,
+          "clothing_bg_hits": [
+            "cuffs",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_349_6aec48bf": {
+          "words": 136,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_469_690609d1": {
+          "words": 162,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaf",
+            "leaves",
+            "maple"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [
+            "close-up crops",
+            "original photo"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1247_6ac6949b": {
+          "words": 106,
+          "clothing_bg_hits": [
+            "coat",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaves"
+          ],
+          "anat_lr_hits": [
+            "left hand",
+            "left wrist",
+            "right hand"
+          ],
+          "meta_leak_hits": [
+            "original photo"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_897_6911ecf8": {
+          "words": 164,
+          "clothing_bg_hits": [
+            "background",
+            "bark",
+            "clothing",
+            "tree",
+            "trunk"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1290_6789f52b": {
+          "words": 153,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bird",
+            "seagull"
+          ],
+          "anat_lr_hits": [
+            "right arm"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": false,
+          "needs_glimmer_review": false
+        },
+        "pair_489_6a9956ea": {
+          "words": 129,
+          "clothing_bg_hits": [
+            "background",
+            "clothing",
+            "foliage",
+            "railing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1238_6ad4db27": {
+          "words": 151,
+          "clothing_bg_hits": [
+            "scarf"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "book"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1086_6833ee27": {
+          "words": 136,
+          "clothing_bg_hits": [
+            "fabric",
+            "skirt"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        }
+      }
+    },
+    "Q2": {
+      "group": "Q2",
+      "n_samples": 16,
+      "mean_words": 273.1,
+      "face_teeth_ok": 16,
+      "face_lips_ok": 16,
+      "clothing_bg_leak_pairs": 14,
+      "clothing_bg_leak_terms_avg": 2.31,
+      "appearance_id_leak_pairs": 5,
+      "prop_obj_leak_pairs": 10,
+      "prop_obj_leak_terms_avg": 1.5,
+      "anat_lr_conflict_pairs": 3,
+      "meta_leak_pairs": 1,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 1,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 0,
+      "mean_calls": 3,
+      "mean_sec": 14.897,
+      "p50_sec": 15.197,
+      "p95_sec": 16.98,
+      "mean_prompt_tokens": 3733.1,
+      "mean_completion_tokens": 365.9,
+      "retry_rate": 0.0,
+      "gpu_hours_per_10k_pairs": 41.38,
+      "gpu_hours_per_10k_with_3x_sha_cache": 13.79,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 281,
+          "clothing_bg_hits": [
+            "garment",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bracelet",
+            "canister",
+            "handle"
+          ],
+          "anat_lr_hits": [
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_342_69e3542a": {
+          "words": 222,
+          "clothing_bg_hits": [
+            "clothing",
+            "fabric"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_847_690c877b": {
+          "words": 305,
+          "clothing_bg_hits": [
+            "background"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1122_6aa38162": {
+          "words": 248,
+          "clothing_bg_hits": [
+            "background",
+            "cuff",
+            "sky",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_845_6857cfaa": {
+          "words": 224,
+          "clothing_bg_hits": [
+            "clothing",
+            "garment",
+            "lace"
+          ],
+          "appearance_id_hits": [
+            "long hair"
+          ],
+          "prop_obj_hits": [
+            "flower",
+            "ring",
+            "stem",
+            "stems"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [
+            "in this crop"
+          ],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_228_6a61e37b": {
+          "words": 255,
+          "clothing_bg_hits": [
+            "background",
+            "foliage"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bracelet",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_293_6846b316": {
+          "words": 217,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [
+            "manicured nails"
+          ],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_518_6acccb62": {
+          "words": 301,
+          "clothing_bg_hits": [
+            "cuff",
+            "knit",
+            "sweater"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_349_6aec48bf": {
+          "words": 280,
+          "clothing_bg_hits": [
+            "cuffs",
+            "jacket",
+            "sleeves"
+          ],
+          "appearance_id_hits": [
+            "dark hair"
+          ],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [
+            "left hand",
+            "right hand"
+          ],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_469_690609d1": {
+          "words": 356,
+          "clothing_bg_hits": [
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaf",
+            "leaves",
+            "maple"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1247_6ac6949b": {
+          "words": 278,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [
+            "manicured nails"
+          ],
+          "prop_obj_hits": [
+            "ginkgo",
+            "leaf",
+            "ring",
+            "stem"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_897_6911ecf8": {
+          "words": 241,
+          "clothing_bg_hits": [
+            "bark",
+            "cuff",
+            "sleeve",
+            "tree",
+            "trunk"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1290_6789f52b": {
+          "words": 234,
+          "clothing_bg_hits": [
+            "background",
+            "cuff",
+            "sleeve",
+            "water"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "bird",
+            "seagull"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_489_6a9956ea": {
+          "words": 314,
+          "clothing_bg_hits": [
+            "background",
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1238_6ad4db27": {
+          "words": 306,
+          "clothing_bg_hits": [
+            "clothing",
+            "scarf",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "book",
+            "pages",
+            "spine"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1086_6833ee27": {
+          "words": 307,
+          "clothing_bg_hits": [
+            "fabric",
+            "garment"
+          ],
+          "appearance_id_hits": [
+            "manicured nails"
+          ],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        }
+      }
+    },
+    "Q3": {
+      "group": "Q3",
+      "n_samples": 16,
+      "mean_words": 166.6,
+      "face_teeth_ok": 16,
+      "face_lips_ok": 16,
+      "clothing_bg_leak_pairs": 9,
+      "clothing_bg_leak_terms_avg": 1.06,
+      "appearance_id_leak_pairs": 1,
+      "prop_obj_leak_pairs": 10,
+      "prop_obj_leak_terms_avg": 1.38,
+      "anat_lr_conflict_pairs": 0,
+      "meta_leak_pairs": 0,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 1,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 4,
+      "mean_calls": 3,
+      "mean_sec": 15.822,
+      "p50_sec": 15.812,
+      "p95_sec": 18.885,
+      "mean_prompt_tokens": 4005.4,
+      "mean_completion_tokens": 397.1,
+      "retry_rate": 0.0208,
+      "gpu_hours_per_10k_pairs": 43.95,
+      "gpu_hours_per_10k_with_3x_sha_cache": 14.65,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 148,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "handle",
+            "metal rod",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_342_69e3542a": {
+          "words": 171,
+          "clothing_bg_hits": [
+            "dress",
+            "fabric"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_847_690c877b": {
+          "words": 120,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1122_6aa38162": {
+          "words": 199,
+          "clothing_bg_hits": [
+            "cuff",
+            "garment",
+            "skirt",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_845_6857cfaa": {
+          "words": 175,
+          "clothing_bg_hits": [
+            "garment",
+            "lace"
+          ],
+          "appearance_id_hits": [
+            "dark hair"
+          ],
+          "prop_obj_hits": [
+            "flower",
+            "ring",
+            "stem",
+            "stems"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_228_6a61e37b": {
+          "words": 123,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_293_6846b316": {
+          "words": 119,
+          "clothing_bg_hits": [
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_518_6acccb62": {
+          "words": 157,
+          "clothing_bg_hits": [
+            "clothing",
+            "cuff"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_349_6aec48bf": {
+          "words": 215,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_469_690609d1": {
+          "words": 221,
+          "clothing_bg_hits": [
+            "foliage"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaf",
+            "leaves",
+            "maple",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1247_6ac6949b": {
+          "words": 246,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaf",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_897_6911ecf8": {
+          "words": 123,
+          "clothing_bg_hits": [
+            "bark",
+            "tree",
+            "trunk"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1290_6789f52b": {
+          "words": 193,
+          "clothing_bg_hits": [
+            "water"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_489_6a9956ea": {
+          "words": 140,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1238_6ad4db27": {
+          "words": 183,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "book",
+            "pages",
+            "ring",
+            "spine"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1086_6833ee27": {
+          "words": 133,
+          "clothing_bg_hits": [
+            "fabric"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        }
+      }
+    },
+    "Q4": {
+      "group": "Q4",
+      "n_samples": 16,
+      "mean_words": 129.6,
+      "face_teeth_ok": 16,
+      "face_lips_ok": 16,
+      "clothing_bg_leak_pairs": 7,
+      "clothing_bg_leak_terms_avg": 0.81,
+      "appearance_id_leak_pairs": 0,
+      "prop_obj_leak_pairs": 7,
+      "prop_obj_leak_terms_avg": 0.94,
+      "anat_lr_conflict_pairs": 0,
+      "meta_leak_pairs": 0,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 0,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 4,
+      "mean_calls": 2.56,
+      "mean_sec": 13.418,
+      "p50_sec": 14.337,
+      "p95_sec": 16.724,
+      "mean_prompt_tokens": 3361.1,
+      "mean_completion_tokens": 332,
+      "retry_rate": 0.0244,
+      "gpu_hours_per_10k_pairs": 37.27,
+      "gpu_hours_per_10k_with_3x_sha_cache": 12.42,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 148,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "handle",
+            "metal rod",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_342_69e3542a": {
+          "words": 162,
+          "clothing_bg_hits": [
+            "dress",
+            "fabric"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_847_690c877b": {
+          "words": 88,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1122_6aa38162": {
+          "words": 199,
+          "clothing_bg_hits": [
+            "cuff",
+            "garment",
+            "skirt",
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_845_6857cfaa": {
+          "words": 138,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "flower",
+            "ring",
+            "stem",
+            "stems"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_228_6a61e37b": {
+          "words": 134,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_293_6846b316": {
+          "words": 119,
+          "clothing_bg_hits": [
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_518_6acccb62": {
+          "words": 77,
+          "clothing_bg_hits": [
+            "clothing"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_349_6aec48bf": {
+          "words": 101,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_469_690609d1": {
+          "words": 87,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1247_6ac6949b": {
+          "words": 143,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "leaf",
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_897_6911ecf8": {
+          "words": 123,
+          "clothing_bg_hits": [
+            "bark",
+            "tree",
+            "trunk"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1290_6789f52b": {
+          "words": 121,
+          "clothing_bg_hits": [
+            "water"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_489_6a9956ea": {
+          "words": 140,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1238_6ad4db27": {
+          "words": 160,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "book",
+            "pages",
+            "spine"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1086_6833ee27": {
+          "words": 133,
+          "clothing_bg_hits": [
+            "fabric"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        }
+      }
+    },
+    "G0": {
+      "group": "G0",
+      "n_samples": 16,
+      "mean_words": 48.5,
+      "face_teeth_ok": 15,
+      "face_lips_ok": 16,
+      "clothing_bg_leak_pairs": 4,
+      "clothing_bg_leak_terms_avg": 0.31,
+      "appearance_id_leak_pairs": 0,
+      "prop_obj_leak_pairs": 3,
+      "prop_obj_leak_terms_avg": 0.19,
+      "anat_lr_conflict_pairs": 0,
+      "meta_leak_pairs": 0,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 0,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 0,
+      "mean_calls": 1,
+      "mean_sec": 10.337,
+      "p50_sec": 10.515,
+      "p95_sec": 13.218,
+      "mean_prompt_tokens": 2404.6,
+      "mean_completion_tokens": 370.9,
+      "retry_rate": 0.0,
+      "gpu_hours_per_10k_pairs": 28.71,
+      "gpu_hours_per_10k_with_3x_sha_cache": 9.57,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 54,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_342_69e3542a": {
+          "words": 53,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_847_690c877b": {
+          "words": 44,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "stem"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1122_6aa38162": {
+          "words": 49,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_845_6857cfaa": {
+          "words": 51,
+          "clothing_bg_hits": [
+            "fabric",
+            "floor"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "stems"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_228_6a61e37b": {
+          "words": 48,
+          "clothing_bg_hits": [
+            "ledge"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_293_6846b316": {
+          "words": 45,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_518_6acccb62": {
+          "words": 37,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_349_6aec48bf": {
+          "words": 47,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_469_690609d1": {
+          "words": 43,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1247_6ac6949b": {
+          "words": 42,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_897_6911ecf8": {
+          "words": 52,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1290_6789f52b": {
+          "words": 50,
+          "clothing_bg_hits": [
+            "sleeve"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_489_6a9956ea": {
+          "words": 60,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1238_6ad4db27": {
+          "words": 52,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "pages"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        },
+        "pair_1086_6833ee27": {
+          "words": 49,
+          "clothing_bg_hits": [
+            "skirt"
+          ],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": false
+        }
+      }
+    },
+    "G1": {
+      "group": "G1",
+      "n_samples": 16,
+      "mean_words": 107.8,
+      "face_teeth_ok": 8,
+      "face_lips_ok": 16,
+      "clothing_bg_leak_pairs": 0,
+      "clothing_bg_leak_terms_avg": 0.0,
+      "appearance_id_leak_pairs": 0,
+      "prop_obj_leak_pairs": 10,
+      "prop_obj_leak_terms_avg": 0.62,
+      "anat_lr_conflict_pairs": 0,
+      "meta_leak_pairs": 0,
+      "contradiction_pairs": 0,
+      "false_crop_hallucinations": 0,
+      "action_coverage_avg": 1.0,
+      "escalation_count": 16,
+      "mean_calls": 2.56,
+      "mean_sec": 48.95,
+      "p50_sec": 50.938,
+      "p95_sec": 62.777,
+      "mean_prompt_tokens": 1330.8,
+      "mean_completion_tokens": 905.2,
+      "retry_rate": 0.0,
+      "gpu_hours_per_10k_pairs": 135.97,
+      "gpu_hours_per_10k_with_3x_sha_cache": 45.32,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "words": 131,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_342_69e3542a": {
+          "words": 134,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_847_690c877b": {
+          "words": 44,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1122_6aa38162": {
+          "words": 114,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_845_6857cfaa": {
+          "words": 72,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_228_6a61e37b": {
+          "words": 132,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_293_6846b316": {
+          "words": 157,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_518_6acccb62": {
+          "words": 80,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_349_6aec48bf": {
+          "words": 62,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_469_690609d1": {
+          "words": 84,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1247_6ac6949b": {
+          "words": 85,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_897_6911ecf8": {
+          "words": 136,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1290_6789f52b": {
+          "words": 81,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_489_6a9956ea": {
+          "words": 154,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1238_6ad4db27": {
+          "words": 124,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": false,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        },
+        "pair_1086_6833ee27": {
+          "words": 134,
+          "clothing_bg_hits": [],
+          "appearance_id_hits": [],
+          "prop_obj_hits": [
+            "ring"
+          ],
+          "anat_lr_hits": [],
+          "meta_leak_hits": [],
+          "contradictions": [],
+          "action_coverage": 1.0,
+          "teeth_ok": true,
+          "lips_ok": true,
+          "needs_glimmer_review": true
+        }
+      }
+    }
+  },
+  "token_sweep_eval": {
+    "1024": {
+      "image_min_tokens": 1024,
+      "load_s": 5.08,
+      "vram_delta_resident_gb": 8.149,
+      "vram_delta_peak_gb": 9.849,
+      "face_teeth_ok": 16,
+      "face_lips_ok": 16,
+      "face_eyes_ok": 16,
+      "face_turn_ok": 16,
+      "face_pitch_ok": 16,
+      "face_mean_sec": 3.703,
+      "face_prompt_tokens": 1281.1,
+      "face_prompt_ms": 934.4,
+      "face_predicted_ms": 2617.5,
+      "hand_mean_sec": 5.824,
+      "hand_prompt_tokens": 1226,
+      "hand_prompt_ms": 841.1,
+      "hand_predicted_ms": 4837.5,
+      "est_q4_pair_sec": 12.79,
+      "est_q4_gpu_hours_10k": 35.52
+    },
+    "512": {
+      "image_min_tokens": 512,
+      "load_s": 5.2,
+      "vram_delta_resident_gb": 8.149,
+      "vram_delta_peak_gb": 8.271,
+      "face_teeth_ok": 16,
+      "face_lips_ok": 16,
+      "face_eyes_ok": 16,
+      "face_turn_ok": 16,
+      "face_pitch_ok": 16,
+      "face_mean_sec": 3.274,
+      "face_prompt_tokens": 763.8,
+      "face_prompt_ms": 624.9,
+      "face_predicted_ms": 2532.5,
+      "hand_mean_sec": 5.221,
+      "hand_prompt_tokens": 727,
+      "hand_prompt_ms": 550.0,
+      "hand_predicted_ms": 4558.4,
+      "est_q4_pair_sec": 11.42,
+      "est_q4_gpu_hours_10k": 31.72
+    },
+    "256": {
+      "image_min_tokens": 256,
+      "load_s": 5.21,
+      "vram_delta_resident_gb": 8.149,
+      "vram_delta_peak_gb": 8.277,
+      "face_teeth_ok": 16,
+      "face_lips_ok": 16,
+      "face_eyes_ok": 16,
+      "face_turn_ok": 16,
+      "face_pitch_ok": 16,
+      "face_mean_sec": 3.178,
+      "face_prompt_tokens": 504.2,
+      "face_prompt_ms": 401.8,
+      "face_predicted_ms": 2672.1,
+      "hand_mean_sec": 5.176,
+      "hand_prompt_tokens": 456,
+      "hand_prompt_ms": 358.2,
+      "hand_predicted_ms": 4716.9,
+      "est_q4_pair_sec": 11.25,
+      "est_q4_gpu_hours_10k": 31.26
+    }
+  },
+  "runtime_cost": {
+    "gpu_index": 0,
+    "q4km_load_s": 30.26,
+    "vram_before_gb": 56.598,
+    "vram_resident_gb": 64.747,
+    "vram_peak_gb": 64.896,
+    "vram_q4km_resident_delta_gb": 8.149,
+    "vram_q4km_peak_delta_gb": 8.298,
+    "glimmer_load_s": 63.74,
+    "glimmer_vram_before_gb": 56.598,
+    "glimmer_vram_resident_gb": 88.175,
+    "glimmer_vram_peak_gb": 88.292,
+    "vram_glimmer_resident_delta_gb": 31.577,
+    "vram_glimmer_peak_delta_gb": 31.694,
+    "glimmer_model_size_gb": 31.65,
+    "content_sha_cache_demo": {
+      "unique_targets": 16,
+      "total_pairs": 16
+    },
+    "selected_optimal_local_config": {
+      "face": "F4 (1.8x Head ROI Structured JSON + SDPose eye-line roll tilt calibration)",
+      "hand": "H5_nl (2.2x Context Crop + Short Natural Language + SDPose Geometry) & H4_geom (H3 Interaction ROI NL)",
+      "reason": "Empirical Group 1 & 2 results showed F4 achieved 16/16 teeth & 16/16 lips (vs F5 5/16 teeth due to 11/16 unknown), while H5_nl & H4 dramatically outperformed 9-field Hand JSON H3/H5_json which suffered enum collapse."
+    }
+  }
+}

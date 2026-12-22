@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>06 推理成本对照</title><style>
+  * { box-sizing: border-box; }
+  body { font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; padding: 20px 24px 48px; background: #f4f6f9; color: #1e293b; }
+  h1 { margin: 0 0 8px; font-size: 22px; color: #0f172a; }
+  h2 { margin: 22px 0 10px; font-size: 17px; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 10px; }
+  h3 { margin: 14px 0 6px; font-size: 15px; color: #1e3a8a; }
+  .nav { margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 20; background: #f4f6f9; padding: 10px 0; border-bottom: 1px solid #dbe4ef; }
+  .nav a { text-decoration: none; padding: 6px 12px; border-radius: 6px; background: #e2ecf8; color: #1d4ed8; font-weight: 600; font-size: 13px; }
+  .nav a.active { background: #1d4ed8; color: #fff; }
+  .card { background: #fff; border: 1px solid #d9e2ec; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .kpi { background: #fff; border: 1px solid #d9e2ec; border-radius: 8px; padding: 10px 12px; }
+  .kpi .k { font-size: 12px; color: #64748b; }
+  .kpi .v { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .kpi .s { font-size: 11px; color: #475569; margin-top: 2px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; margin-bottom: 16px; font-size: 13px; }
+  th, td { border: 1px solid #d8e1ea; padding: 8px 9px; vertical-align: top; text-align: left; }
+  th { background: #eaf2fb; color: #0f172a; font-weight: 600; }
+  thead th { position: sticky; top: 49px; z-index: 5; }
+  img.thumb { max-width: 155px; max-height: 175px; border-radius: 4px; border: 1px solid #cbd5e1; display: block; }
+  img.thumb-sm { max-width: 115px; max-height: 130px; border-radius: 4px; border: 1px solid #cbd5e1; display: block; }
+  .img-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+  .img-box { text-align: center; }
+  .img-cap { font-size: 11px; color: #475569; margin-top: 2px; max-width: 155px; word-break: break-word; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; margin: 1px 2px 1px 0; }
+  .ok { background: #dcfce7; color: #166534; }
+  .warn { background: #fef3c7; color: #92400e; }
+  .bad { background: #fee2e2; color: #991b1b; }
+  .info { background: #e0f2fe; color: #075985; }
+  .muted { background: #f1f5f9; color: #475569; }
+  .zh { color: #0f172a; background: #f8fafc; border-left: 3px solid #60a5fa; padding: 5px 8px; margin: 5px 0; border-radius: 0 4px 4px 0; font-size: 12.5px; }
+  .en { color: #334155; font-size: 12px; margin: 4px 0; word-break: break-word; }
+  .kv { font-size: 12px; line-height: 1.45; }
+  .kv span.bad-f { background: #fee2e2; color: #991b1b; padding: 0 3px; border-radius: 3px; font-weight: 600; }
+  .kv span.ok-f { color: #166534; }
+  .kv span.unk-f { background: #fef3c7; color: #92400e; padding: 0 3px; border-radius: 3px; }
+  details { margin-top: 4px; font-size: 11.5px; color: #475569; }
+  details summary { cursor: pointer; color: #2563eb; }
+  pre.raw { white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e2e8f0; padding: 8px; border-radius: 6px; font-size: 11px; max-height: 180px; overflow: auto; }
+  .btn { cursor: pointer; border: 1px solid #2563eb; background: #2563eb; color: #fff; padding: 7px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; }
+  .btn.sec { background: #fff; color: #1d4ed8; }
+</style></head><body><div class="nav"><a href="01_局部裁剪质量审阅.html">01 局部裁剪质量审阅</a><a href="02_面部动作识别对照.html">02 面部动作识别对照</a><a href="03_手部动作识别对照.html">03 手部动作识别对照</a><a href="04_完整提示词重写对照.html">04 完整提示词重写对照</a><a href="05_错误案例分析.html">05 错误案例分析</a><a class="active" href="06_推理成本对照.html">06 推理成本对照</a><a href="07_随机盲评.html">07 随机盲评</a></div>
+    <h1>06 · 推理成本、显存与视觉 Token 预算扫频对照</h1>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k">Q4_K_M 单实例显存 (常驻/峰值)</div><div class="v">8.15 / 9.85 GB</div><div class="s">512tok 下峰值仅 8.27 GB；仅为 Glimmer 30B 的 26%</div></div>
+      <div class="kpi"><div class="k">Q4 单样本均耗时 / P95</div><div class="v">13.42s / 16.72s</div><div class="s">比 Glimmer 局部 G1 (48.95s) 快 3.65×</div></div>
+      <div class="kpi"><div class="k">Q4 每万对预计 GPU 小时</div><div class="v">37.3 GPU-h</div><div class="s">3× Source A 复用 Target SHA 缓存降至 12.4 GPU-h</div></div>
+      <div class="kpi"><div class="k">Token 预算 1024→256 收益</div><div class="v">-61% Token / 0 掉点</div><div class="s">面部 16/16 全保持，编码降 57%，瓶颈在文本解码 (~2.6s)</div></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px"><svg viewBox="0 0 560 280" width="100%" style="max-width:560px;background:#fff;border:1px solid #d9e2ec;border-radius:8px;"><text x="10" y="20" font-size="13" font-weight="700" fill="#0f172a">端到端单样本平均耗时对比 (秒 / 对，越低越快)</text><text x="107" y="46" font-size="12" text-anchor="end" fill="#334155">Q0 整图</text><rect x="115" y="30" width="24.9" height="24" rx="4" fill="#94a3b8"/><text x="145.9" y="46" font-size="12" font-weight="600" fill="#0f172a">3.39s</text><text x="107" y="80" font-size="12" text-anchor="end" fill="#334155">Q1 多ROI</text><rect x="115" y="64" width="44.0" height="24" rx="4" fill="#64748b"/><text x="165.0" y="80" font-size="12" font-weight="600" fill="#0f172a">5.99s</text><text x="107" y="114" font-size="12" text-anchor="end" fill="#334155">Q4 按需局部</text><rect x="115" y="98" width="98.7" height="24" rx="4" fill="#16a34a"/><text x="219.7" y="114" font-size="12" font-weight="600" fill="#0f172a">13.42s</text><text x="107" y="148" font-size="12" text-anchor="end" fill="#334155">Q2 分任务</text><rect x="115" y="132" width="109.6" height="24" rx="4" fill="#3b82f6"/><text x="230.6" y="148" font-size="12" font-weight="600" fill="#0f172a">14.90s</text><text x="107" y="182" font-size="12" text-anchor="end" fill="#334155">Q3 全手+几何</text><rect x="115" y="166" width="116.4" height="24" rx="4" fill="#2563eb"/><text x="237.4" y="182" font-size="12" font-weight="600" fill="#0f172a">15.82s</text><text x="107" y="216" font-size="12" text-anchor="end" fill="#334155">G0 Glimmer整图</text><rect x="115" y="200" width="76.0" height="24" rx="4" fill="#f59e0b"/><text x="197.0" y="216" font-size="12" font-weight="600" fill="#0f172a">10.34s</text><text x="107" y="250" font-size="12" text-anchor="end" fill="#334155">G1 Glimmer局部</text><rect x="115" y="234" width="360.0" height="24" rx="4" fill="#dc2626"/><text x="481.0" y="250" font-size="12" font-weight="600" fill="#0f172a">48.95s</text></svg><svg viewBox="0 0 560 178" width="100%" style="max-width:560px;background:#fff;border:1px solid #d9e2ec;border-radius:8px;"><text x="10" y="20" font-size="13" font-weight="700" fill="#0f172a">同卡实测峰值显存增量 (RTX 6000D GPU 0，GB)</text><text x="107" y="46" font-size="12" text-anchor="end" fill="#334155">Q4_K_M (512tok)</text><rect x="115" y="30" width="93.9" height="24" rx="4" fill="#16a34a"/><text x="214.9" y="46" font-size="12" font-weight="600" fill="#0f172a">8.27 GB</text><text x="107" y="80" font-size="12" text-anchor="end" fill="#334155">Q4_K_M (256tok)</text><rect x="115" y="64" width="94.0" height="24" rx="4" fill="#22c55e"/><text x="215.0" y="80" font-size="12" font-weight="600" fill="#0f172a">8.28 GB</text><text x="107" y="114" font-size="12" text-anchor="end" fill="#334155">Q4_K_M (1024tok)</text><rect x="115" y="98" width="111.9" height="24" rx="4" fill="#3b82f6"/><text x="232.9" y="114" font-size="12" font-weight="600" fill="#0f172a">9.85 GB</text><text x="107" y="148" font-size="12" text-anchor="end" fill="#334155">Glimmer 30B Q8_0</text><rect x="115" y="132" width="360.0" height="24" rx="4" fill="#dc2626"/><text x="481.0" y="148" font-size="12" font-weight="600" fill="#0f172a">31.69 GB</text></svg><svg viewBox="0 0 560 144" width="100%" style="max-width:560px;background:#fff;border:1px solid #d9e2ec;border-radius:8px;"><text x="10" y="20" font-size="13" font-weight="700" fill="#0f172a">视觉 Token 预算扫频：面部视觉编码耗时 prompt_ms (ms)</text><text x="107" y="46" font-size="12" text-anchor="end" fill="#334155">min_tok=1024 (1281pt)</text><rect x="115" y="30" width="360.0" height="24" rx="4" fill="#3b82f6"/><text x="481.0" y="46" font-size="12" font-weight="600" fill="#0f172a">934.40 ms</text><text x="107" y="80" font-size="12" text-anchor="end" fill="#334155">min_tok=512  (764pt)</text><rect x="115" y="64" width="240.8" height="24" rx="4" fill="#16a34a"/><text x="361.8" y="80" font-size="12" font-weight="600" fill="#0f172a">624.90 ms</text><text x="107" y="114" font-size="12" text-anchor="end" fill="#334155">min_tok=256  (504pt)</text><rect x="115" y="98" width="154.8" height="24" rx="4" fill="#10b981"/><text x="275.8" y="114" font-size="12" font-weight="600" fill="#0f172a">401.80 ms</text></svg></div>
+
+    <h2>一、完整重写流程成本对照（Q0–Q4 / G0 / G1）</h2>
+    <table>
+      <thead><tr><th>组别</th><th>均调用</th><th>均耗时</th><th>P50</th><th>P95</th><th>常驻/峰值显存</th><th>均 Prompt Tokens</th><th>均解码 Tokens</th><th>重试率</th><th>每万对 GPU-h</th><th>3× SHA缓存 GPU-h</th></tr></thead>
+      <tbody><tr><td><b>Q0</b></td><td>1.00</td><td>3.39s</td><td>2.35s</td><td>7.21s</td><td>8.15 / 9.85 GB</td><td>-</td><td>-</td><td>56.2%</td><td><b>9.4 h</b></td><td>3.1 h</td></tr><tr><td><b>Q1</b></td><td>1.00</td><td>5.99s</td><td>3.52s</td><td>12.87s</td><td>8.15 / 9.85 GB</td><td>-</td><td>-</td><td>143.8%</td><td><b>16.6 h</b></td><td>5.5 h</td></tr><tr><td><b>Q2</b></td><td>3.00</td><td>14.90s</td><td>15.20s</td><td>16.98s</td><td>8.15 / 9.85 GB</td><td>3733.1</td><td>365.9</td><td>0.0%</td><td><b>41.4 h</b></td><td>13.8 h</td></tr><tr><td><b>Q3</b></td><td>3.00</td><td>15.82s</td><td>15.81s</td><td>18.89s</td><td>8.15 / 9.85 GB</td><td>4005.4</td><td>397.1</td><td>2.1%</td><td><b>44.0 h</b></td><td>14.7 h</td></tr><tr style="background:#f0fdf4;font-weight:600"><td><b>Q4</b></td><td>2.56</td><td>13.42s</td><td>14.34s</td><td>16.72s</td><td>8.15 / 9.85 GB (512tok: 8.27 GB)</td><td>3361.1</td><td>332</td><td>2.4%</td><td><b>37.3 h</b></td><td>12.4 h</td></tr><tr><td><b>G0</b></td><td>1.00</td><td>10.34s</td><td>10.52s</td><td>13.22s</td><td>31.58 / 33.2 GB</td><td>2404.6</td><td>370.9</td><td>0.0%</td><td><b>28.7 h</b></td><td>9.6 h</td></tr><tr><td><b>G1</b></td><td>2.56</td><td>48.95s</td><td>50.94s</td><td>62.78s</td><td>31.58 / 31.69 GB</td><td>1330.8</td><td>905.2</td><td>0.0%</td><td><b>136.0 h</b></td><td>45.3 h</td></tr></tbody>
+    </table>
+
+    <h2>二、局部 ROI 视觉 Token 预算扫频（--image-min-tokens: 1024 vs 512 vs 256）</h2>
+    <div class="card">
+      <b>核心诊断：</b>小尺寸局部 ROI（F2 仅 119–698 px，H2 仅 200–480 px）在默认 <code>--image-min-tokens 1024</code> 下被强制上采样到 ~1281 prompt tokens，造成 <b>+1.58 GB 额外峰值显存</b> 与 <b>+532 ms/次 无谓视觉编码开销</b>。降至 <code>512</code> 或 <code>256</code> 后，<b>面部 5 项核心指标依然全部 16/16 (0 掉点)</b>，视觉编码从 934 ms 降至 402 ms（-57%），峰值显存回落至 8.27 GB。同时耗时拆解表明：单次请求 <b>75%–84% 的时间耗在文本解码（~2.6s）</b> 而非视觉编码，因此后续将手部自然语言 <code>max_tokens</code> 从 220 收紧至 90–100 词，可再削减 ~40% 端到端耗时！
+    </div>
+    <table>
+      <thead><tr><th>视觉 Token 预算</th><th>热启动耗时</th><th>常驻/峰值显存</th><th>面部 Prompt Tok</th><th>面部编码 (prompt_ms)</th><th>面部解码 (pred_ms)</th><th>面部总耗时</th><th>面部 露齿/嘴唇/眼态</th><th>手部 Prompt Tok</th><th>手部总耗时</th><th>预计 Q4 每万对</th></tr></thead>
+      <tbody><tr><td><b>--image-min-tokens 1024</b></td><td>5.08s</td><td>8.15 / 9.85 GB</td><td>1281</td><td>934 ms</td><td>2618 ms</td><td>3.70s</td><td>16/16 · 16/16 · 16/16</td><td>1226</td><td>5.82s</td><td><b>35.5 h</b></td></tr><tr style="background:#f0fdf4;font-weight:600"><td><b>--image-min-tokens 512</b></td><td>5.20s</td><td>8.15 / 8.27 GB</td><td>764</td><td>625 ms</td><td>2532 ms</td><td>3.27s</td><td>16/16 · 16/16 · 16/16</td><td>727</td><td>5.22s</td><td><b>31.7 h</b></td></tr><tr><td><b>--image-min-tokens 256</b></td><td>5.21s</td><td>8.15 / 8.28 GB</td><td>504</td><td>402 ms</td><td>2672 ms</td><td>3.18s</td><td>16/16 · 16/16 · 16/16</td><td>456</td><td>5.18s</td><td><b>31.3 h</b></td></tr></tbody>
+    </table></body></html>

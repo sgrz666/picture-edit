@@ -1,0 +1,6 @@
+Inspect ONLY the hand in this crop and report clearly observable hand actions as a single JSON object.
+Rules:
+- Report gesture, palm_direction, individual finger states (thumb, index, middle, ring, little), contact, and occlusion.
+- For fingers that are hidden, blurred, sleeved, or out of frame, output 'occluded' or 'unknown' — NEVER fabricate unseen fingers.
+- If the crop shows mostly clothing/hair/sleeve with no clear hand, set gesture='unknown', palm_direction='unknown', fingers='occluded'/'unknown', occlusion='mostly_occluded'.
+- Return strictly JSON.

@@ -1,0 +1,25 @@
+{
+  "gpu_index": 0,
+  "q4km_load_s": 30.26,
+  "vram_before_gb": 56.598,
+  "vram_resident_gb": 64.747,
+  "vram_peak_gb": 64.896,
+  "vram_q4km_resident_delta_gb": 8.149,
+  "vram_q4km_peak_delta_gb": 8.298,
+  "glimmer_load_s": 63.74,
+  "glimmer_vram_before_gb": 56.598,
+  "glimmer_vram_resident_gb": 88.175,
+  "glimmer_vram_peak_gb": 88.292,
+  "vram_glimmer_resident_delta_gb": 31.577,
+  "vram_glimmer_peak_delta_gb": 31.694,
+  "glimmer_model_size_gb": 31.65,
+  "content_sha_cache_demo": {
+    "unique_targets": 16,
+    "total_pairs": 16
+  },
+  "selected_optimal_local_config": {
+    "face": "F4 (1.8x Head ROI Structured JSON + SDPose eye-line roll tilt calibration)",
+    "hand": "H5_nl (2.2x Context Crop + Short Natural Language + SDPose Geometry) & H4_geom (H3 Interaction ROI NL)",
+    "reason": "Empirical Group 1 & 2 results showed F4 achieved 16/16 teeth & 16/16 lips (vs F5 5/16 teeth due to 11/16 unknown), while H5_nl & H4 dramatically outperformed 9-field Hand JSON H3/H5_json which suffered enum collapse."
+  }
+}
