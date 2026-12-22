@@ -184,6 +184,14 @@ def test_attribute_schema_evidence_and_visibility(tmp_path):
         validate_group_response(valid, ws.manifest)
     hidden["attributes"] = dict.fromkeys(hidden["attributes"])
     assert validate_group_response(valid, ws.manifest).valid
+    # Hand missing_abnormal with error_type='missing_hand' must be accepted as consistent abnormal absence.
+    miss_hand = deepcopy(valid)
+    mh = _row(miss_hand, "right_hand")
+    mh.update(evaluable=True, visibility="missing_abnormal", error_type="missing_hand",
+              score=0, score_distribution={"0": 100, "1": 0, "2": 0, "3": 0, "4": 0},
+              severity="severe", bbox=None, gesture_mismatch=None,
+              attributes=dict.fromkeys(mh["attributes"]))
+    assert validate_group_response(miss_hand, ws.manifest).valid
 
 
 def test_identity_requires_source_crop(tmp_path):

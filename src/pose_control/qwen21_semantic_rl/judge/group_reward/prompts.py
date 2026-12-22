@@ -28,8 +28,8 @@ texture，交互用 contact。各属性填含 score、evidence、confidence 的�
 evidence 用一句中文描述可见细节。confidence 是视觉依据的可信度，取 0 到 1。区域也要有独立证据和可信度。
 visible 和可评估的 partially_visible 至少给一项有依据的属性。只评可见部分。无法评价时各属性填 null，
 evaluable=false，score 和 score_distribution 填 null，severity=none。正常遮挡用 occluded_normal 和
-normal_occlusion，证据不足用 insufficient_evidence 和 unassessable。确认异常缺失用 missing_abnormal，
-evaluable=true，属性填 null，写明证据。检测漏框本身无法证明异常。bbox 使用 full.png 画布的
+normal_occlusion，证据不足用 insufficient_evidence 和 unassessable。确认异常缺失用 missing_abnormal（手部 error_type 可填 missing_abnormal 或 missing_hand），
+evaluable=true，属性与 gesture_mismatch 均填 null，写明证据。检测漏框本身无法证明异常。bbox 使用 full.png 画布的
 [xmin,ymin,xmax,ymax]，坐标为 0 到 1000 的整数，无法定位填 null。
 
 区域和属性均用 0 到 4 的整数评分。4 自然无明显缺陷，3 轻微偏差，2 明显缺陷，1 严重损坏，0 确认缺失或完全错误。

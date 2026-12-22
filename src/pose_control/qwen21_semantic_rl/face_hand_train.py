@@ -34,18 +34,21 @@ def eligible(batch, arm, *, shared, valid=None, allow_interaction_only=False):
     return bool(active)
 
 
-def _audit_slots(audit, names, slots, slot_weights, regularizer, count):
-    by_group = {}
+def _audit_slots(audit, names, slots, slot_weights, regularizer, count, *, has_preserve=True):
+    group_members = {}
     for name, v, w in zip(names, slots.flatten(), slot_weights.flatten(), strict=True):
-        if kind(name) in ("face", "hand", "interaction") and (float(w) > 0 or v.requires_grad):
-            audit.add(name, v / count)
+        if kind(name) in ("face", "hand", "interaction"):
             part = name.split(":")[-1]
-            by_group[part] = by_group.get(part, 0.0) + (v / count)
-    for part, term in by_group.items():
-        if torch.is_tensor(term) and term.requires_grad:
-            audit.add(f"group/{part}", term)
-    if torch.is_tensor(regularizer) and regularizer.requires_grad:
+            group_members.setdefault(part, []).append(name)
+            if float(w) > 0 and v.requires_grad:
+                audit.add(name, v / count)
+            else:
+                audit.add_zero(name)
+    if has_preserve and torch.is_tensor(regularizer) and regularizer.requires_grad:
         audit.add("reference", regularizer / count)
+    else:
+        audit.add_zero("reference")
+    return group_members
 
 
 def _grpo(model, cond, rollout, masks, advantages, weights, valid, rl, reference):
@@ -85,7 +88,7 @@ def _nft(model, cond, rollout, masks, advantages, weights, valid, state, seed, b
                        positive=terms["positive"].detach().cpu().tolist(),
                        negative=terms["negative"].detach().cpu().tolist())
     return (terms["slots"], preserve*terms["preserve"],
-            (cond,xt.cpu(),timestep,current.detach().cpu()), diagnostics)
+            (cond,xt.cpu(),timestep,current.detach().cpu(),index), diagnostics)
 
 
 @torch.no_grad()
@@ -94,21 +97,37 @@ def _check_update(model, records, arm, rl, limits):
         raise ValueError(f"Policy audit requires all 8 candidates, got {len(records)}")
     values = []
     metric = "kl" if arm == "A" else "velocity_mse"
-    for idx, (cond, x, arg, before) in enumerate(records):
+    for idx, rec in enumerate(records):
         if arm == "A":
+            cond, x, arg, before = rec
             row, = x.replay
             _, mean, var = replay_transition(model, cond, row, x.policy_version, noise_level=rl.noise_level)
             if var != before:
                 raise ValueError("Replay variance changed")
             value = float(gaussian_reference_kl(mean, arg.to(mean.device), var))
             cap = limits["kl_by_step"][str(row.step_index)]
+            t_index = row.step_index
         else:
+            if len(rec) == 5:
+                cond, x, arg, before, t_index = rec
+            else:
+                cond, x, arg, before = rec
+                t_index = None
             updated = predict_velocity(model, cond, x.to(cond.prompt_embeds.device), arg)
             value = float((updated.float() - before.to(updated.device).float()).square().mean())
-            cap = limits[metric]
+            by_step = limits.get("velocity_mse_by_step")
+            if isinstance(by_step, dict) and t_index is not None:
+                if str(t_index) not in by_step:
+                    raise ValueError(f"Missing calibrated velocity_mse_by_step for step {t_index}")
+                cap = by_step[str(t_index)]
+            else:
+                cap = limits[metric]
         if not math.isfinite(value) or not 0 < cap < math.inf:
             raise ValueError("Nonfinite or uncalibrated policy audit")
-        values.append({"candidate": idx, metric: value, "limit": cap})
+        entry = {"candidate": idx, metric: value, "limit": cap}
+        if t_index is not None:
+            entry["t_index"] = int(t_index)
+        values.append(entry)
     passed = all(r[metric] <= r["limit"] for r in values)
     return dict(accepted=passed, checks=values, max_shift=max(r[metric] for r in values),
                 rejected_by=[] if passed else [metric])
@@ -124,6 +143,7 @@ def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta
     preserve = 0. if arm == "E" else preserve
     diagnostics, checks = [], []
     audit = GradientAudit(state.parameters)
+    group_members = {}
     total = regularization = 0.
     optimizer.zero_grad(set_to_none=True)
     for i, r in enumerate(batch.rollouts):
@@ -136,18 +156,24 @@ def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta
                 weights[i:i + 1].to(device), valid.reshape(1, -1).to(device))
         if arm == "A":
             slots, reg, check, info = _grpo(*args, rl, state.reference)
+            has_preserve = rl.beta_kl > 0
         else:
             slots, reg, check, info = _nft(*args, state, seed + i, beta, clip, preserve)
+            has_preserve = preserve > 0
         checks.append(check)
         loss = (slots.sum() + reg) / count
         if not loss.isfinite():
             raise FloatingPointError("Nonfinite update loss")
-        _audit_slots(audit, batch.region_ids, slots, weights[i:i + 1], reg, count)
+        gm = _audit_slots(audit, batch.region_ids, slots, weights[i:i + 1], reg, count, has_preserve=has_preserve)
+        for part, members in gm.items():
+            group_members[part] = members
         loss.backward()
         total += float(loss.detach())
         regularization += float(reg.detach()) / count
         diagnostics.append(dict(info, candidate=i, contributions=slots.detach().cpu().flatten().tolist(),
                                 weights=weights[i].tolist(), mask_mass=masks[i].sum(-1).tolist()))
+    for part, members in group_members.items():
+        audit.derive_group(f"group/{part}", members)
     gradients = audit.report()
     local_grad_max = max((v for k, v in gradients["norms"].items() if k != "reference" and not k.startswith("group/")),
                          default=0.0)

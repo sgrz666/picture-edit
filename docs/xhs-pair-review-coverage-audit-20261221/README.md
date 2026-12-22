@@ -63,7 +63,7 @@
 - `docs/xhs-pair-review-coverage-audit-20261221/` —— 本盘点（本文件）。
 - `docs/xhs-pair-visual-review-20261221/` —— pic-v8/v9/v10 的目检判定表、todelete 清单与报告。
 - 服务器 `/data/shangguanrz/xhs_review_v8_v10/` —— 第一批目检资产：每批次 `inventory.json`（逐对 sid / note / 帧号 / SHA256 / prescreen）、`note_sheets/`（每 note 一张）、`pair_sheets/`（跨 note 对）。
-- 服务器 `/data/shangguanrz/xhs_review_extra/` —— 第二批目检资产（a3vid / v4 / v5）：12,614 对 / 1,685 张 note 拼图 + 1 张 pair 拼图，**已构建待审**。
+- 服务器 `/data/shangguanrz/xhs_review_extra/` —— 第二批目检资产（a3vid / v4 / v5）：12,614 对 / 1,770 张 note 拼图 + 1 张 pair 拼图，**已构建待审**。其中 v4/rl 有 3 张分片前旧版图保留在盘上但已从任务包剔除（有效 1,767 张 note）；v5 的 inventory/index 于 2026-12-22 修复合并（见 `docs/xhs-pair-visual-review-20261221/HANDOFF.md` 第 5.1 节）。
 - 服务器 `/data/shangguanrz/xiaohongshu/logs/unreviewed_review/` —— 12-13 那轮的资产与 21 条删除清单，本盘点据此确认其覆盖范围。
 
 ## 与其他实验的关系

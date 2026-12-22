@@ -2,7 +2,9 @@
 """Split the local review mirror into work chunks for parallel visual review.
 
 Walks any nested layout of <root>/<label>/[<set>/]{note_sheets,pair_sheets}/*.jpg
-so it works for both the pic-v* root and the a3vid/v4/v5 root."""
+so it works for both the pic-v* root and the a3vid/v4/v5 root.
+Note sheets not listed in their folder's index.json are skipped (stale sheets
+from earlier builds that have no pair mapping)."""
 import json
 import sys
 from pathlib import Path
@@ -18,11 +20,19 @@ if OUT.exists():
 OUT.mkdir(parents=True, exist_ok=True)
 
 units = []
+skipped = []
 for ns in sorted(ROOT.rglob("note_sheets")):
     if not ns.is_dir():
         continue
     label = ns.parent.parent.name
+    idx_path = ns / "index.json"
+    allowed = None
+    if idx_path.exists():
+        allowed = set(json.load(open(idx_path, encoding="utf-8")).get("notes", {}))
     for f in sorted(ns.glob("note_*.jpg")):
+        if allowed is not None and f.name not in allowed:
+            skipped.append(str(f))
+            continue
         units.append({"kind": "note", "batch": label, "path": str(f)})
 for ps in sorted(ROOT.rglob("pair_sheets")):
     if not ps.is_dir():
@@ -42,7 +52,9 @@ for i, ch in enumerate(chunks, 1):
 (OUT / "index.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({"root": str(ROOT), "total_units": len(units), "chunks": len(chunks),
                   "note_units": sum(1 for u in units if u["kind"] == "note"),
-                  "pair_units": sum(1 for u in units if u["kind"] == "pair")},
-                 ensure_ascii=False))
+                  "pair_units": sum(1 for u in units if u["kind"] == "pair"),
+                  "skipped_stale": len(skipped)}, ensure_ascii=False))
+for s in skipped:
+    print("  skip:", s)
 for m in manifest:
     print(f"  {m['chunk']}: files={m['files']} notes={m['notes']} pairs={m['pairs']}")

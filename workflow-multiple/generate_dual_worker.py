@@ -42,8 +42,10 @@ def main():
         raise ValueError('All generation references must share the source canvas; the geometry '
             'stage letterboxes the target photograph and both guides onto it')
     module = importlib.import_module(QwenImage21Pipeline.__module__)
+    # The pipeline recomputes reference dimensions from the square pixel budget.
+    budget_side = settings['resolution'] or (width * height) ** .5
     for reference in references:
-        condition = module.calculate_dimensions(settings['resolution'] ** 2,
+        condition = module.calculate_dimensions(budget_side ** 2,
             reference['size'][0] / reference['size'][1])[:2]
         if condition != (width, height):
             raise ValueError(f'The pipeline would resize reference {reference["role"]} to '
@@ -61,7 +63,7 @@ def main():
     torch.cuda.reset_peak_memory_stats()
     with torch.inference_mode():
         result = pipe(prompt=prompt, image=images, width=width, height=height,
-            output_resolution=settings['resolution'], num_inference_steps=settings['steps'],
+            output_resolution=budget_side, num_inference_steps=settings['steps'],
             true_cfg_scale=settings['true_cfg_scale'], use_kv_cache=settings['use_kv_cache'],
             generator=torch.Generator('cuda').manual_seed(settings['seed'])).images[0]
     canvas = Image.alpha_composite(Image.new('RGBA', result.size, 'white'),

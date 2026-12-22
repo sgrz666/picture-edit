@@ -160,6 +160,39 @@ def pair_sheet(items, out_path, title):
     sheet.save(out_path, quality=88, optimize=True)
 
 
+def scan_source(label, tier, setname, root):
+    tier_id = f"{label}_{tier}"
+    inv = []
+    notes = defaultdict(dict)
+    cross = []
+    for pdir in sorted(root.iterdir()):
+        if not pdir.is_dir() or not pdir.name.startswith(("pair_", "vpair_")):
+            continue
+        ag = sorted(pdir.glob("a_*"))
+        bg = sorted(pdir.glob("b_*"))
+        if len(ag) != 1 or len(bg) != 1:
+            continue
+        a, b = str(ag[0]), str(bg[0])
+        na, fa = parse_name(a)
+        nb, fb = parse_name(b)
+        e = {
+            "sid": f"{tier_id}_{setname}_{pdir.name}",
+            "tier": tier_id, "set": setname, "batch": label,
+            "pairs_root": str(root),
+            "pair_id": pdir.name, "dir": pdir.name,
+            "note_a": na, "note_b": nb, "frame_a": fa, "frame_b": fb,
+            "a": a, "b": b, "cross_note": na != nb,
+            "a_sha256": sha256(a), "b_sha256": sha256(b),
+            "prescreen": prescreen(a, b) or "clean",
+        }
+        inv.append(e)
+        notes[na].setdefault(fa, [a, set()])[1].add(setname)
+        notes[nb].setdefault(fb, [b, set()])[1].add(setname)
+        if e["cross_note"]:
+            cross.append(e)
+    return inv, notes, cross
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-root", default=str(OUT_ROOT))
@@ -173,77 +206,22 @@ def main():
         out_root.mkdir(parents=True)
 
     summary = {}
+    # Sources sharing (label, setname) share one output directory (v5/one and
+    # v5/two both live under v5/<set>), so merge them before writing metadata.
+    groups = {}
     for label, tier, setname, root in SOURCES:
         if not root.is_dir():
             print(f"[skip] {label}/{tier}/{setname}: {root} missing")
             continue
-        tier_id = f"{label}_{tier}"
-        inv = []
-        notes = defaultdict(dict)
-        cross = []
-        for pdir in sorted(root.iterdir()):
-            if not pdir.is_dir() or not pdir.name.startswith(("pair_", "vpair_")):
-                continue
-            ag = sorted(pdir.glob("a_*"))
-            bg = sorted(pdir.glob("b_*"))
-            if len(ag) != 1 or len(bg) != 1:
-                continue
-            a, b = str(ag[0]), str(bg[0])
-            na, fa = parse_name(a)
-            nb, fb = parse_name(b)
-            e = {
-                "sid": f"{tier_id}_{setname}_{pdir.name}",
-                "tier": tier_id, "set": setname, "batch": label,
-                "pairs_root": str(root),
-                "pair_id": pdir.name, "dir": pdir.name,
-                "note_a": na, "note_b": nb, "frame_a": fa, "frame_b": fb,
-                "a": a, "b": b, "cross_note": na != nb,
-                "a_sha256": sha256(a), "b_sha256": sha256(b),
-                "prescreen": prescreen(a, b) or "clean",
-            }
-            inv.append(e)
-            notes[na].setdefault(fa, [a, set()])[1].add(setname)
-            notes[nb].setdefault(fb, [b, set()])[1].add(setname)
-            if e["cross_note"]:
-                cross.append(e)
-        sdir = out_root / label / setname
-        if not args.dry_run:
-            (sdir / "note_sheets").mkdir(parents=True, exist_ok=True)
-            (sdir / "pair_sheets").mkdir(parents=True, exist_ok=True)
-            (sdir / "inventory.json").write_text(json.dumps(inv, ensure_ascii=False, indent=1),
-                                                 encoding="utf-8")
-            index = {}
-            for note in sorted(notes):
-                frames = []   # (label, path, key, sets)
-                for fk in sorted(notes[note], key=lambda s: (len(s), s)):
-                    path, sets = notes[note][fk]
-                    frames.append((f"f{fk} [{','.join(sorted(sets))}]", path, fk, sorted(sets)))
-                # video notes can carry dozens of frames; keep each sheet at <=12
-                # frames so every cell stays >=260px tall after the client downscales
-                chunks = [frames[i:i + MAX_FRAMES_PER_SHEET]
-                          for i in range(0, len(frames), MAX_FRAMES_PER_SHEET)]
-                for ci, ch in enumerate(chunks, 1):
-                    name = (f"note_{note}.jpg" if len(chunks) == 1
-                            else f"note_{note}_p{ci}.jpg")
-                    note_sheet([(lab, p) for lab, p, _, _ in ch],
-                               sdir / "note_sheets" / name,
-                               f"{label}/{setname} note {note[:12]} "
-                               f"part {ci}/{len(chunks)} frames={len(ch)}")
-                    index[name] = {
-                        "note": note, "part": ci, "parts": len(chunks),
-                        "n_frames": len(ch),
-                        "frames": [{"key": k, "path": p, "sets": st}
-                                   for _, p, k, st in ch],
-                    }
-            (sdir / "note_sheets" / "index.json").write_text(
-                json.dumps({"n_notes": len(index), "notes": index}, ensure_ascii=False),
-                encoding="utf-8")
-            for i in range(0, len(cross), 8):
-                chunk = cross[i:i + 8]
-                items = [(f"{e['pair_id']} A:{e['note_a'][:8]}/{e['frame_a']} B:{e['note_b'][:8]}/{e['frame_b']}",
-                          e["a"], e["b"]) for e in chunk]
-                pair_sheet(items, sdir / "pair_sheets" / f"cross_{i // 8:04d}.jpg",
-                           f"{label}/{setname} cross-note pairs {i}-{i + len(chunk) - 1}")
+        inv, notes, cross = scan_source(label, tier, setname, root)
+        g = groups.setdefault((label, setname), {
+            "inv": [], "notes": defaultdict(dict), "cross": [],
+        })
+        g["inv"].extend(inv)
+        for note, fmap in notes.items():
+            for fk, (path, sets) in fmap.items():
+                g["notes"][note].setdefault(fk, [path, set()])[1].update(sets)
+        g["cross"].extend(cross)
         summary[f"{label}/{tier}/{setname}"] = {
             "pairs": len(inv), "notes": len(notes), "cross_note_pairs": len(cross),
             "note_sheets": len(notes), "pair_sheets": math.ceil(len(cross) / 8),
@@ -251,10 +229,55 @@ def main():
         }
         print(f"[{label}/{tier}/{setname}] pairs={len(inv)} notes={len(notes)} "
               f"cross={len(cross)} prescreen={summary[f'{label}/{tier}/{setname}']['prescreen_hits']}")
+
+    total_sheets = 0
+    for (label, setname), g in groups.items():
+        inv, notes, cross = g["inv"], g["notes"], g["cross"]
+        sdir = out_root / label / setname
+        if args.dry_run:
+            total_sheets += len(notes)
+            continue
+        (sdir / "note_sheets").mkdir(parents=True, exist_ok=True)
+        (sdir / "pair_sheets").mkdir(parents=True, exist_ok=True)
+        (sdir / "inventory.json").write_text(json.dumps(inv, ensure_ascii=False, indent=1),
+                                             encoding="utf-8")
+        index = {}
+        for note in sorted(notes):
+            frames = []   # (label, path, key, sets)
+            for fk in sorted(notes[note], key=lambda s: (len(s), s)):
+                path, sets = notes[note][fk]
+                frames.append((f"f{fk} [{','.join(sorted(sets))}]", path, fk, sorted(sets)))
+            # video notes can carry dozens of frames; keep each sheet at <=12
+            # frames so every cell stays >=260px tall after the client downscales
+            chunks = [frames[i:i + MAX_FRAMES_PER_SHEET]
+                      for i in range(0, len(frames), MAX_FRAMES_PER_SHEET)]
+            for ci, ch in enumerate(chunks, 1):
+                name = (f"note_{note}.jpg" if len(chunks) == 1
+                        else f"note_{note}_p{ci}.jpg")
+                note_sheet([(lab, p) for lab, p, _, _ in ch],
+                           sdir / "note_sheets" / name,
+                           f"{label}/{setname} note {note[:12]} "
+                           f"part {ci}/{len(chunks)} frames={len(ch)}")
+                index[name] = {
+                    "note": note, "part": ci, "parts": len(chunks),
+                    "n_frames": len(ch),
+                    "frames": [{"key": k, "path": p, "sets": st}
+                               for _, p, k, st in ch],
+                }
+        total_sheets += len(index)
+        (sdir / "note_sheets" / "index.json").write_text(
+            json.dumps({"n_notes": len(index), "notes": index}, ensure_ascii=False),
+            encoding="utf-8")
+        for i in range(0, len(cross), 8):
+            chunk = cross[i:i + 8]
+            items = [(f"{e['pair_id']} A:{e['note_a'][:8]}/{e['frame_a']} B:{e['note_b'][:8]}/{e['frame_b']}",
+                      e["a"], e["b"]) for e in chunk]
+            pair_sheet(items, sdir / "pair_sheets" / f"cross_{i // 8:04d}.jpg",
+                       f"{label}/{setname} cross-note pairs {i}-{i + len(chunk) - 1}")
     if not args.dry_run:
         (out_root / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print("TOTAL pairs:", sum(v["pairs"] for v in summary.values()),
-          "note_sheets:", sum(v["note_sheets"] for v in summary.values()),
+          "note_sheets:", total_sheets,
           "pair_sheets:", sum(v["pair_sheets"] for v in summary.values()))
 
 

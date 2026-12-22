@@ -220,6 +220,8 @@ def model_signature(path):
 
 def canvas_size(original_size, resolution):
     width, height = original_size
+    if resolution == 0 and min(width, height) > 0:
+        return ((width + 31) // 32 * 32, (height + 31) // 32 * 32)
     if min(width, height, resolution) <= 0:
         raise ValueError('Image size and resolution must be positive')
     ratio = width / height
@@ -239,13 +241,17 @@ def canvas_size(original_size, resolution):
     raise ValueError('Source aspect ratio has no stable Qwen conditioning canvas')
 
 
-def letterbox(image, size):
+def letterbox(image, size, *, native=False):
     image = ImageOps.exif_transpose(image).convert('RGB')
     scale = min(size[0] / image.width, size[1] / image.height)
+    if native:
+        if scale < 1:
+            raise ValueError('Native canvas cannot crop the source')
+        scale = 1.
     resized = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
     offset = ((size[0] - resized[0]) // 2, (size[1] - resized[1]) // 2)
     canvas = Image.new('RGB', size, (128, 128, 128))
-    canvas.paste(image.resize(resized, Image.Resampling.LANCZOS), offset)
+    canvas.paste(image if native else image.resize(resized, Image.Resampling.LANCZOS), offset)
     return canvas, {'original_size': list(image.size), 'canvas_size': list(size),
         'resized_size': list(resized), 'scale_xy': [resized[0] / image.width, resized[1] / image.height],
         'offset_xy': list(offset), 'content_box': [offset[0], offset[1], offset[0] + resized[0], offset[1] + resized[1]]}

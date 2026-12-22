@@ -23,10 +23,10 @@ def check_archive(root):
     verify_pins()
     report = read(root / "audit.json")
     require(report["pins"] == {str(k): v for k, v in PINS.items()}, "archive lock mismatch")
-    for name, size in (("train_full", 5527), ("val_40", 40), ("test_64", 64)):
+    for name, size in (("train_full", len(rows("train_full"))), ("val_40", 40), ("test_64", 64)):
         group = report["splits"][name]
         require(
-            group["pairs"] == size
+            size > 0 and group["pairs"] == size
             and all(group["coverage"].get(k) == size for k in ("source_rgb", "target_rgb", "sdpose")),
             name,
         )

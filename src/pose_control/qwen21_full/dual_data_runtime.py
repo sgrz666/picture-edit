@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 import torch
 
-from src.data.canvas_contract import CanvasSpec, aspect_preserving, letterbox
+from src.data.canvas_contract import CanvasSpec, aspect_preserving, letterbox, native_pad
 from .body_pose import JOINT_NAMES, BODY25_BY_NAME, PARENTS_22, ROTATION_CONVENTION
 from .conditions import ContactRelationBatch, TaskType
 from .pose_cache import sha256
@@ -26,8 +26,13 @@ def pair_canvases(row, source, target, max_pixels, reference_side):
         s=CanvasSpec.from_record(row['source_canvas']);t=CanvasSpec.from_record(row['target_canvas'])
         if s.original_hw!=tuple(source['original_hw']) or t.original_hw!=tuple(target['original_hw']):
             raise ValueError('Declared native Canvas differs from original geometry')
+        if ((not reference_side and s.resized_hw != s.original_hw) or
+                (not max_pixels and t.resized_hw != t.original_hw)):
+            raise ValueError('Legacy resized canvas: rebuild the dual manifest for native resolution')
         return s,t
-    return letterbox(source['original_hw'],reference_side),aspect_preserving(target['original_hw'],max_pixels=max_pixels,pad_multiple=32)
+    s = letterbox(source['original_hw'],reference_side) if reference_side else native_pad(source['original_hw'])
+    t = aspect_preserving(target['original_hw'],max_pixels=max_pixels,pad_multiple=32) if max_pixels else native_pad(target['original_hw'])
+    return s,t
 
 
 def _rgb(path, spec):
@@ -54,11 +59,11 @@ def _uv(joints, k):
 
 
 class NativeDualDataset(torch.utils.data.Dataset):
-    def __init__(self, manifest, *, config=None, max_pixels=512*512, reference_side=512, load_target=True):
+    def __init__(self, manifest, *, config=None, max_pixels=0, reference_side=0, load_target=True):
         self.path = Path(manifest)
         self.rows = [json.loads(s) for s in self.path.read_text(encoding='utf8').splitlines() if s.strip()]
         self.config, self.max_pixels, self.load_target = config or NativeDualConfig(), max_pixels, load_target
-        if reference_side <= 0 or reference_side % 32:
+        if max_pixels < 0 or reference_side < 0 or reference_side % 32:
             raise ValueError('Reference side must be a positive multiple of 32')
         self.reference_side = reference_side
         self._verified = {}

@@ -126,7 +126,7 @@ def _run_face_stage(args):
         with Image.open(remap_path(v4_row['target_rgb']['path'])) as im_g:
             gt_can = tgt_canvas.image(im_g.convert('RGB'), fill=(128, 128, 128))
         f_src = extract_best_face(src_raw)
-        f_gt = extract_best_face(gt_can)
+        f_gt = extract_best_face(tgt_canvas.unpad(gt_can))
         gt_arr = np.asarray(gt_can, dtype=np.float32)
         h, w = gt_arr.shape[:2]
         src_arr = np.asarray(src_can.resize((w, h), Image.BICUBIC), dtype=np.float32)
@@ -138,9 +138,9 @@ def _run_face_stage(args):
         pair_ref_cache[pid] = {
             'f_src': f_src,
             'f_gt': f_gt,
-            'gt_arr': gt_arr,
-            'src_arr': src_arr,
-            'bg_mask': bg_mask,
+            'gt_arr': gt_arr[y0:y1,x0:x1],
+            'src_arr': src_arr[y0:y1,x0:x1],
+            'bg_mask': bg_mask[y0:y1,x0:x1],
             'same_canvas': src_canvas.canvas_hw == tgt_canvas.canvas_hw,
         }
 

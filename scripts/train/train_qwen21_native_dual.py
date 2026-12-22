@@ -33,8 +33,8 @@ def main():
     p.add_argument('--manifest', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--model', type=Path, default=Path(__file__).resolve().parents[2]/'models/Qwen-Image-2.1')
-    p.add_argument('--max-pixels', type=int, default=512*512)
-    p.add_argument('--reference-side', type=int, default=512)
+    p.add_argument('--max-pixels', type=int, default=0)
+    p.add_argument('--reference-side', type=int, default=0)
     p.add_argument('--steps', type=int, default=100)
     p.add_argument('--lr', type=float, default=1e-4)
     p.add_argument('--seed', type=int, default=42)
@@ -102,7 +102,7 @@ def main():
     pipe.transformer.requires_grad_(False)
     pipe.text_encoder.requires_grad_(False).to(device)
     pipe.vae.requires_grad_(False).to(device)
-    cache = Qwen21IPERCache(args.output/'cache', resolution='native', prompt=args.prompt, canvas_policy='aspect_preserving')
+    cache = Qwen21IPERCache(args.output/'cache', resolution='native', prompt=args.prompt, canvas_policy='aspect_preserving' if args.max_pixels or args.reference_side else 'native')
     for i in range(len(dataset)):
         sample = dataset[i]
         cache.source(pipe, dataset_image_to_pil(sample['src_image']))

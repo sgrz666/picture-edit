@@ -15,7 +15,8 @@ def resolve_source_cache(run,inputs,settings):
     if sha256(scene_path)!=stage['outputs']['scene.json']['sha256']:raise ValueError('Cached scene SHA differs')
     scene=json.loads(scene_path.read_text(encoding='utf8'))
     old=json.loads((geometry/'request.json').read_text(encoding='utf8'))
-    if old['settings']['resolution']!=settings['resolution']:raise ValueError('Source cache resolution differs')
+    if (old['settings']['resolution']!=settings['resolution'] or
+            old['settings'].get('canvas_policy')!=settings.get('canvas_policy')):raise ValueError('Source cache resolution differs')
     def pixel_sha(path):
         with Image.open(path) as im:rgb=ImageOps.exif_transpose(im).convert('RGB')
         return hashlib.sha256(str(rgb.size).encode()+rgb.tobytes()).hexdigest()

@@ -186,7 +186,7 @@ def build_guides(pair, pair_dir, canvas, framing, score_threshold, keypoints_sou
     return persons, images, combine_guides(images), transform, meta
 
 
-def produce(pair_dir, out_dir, framing='b_canvas', resolution=768, score_threshold=None,
+def produce(pair_dir, out_dir, framing='b_canvas', resolution=0, score_threshold=None,
         keypoints_source='dwpose', fit_npz=None):
     """Write every geometry artifact for one run and return the artifact map plus the record."""
     pair_dir, out_dir = Path(pair_dir).resolve(), Path(out_dir).resolve()
@@ -199,7 +199,7 @@ def produce(pair_dir, out_dir, framing='b_canvas', resolution=768, score_thresho
     with Image.open(pair_dir / pair['A']['image']) as image:
         source = ImageOps.exif_transpose(image).convert('RGB')
     canvas = canvas_size(source.size, resolution)
-    reference, preprocess = letterbox(source, canvas)
+    reference, preprocess = letterbox(source, canvas, native=resolution == 0)
     with Image.open(pair_dir / pair['B']['image']) as image:
         target = ImageOps.exif_transpose(image).convert('RGB')
     # B is letterboxed too, so every reference shares one canvas and nothing is stretched.
@@ -263,7 +263,7 @@ def main():
         help='draw the guides from the pair ground truth or from a multi-HMR fit')
     parser.add_argument('--fit-npz', type=Path,
         help='the fit_dual_worker npz for this pair; required with --keypoints-source fit')
-    parser.add_argument('--resolution', type=int, default=768)
+    parser.add_argument('--resolution', type=int, default=0)
     parser.add_argument('--score-threshold', type=float)
     args = parser.parse_args()
     _, record = produce(args.pair, args.out, args.framing, args.resolution, args.score_threshold,

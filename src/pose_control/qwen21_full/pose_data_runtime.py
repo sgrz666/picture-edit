@@ -24,7 +24,7 @@ def _rgb(image, spec):
 
 
 class NativePoseDataset(torch.utils.data.Dataset):
-    def __init__(self, pairs, pose_manifest, *, canvas_policy='aspect_preserving', max_pixels=512*512,
+    def __init__(self, pairs, pose_manifest, *, canvas_policy='native', max_pixels=512*512,
                  sampled_root=SAMPLED, assets_root=ASSETS, **tiktok_options):
         if canvas_policy not in ('native', 'aspect_preserving'):
             raise ValueError('Body21 requires a canonical native/aspect_preserving canvas')

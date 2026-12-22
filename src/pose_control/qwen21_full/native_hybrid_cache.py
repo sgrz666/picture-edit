@@ -6,7 +6,7 @@ import json
 import numpy as np
 import torch
 
-from src.data.canvas_contract import CanvasSpec, letterbox
+from src.data.canvas_contract import CanvasSpec, letterbox, native_pad
 from .dual_data_runtime import NativeDualDataset
 from .native_full_assets import read_record, write_record, sha256
 from .native_full_data import BODY_SCHEMA, PAIR_SCHEMA
@@ -117,7 +117,9 @@ def official_masks(asset):
 
 
 def source_job(dataset, row, asset, source_data, meta, config, modalities, models):
-    spec=CanvasSpec.from_record(row['source_canvas']) if 'source_canvas' in row else letterbox(meta['original_hw'],dataset.reference_side)
+    spec=CanvasSpec.from_record(row['source_canvas']) if 'source_canvas' in row else (letterbox(meta['original_hw'],dataset.reference_side) if dataset.reference_side else native_pad(meta['original_hw']))
+    if not dataset.reference_side and spec.original_hw != spec.resized_hw:
+        raise ValueError('Rebuild resized reference manifest for native resolution')
     if spec.original_hw!=tuple(meta['original_hw']):raise ValueError('Source observation Canvas differs from original geometry')
     raw_masks=official_masks(asset)
     masks=torch.stack([spec.stack(torch.from_numpy(m).float(),nearest=True)>.5 for m in raw_masks])
@@ -148,7 +150,7 @@ def source_job(dataset, row, asset, source_data, meta, config, modalities, model
         'hybrid_observation':asset['metadata'],'config':config.record()}
 
 
-def reference_jobs(v3_manifest, observations, output, *, modalities, models, config=None, reference_side=512):
+def reference_jobs(v3_manifest, observations, output, *, modalities, models, config=None, reference_side=0):
     if set(modalities)!={'arcface','face_dino','hand_dino'} or any(type(v)!=bool for v in modalities.values()):
         raise ValueError('Declare three independent appearance requests as bools')
     config=config or HybridConfig();dataset=NativeDualDataset(v3_manifest,load_target=False,reference_side=reference_side)
@@ -169,7 +171,7 @@ def reference_jobs(v3_manifest, observations, output, *, modalities, models, con
 
 
 def build_cache(v3_manifest, observations, output, *, references_mode, references_manifest=None,
-                config=None, max_pixels=512*512, reference_side=512):
+                config=None, max_pixels=0, reference_side=0):
     config=config or HybridConfig()
     if references_mode not in ('explicit_empty','manifest') or (references_mode=='manifest')!=(references_manifest is not None):
         raise ValueError('Explicit empty appearance or a complete reference manifest required')

@@ -7,6 +7,7 @@ This entry never trains, creates an optimizer, or overwrites an output directory
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.data.canvas_contract import CanvasSpec
 import argparse
 import json
 import torch
@@ -25,9 +26,9 @@ def arguments(argv=None):
     p.add_argument('--depth-version', choices=('v1', 'v2'), help='Default: reconstruct the saved checkpoint version')
     p.add_argument('--depth-manifest', type=Path)
     p.add_argument('--pair-index', type=int, default=0)
-    p.add_argument('--max-pixels', type=int, default=512*512)
+    p.add_argument('--max-pixels', type=int, default=0)
     p.add_argument('--steps', type=int, default=20)
-    p.add_argument('--reference-resolution', type=int, default=512, help='Explicit Qwen reference-image pixel budget side')
+    p.add_argument('--reference-resolution', type=int, default=0, help='Explicit Qwen reference-image pixel budget side')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--prompt', default='Change the person pose to match the target pose. Preserve identity, clothing, and background.')
     p.add_argument('--preflight-only', action='store_true')
@@ -38,8 +39,8 @@ def arguments(argv=None):
         raise ValueError('Legacy geometry cannot read v2 Pose cache')
     if (args.depth_mode == 'off') != (args.depth_manifest is None):
         raise ValueError('Depth manifest must be supplied exactly when Depth is enabled')
-    if args.max_pixels <= 0 or args.steps <= 0 or args.pair_index < 0 or args.reference_resolution <= 0:
-        raise ValueError('Positive budget/steps and nonnegative pair index required')
+    if args.max_pixels < 0 or args.steps <= 0 or args.pair_index < 0 or args.reference_resolution < 0:
+        raise ValueError('Nonnegative budgets/index and positive steps required')
     return args
 
 
@@ -56,9 +57,9 @@ def main(argv=None):
     depth_version = 'v2' if isinstance(system.depth, Qwen21NativeDepthV2) else 'v1'
     if args.depth_version is not None and args.depth_version != depth_version:
         raise ValueError('Requested Depth version differs from checkpoint; migrate explicitly first')
-    dataset = (NativePoseDataset(args.pairs, args.pose_manifest, max_pixels=args.max_pixels)
+    dataset = (NativePoseDataset(args.pairs, args.pose_manifest, canvas_policy='aspect_preserving' if args.max_pixels else 'native', max_pixels=args.max_pixels)
                if args.geometry_version == 'body21' else QwenFullDataset(args.pairs, resolution='native', dataset_type='tiktok_v3',
-                    align_mode='aspect_preserving', max_pixels=args.max_pixels))
+                    align_mode='aspect_preserving' if args.max_pixels else 'native', max_pixels=args.max_pixels))
     sample = dataset[args.pair_index]
     if args.depth_mode == 'off':
         depth = None
@@ -96,11 +97,11 @@ def main(argv=None):
             # Target RGB never enters the pipeline. Qwen receives A as its sole appearance reference.
             result = pipe(image=[dataset_image_to_pil(sample['src_image'])], prompt=args.prompt,
                           width=w, height=h, num_inference_steps=args.steps, true_cfg_scale=1.,
-                          output_resolution=args.reference_resolution, use_kv_cache=False,
+                          output_resolution=args.reference_resolution or (sample['src_image'].shape[-2] * sample['src_image'].shape[-1]) ** .5, use_kv_cache=False,
                           generator=torch.Generator(device='cuda').manual_seed(args.seed)).images[0]
         if result.size != (w, h):
             raise ValueError('Pipeline output canvas differs from geometry')
-        result.save(args.output / 'image.png')
+        CanvasSpec.from_record(sample['target_canvas']).unpad(result).save(args.output / 'image.png')
         report.update(seed=args.seed, steps=args.steps)
     with (args.output / 'request.json').open('x') as stream:
         json.dump(report, stream, indent=2)

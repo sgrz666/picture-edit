@@ -144,7 +144,7 @@ manifest 同步：6 份 `pairs_manifest.json` 已过滤掉被删 pair、`total_p
 | `docs/xhs-pair-visual-review-20261221/reviewer/` | 人工复核页面（server.py / index.html / items.json / apply_deletions.py） |
 | `docs/xhs-pair-visual-review-20261221/scripts/` | 建资产 / 合并 / 裁定 / 落盘脚本 |
 | 服务器 `/data/shangguanrz/xhs_review_v8_v10/` | 第一批资产（320 张拼图 + inventory + final/） |
-| 服务器 `/data/shangguanrz/hhs_review_extra/` | 第二批资产（1,771 张拼图，**待审**） |
+| 服务器 `/data/shangguanrz/xhs_review_extra/` | 第二批资产（1,767 张有效 note 拼图 + 1 张跨 note A|B 拼图，**待审**） |
 
 ---
 
@@ -158,8 +158,9 @@ manifest 同步：6 份 `pairs_manifest.json` 已过滤掉被删 pair、`total_p
 | pic-v5 one + two | 7,964 | 994 note | `review/` 只是分类目录不是目检记录；已在 single-rl 训练集里 |
 | pic-v4 one | 1,819 | 266 note | 同上 |
 
-**资产已建好**：`/data/shangguanrz/xhs_review_extra/{a3vid,v4,v5}`，1,771 张 note 拼图 + 6 份 inventory。
-本地镜像与任务包在 `.workbuddy-ai/tmp/xhs_review_extra/`（69 个任务包，每包 26 张）。
+**资产已建好**：`/data/shangguanrz/xhs_review_extra/{a3vid,v4,v5}`，1,767 张有效 note 拼图 + 1 张跨 note A|B 拼图 + 6 份 inventory。
+本地镜像与任务包在 `.workbuddy-ai/tmp/xhs_review_extra/`（68 个任务包，每包 26 张，共 1,768 张）。
+> **2026-12-22 资产修复**：原构建脚本把 `v5/one` 与 `v5/two` 写进同一输出目录，后跑的 `two` 覆盖了 `v5/{sft,rl}` 的 `inventory.json` 与 `note_sheets/index.json`，导致 v5/one 的 7,860 对只剩无索引的拼图。已用 `scripts/repair_v5_assets.py` 重建并合并 v5 inventory（7,964 对：sft 2,739 / rl 5,225）与 index（sft 456 张 / rl 615 张），旧元数据备份为 `*.bak_2026-12-22_v5fix`；`build_review_assets_extra.py` 已改为按 `(label, set)` 合并输出。`v4/rl` 另有 3 张分片前的旧版拼图（`note_691ad8b8…`、`note_69d90420…`、`note_6a66a37d…`），保留在磁盘但已由 `make_worklists.py` 按 index.json 过滤出任务包。
 
 **怎么做**：照第 2 节同一套流程，第 ① 步换成 `build_review_assets_extra.py`，其余不变。
 建议**先做 a3vid（作者 3 视频对）**——那是唯一"完全没被看过却已在训练集里"的来源。

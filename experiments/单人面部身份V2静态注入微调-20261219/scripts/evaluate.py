@@ -73,13 +73,15 @@ class Evaluation:
             gs, ws, aligned = self.features(src, entry["landmarks5"])
             aligned.save(folder / (pid + "-source.png"))
             with Image.open(verify(d["v"]["target_rgb"])) as im:
-                gt = d["can"].image(im.convert("RGB"), fill=(128, 128, 128))
+                gt = im.convert("RGB")
+                require(gt.size == d["can"].original_hw[::-1], pid)
             gt.save(folder / (pid + "-target.png"))
-            box = (np.array(d["box"]) * np.array([*gt.size, *gt.size])).tolist()
+            h, w = d["can"].canvas_hw
+            box = (np.array(d["box"]) * [w, h, w, h] - list(d["can"].offset_xy) * 2).tolist()
             require(iou(box, box) > 0.99, pid)
             anchor = select(self.enc.detect_faces(gt), box)
             refs[pid] = dict(
-                row=row, box=box, gs=gs, ws=ws, anchor=anchor, valid_rect=d["can"].valid_rect, src=rec
+                row=row, box=box, gs=gs, ws=ws, anchor=anchor, valid_rect=(0, 0, *gt.size), src=rec
             )
         write(
             folder / "fixed.json",

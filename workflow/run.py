@@ -168,7 +168,7 @@ def prepare(run_dir, a, b, resolution, verify):
             target = ImageOps.exif_transpose(image).convert('RGB')
         source.save(directory / 'A_rgb.png')
         target.save(directory / 'B_rgb.png')
-        reference, meta = letterbox(source, canvas_size(source.size, resolution))
+        reference, meta = letterbox(source, canvas_size(source.size, resolution), native=resolution == 0)
         reference.save(directory / 'A_reference.png')
         atomic_json(directory / 'source_preprocess.json', meta)
         finish_stage(record_path, request,
@@ -240,7 +240,7 @@ def main():
     parser.add_argument('--until', choices=STAGES, default='generate', help='Stop after this stage')
     parser.add_argument('--prompt-file', type=Path, help='Generate with this prompt text instead '
         'of the prompt-engineering output; PE stays cached and is never overwritten')
-    parser.add_argument('--resolution', type=int, help='Qwen side-length pixel budget, default1024')
+    parser.add_argument('--resolution', type=int, help='0 keeps original pixels (default); positive values set a pixel budget')
     parser.add_argument('--subject', default='auto', help='Which detected person to transfer: '
         'auto requires exactly one, largest takes the biggest box, or a 0-based index over the '
         'largest-first ordering')
@@ -275,8 +275,8 @@ def main():
             or config.get('prop_policy') != 'source_only'):
         parser.error('This workflow is fixed to source-only objects, no adapter/LoRA, and one of '
             'the two supported pose framings (source_person, source_torso)')
-    if config['resolution'] < 256 or config['steps'] < 1:
-        parser.error('resolution must be >=256 and steps must be positive')
+    if (config['resolution'] != 0 and config['resolution'] < 256) or config['steps'] < 1:
+        parser.error('resolution must be 0 (original) or >=256 and steps must be positive')
     if args.check:
         dependency_check(config)
         return

@@ -55,7 +55,7 @@ def arguments(argv=None):
     p.add_argument('--no-pose-spatial-bias', action='store_true')
     p.add_argument('--freeze-pose', action='store_true')
     p.add_argument('--upgrade-v1-native', action='store_true', help='Explicit v1 -> Body21 weight migration only')
-    p.add_argument("--canvas-policy", choices=("native", "aspect_preserving"), default="aspect_preserving")
+    p.add_argument("--canvas-policy", choices=("native", "aspect_preserving"), default="native")
     p.add_argument("--max-pixels", type=int, default=512*512)
     p.add_argument("--steps", type=int, default=100)
     p.add_argument("--lr", type=float, default=1e-4)

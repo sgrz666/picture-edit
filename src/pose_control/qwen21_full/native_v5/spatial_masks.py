@@ -12,7 +12,7 @@ HAND_POLICIES = ('legacy_strict', 'visible_region_v2')
 COARSE_HAND_GAIN = .65
 
 
-def canvas_for(original_hw, long_side=512):
+def canvas_for(original_hw, long_side=0):
     """Same integer resize/pad policy as the existing HIA/Bilibili assembler."""
     hw = tuple(int(v) for v in original_hw)
     if long_side == 0:

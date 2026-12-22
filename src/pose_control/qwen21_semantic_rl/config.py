@@ -447,6 +447,12 @@ class SemanticRLConfig:
                     vmse = fhc.limits.get("velocity_mse")
                     if type(vmse) not in (int, float) or not 0 < vmse < math.inf:
                         raise ValueError("NFT arms require positive finite limits.velocity_mse")
+                    by_step = fhc.limits.get("velocity_mse_by_step")
+                    if by_step is not None and (
+                        not isinstance(by_step, dict) or not by_step
+                        or any(type(v) not in (int, float) or not 0 < v < math.inf for v in by_step.values())
+                    ):
+                        raise ValueError("NFT limits.velocity_mse_by_step must map steps to positive finite numbers")
         if self.correction.max_rounds != self.max_correction_rounds:
             self.correction.max_rounds = self.max_correction_rounds
         if self.judge.backend != self.judge_backend:

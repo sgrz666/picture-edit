@@ -121,7 +121,7 @@ def sample_with_cached_pair(
     std = torch.tensor(pipe.vae.config.latents_std, device=device, dtype=unpacked.dtype).view(1, 64, 1, 1, 1)
     decoded = pipe.vae.decode(unpacked * std + mean, return_dict=False)[0][:, :, 0]
     img = pipe.image_processor.postprocess(decoded, output_type='pil')[0]
-    return img, noise_sha, final_latent
+    return item['output_canvas'].unpad(img), noise_sha, final_latent
 
 
 def make_comparison_panel(

@@ -3,6 +3,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.data.canvas_contract import CanvasSpec
 import argparse
 from dataclasses import asdict
 import json
@@ -35,8 +36,8 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--model', type=Path, default=Path(__file__).resolve().parents[2]/'models/Qwen-Image-2.1')
     p.add_argument('--pair-index', type=int, default=0)
-    p.add_argument('--max-pixels', type=int, default=512*512)
-    p.add_argument('--reference-side', type=int, default=512)
+    p.add_argument('--max-pixels', type=int, default=0)
+    p.add_argument('--reference-side', type=int, default=0)
     p.add_argument('--steps', type=int, default=20)
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--prompt', default='Change the poses of the two existing people. Preserve each person identity, clothing, and background.')
@@ -66,12 +67,12 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     with torch.no_grad(), bind_native_dual_pipeline(pipe.transformer, runtime, batch, options=options) as report:
         image = pipe(image=[dataset_image_to_pil(sample['src_image'])], prompt=args.prompt,
-            width=w, height=h, output_resolution=args.reference_side, num_inference_steps=args.steps,
+            width=w, height=h, output_resolution=args.reference_side or (sample['src_image'].shape[-2] * sample['src_image'].shape[-1]) ** .5, num_inference_steps=args.steps,
             true_cfg_scale=1., use_kv_cache=False,
             generator=torch.Generator(device='cuda').manual_seed(args.seed)).images[0]
     if image.size != (w, h):
         raise ValueError('Generated canvas differs from the controls')
-    image.save(args.output/'image.png')
+    CanvasSpec.from_record(sample['target_canvas']).unpad(image).save(args.output/'image.png')
     with (args.output/'request.json').open('x', encoding='utf8') as stream:
         json.dump({'architecture': saved['architecture'], 'pair': sample['pair_metadata'], 'options': asdict(options),
                    'target_canvas': sample['target_canvas'], 'source_canvas': sample['source_canvas'],

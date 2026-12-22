@@ -35,6 +35,10 @@ def sample(row, train=True):
     v = read(verify(row["v4_manifest"]))
     spec = read(verify(row["qwen_condition"]))
     can = CanvasSpec.from_record(spec["images"][1]["canvas"])
+    from src.pose_control.qwen21_full.native_v6.conditioning import bind_pair_provenance
+    for image in spec["images"]:
+        canvas = CanvasSpec.from_record(image["canvas"])
+        require(canvas.policy == "native_pad" and canvas.resized_hw == canvas.original_hw, "Rebuild resized caches")
     pair = torch.load(verify(row["qwen_cache"]), map_location="cpu", weights_only=False)
     require(
         pair["qwen_condition_profile"] == "single_2ref"
@@ -46,6 +50,7 @@ def sample(row, train=True):
         and pair["prompt_sha256"] == spec["prompt"]["sha256"],
         row["pair_id"],
     )
+    pair = bind_pair_provenance(pair, spec, condition_sha256=row["qwen_condition"]["sha256"])
     if not train:
         pair.pop("target_latent", None)
     hw = tuple(pair["target_token_hw"])
@@ -213,4 +218,5 @@ class Engine:
                 trace.append(vel.cpu())
             latent = sched.step(vel, t, latent, return_dict=False)[0].to(dtype)
         pixels = decode_qwen64(self.pipe, latent, d["can"].canvas_hw)
-        return Image.fromarray((pixels[0].permute(1, 2, 0) * 255).round().byte().cpu().numpy())
+        image = Image.fromarray((pixels[0].permute(1, 2, 0) * 255).round().byte().cpu().numpy())
+        return d["can"].unpad(image)

@@ -24,12 +24,12 @@ def main():
             p.add_argument('--detector-config',type=Path,required=True)
         if name=='reference-jobs':
             p.add_argument('--appearance-config',type=Path,required=True,help='modalities and model SHA declarations')
-            p.add_argument('--reference-side',type=int,default=512)
+            p.add_argument('--reference-side',type=int,default=0)
         if name=='build':
             p.add_argument('--references-mode',choices=('explicit_empty','manifest'),required=True)
             p.add_argument('--references-manifest',type=Path)
-            p.add_argument('--max-pixels',type=int,default=512*512)
-            p.add_argument('--reference-side',type=int,default=512)
+            p.add_argument('--max-pixels',type=int,default=0)
+            p.add_argument('--reference-side',type=int,default=0)
     args=parser.parse_args()
     # Lazy project imports: --help never loads Torch, a detector, or a model.
     from src.pose_control.qwen21_full.native_hybrid_assets import HybridConfig

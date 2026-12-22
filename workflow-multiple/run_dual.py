@@ -217,8 +217,8 @@ def main():
     if (config.get('adapter') is not False or config.get('lora') is not False
             or config.get('prop_policy') != 'source_only'):
         parser.error('This workflow is fixed to source-only objects and no adapter/LoRA')
-    if config['resolution'] < 256 or config['steps'] < 1:
-        parser.error('resolution must be >=256 and steps must be positive')
+    if (config['resolution'] != 0 and config['resolution'] < 256) or config['steps'] < 1:
+        parser.error('resolution must be 0 (original) or >=256 and steps must be positive')
     if args.check:
         dependency_check(config)
         return

@@ -135,7 +135,7 @@ def arguments(argv=None):
                    help="save_checkpoint records its sha256, so a formal run must name one")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--canvas-policy", choices=(*POLICY_TO_MODE, *FORBIDDEN_POLICIES),
-                   default="aspect-preserving",
+                   default="native-pad",
                    help="resize-square and square-crop are listed only so they can be refused")
     p.add_argument("--max-pixels", type=int, default=1024 * 1024,
                    help="pixel budget for aspect-preserving; both axes shrink by one factor")

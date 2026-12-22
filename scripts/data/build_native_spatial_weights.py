@@ -357,7 +357,7 @@ def main():
     p.add_argument('--hand-policy',choices=HAND_POLICIES,default='visible_region_v2')
     p.add_argument('--device',choices=('cuda','cpu'),default='cuda')
     p.add_argument('--torch-threads',type=int,default=4)
-    p.add_argument('--canvas-long-side',type=int,default=512);p.add_argument('--geometry-method',default='sapiens_v1')
+    p.add_argument('--canvas-long-side',type=int,default=0);p.add_argument('--geometry-method',default='sapiens_v1')
     p.add_argument('--limit',type=int,default=20);p.add_argument('--seed',type=int,default=42);p.add_argument('--resume',action='store_true')
     args=p.parse_args();run(args)
 

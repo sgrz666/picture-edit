@@ -127,7 +127,8 @@ def _validate_local_attributes(row, *, source_faces, context):
         raise ValueError(f"{context}: occlusion or insufficient evidence cannot establish a defect")
     if (row["visibility"] == "occluded_normal") != (err == "normal_occlusion"):
         raise ValueError(f"{context}: normal occlusion and visibility must agree")
-    if (row["visibility"] == "missing_abnormal") != (err == "missing_abnormal"):
+    is_missing_err = err == "missing_abnormal" or (part.endswith("_hand") and err == "missing_hand")
+    if (row["visibility"] == "missing_abnormal") != is_missing_err:
         raise ValueError(f"{context}: abnormal absence and visibility must agree")
     if visible and (err == "unassessable" or err == "none" and is_severe_region_row(row)):
         raise ValueError(f"{context}: inconsistent assessment of visible defect")

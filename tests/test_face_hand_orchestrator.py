@@ -570,3 +570,60 @@ def test_p9_eval_summary_stop_gate_blind_and_html(tmp_path):
     )
     txt = html_path.read_text("utf-8")
     assert "SYNTHETIC" in txt and "UNEXECUTED" in txt
+
+
+def test_gradient_audit_derive_group_matches_direct_autograd():
+    from src.pose_control.qwen21_semantic_rl.gradient_audit import GradientAudit
+
+    w = torch.nn.Parameter(torch.tensor([[1.2, -0.5], [0.3, 0.8]]))
+    x1 = torch.tensor([[0.4, 0.7]])
+    x2 = torch.tensor([[-0.2, 0.9]])
+    l1 = (x1 @ w).square().sum()
+    l2 = (x2 @ w).square().sum()
+
+    a_derived = GradientAudit([w])
+    a_derived.add("p1:face", l1)
+    a_derived.add("p2:face", l2)
+    a_derived.add_zero("p1:left_hand")
+    a_derived.derive_group("group/face", ["p1:face", "p2:face"])
+    a_derived.derive_group("group/left_hand", ["p1:left_hand"])
+    r_derived = a_derived.report()
+
+    a_direct = GradientAudit([w])
+    a_direct.add("p1:face", l1)
+    a_direct.add("p2:face", l2)
+    a_direct.add("group/face", l1 + l2)
+    r_direct = a_direct.report()
+
+    assert r_derived["norms"]["group/face"] == pytest.approx(r_direct["norms"]["group/face"], rel=1e-6)
+    assert r_derived["norms"]["p1:left_hand"] == 0.0
+    assert r_derived["norms"]["group/left_hand"] == 0.0
+    assert r_derived["cosines"]["p1:face vs group/face"] == pytest.approx(
+        r_direct["cosines"]["p1:face vs group/face"], rel=1e-6
+    )
+
+
+def test_nft_velocity_mse_by_step_config_and_enforcement(monkeypatch):
+    base = load_config(ROOT / "configs" / "semantic_feedback_rl_face_hand.yaml")
+    by_step = {str(i): 0.05 for i in range(1, 40)}
+    cfg_d = make_arm_config(base, "D", limits={"velocity_mse": 0.1, "velocity_mse_by_step": by_step})
+    cfg_d.validate()
+
+    with pytest.raises(ValueError, match="velocity_mse_by_step"):
+        make_arm_config(base, "D", limits={"velocity_mse": 0.1, "velocity_mse_by_step": {"1": -1.0}})
+
+    model = torch.nn.Linear(2, 2, bias=False)
+    state = PolicyState(model.parameters(), names=["weight"])
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-2)
+    monkeypatch.setattr(fh_train, "predict_velocity", lambda m, c, x, t: m(x))
+    from tests.test_face_hand_phase1 import example_batch
+
+    batch = example_batch()
+    # Tight step-specific limit on every interior step must reject even when global velocity_mse is loose.
+    tight = {str(i): 1e-12 for i in range(1, 40)}
+    out = fh_train.update(
+        model, opt, state, batch, valid=torch.ones(4), arm="D", seed=45, rl=cfg_d.rl,
+        limits={"velocity_mse": 10.0, "velocity_mse_by_step": tight}, beta=1.0, clip=1.0, preserve=1e-4,
+    )
+    assert not out["accepted"] and out["rejected_by"] == ["velocity_mse"]
+    assert all("t_index" in c for c in out["checks"])

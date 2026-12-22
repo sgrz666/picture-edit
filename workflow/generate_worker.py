@@ -41,7 +41,9 @@ def main():
         raise ValueError('Actual source and skeleton references must share the generation canvas')
     width, height = images[0].size
     module = importlib.import_module(QwenImage21Pipeline.__module__)
-    actual_condition_size = module.calculate_dimensions(settings['resolution'] ** 2, width / height)[:2]
+    # The pipeline recomputes reference dimensions from the square pixel budget.
+    budget_side = settings['resolution'] or (width * height) ** .5
+    actual_condition_size = module.calculate_dimensions(budget_side ** 2, width / height)[:2]
     if actual_condition_size != (width, height):
         raise ValueError(f'Pipeline would resize the references to {actual_condition_size}; '
             'canvas protocol must be updated before generating')
@@ -58,7 +60,7 @@ def main():
     torch.cuda.reset_peak_memory_stats()
     with torch.inference_mode():
         result = pipe(prompt=prompt, image=images, width=width, height=height,
-            output_resolution=settings['resolution'], num_inference_steps=settings['steps'],
+            output_resolution=budget_side, num_inference_steps=settings['steps'],
             true_cfg_scale=settings['true_cfg_scale'], use_kv_cache=settings['use_kv_cache'],
             generator=torch.Generator('cuda').manual_seed(settings['seed'])).images[0]
     result = result.convert('RGBA')

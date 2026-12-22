@@ -142,7 +142,12 @@ def settings_for(args):
     settings=json.loads(args.config.read_text(encoding='utf8'))
     for key in ('resolution','steps','seed'):
         if getattr(args,key) is not None:settings[key]=getattr(args,key)
-    if settings['resolution']<256 or settings['steps']<1:raise ValueError('resolution >=256 and positive steps required')
+    if args.resolution is not None:
+        settings['canvas_policy']='native_pad' if args.resolution==0 else 'aspect_preserving'
+    if settings['resolution']==0:
+        settings['canvas_policy']='native_pad'
+    if (settings['resolution']!=0 and settings['resolution']<256) or settings['steps']<1:
+        raise ValueError('resolution 0 (original) or >=256 and positive steps required')
     if settings.get('true_cfg_scale')!=1.0:raise ValueError('This native-canvas sampler requires true_cfg_scale=1.0')
     if settings.get('memory_mode')!='sequential':raise ValueError('memory_mode must be sequential')
     return settings

@@ -26,7 +26,7 @@ def invoke(script, values):
     subprocess.run(command, check=True, cwd=ROOT)
 
 
-def train(run, arm, steps, *, gradient=False, resume=False, private=None, resolution='512', align_mode=None):
+def train(run, arm, steps, *, gradient=False, resume=False, private=None, resolution='native', align_mode='native'):
     common = arm in ('J', 'BFH')
     base = LORAS.get(arm)
     directory = run / ('preflight' if gradient else 'training') / arm
@@ -56,7 +56,7 @@ def train(run, arm, steps, *, gradient=False, resume=False, private=None, resolu
     invoke('scripts/train/train_qwen21_joint_pilot.py', values)
 
 
-def evaluate(run, arm, checkpoint, stage, *, monitor=False, strengths=None, resolution='512', align_mode=None):
+def evaluate(run, arm, checkpoint, stage, *, monitor=False, strengths=None, resolution='native', align_mode='native'):
     lock = json.loads((run / 'data/lock.json').read_text())
     base = LORAS.get(arm)
     datasets = ['tiktok'] if arm == 'BFH' else ['tiktok', 'iper']
@@ -389,7 +389,7 @@ def compare_resume(run):
     return report
 
 
-def run_resume_check(run, resolution='512', align_mode=None):
+def run_resume_check(run, resolution='native', align_mode='native'):
     train(run, 'J', 4, private='direct', resolution=resolution, align_mode=align_mode)
     fork_resume_checkpoint(run)
     for name in _CONTINUATIONS:
@@ -410,8 +410,8 @@ def main():
     parser.add_argument('--phase', required=True, choices=['initial', 'J-preflight', 'resume-check', 'J-mid', 'J-final',
         'BFH-preflight', 'BFH-final',
         'diagnostics', *[f'{arm}-{stage}' for arm in LORAS for stage in ['preflight', 'hotload', 'mid', 'final']]])
-    parser.add_argument('--resolution', default='512', help='512, 1024, or native')
-    parser.add_argument('--align-mode', choices=('letterbox', 'resize', 'native'), default=None)
+    parser.add_argument('--resolution', default='native', help='512, 1024, or native')
+    parser.add_argument('--align-mode', choices=('letterbox', 'resize', 'native'), default='native')
     args = parser.parse_args()
     run = args.run
     hold = run / 'data/preprocessing_review_required.json'

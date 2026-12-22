@@ -10,7 +10,7 @@ Stages (all atomic & resume-safe, zero modification to existing datasets/experim
   3. build_pairs    : Assemble per-pair Native V4 body.npz + local.npz + v4.jsonl + single_2ref
                       qwen_condition JSON (shardable across GPUs; validates >=4 target face tokens).
   4. encode_qwen    : Encode Qwen-Image-2.1 single_2ref prompt_embeds + reference_latents +
-                      target_latent (reuses expanded-v1 cache where identical; shardable across GPUs).
+                      target_latent (native resolution for every split; shardable across GPUs).
   5. finalize       : Write verified train_full.jsonl, val_40.jsonl, val_16.jsonl, test_64.jsonl,
                       and prep_summary.json.
 """
@@ -394,6 +394,43 @@ def _frame_policy_dict(fid: str, nid: str, rgb_path: str, rgb_sha: str, orig_hw:
     }
 
 
+def holdout_pairs(expanded, frame_meta):
+    """Keep the original split and prompt, rebuild all pixel-dependent assets."""
+    for split in ('val', 'test'):
+        for line in (expanded / f'data/{split}.jsonl').read_text(encoding='utf8').splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            ref = row['v4_manifest']
+            if sha256_file(Path(ref['path'])) != ref['sha256']:
+                raise ValueError('Holdout manifest SHA mismatch')
+            v = json.loads(Path(ref['path']).read_text(encoding='utf8'))
+            src, tgt = [Path(remap_path(v[k]['path'])) for k in ('source_rgb', 'target_rgb')]
+            for key, rgb in [('source_rgb', src), ('target_rgb', tgt)]:
+                if frame_meta[rgb.stem]['rgb_sha256'] != v[key]['sha256']:
+                    raise ValueError(f'Holdout RGB mismatch: {rgb}')
+            prompt_ref = row['qwen_condition']
+            if sha256_file(Path(prompt_ref['path'])) != prompt_ref['sha256']:
+                raise ValueError('Holdout prompt reference SHA mismatch')
+            spec = json.loads(Path(prompt_ref['path']).read_text(encoding='utf8'))
+            if spec['profile'] != 'single_2ref' or spec['pair_id'] != row['pair_id']:
+                raise ValueError('Unexpected holdout condition')
+            yield dict(pair_id=row['pair_id'], split=split, note_id=src.parent.name,
+                       source_frame_id=src.stem, target_frame_id=tgt.stem,
+                       source_rgb_path=str(src), target_rgb_path=str(tgt),
+                       source_face_meta=frame_meta[src.stem], glint_pair_cos=None,
+                       holdout_prompt=spec['prompt'])
+
+
+def all_pairs(args):
+    data = args.out_dir / 'data'
+    rows = [json.loads(line) for line in (data/'screened_pairs.jsonl').read_text(encoding='utf8').splitlines() if line.strip()]
+    rows.extend(holdout_pairs(args.expanded_v1,json.loads((data/'frame_faceid_index.json').read_text(encoding='utf8'))))
+    if len({r['pair_id'] for r in rows}) != len(rows):
+        raise ValueError('Duplicate pair ID across splits')
+    return rows
+
+
 def stage_build_frames(args):
     """Build per-frame Native V4 SMPL-X asset, empty references, SMPL-X silhouette mask, and SDPose guide."""
     t0 = time.monotonic()
@@ -403,7 +440,7 @@ def stage_build_frames(args):
 
     ds_root = args.dataset_root
     out_dir = args.out_dir
-    screened = [json.loads(l) for l in (out_dir / 'data/screened_pairs.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+    screened = all_pairs(args)
     frame_meta = json.loads((out_dir / 'data/frame_faceid_index.json').read_text(encoding='utf-8'))
 
     # Unique frames needed by screened pairs
@@ -466,7 +503,8 @@ def stage_build_frames(args):
             if asset_p.exists():
                 asset_p.unlink()
             asset_ref = write_record(asset_p, asset, schema='native_smplx_asset_v4')
-            spec = helper.canvas_for(frame['original_hw'], 512)
+            from src.data.canvas_contract import native_pad
+            spec = native_pad(frame['original_hw'])
 
             # Empty source_references (V9.1.1 does not use legacy DINO features)
             refs_obj, _ = helper.source_references(asset, rgb_ref, spec, asset_ref, frame, renderer)
@@ -538,7 +576,7 @@ def stage_build_pairs(args):
     from src.pose_control.qwen21_full.native_v5.conditioning import SCHEMA as COND_SCHEMA
 
     out_dir = args.out_dir
-    screened = [json.loads(l) for l in (out_dir / 'data/screened_pairs.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+    screened = all_pairs(args)
     shard_pairs = [p for idx, p in enumerate(screened) if idx % args.num_shards == args.shard_id]
     print(f'[build_pairs shard {args.shard_id}/{args.num_shards}] total={len(shard_pairs)} / {len(screened)}', flush=True)
 
@@ -610,7 +648,7 @@ def stage_build_pairs(args):
             cov = F.avg_pool2d(sample['valid_image_mask'][None].float(), 16).flatten(1)
             routing = build_faceid_routing_from_native(local, token_hw=(th, tw), valid_mask=cov, config=faceid_cfg)
             face_tokens = int((routing.person_weights[0, 0] > 0.01).sum().item())
-            if face_tokens < 4:
+            if face_tokens < 4 and 'split' not in p:
                 fail += 1
                 continue
 
@@ -669,6 +707,8 @@ def stage_build_pairs(args):
                     'pair_id': pid,
                 },
             }
+            if 'holdout_prompt' in p:
+                cond_obj['prompt'] = p['holdout_prompt']
             cond_ref = atomic_write_json(conds_dir / f'{pid}.json', cond_obj)
             rec = {
                 'pair_id': pid,
@@ -712,20 +752,9 @@ def stage_encode_qwen(args):
     qcache_dir = out_dir / 'qwen_cache'
     qcache_dir.mkdir(parents=True, exist_ok=True)
 
-    # Index reusable expanded-v1 caches by (source_rgb_sha256, driver_rgb_sha256, target_canvas_id)
-    reuse_map: dict[tuple[str, str, str], str] = {}
-    exp_idx_p = args.expanded_v1 / 'cache/index.json'
-    if exp_idx_p.is_file():
-        exp_idx = json.loads(exp_idx_p.read_text(encoding='utf-8'))
-        for ent in exp_idx.get('entries', {}).values():
-            k = (ent.get('source_rgb_sha256', ''), ent.get('driver_rgb_sha256', ''), ent.get('target_canvas_id', ''))
-            fp = ent.get('file', {}).get('path')
-            if fp and Path(fp).is_file():
-                reuse_map[k] = fp
-
     ready_files = sorted(pairs_dir.glob('*/ready.json'))
     shard_files = [p for idx, p in enumerate(ready_files) if idx % args.num_shards == args.shard_id]
-    print(f'[encode_qwen shard {args.shard_id}/{args.num_shards}] total={len(shard_files)} / {len(ready_files)} reuse_pool={len(reuse_map)}', flush=True)
+    print(f'[encode_qwen shard {args.shard_id}/{args.num_shards}] total={len(shard_files)} / {len(ready_files)}', flush=True)
 
     # Load ONLY text_encoder + vae (skip 40GB transformer!)
     pipe = QwenImage21Pipeline.from_pretrained(
@@ -737,7 +766,7 @@ def stage_encode_qwen(args):
     pipe.text_encoder.requires_grad_(False).eval().to('cuda')
     pipe.vae.requires_grad_(False).eval().to('cuda')
 
-    encoded, reused, skipped = 0, 0, 0
+    encoded, skipped = 0, 0
     for i, rf in enumerate(shard_files, 1):
         rec = json.loads(rf.read_text(encoding='utf-8'))
         pid = rec['pair_id']
@@ -748,38 +777,29 @@ def stage_encode_qwen(args):
 
         cond_ref = rec['qwen_condition']
         cond = read_condition(cond_ref)
-        src_sha = cond['images'][0]['file']['sha256']
-        tgt_sha = rec['target_rgb']['sha256']
-        tgt_cid = cond['target_canvas_id']
-
-        reused_fp = reuse_map.get((src_sha, tgt_sha, tgt_cid))
-        if reused_fp is not None:
-            atomic_write_json(marker, {'pair_id': pid, 'file': {'path': reused_fp, 'sha256': sha256_file(Path(reused_fp))}, 'reused': True})
-            reused += 1
-        else:
-            tgt_spec = CanvasSpec.from_record(rec['target_canvas'])
-            src_spec = CanvasSpec.from_record(rec['source_canvas'])
-            sample = {
-                'target_token_hw': tgt_spec.token_hw,
-                'source_token_hw': src_spec.token_hw,
-                'tgt_image': _rgb(rec['target_rgb'], tgt_spec),
-            }
-            with torch.inference_mode():
-                pair_tensors = encode_pair(pipe, sample, cond)
-            pair_tensors['condition_sha256'] = cond_ref['sha256']
-            pt_p = qcache_dir / f'{pid}.pt'
-            tmp_pt = pt_p.with_suffix(f'.{os.getpid()}.tmp')
-            torch.save({k: (v.cpu() if torch.is_tensor(v) else v) for k, v in pair_tensors.items()}, tmp_pt)
-            os.replace(tmp_pt, pt_p)
-            atomic_write_json(marker, {'pair_id': pid, 'file': file_ref(pt_p), 'reused': False})
-            encoded += 1
+        tgt_spec = CanvasSpec.from_record(rec['target_canvas'])
+        src_spec = CanvasSpec.from_record(rec['source_canvas'])
+        sample = {
+            'target_token_hw': tgt_spec.token_hw,
+            'source_token_hw': src_spec.token_hw,
+            'tgt_image': _rgb(rec['target_rgb'], tgt_spec),
+        }
+        with torch.inference_mode():
+            pair_tensors = encode_pair(pipe, sample, cond)
+        pair_tensors['condition_sha256'] = cond_ref['sha256']
+        pt_p = qcache_dir / f'{pid}.pt'
+        tmp_pt = pt_p.with_suffix(f'.{os.getpid()}.tmp')
+        torch.save({k: (v.cpu() if torch.is_tensor(v) else v) for k, v in pair_tensors.items()}, tmp_pt)
+        os.replace(tmp_pt, pt_p)
+        atomic_write_json(marker, {'pair_id': pid, 'file': file_ref(pt_p), 'reused': False})
+        encoded += 1
 
         if i % 100 == 0 or i == len(shard_files):
             dt = time.monotonic() - t0
             rate = encoded / max(dt, 1.0)
             rem = (len(shard_files) - i) / max(rate, 1e-3) / 60.0 if encoded > 10 else 0.0
             print(
-                f'[encode_qwen s{args.shard_id}] {i}/{len(shard_files)} enc={encoded} reuse={reused} skip={skipped} '
+                f'[encode_qwen s{args.shard_id}] {i}/{len(shard_files)} enc={encoded} skip={skipped} '
                 f'({rate:.2f} pair/s, eta~{rem:.1f}m)',
                 flush=True,
             )
@@ -788,19 +808,16 @@ def stage_encode_qwen(args):
 def stage_finalize(args):
     """Assemble final verified train_full.jsonl, val_40.jsonl, val_16.jsonl, test_64.jsonl."""
     out_dir = args.out_dir
-    exp_v1 = args.expanded_v1
     pairs_dir = out_dir / 'native_pairs'
     qcache_dir = out_dir / 'qwen_cache'
     data_dir = out_dir / 'data'
-    frame_meta = json.loads((data_dir / 'frame_faceid_index.json').read_text(encoding='utf-8'))
-
     train_rows = []
     for rf in sorted(pairs_dir.glob('*/ready.json')):
         rec = json.loads(rf.read_text(encoding='utf-8'))
         pid = rec['pair_id']
         qm = qcache_dir / f'{pid}.ready.json'
         if not qm.is_file():
-            continue
+            raise ValueError(f'Missing native Qwen cache for {pid}')
         qinfo = json.loads(qm.read_text(encoding='utf-8'))
         train_rows.append({
             'pair_id': pid,
@@ -814,42 +831,27 @@ def stage_finalize(args):
             'faceid_cache': rec['faceid_cache'],
         })
 
-    # Build remapped val_40, val_16, test_64 reusing expanded-v1 caches + our V2 frame FaceID caches
-    exp_qidx = json.loads((exp_v1 / 'cache/index.json').read_text(encoding='utf-8'))['entries']
-    v4_remap_dir = data_dir / 'holdout_v4_remapped'
-    v4_remap_dir.mkdir(parents=True, exist_ok=True)
-
-    def build_holdout(split_name: str, src_jsonl: Path) -> list[dict]:
-        rows_out = []
-        for row in [json.loads(l) for l in src_jsonl.read_text(encoding='utf-8').splitlines() if l.strip()]:
-            pid = row['pair_id']
-            v4 = json.loads(Path(row['v4_manifest']['path']).read_text(encoding='utf-8').splitlines()[0])
-            for rk in ('source_rgb', 'target_rgb'):
-                v4[rk]['path'] = remap_path(v4[rk]['path'])
-            v4_out = v4_remap_dir / f'{split_name}_{pid}.jsonl'
-            v4_ref = atomic_write_text(v4_out, json.dumps(v4, ensure_ascii=False) + '\n')
-            src_fid = Path(v4['source_rgb']['path']).stem
-            fm = frame_meta.get(src_fid)
-            if not fm or not fm.get('valid') or not fm.get('pt_path'):
-                continue
-            qkey = f'xiaohongshu_{split_name}\x00{pid}'
-            qent = exp_qidx[qkey]
-            rows_out.append({
-                'pair_id': pid,
-                'note_id': Path(v4['source_rgb']['path']).parent.name,
-                'v4_manifest': v4_ref,
-                'detail': row['detail'],
-                'qwen_condition': row['qwen_condition'],
-                'qwen_cache': qent['file'],
-                'faceid_cache': {'path': fm['pt_path'], 'sha256': fm['pt_sha256']},
-            })
-        return rows_out
-
-    val_40 = build_holdout('val', exp_v1 / 'data/val.jsonl')
-    test_64 = build_holdout('test', exp_v1 / 'data/test.jsonl')
+    # Never import the old 512px validation/test latents.
+    indexed = {row['pair_id']: row for row in train_rows}
+    groups = {'val': [], 'test': [], 'train': []}
+    for pair in all_pairs(args):
+        split = pair.get('split', 'train')
+        item = indexed.pop(pair['pair_id'], None)
+        if item is None:
+            if split != 'train':
+                raise ValueError(f'Missing native holdout: {pair["pair_id"]}')
+            continue
+        groups[split].append(item)
+    if indexed:
+        raise ValueError('Unexpected pairs in native cache')
+    train_rows, val_40, test_64 = groups['train'], groups['val'], groups['test']
     val_16_idx = sorted(set(int(round(i * (len(val_40) - 1) / 15.0)) for i in range(min(16, len(val_40)))))
     val_16 = [val_40[i] for i in val_16_idx]
 
+    if not train_rows or len(val_40) != 40 or len(test_64) != 64:
+        raise ValueError('Incomplete train/val_40/test_64 split')
+    if {r['note_id'] for r in val_40} & {r['note_id'] for r in test_64}:
+        raise ValueError('Validation and test notes overlap')
     # Verify ZERO note overlap between train and val/test
     train_notes = set(r['note_id'] for r in train_rows)
     holdout_notes = set(r['note_id'] for r in val_40 + test_64)
@@ -874,6 +876,10 @@ def stage_finalize(args):
         'train_source_tags': dict(Counter(r.get('source_tag') for r in train_rows)),
     }
     atomic_write_json(data_dir / 'prep_summary.json', summary)
+    files = ('frame_faceid_index.json', 'train_full.jsonl', 'val_40.jsonl', 'test_64.jsonl')
+    atomic_write_json(data_dir / 'native_files.json', {
+        'policy': 'native_pad', 'files': {name: sha256_file(data_dir / name) for name in files}
+    })
     print('[FINALIZE DONE]', json.dumps(summary, ensure_ascii=False), flush=True)
 
 
@@ -882,13 +888,24 @@ def main(argv=None):
     p.add_argument('--stage', choices=('screen_faceid', 'build_frames', 'build_pairs', 'encode_qwen', 'finalize'), required=True)
     p.add_argument('--dataset-root', type=Path, default=Path('/data/shangguanrz/datasets/xiaohongshu(single-rl)'))
     p.add_argument('--expanded-v1', type=Path, default=Path('/data/shangguanrz/pic-edit-experiments/one/xiaohongshu-region-sdpose-sft-rl-20261121-expanded-v1'))
-    p.add_argument('--out-dir', type=Path, default=Path('/data/shangguanrz/pic-edit-experiments/one/native-v911-single-faceid-xhs-10k'))
+    p.add_argument('--out-dir', type=Path, default=Path('/data/shangguanrz/pic-edit-experiments/one/单人原图分辨率人脸训练缓存'))
     p.add_argument('--antelope-dir', type=Path, default=Path('/data/shangguanrz/pic-edit-models/repo-models/antelopev2'))
     p.add_argument('--model', type=Path, default=Path('/data/shangguanrz/pic-edit-models/Qwen-Image-2.1'))
     p.add_argument('--workers', type=int, default=16)
     p.add_argument('--shard-id', type=int, default=0)
     p.add_argument('--num-shards', type=int, default=1)
     args = p.parse_args(argv)
+    lock = args.out_dir / 'native_pad_v1.json'
+    policy = dict(mode='native_pad', multiple=32, dataset=str(args.dataset_root.resolve()),
+                  model=str(args.model.resolve()), splits=str(args.expanded_v1.resolve()))
+    if args.stage == 'screen_faceid' and not lock.exists():
+        if args.out_dir.exists() and any(args.out_dir.iterdir()):
+            raise ValueError('Use a fresh --out-dir for native resolution; never reuse legacy caches')
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        with lock.open('x', encoding='utf8') as stream:
+            json.dump(policy, stream)
+    if not lock.is_file() or json.loads(lock.read_text(encoding='utf8')) != policy:
+        raise ValueError('Native canvas lock missing or mismatched. Start in a new directory with screen_faceid.')
     if args.stage == 'screen_faceid':
         stage_screen_faceid(args)
     elif args.stage == 'build_frames':

@@ -91,14 +91,26 @@ def rebuild_index(bank, index_path=None):
         rows.append(entry)
     if index_path is not None:
         index_path = Path(index_path)
-        tmp = index_path.with_suffix(index_path.suffix + ".tmp")
-        with tmp.open("wb") as f:
-            for row in rows:
-                assert_no_secrets(row, context="rollout_bank_index")
-                f.write((json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8"))
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, index_path)
+        lock_path = index_path.with_suffix(".lock")
+        with lock_path.open("a+b") as lfh:
+            try:
+                import fcntl
+                fcntl.flock(lfh.fileno(), fcntl.LOCK_EX)
+                locked = True
+            except ImportError:
+                locked = False
+            try:
+                tmp = index_path.with_name(f"{index_path.name}.{os.getpid()}.tmp")
+                with tmp.open("wb") as f:
+                    for row in rows:
+                        assert_no_secrets(row, context="rollout_bank_index")
+                        f.write((json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8"))
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, index_path)
+            finally:
+                if locked:
+                    fcntl.flock(lfh.fileno(), fcntl.LOCK_UN)
     return rows
 
 

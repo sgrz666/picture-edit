@@ -63,8 +63,8 @@ def arguments():
     parser.add_argument('--gradient-only', action='store_true')
     parser.add_argument('--gradient-report', type=Path)
     parser.add_argument('--probe-indices', type=int, nargs='+', default=[0, 64, 128, 192])
-    parser.add_argument('--resolution', default='512', help='512, 1024, or native')
-    parser.add_argument('--align-mode', choices=('letterbox', 'resize', 'native'), default='letterbox')
+    parser.add_argument('--resolution', default='native', help='512, 1024, or native')
+    parser.add_argument('--align-mode', choices=('letterbox', 'resize', 'native'), default='native')
     parser.add_argument('--legacy-policy-ok', action='store_true',
                         help="allow --align-mode resize, which squeezes every portrait into a square; "
                              "only for reproducing runs that were trained that way")

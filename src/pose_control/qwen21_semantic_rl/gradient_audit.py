@@ -28,6 +28,23 @@ class GradientAudit:
                 else:
                     total[i].add_(value)
 
+    def add_zero(self, name):
+        self.sums.setdefault(name, [None] * len(self.parameters))
+
+    def derive_group(self, group_name, member_names):
+        total = [None] * len(self.parameters)
+        for member in member_names:
+            vecs = self.sums.get(member)
+            if not vecs:
+                continue
+            for i, value in enumerate(vecs):
+                if value is not None:
+                    if total[i] is None:
+                        total[i] = value.clone()
+                    else:
+                        total[i].add_(value)
+        self.sums[group_name] = total
+
     def report(self):
         def dot(a, b):
             value = math.fsum(

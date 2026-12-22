@@ -99,6 +99,14 @@ def load_v911_sample_nodetail(row: dict, faceid_config) -> dict:
 
     qwen_pair = torch.load(row['qwen_cache']['path'], map_location='cpu', weights_only=False)
     cond_spec = remap_spec_for_runtime(json.loads(Path(row['qwen_condition']['path']).read_text(encoding='utf-8')))
+    from src.pose_control.qwen21_full.native_v6.conditioning import bind_pair_provenance
+    for canvas in (source_canvas, target_canvas):
+        if canvas.resized_hw != canvas.original_hw or any(n % 32 for n in canvas.canvas_hw):
+            raise ValueError('Rebuild resized FaceID caches with prepare_v911_single_xhs_10k.py in a new directory')
+    if (source_canvas.fingerprint() != cond_spec['images'][0]['canvas_id']
+            or target_canvas.fingerprint() != cond_spec['target_canvas_id']):
+        raise ValueError('Geometry and Qwen canvas differ')
+    qwen_pair = bind_pair_provenance(qwen_pair, cond_spec, condition_sha256=row['qwen_condition']['sha256'])
     hand_cond, hand_hashes, hand_support = prepare_hand_condition(batch, target_canvas, cond_spec)
 
     fid_raw = torch.load(row['faceid_cache']['path'], map_location='cpu', weights_only=True)
@@ -135,6 +143,7 @@ def load_v911_sample_nodetail(row: dict, faceid_config) -> dict:
         'pair_id': row['pair_id'],
         'batch': batch,
         'pair': qwen_pair,
+        'output_canvas': target_canvas,
         'hand_condition': hand_cond,
         'hand_hashes': hand_hashes,
         'hand_support': hand_support,
@@ -413,7 +422,7 @@ def _sample_val_image(
     mean = torch.tensor(vae.config.latents_mean, device=device, dtype=unpacked.dtype).view(1, 64, 1, 1, 1)
     std = torch.tensor(vae.config.latents_std, device=device, dtype=unpacked.dtype).view(1, 64, 1, 1, 1)
     decoded = vae.decode(unpacked * std + mean, return_dict=False)[0][:, :, 0]
-    return image_processor.postprocess(decoded, output_type='pil')[0]
+    return item['output_canvas'].unpad(image_processor.postprocess(decoded, output_type='pil')[0])
 
 
 class Val16Evaluator:
@@ -451,7 +460,7 @@ class Val16Evaluator:
             x0, y0, x1, y1 = tgt_can.valid_rect
             vrect = np.zeros((h, w), dtype=bool)
             vrect[y0:y1, x0:x1] = True
-            self.refs[pid] = {'f_src': f_src, 'gt_arr': gt_arr, 'bg_mask': vrect & (~fg), 'src_img': src_raw, 'gt_img': gt_can}
+            self.refs[pid] = {'f_src': f_src, 'gt_arr': gt_arr[y0:y1,x0:x1], 'bg_mask': (vrect & (~fg))[y0:y1,x0:x1], 'src_img': src_raw, 'gt_img': gt_can}
 
     def _face(self, img: Image.Image):
         rgb = np.asarray(img.convert('RGB'))

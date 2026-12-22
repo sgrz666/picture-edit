@@ -60,11 +60,31 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+from contextlib import contextmanager
+
+
+@contextmanager
+def _file_lock(lock_path: Path):
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+b") as fh:
+        try:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            locked = True
+        except ImportError:
+            locked = False
+        try:
+            yield
+        finally:
+            if locked:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
 def _write_json_atomic(path: Path, payload: Any) -> str:
     assert_no_secrets(payload, context=path.name)
     data = (json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     with tmp.open("wb") as f:
         f.write(data)
         f.flush()
@@ -173,54 +193,60 @@ class UnifiedBudgetLedger:
 
     def reserve(self, owner: str, *, group_id: str, effective_update: int, attempt: int,
                 estimated_tokens: int = 0, estimated_cost_cny: float = 0.0) -> None:
-        ok, reason = self.can_spend(estimated_tokens=estimated_tokens, estimated_cost_cny=estimated_cost_cny)
-        if not ok:
-            raise RuntimeError(f"Unified budget exhausted before {owner} U{effective_update:02d}/A{attempt:02d}: {reason}")
-        self.data.setdefault("pending", []).append({
-            "owner": owner, "group_id": group_id, "effective_update": effective_update,
-            "attempt": attempt, "reserved_at": _utc_now(),
-        })
-        _write_json_atomic(self.path, self.data)
+        with _file_lock(self.path.with_suffix(".lock")):
+            if self.path.is_file():
+                self.data = _read_json(self.path)
+            ok, reason = self.can_spend(estimated_tokens=estimated_tokens, estimated_cost_cny=estimated_cost_cny)
+            if not ok:
+                raise RuntimeError(f"Unified budget exhausted before {owner} U{effective_update:02d}/A{attempt:02d}: {reason}")
+            self.data.setdefault("pending", []).append({
+                "owner": owner, "group_id": group_id, "effective_update": effective_update,
+                "attempt": attempt, "reserved_at": _utc_now(),
+            })
+            _write_json_atomic(self.path, self.data)
 
     def record(self, owner: str, *, group_id: str, effective_update: int, attempt: int,
                tokens: int, cost_cny: float, cache_hit: bool, status: str) -> dict[str, Any]:
-        if owner not in self.data["by_arm"]:
-            self.data["by_arm"][owner] = {"tokens": 0, "cost_cny": 0.0, "calls": 0, "cache_hits": 0, "failed": 0}
-        tokens = int(tokens or 0)
-        cost_cny = float(cost_cny or 0.0)
-        entry = {
-            "timestamp": _utc_now(),
-            "owner": owner,
-            "group_id": group_id,
-            "effective_update": int(effective_update),
-            "attempt": int(attempt),
-            "tokens": tokens,
-            "cost_cny": cost_cny,
-            "cache_hit": bool(cache_hit),
-            "status": status,
-        }
-        self.data["entries"].append(entry)
-        self.data["total_tokens"] += tokens
-        self.data["total_cost_cny"] = round(self.data["total_cost_cny"] + cost_cny, 6)
-        self.data["total_calls"] += 1
-        if cache_hit:
-            self.data["cache_hits"] += 1
-        if status != "ok":
-            self.data["failed_calls"] += 1
-        arm_row = self.data["by_arm"][owner]
-        arm_row["tokens"] += tokens
-        arm_row["cost_cny"] = round(arm_row["cost_cny"] + cost_cny, 6)
-        arm_row["calls"] += 1
-        if cache_hit:
-            arm_row["cache_hits"] += 1
-        if status != "ok":
-            arm_row["failed"] += 1
-        self.data["pending"] = [
-            p for p in self.data.get("pending", [])
-            if not (p["owner"] == owner and p["effective_update"] == effective_update and p["attempt"] == attempt)
-        ]
-        _write_json_atomic(self.path, self.data)
-        return entry
+        with _file_lock(self.path.with_suffix(".lock")):
+            if self.path.is_file():
+                self.data = _read_json(self.path)
+            if owner not in self.data["by_arm"]:
+                self.data["by_arm"][owner] = {"tokens": 0, "cost_cny": 0.0, "calls": 0, "cache_hits": 0, "failed": 0}
+            tokens = int(tokens or 0)
+            cost_cny = float(cost_cny or 0.0)
+            entry = {
+                "timestamp": _utc_now(),
+                "owner": owner,
+                "group_id": group_id,
+                "effective_update": int(effective_update),
+                "attempt": int(attempt),
+                "tokens": tokens,
+                "cost_cny": cost_cny,
+                "cache_hit": bool(cache_hit),
+                "status": status,
+            }
+            self.data["entries"].append(entry)
+            self.data["total_tokens"] += tokens
+            self.data["total_cost_cny"] = round(self.data["total_cost_cny"] + cost_cny, 6)
+            self.data["total_calls"] += 1
+            if cache_hit:
+                self.data["cache_hits"] += 1
+            if status != "ok":
+                self.data["failed_calls"] += 1
+            arm_row = self.data["by_arm"][owner]
+            arm_row["tokens"] += tokens
+            arm_row["cost_cny"] = round(arm_row["cost_cny"] + cost_cny, 6)
+            arm_row["calls"] += 1
+            if cache_hit:
+                arm_row["cache_hits"] += 1
+            if status != "ok":
+                arm_row["failed"] += 1
+            self.data["pending"] = [
+                p for p in self.data.get("pending", [])
+                if not (p["owner"] == owner and p["effective_update"] == effective_update and p["attempt"] == attempt)
+            ]
+            _write_json_atomic(self.path, self.data)
+            return entry
 
 
 def build_task_plan(pool: dict[str, Any], *, seed: int, sde_steps: list[int] = (5, 9, 14)) -> dict[str, Any]:
@@ -230,6 +256,8 @@ def build_task_plan(pool: dict[str, Any], *, seed: int, sde_steps: list[int] = (
     if not near_rows or not full_rows:
         raise ValueError("Task plan requires both near and full training pairs")
     sched = list(shot_schedule())
+    # Order clean non-anomaly pairs ahead of flagged outliers so U01 starts on high-clarity pairs.
+    near_rows = sorted(near_rows, key=lambda r: (bool(r.get("anomalies")), r["id"]))
     # Interleave near purposes (face/hand/interaction/both) so early updates see diverse near samples.
     buckets: dict[str, list[dict]] = {}
     for row in near_rows:
@@ -613,6 +641,12 @@ def run_five_arm_loop(
                 if judge_meta.get("status") != "ok":
                     seal_bank(bank_dir, binding, status="error")
                     rebuild_index(bank_root, bank_root / "index.jsonl")
+                    if judge_meta.get("replaceable"):
+                        low_streak += 1
+                        shared_attempt += 1
+                        if low_streak >= ref_rt["cfg"].face_hand.max_consecutive_low_signal:
+                            raise RuntimeError(f"Shared U01 exhausted retries after replaceable judge errors: {judge_meta.get('error')}")
+                        continue
                     raise RuntimeError(f"Shared U01 technical/judge failure: {judge_meta.get('error')}")
                 cond, valid = encode_condition_fn(ref_rt["model"], task)
                 # Dry-run eligibility check across ALL five arms BEFORE sealing!
@@ -673,7 +707,8 @@ def run_five_arm_loop(
                 u01_failures.append((arm, st["halt_reason"]))
         if u01_failures:
             return {"status": "halted_at_u01_barrier", "failures": u01_failures,
-                    "arms": {a: runtimes[a]["arm_state"] for a in arms}}
+                    "arms": {a: runtimes[a]["arm_state"] for a in arms},
+                    "budget": ledger.data}
 
     # ---------------- PHASE 2: INDEPENDENT U02..U10 PER ARM ----------------
     for arm in arms:
@@ -722,6 +757,13 @@ def run_five_arm_loop(
             if judge_meta.get("status") != "ok":
                 seal_bank(bank_dir, binding, status="error")
                 rebuild_index(bank_root, bank_root / "index.jsonl")
+                if judge_meta.get("replaceable"):
+                    st["consecutive_low_signal"] += 1
+                    if st["consecutive_low_signal"] >= cfg.face_hand.max_consecutive_low_signal:
+                        st["halted"] = True
+                        st["halt_reason"] = f"replaceable_judge_errors_exhausted:{judge_meta.get('error')}"
+                    _write_json_atomic(rt["arm_state_path"], st)
+                    continue
                 st["halted"] = True
                 st["halt_reason"] = f"judge_error:{judge_meta.get('error')}"
                 _write_json_atomic(rt["arm_state_path"], st)
