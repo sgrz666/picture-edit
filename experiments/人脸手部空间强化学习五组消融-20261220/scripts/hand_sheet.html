@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>32 只手逐图对照 · Glimmer 与 Gemini</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1600px;padding:0 4vw 3em;background:#f7f6f1;color:#182d30;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif;--rule:#cfd5ce;--teal:#006856;--rust:#a13f18;--blue:#22529b}
+header,.flex,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,footer{font:600 13px/1.6 Consolas,monospace;padding:18px 0;border-bottom:2px solid}header b:before{content:"";display:inline-block;width:10px;height:10px;background:var(--rust);margin-right:10px}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(32px,4vw,58px)/1.25 SimSun,serif;margin:24px 0 9px}h2{font-size:22px}h3{font-size:16px}p{margin:6px 0}small{color:#556263;font-size:13px}.g{color:var(--blue)}.p{color:var(--rust)}.n{color:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0}.metrics div{border-top:1px solid var(--rule);padding:10px 0}.metrics b{font:700 30px Consolas,monospace;display:block}
+button,select{cursor:pointer;color:inherit;background:white;border:1px solid #b8c1bd;font:inherit;border-radius:5px;padding:6px 10px}button:hover,button:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}nav{border-block:1px solid var(--rule);padding:12px 0;margin-bottom:12px}nav .flex{gap:6px}button[aria-pressed=true]{background:#173b39;color:white}
+#sheet{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.tile{text-align:left;padding:5px;border:1px solid #dcded8;overflow:hidden}.tile img{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.tile .flex{gap:2px;line-height:1.35;font-size:13px;padding:6px 2px 2px}.tile strong{font:700 16px Consolas,monospace}.photo{position:relative}
+.badge{position:absolute;right:4px;bottom:4px;background:#173b39;color:white;font-size:13px;padding:1px 7px;border-radius:3px}.badge.alt{background:#a13f18}.ref{position:absolute;top:3px;left:3px;font-size:11px;background:#fffce9;color:#322e20;padding:0 5px}
+dialog{width:min(1060px,96vw);max-height:94vh;background:#f7f6f1;color:inherit;border:0;border-radius:8px;padding:20px}dialog::backdrop{background:#081719ce}dialog header{padding-top:0}dialog main{display:grid;grid-template-columns:38% 1fr;gap:24px;margin-top:15px}
+#big{width:100%;display:block;max-height:63vh;object-fit:contain}#big.crop{image-rendering:pixelated}
+aside section{border-left:3px solid currentColor;padding:10px 16px;background:white;margin-bottom:12px}
+aside section p,aside details{color:#223234}aside b{font:700 20px Consolas,monospace}summary{cursor:pointer;font-size:14px;font-weight:600}details{margin:10px 0}details p{font-size:14px}footer{margin-top:22px;border-bottom:0;border-top:1px solid var(--rule)}a{color:inherit}
+@media(max-width:1150px){#sheet{grid-template-columns:repeat(4,1fr)}}@media(max-width:720px){#sheet{grid-template-columns:repeat(2,1fr);gap:8px}.metrics{gap:10px;font-size:12px}.metrics b{font-size:21px}dialog main{display:block}dialog{padding:12px}#big{max-height:36vh}nav button,select{font-size:13px}aside{margin-top:10px}}
+</style>
+<header><b>手部盲评　／　同组 8 张候选</b><span>1345　·　2026.12.22</span></header>
+<h1>32 只手，逐张看指尖与腕掌</h1>
+<p>目标是双指 V。上轮 Glimmer 把 6 张明显伸出三指的样本都判为手势匹配。这次隐藏目标动作，一次只看一只手，6 张都数出了三根长指。</p>
+<div class="metrics"><div><b class="n">12 / 12</b>清晰样本的读数与目视相符</div><div><b>22 · 9 · 1</b>本轮分别读为双指、三指、单指的张数</div><div><b class="p">6 / 10</b>Gemini 给 ≤ 2 分，本轮仍给 ≥ 3 分</div></div>
+<nav><div class="flex" id="filters"><button data-f="all">全部</button><button data-f="ref">目视核对</button><button data-f="odd">非双指读数</button><button data-f="gap">低分分歧</button><select aria-label="筛选候选" id="cand"><option value="">全部候选</option></select></div><small id="count"></small></nav>
+<div class="flex" style="margin-bottom:12px"><small>点击图片看整图和评语。浅色角标为目视参照，右下角为模型读数。</small><span><b class="g">Gemini</b> ／ <b class="p">上轮 Glimmer</b> ／ <b class="n">单手盲评</b>　各 4 分</span></div>
+<div id="sheet"></div>
+<details open><summary>怎么看这次复测</summary>
+<p>P1、P2 按目标画面从左到右编号，左右手按人物本人方向。计数只看向上伸出的长指尖，不表示手指总数。三根伸出可能与目标动作不符，不能据此判为多指畸形。</p>
+<p>本轮在 Codex CLI 中用 Glimmer 1.5 30B Q8 单独看每只手。原始裁剪宽 70–90 像素，最近邻放大 8 倍，不增加细节。隐藏动作、独立送图、放大同时发生，无法判断是哪一项起作用。</p>
+<p>12 张参照由助手在查看新读数之前从对比板中挑选，双指和三指各 6 张。没有独立人工标注，其余 20 张未计算准确率。Gemini 与上轮 Glimmer 看了整组上下文，本轮只打结构分。上轮 Glimmer 未通过训练校验，所有结果仅供诊断。</p></details>
+<footer><span>GROUP-FACE-HAND-V1　／　离线复核</span><a href="#top">返回顶部 ↑</a></footer>
+<dialog id="zoom"><header><h2 id="title"></h2><div class="flex"><button id="prev">← 上一只</button><button id="next">下一只 →</button><button id="close">关闭 ×</button></div></header>
+<main><div><img id="big" class="crop" alt="手部像素放大"><div class="flex"><small id="size"></small><button id="toggle">查看整图</button></div></div><aside id="notes"></aside></main></dialog>
+<script>
+const [rows,full]=/*DATA*/;
+const $=s=>document.querySelector(s),esc=s=>String(s??'未评').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const label=r=>r.id.slice(0,3)+' '+r.id.slice(4,6).toUpperCase()+' '+(r.id.includes('left')?'左手':'右手');
+const types={all:r=>true,ref:r=>r.ref,odd:r=>r.now.count!==2,gap:r=>r.gem.score<=2&&r.now.score>=3};
+let mode='all',visible=[],index=0,whole=false;
+for(let k in full)$('#cand').add(new Option(k,k));
+rows.sort((a,b)=>a.id.slice(4).localeCompare(b.id.slice(4))||a.id.localeCompare(b.id));
+function render(){
+ visible=rows.filter(r=>types[mode](r)&&r.id.startsWith($('#cand').value));
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===mode));
+ $('#count').textContent=visible.length+' / 32 只手';
+ $('#sheet').innerHTML=visible.map((r,i)=>'<button class="tile" data-i="'+i+'"><div class="photo"><img alt="'+label(r)+'" src="'+r.img+'">'+(r.ref?'<span class="ref">目视 '+r.ref+'</span>':'')+'<span class="badge '+(r.now.count!==2?'alt':'')+'">'+r.now.count+' 指</span></div><div class="flex"><span>'+label(r)+'</span><strong><span class="g">'+r.gem.score+'</span> / <span class="p">'+r.prev.score+'</span> / <span class="n">'+r.now.score+'</span></strong></div></button>').join('')||'<p>无匹配记录，请切换筛选。</p>';
+}
+function picture(){
+ let r=visible[index];$('#big').src=whole?full[r.id.slice(0,3)]:r.img;$('#big').className=whole?'':'crop';$('#big').alt=whole?'候选整图':label(r);$('#toggle').textContent=whole?'查看局部':'查看整图';$('#size').textContent=whole?'候选原图':'裁剪宽 '+r.size+' px · '+(r.ref?'目视 '+r.ref+' 指':'无目视参照');
+}
+function prior(v,name,style){
+ return '<section class="'+style+'"><div class="flex"><h3>'+name+'</h3><b>'+v.score+' / 4</b></div><p>'+esc(v.evidence)+'</p><small>与目标手势'+(v.gesture_mismatch===null?'关系未判定':v.gesture_mismatch?'不符':'匹配')+'</small><details><summary>查看结构细项</summary>'+Object.entries(v.attributes).map(([k,t])=>'<p>'+({topology:'指掌结构',shape:'形状',wrist:'手腕',texture:'纹理'})[k]+'　'+(t?.score??'—')+'　'+esc(t?.evidence)+'</p>').join('')+'</details></section>';
+}
+function openHand(i){
+ index=(i+visible.length)%visible.length;const r=visible[index],v=r.now;whole=false;picture();
+ $('#title').textContent=label(r)+'　·　'+(index+1)+' / '+visible.length;
+ $('#notes').innerHTML='<section class="n"><div class="flex"><h3>单手盲评　读数 '+v.count+' 指</h3><b>'+v.score+' / 4</b></div><p>'+esc(Array.isArray(v.tips)?v.tips.join('、'):v.tips)+'</p><p>'+esc(v.evidence)+'</p></section>'+prior(r.gem,'Gemini','g')+prior(r.prev,'上轮 Glimmer','p');
+ if(!$('#zoom').open)$('#zoom').showModal();$('#zoom').scrollTop=0;
+}
+$('#filters').onclick=e=>{if(e.target.dataset.f){mode=e.target.dataset.f;render()}};
+$('#cand').onchange=render;$('#sheet').onclick=e=>{let b=e.target.closest('[data-i]');if(b)openHand(+b.dataset.i)};
+$('#prev').onclick=()=>openHand(index-1);$('#next').onclick=()=>openHand(index+1);$('#close').onclick=()=>$('#zoom').close();
+$('#toggle').onclick=()=>{whole=!whole;picture()};
+$('#zoom').onkeydown=e=>{if(e.key==='ArrowLeft')openHand(index-1);if(e.key==='ArrowRight')openHand(index+1)};
+render();
+</script></html>

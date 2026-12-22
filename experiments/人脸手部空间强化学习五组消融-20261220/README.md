@@ -84,6 +84,8 @@ echo "$pid" > "$GLIMMER_ROI_DIR/pid"
 
 ## 逐手盲评与伸指核对（2026-12-22）
 
+打开 `report/32只手逐图对照.html` 可一次浏览 32 张局部图，点击任一张查看候选整图和三份原始评语。“低分分歧”筛出 Gemini 给 0–2 分而单手盲评给 3–4 分的 6 例。保留上述同组盲评和下述逐手盲评的两份 HTML，在实验目录运行 `python scripts/build_hand_sheet.py` 可生成这份离线总览。
+
 打开 `report/Glimmer逐手盲评与伸指核对.html`，点击缩略图可并排看单手读数、旧组评和 Gemini 评语。上轮 Glimmer 把目视三指的 6 张都判为符合双指 V，Gemini 对这 6 张都标了手势不符。本轮在隐藏目标动作、每次只看一只手、最近邻放大 8 倍后，三指和双指各 6 张的读数都与目视相同。这 12 张特意挑了轮廓清楚的样本，无法代表全部 32 张。另有 10 张 Gemini 评分不超过 2 分，本轮仍有 6 张获 3–4 分。伸指数与结构分分开判断。
 
 在 sg 用 Qwen21 Python 执行 `scripts/finger_blind.py 新输出目录绝对路径`，通过本地 Codex CLI 向 Glimmer 逐张送图。服务器本实验下的 `逐手盲评与伸指核对-20261222` 保存本轮输入索引、日志和 32 份原答。在该目录内将 `*.txt index.json` 打成 tar，回到本地实验目录，运行 `python scripts/build_finger_report.py report/Gemini与Codex-Glimmer同组盲评.html 本轮.tar 新报告.html`。模板仅适用于这组固定图片和旧评语。
