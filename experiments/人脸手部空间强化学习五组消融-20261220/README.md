@@ -76,6 +76,12 @@ echo "$pid" > "$GLIMMER_ROI_DIR/pid"
 "$P" build_roi_report.py "review-$(date +%s).html"
 ```
 
+## Codex CLI 调用 Glimmer 同组盲评（2026-12-22）
+
+打开 `report/Gemini与Codex-Glimmer同组盲评.html`。默认显示 C07，P2 左手的两份原评分别为 1 分和 4 分。8 张候选的 48 处脸手评分中有 18 处同分。Glimmer 对 C04 的交互错误分类未通过校验，结果仅用于诊断。Codex 事件记录无法逐张确认读图路径。
+
+重建这份报告时，在服务器校准组 `phase1-calibration-20261221/judge_1345_v2/treatment_20img` 下打包 `judge_workspace` 和 `judge_results/response_raw.json` 为 tar。运行 `python scripts/build_codex_group.py 输入.tar report/Codex-Glimmer同组盲评-163459.json 新报告.html`。模板 `scripts/codex_group.html` 仅适用于这两份原答。含图片的报告和原始评分留在本地。
+
 ## 上下游
 
 - 上游为[双人 Gemini 组评实验](../group-semantic-reward-rollout-20261214/README.md)的 Step 16 LoRA 和固定回归集。旧候选仅供明确标注的离线对照。
