@@ -31,6 +31,27 @@ sha256sum audit/prepare2.py audit/pool2.json native-v1/pool.json
 tail -n 12 audit/native-v1.log
 ```
 
+## Glimmer 1.5 30B Q8_0 离线复评（2026-12-22）
+
+保留 Gemini。用 `phase1-calibration-20261221/judge_1345_v2/treatment_20img` 的同一组 8 张候选和 20 张输入图复评。输入文件逐项核对 manifest SHA256，Gemini 原答通过 12 月 21 日快照的校验器和分数、排序计算。Glimmer 通过本地 API 接收图片，替换了读图工具指令，提示中附上 JSON Schema。每图最多 1024 个视觉 token，未测试提高上限后的表现。
+
+- 完整评分用时 433.0 秒，历史 Gemini Helium High 用时 415.5 秒。Glimmer 的 JSON 可解析，但 C02 的 p1 左手标了 `fused_fingers` 又给 2 分，超过 1 分上限。原答中 7 张并列整体第一，p1 的脸全部并列。校验失败，未写入训练奖励。
+- 另用简化提示强制排序，用时 36.4 秒。整体第一名 Glimmer 选 C07，Gemini 选 C08。排除 Gemini 并列的 1 对，其余 27 对中 16 对方向相同。只有一个任务组，无法据此估计总体准确率。18 图对照只检查了输入和 Gemini 原答。
+
+在 sg 上执行以下命令。服务已启动时跳过启动行。脚本使用独立的 580.178.04 用户库，限定 GPU 2，只监听本机 18302 端口，未设自启动。Codex CLI 0.160.0 通过独立 CODEX_HOME 访问本地模型，使用默认模型元数据，已测文本回复和单图人数。批量复评直接调用 llama.cpp b13595。
+
+```bash
+cd /data/shangguanrz/tools/glimmer-20261222
+curl -s http://127.0.0.1:18302/health
+# 仅在服务未启动时运行
+nohup bash glimmer_gpu2.sh >"server-$(date +%s).log" 2>&1 </dev/null &
+bash glimmer_codex_local.sh "只回答 OK"
+~/nihaochen/envs/qwen21/bin/python glimmer_replay.py rank
+~/nihaochen/envs/qwen21/bin/python glimmer_replay.py full
+```
+
+权重目录为 `/data/shangguanrz/models/Muse-Glimmer-1.5-30B-Q8_0`，来自 [ggml-org 固定版本](https://huggingface.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF/tree/4d7120d7c9272fb8b6a99856c30d1a551dcbc2aa)。启动脚本核验主模型和 mmproj 的 SHA256。复评结果位于服务器本实验的 `glimmer-20261222/`，每次新建目录，保留提示词与原答。只在相应模式校验通过后写入 `comparison.json`。
+
 ## 上下游
 
 - 上游为[双人 Gemini 组评实验](../group-semantic-reward-rollout-20261214/README.md)的 Step 16 LoRA 和固定回归集。旧候选仅供明确标注的离线对照。
