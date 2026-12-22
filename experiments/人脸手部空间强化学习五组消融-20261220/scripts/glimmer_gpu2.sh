@@ -18,4 +18,4 @@ if ((free < 52000)); then
 fi
 exec ./llama-b13595/llama-server -m "$model/$name" --mmproj "$model/mmproj-$name" \
     --host 127.0.0.1 --port 18302 --alias glimmer --no-webui -ngl 999 \
-    --parallel 1 -c 98304 --reasoning-effort low --jinja -t 8
+    --parallel 1 -c 98304 --image-max-tokens "${IMAGE_MAX_TOKENS:-4096}" --reasoning-effort low --jinja -t 8

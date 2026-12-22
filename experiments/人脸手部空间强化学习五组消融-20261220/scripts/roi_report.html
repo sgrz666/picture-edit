@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>脸与手的局部评分 · Gemini × Glimmer</title>
+<style>
+*{box-sizing:border-box}body{--g:#1153a1;--l:#057361;--red:#af431f;--line:#d7dad6;background:#f7f7f3;color:#18262a;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif;margin:0}main{max-width:1336px;padding:0 4vw;margin:auto}
+header,footer,.flex,.title,nav{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer{font:13px/1.7 Consolas,monospace;letter-spacing:.06em;padding:20px 0;border-bottom:2px solid}header b:before{content:"";display:inline-block;width:10px;height:10px;background:var(--l);margin-right:10px}
+h1{font:700 clamp(30px,4vw,55px)/1.18 "SimSun",serif;margin:30px 0 12px;letter-spacing:-.04em}h2{font:700 25px "SimSun",serif;margin:28px 0 16px}p{margin:7px 0}small,.muted{color:#556365}small{font-size:13px}
+.g{color:var(--g)}.l{color:var(--l)}.diff{color:var(--red)}.tables{overflow:auto}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:9px 12px}th{font-size:13px;font-weight:500;color:#566061}td:first-child,th:first-child{text-align:left;padding-left:0}td:first-child{font-weight:bold}.mono{font-family:Consolas,monospace}
+button,select{border:1px solid #b9c1bf;background:white;color:inherit;border-radius:5px;cursor:pointer;padding:8px 12px;font:inherit}button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled),select:hover{border-color:var(--l)}button.on{background:#173632;color:white;border-color:#173632}nav{position:sticky;top:0;z-index:1;background:#f7f7f3;padding:12px 0;border-block:1px solid var(--line);justify-content:start;gap:8px}nav select{font-size:14px}nav small{margin-left:auto}
+article{background:white;border:1px solid var(--line);border-radius:8px;margin:14px 0 18px}article .title{padding:10px 18px;background:#edeee9;border-radius:8px 8px 0 0}article .title b{letter-spacing:.03em}.grid{display:grid;grid-template-columns:minmax(285px,32%) 1fr 1fr;gap:22px;padding:20px}.grid>div+div{border-left:1px solid var(--line);padding-left:20px;min-width:0}.pics{display:flex;gap:8px}.pics button,.thumb{background:none;padding:0;border:0;flex:1;min-width:0;font-size:12px;color:#4e6061}.pics img,.thumb img{width:100%;object-fit:contain;background:#f2f3f0;border-radius:4px;display:block;cursor:zoom-in;aspect-ratio:1;margin:0 0 5px}.pics img.full{object-fit:contain}.pics button:last-child{flex:1.32}.score{font:700 30px/1 Consolas,monospace}.line{height:4px;background:#eee;margin:10px 0 14px}.line i{display:block;background:currentColor;height:100%}summary{cursor:pointer;font-size:14px;font-weight:600}details{margin:13px 0}article details{border-top:1px dashed var(--line);padding-top:10px}details p{font-size:14px}.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0 0}.strip img{aspect-ratio:1.9;object-fit:contain;background:#e4e6df}.strip button{font-size:13px;padding:5px;border:1px solid transparent}.strip button.on{border-color:#173632}.strip img{cursor:pointer}.call{margin:16px 0 6px;border-left:4px solid var(--red);padding:8px 16px;background:#f4ece5}
+dialog{max-width:96vw;max-height:96vh;border:0;border-radius:8px;background:#172527;color:white;padding:15px}dialog::backdrop{background:#0a1315db}dialog img{display:block;max-width:90vw;max-height:78vh;min-width:min(460px,80vw);object-fit:contain;margin:auto}dialog button{color:#18262a}footer{margin:25px 0;border-top:1px solid;border-bottom:none}.pages{justify-content:center}.pages span{margin:0 20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.pics{grid-column:1/-1;max-width:520px;margin:auto;width:100%}.grid>div:nth-child(2){border:none;padding:0}nav{position:static}}
+@media(max-width:620px){.grid{display:block;padding:12px}.grid>div+div{border:0;padding:12px 0}.strip{gap:3px}.strip button{padding:1px;font-size:11px}.strip img{aspect-ratio:.85}nav select{max-width:49%;padding:8px}.title small{width:100%}article .title{padding:9px 12px}th,td{padding:6px 9px}header{font-size:11px}}
+.matrices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px}.matrices td,.matrices th{padding:6px;text-align:center}
+</style>
+<main>
+<header><b>双人动作迁移　/　视觉评分复评</b><span>2026.12.22　·　GPU 2</span></header>
+<h1>同一张脸，同一只手，打分差多少？</h1>
+<div><b class="g">Gemini Helium High</b>　与　<b class="l">Muse-Glimmer 1.5 30B Q8</b>　<span class="muted">5 组任务 · 40 张候选 · 0–4 分</span></div>
+<div class="strip" id="strip"></div>
+<p class="call" id="take"></p>
+<div class="tables"><table><thead><tr><th>部位</th><th>双方有分 / 有图</th><th class="g">Gemini 均分</th><th class="l">Glimmer 均分</th><th>同分率</th><th>平均绝对分差</th><th>相差 ≥ 2 分</th></tr></thead><tbody id="stats"></tbody></table></div>
+<div id="pairs"></div>
+<details><summary>分组结果与分数交叉表</summary><p>配对仅比较同组、同一人、同一部位的不同候选，排除任一方未评及 Gemini 同分的情况。按整数分比较，未使用原答的排名字段。</p><div id="breakdown"></div></details>
+<details><summary>评分口径、耗时和局限</summary>
+<p>沿用 12 月 21 日的校准组及 A 组基线 U02–U05。每组 8 张匿名候选。Gemini 原始回答来自历史 20 图组评，含源图、目标骨架、整图、细节图和脸手对比板。原答通过历史校验器，图像和局部裁剪按原 manifest 核对 SHA256。</p>
+<p>Glimmer 每次只看同一人的同一部位，横向比较 8 张原像素裁剪，脸部另附匹配的源脸。每图最多 4096 个视觉 token，小图按实际尺寸编码。未提供 Gemini 评语或分数。两边上下文不同，本轮不能单独归因于 token 上限，也不能用一致率替代人工准确率。</p>
+<p id="speed"></p>
+<p>0 为确认缺失或完全错误，1 为严重损坏，2 为明显缺陷，3 为轻微偏差，4 为自然。用原始整数分比较，未比较奖励期望值。未评和缺图单列，均分与分差仅统计双方都有分的条目。U04 的 P2 右手无裁剪。P1、P2 按目标人物编号，左右手按本人方向。整图为预览，裁剪图为原像素 PNG，放大仅供查看。</p>
+<p>Glimmer 输出仅含分数与评语，未运行完整奖励协议。上一轮 1024 上限只测了校准组的完整协议，校验失败，不能与本轮直接比较通过率。</p></details>
+<h2>逐图查看评分与评语</h2>
+<nav id="filters">
+<select id="group" aria-label="任务组"><option value="">全部任务</option></select>
+<select id="part" aria-label="部位"><option value="">脸与手</option><option value="face">脸部</option><option value="hand">双手</option><option value="left_hand">左手</option><option value="right_hand">右手</option></select>
+<select id="person" aria-label="人物"><option value="">两位人物</option><option>p1</option><option>p2</option></select>
+<select id="cand" aria-label="候选"><option value="">全部候选</option></select>
+<select id="delta" aria-label="分差"><option value="">全部分差</option><option value="big">相差 ≥ 2 分</option><option value="high">Glimmer 更高</option><option value="low">Glimmer 更低</option><option value="same">同分</option><option value="na">未评或缺图</option></select>
+<select id="order" aria-label="排序"><option value="gap">分差从大到小</option><option value="id">按候选顺序</option></select>
+<button id="reset">重置</button><small id="count"></small></nav>
+<section id="list"></section>
+<div class="pages flex"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<footer><span>GROUP-FACE-HAND-V1　/　离线诊断</span><a href="#top">返回顶部 ↑</a></footer>
+</main>
+<dialog id="zoom"><div class="flex"><b id="caption"></b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><img id="large" alt="局部大图"></dialog>
+<script>
+const data=/*DATA*/;
+const $=s=>document.getElementById(s), esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const names={face:'脸部',left_hand:'左手',right_hand:'右手',identity:'身份',structure:'结构',detail:'细节',topology:'指掌结构',wrist:'手腕',shape:'形状',texture:'纹理'};
+let rows=[],page=0;
+data.forEach((d,i)=>{
+ $('group').add(new Option(d.group,d.group));
+ $('strip').insertAdjacentHTML('beforeend','<button class="thumb" data-group="'+d.group+'"><img alt="源图 '+d.group+'" src="'+d.images.SRC+'">'+d.group+' · 8 张</button>');
+ for(let c of d.ids)for(let p of ['p1','p2'])for(let part of ['face','left_hand','right_hand']){
+   let k=p+'_'+part,g=d.gemini[c][p+':'+part],l=d.local[k]?.rows[c],both=Number.isInteger(g?.score)&&Number.isInteger(l?.score);
+   rows.push({i,d,c,p,part,k,g,l,both,diff:both?l.score-g.score:null,has:!!d.images[c+'_'+k]});
+ }
+});
+for(let c of data[0].ids)$('cand').add(new Option(c,c));
+const val=(a,f)=>a.reduce((s,r)=>s+f(r),0),avg=(a,f)=>a.length?(val(a,f)/a.length).toFixed(2):'—', pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+const ok=rows.filter(r=>r.both),big=ok.filter(r=>Math.abs(r.diff)>=2);
+for(let [title,filter] of [['脸部',r=>r.part==='face'],['手部',r=>r.part!=='face'],['合计',()=>true]]){
+ let a=ok.filter(filter),n=a.length;
+ $('stats').insertAdjacentHTML('beforeend','<tr>'+[title,n+' / '+rows.filter(r=>filter(r)&&r.has).length,avg(a,r=>r.g.score),avg(a,r=>r.l.score),pct(a.filter(r=>!r.diff).length,n),avg(a,r=>Math.abs(r.diff)),a.filter(r=>Math.abs(r.diff)>=2).length].map(x=>'<td>'+x+'</td>').join('')+'</tr>');
+}
+$('take').textContent='双方都有分的 '+ok.length+' 处局部中，'+big.length+' 处分差达到 2 分或以上。其中 '+big.filter(r=>r.diff>0).length+' 处 Glimmer 给分更高，'+big.filter(r=>r.diff<0).length+' 处更低。下方优先展示分差最大的样本。';
+let calls=data.flatMap(d=>Object.values(d.local)),tokens=calls.map(x=>x.usage.prompt_tokens);
+$('speed').textContent='本轮 '+calls.length+' 次有效请求共用 '+Math.round(val(calls,x=>x.seconds))+' 秒，平均 '+avg(calls,x=>x.seconds)+' 秒。单次输入含文本和多张图片，共 '+Math.min(...tokens)+'–'+Math.max(...tokens)+' token。点击组图切换任务，点击下方的图片放大。';
+function pairStats(face){
+ let wins=0,losses=0,ties=0,low=0,over=0;
+ for(let a of ok){
+   if((a.part==='face')!==face)continue;
+   if(a.g.score<=2){low++;over+=Number(a.l.score>=3)}
+   for(let b of ok){
+     if(a.d!==b.d||a.k!==b.k||a.c>=b.c||a.g.score===b.g.score)continue;
+     let v=(a.g.score-b.g.score)*(a.l.score-b.l.score);
+     if(v>0)wins++;else if(v<0)losses++;else ties++;
+   }
+ }
+ return {wins,losses,ties,low,over,n:wins+losses+ties};
+}
+const pairs=[pairStats(true),pairStats(false)];
+$('pairs').innerHTML=pairs.map((p,i)=>'<p><b>'+(i?'手部':'脸部')+'</b>　Gemini 分出高低的 '+p.n+' 对中，Glimmer 同向 '+p.wins+' 对、反向 '+p.losses+' 对、并列 '+p.ties+' 对。Gemini 给 0–2 分的 '+p.low+' 处中，Glimmer 给 3–4 分的有 '+p.over+' 处。</p>').join('');
+function breakdown(){
+ let t='<div class="tables"><table><thead><tr><th>任务</th><th>脸同分</th><th>手同分</th><th>Glimmer 高 / 低</th><th>手部差 ≥ 2 分</th><th>共同评分</th></tr></thead><tbody>';
+ for(let d of data){
+  let a=ok.filter(r=>r.d===d),hits=b=>b.filter(r=>r.diff===0).length+' / '+b.length;
+  t+='<tr>'+[d.group,hits(a.filter(r=>r.part==='face')),hits(a.filter(r=>r.part!=='face')),a.filter(r=>r.diff>0).length+' / '+a.filter(r=>r.diff<0).length,a.filter(r=>r.part!=='face'&&Math.abs(r.diff)>=2).length,a.length].map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ }
+ t+='</tbody></table></div><p>下表按双方原始分交叉计数，行是 Gemini，列是 Glimmer。颜色越深，样本越多。仅统计共同评分。</p><div class="matrices">';
+ for(let face of [true,false]){
+  let a=ok.filter(r=>(r.part==='face')===face);
+  t+='<table><thead><tr><th>'+(face?'脸部':'手部')+'</th>'+[0,1,2,3,4].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
+  for(let i=0;i<5;i++){
+   t+='<tr><td>'+i+' 分</td>';
+   for(let j=0;j<5;j++){
+    let n=a.filter(r=>r.g.score===i&&r.l.score===j).length;
+    t+='<td style="background:rgba('+(i===j?'27,140,119':'200,93,44')+','+Math.min(.6,Math.sqrt(n/a.length))+')">'+(n||'·')+'</td>';
+   }
+   t+='</tr>';
+  }
+  t+='</tbody></table>';
+ }
+ $('breakdown').innerHTML=t+'</div>';
+}
+breakdown();
+function comment(v,model){
+ let s=v?.score,gem=model==='g';
+ let html='<div><div class="flex '+model+'"><b>'+(gem?'Gemini':'Glimmer')+'</b><span><span class="score">'+(s??'—')+'</span> / 4</span></div><div class="line '+model+'"><i style="width:'+((s??0)*25)+'%"></i></div><p>'+esc(v?.evidence??(gem?'历史记录未列此部位':'无对应裁剪，未送评'))+'</p>';
+ if(gem&&v){
+ html+='<small>'+esc(v.error_type)+' · '+esc(v.visibility)+' · 置信度 '+esc(v.confidence)+'</small><details><summary>Gemini 细项与建议</summary>';
+ for(let [k,t] of Object.entries(v.attributes??{}))html+='<p><b>'+esc(names[k]??k)+' '+(t?.score??'—')+'</b>　'+esc(t?.evidence)+'</p>';
+ if(v.correction_hint)html+='<p>建议　'+esc(v.correction_hint)+'</p>';
+ html+='</details>';
+ }
+ return html+'</div>';
+}
+function card(r){
+ const {d,c,k,g,l,p,part,diff,i}=r;
+ const pic=(key,label)=>d.images[key]?'<button data-i="'+i+'" data-key="'+key+'"><img loading="lazy" alt="'+label+'" src="'+d.images[key]+'">'+label+'</button>':'';
+ let title=d.group+'　'+c+'　'+p.toUpperCase()+' · '+names[part];
+ return '<article><div class="title"><b>'+title+'</b><small class="mono">'+esc(d.id)+'</small><b class="'+(Math.abs(diff)>=2?'diff':'muted')+'">'+(diff===null?(r.has?'未共同评分':'无裁剪'):diff===0?'同分':'Glimmer '+(diff>0?'+':'')+diff+' 分')+'</b></div><div class="grid"><div class="pics">'+(part==='face'?pic('SRC_'+k,'源脸'):pic('pose','目标骨架'))+pic(c,'候选整图')+pic(c+'_'+k,'候选'+names[part])+'</div>'+comment(g,'g')+comment(l,'l')+'</div></article>';
+}
+function render(){
+ const v=id=>$(id).value;
+ let a=rows.filter(r=>(!v('group')||r.d.group===v('group'))&&(!v('person')||r.p===v('person'))&&(!v('cand')||r.c===v('cand'))&&r.part.endsWith(v('part'))&&({'':true,big:Math.abs(r.diff)>=2,high:r.diff>0,low:r.diff<0,same:r.diff===0,na:!r.both})[v('delta')]);
+ if(v('order')==='gap'){let mag=r=>r.both?Math.abs(r.diff):-1;a.sort((a,b)=>mag(b)-mag(a))}
+ document.querySelectorAll('.thumb').forEach(b=>b.classList.toggle('on',b.dataset.group===v('group')));
+ $('count').textContent=a.length+' 条';
+ $('list').innerHTML=a.slice(page*12,page*12+12).map(card).join('')||'<p>无符合条件的记录，请更改筛选项。</p>';
+ $('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(a.length/12));$('prev').disabled=!page;$('next').disabled=(page+1)*12>=a.length;
+}
+function change(n=0){page=n;render();$('filters').scrollIntoView()}
+$('filters').onchange=()=>change();
+$('reset').onclick=()=>{document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);change()};
+$('prev').onclick=()=>change(page-1);$('next').onclick=()=>change(page+1);
+$('strip').onclick=e=>{let b=e.target.closest('button');if(b){$('group').value=b.dataset.group;change()}};
+$('list').onclick=e=>{let b=e.target.closest('button');if(!b)return;
+ $('caption').textContent=b.closest('article').querySelector('b').textContent+'　'+b.textContent;
+ $('large').src=data[b.dataset.i].images[b.dataset.key];$('zoom').showModal()};
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+render();
+</script></html>

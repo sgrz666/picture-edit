@@ -44,13 +44,37 @@ tail -n 12 audit/native-v1.log
 cd /data/shangguanrz/tools/glimmer-20261222
 curl -s http://127.0.0.1:18302/health
 # 仅在服务未启动时运行
-nohup bash glimmer_gpu2.sh >"server-$(date +%s).log" 2>&1 </dev/null &
+IMAGE_MAX_TOKENS=1024 nohup bash glimmer_gpu2.sh >"server-$(date +%s).log" 2>&1 </dev/null &
 bash glimmer_codex_local.sh "只回答 OK"
 ~/nihaochen/envs/qwen21/bin/python glimmer_replay.py rank
 ~/nihaochen/envs/qwen21/bin/python glimmer_replay.py full
 ```
 
 权重目录为 `/data/shangguanrz/models/Muse-Glimmer-1.5-30B-Q8_0`，来自 [ggml-org 固定版本](https://huggingface.co/ggml-org/Muse-Glimmer-1.5-30B-GGUF/tree/4d7120d7c9272fb8b6a99856c30d1a551dcbc2aa)。启动脚本核验主模型和 mmproj 的 SHA256。复评结果位于服务器本实验的 `glimmer-20261222/`，每次新建目录，保留提示词与原答。只在相应模式校验通过后写入 `comparison.json`。
+
+## 脸、左手、右手独立评分（2026-12-22）
+
+继续用 Gemini 做组内评分。5 组 40 张候选中，双方都有整数分的 224 处局部里，Glimmer 给了 208 个满分。Gemini 分出高低的 90 对脸，Glimmer 全部打平。手部 253 对中同向 46 对、反向 7 对、并列 200 对。配对限同任务、同人、同一部位。Gemini 是历史参照，未做人审。
+
+本地打开 `report/Gemini与Glimmer脸手评分对比.html`，可按分差筛图并展开 Gemini 细项。服务器原始记录在本实验的 `脸手分区独立评分对比-20261222/`，含 `review.html`、输入索引、PNG 和逐次回答。含人物图片的报告不进 Git。
+
+这轮用上次校准组和 A 组 U02–U05。每次看 8 张同部位裁剪，脸另附源脸。29 次请求共 593.9 秒。U04 的 P2 右手缺 8 张裁剪，另有 8 处 Gemini 未评分。Glimmer 每图上限 4096，实际按尺寸编码。两边上下文和输出格式不同，不能把差异单独归因于 token 上限。
+
+将下列脚本及 `roi_report.html` 放在 sg 的 `/data/shangguanrz/tools/glimmer-20261222`。此次服务使用同内容的 `gpu2_4096.sh`。已有结果可直接用最后一行另存报告。全量复跑先给两个 Python 脚本指定相同的新输出目录，保留旧文件。
+
+```bash
+cd /data/shangguanrz/tools/glimmer-20261222
+P=~/nihaochen/envs/qwen21/bin/python
+# 仅在服务未运行时启动，否则用现有 4096 服务的 PID
+nohup bash glimmer_gpu2.sh >"server-$(date +%s).log" 2>&1 </dev/null &
+pid=$!
+export GLIMMER_ROI_DIR="/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/脸手分区复评-$(date +%s)"
+"$P" glimmer_roi.py prepare
+# 将对应服务的 PID 写入新输出目录下的 pid 文件
+echo "$pid" > "$GLIMMER_ROI_DIR/pid"
+"$P" glimmer_roi.py run
+"$P" build_roi_report.py "review-$(date +%s).html"
+```
 
 ## 上下游
 
