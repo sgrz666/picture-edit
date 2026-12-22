@@ -1,0 +1,202 @@
+{
+  "pair_id": "pair_1122_6aa38162",
+  "mode": "R2",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aa3816200000000250359cd/6aa3816200000000250359cd_8.jpg",
+  "target_sha256": "3663cb8cadbdbe46888221ec2f1b56d3f27bf36c69a91595d634262c9efee38c",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aa3816200000000250359cd/6aa3816200000000250359cd_8.jpg",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_face_roi.png",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_hand_1_screen_left_hand.png",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_hand_2_screen_right_hand.png"
+  ],
+  "n_input_images": 4,
+  "accepted": true,
+  "raw_words": 164,
+  "words": 164,
+  "boilerplate_stripped": false,
+  "appearance_leak_warnings": [],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 293.1,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 0.799,
+    "hands_min_dist_over_T": 2.216,
+    "hands_merged_in_r2": false,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.278,
+        "y_norm": 0.233,
+        "d_face_over_T": 0.799
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.625,
+        "y_norm": 0.668,
+        "d_face_over_T": 1.338
+      }
+    ]
+  },
+  "seconds_last": 1.74,
+  "seconds_total": 13.86,
+  "n_attempts": 7,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 3.77,
+      "finish_reason": "stop",
+      "raw_words": 222,
+      "words": 222,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "background",
+        "beanie",
+        "pants",
+        "skirt",
+        "sky",
+        "sneakers",
+        "sweater"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=222"
+    },
+    {
+      "attempt": 2,
+      "seed": 43,
+      "temp": 0.35,
+      "seconds": 1.77,
+      "finish_reason": "stop",
+      "raw_words": 166,
+      "words": 166,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "background",
+        "sky"
+      ],
+      "geom_status": "CONFLICT",
+      "geom_conflicts": [
+        {
+          "severity": "HIGH",
+          "code": "impossible_hand_face_contact",
+          "detail": "Claims hand-to-face contact, but SDPose min hand-to-face distance is 0.80T (>0.65T)."
+        }
+      ],
+      "status": "rejected:words=166,geom_high:impossible_hand_face_contact"
+    },
+    {
+      "attempt": 3,
+      "seed": 44,
+      "temp": 0.5,
+      "seconds": 0.83,
+      "finish_reason": "stop",
+      "raw_words": 34,
+      "words": 34,
+      "boilerplate_stripped": true,
+      "gender_hits": [
+        "her"
+      ],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=34,gender=1,think_leak"
+    },
+    {
+      "attempt": 4,
+      "seed": 45,
+      "temp": 0.65,
+      "seconds": 1.9,
+      "finish_reason": "stop",
+      "raw_words": 189,
+      "words": 158,
+      "boilerplate_stripped": true,
+      "gender_hits": [],
+      "appearance_leak_warnings": [],
+      "geom_status": "CONFLICT",
+      "geom_conflicts": [
+        {
+          "severity": "HIGH",
+          "code": "impossible_hand_face_contact",
+          "detail": "Claims hand-to-face contact, but SDPose min hand-to-face distance is 0.80T (>0.65T)."
+        }
+      ],
+      "status": "rejected:geom_high:impossible_hand_face_contact"
+    },
+    {
+      "attempt": 5,
+      "seed": 46,
+      "temp": 0.8,
+      "seconds": 2.21,
+      "finish_reason": "stop",
+      "raw_words": 228,
+      "words": 228,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "background",
+        "outdoor",
+        "sky"
+      ],
+      "geom_status": "CONFLICT",
+      "geom_conflicts": [
+        {
+          "severity": "HIGH",
+          "code": "impossible_hand_face_contact",
+          "detail": "Claims hand-to-face contact, but SDPose min hand-to-face distance is 0.80T (>0.65T)."
+        }
+      ],
+      "status": "rejected:words=228,geom_high:impossible_hand_face_contact"
+    },
+    {
+      "attempt": 6,
+      "seed": 47,
+      "temp": 0.3,
+      "seconds": 1.64,
+      "finish_reason": "stop",
+      "raw_words": 150,
+      "words": 150,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "sky"
+      ],
+      "geom_status": "CONFLICT",
+      "geom_conflicts": [
+        {
+          "severity": "HIGH",
+          "code": "impossible_hand_face_contact",
+          "detail": "Claims hand-to-face contact, but SDPose min hand-to-face distance is 0.80T (>0.65T)."
+        }
+      ],
+      "status": "rejected:geom_high:impossible_hand_face_contact"
+    },
+    {
+      "attempt": 7,
+      "seed": 48,
+      "temp": 0.6,
+      "seconds": 1.74,
+      "finish_reason": "stop",
+      "raw_words": 164,
+      "words": 164,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "8cd9aad83319f7e303267495d601fbc3b652e94ff64782b107205d1920bb9d25"
+}

@@ -1,0 +1,68 @@
+{
+  "pair_id": "pair_349_6aec48bf",
+  "mode": "R2",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aec48bf000000000300523d/6aec48bf000000000300523d_8.jpg",
+  "target_sha256": "2f355e8a14216289b37559c6c3f4a9cae6e0f6fe590b8f74cde7c60517c6738b",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aec48bf000000000300523d/6aec48bf000000000300523d_8.jpg",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_349_6aec48bf_face_roi.png",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_349_6aec48bf_hands_merged_roi.png"
+  ],
+  "n_input_images": 3,
+  "accepted": true,
+  "raw_words": 146,
+  "words": 136,
+  "boilerplate_stripped": true,
+  "appearance_leak_warnings": [],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 248.1,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 0.002,
+    "hands_min_dist_over_T": 0.15,
+    "hands_merged_in_r2": true,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.545,
+        "y_norm": 0.319,
+        "d_face_over_T": 0.002
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.595,
+        "y_norm": 0.296,
+        "d_face_over_T": 0.013
+      }
+    ]
+  },
+  "seconds_last": 2.78,
+  "seconds_total": 2.78,
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 2.78,
+      "finish_reason": "stop",
+      "raw_words": 146,
+      "words": 136,
+      "boilerplate_stripped": true,
+      "gender_hits": [],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "8c78c93ada3a5f50b1194443c992ccf3e8678f15f043beaedfef4dfbb73f922a"
+}

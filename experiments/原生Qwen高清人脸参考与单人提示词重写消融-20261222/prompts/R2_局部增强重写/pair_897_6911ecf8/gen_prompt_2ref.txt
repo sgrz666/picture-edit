@@ -1,0 +1,13 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+The person tilts their head upward with a gentle upward pitch, gazing toward the upper right of the frame with both eyes open and relaxed, eyebrows resting naturally, mouth corners lifted in a soft open smile with teeth visible, conveying a warm, contemplative expression. Their left hand (on the right side of the image) rests flat against the tree trunk at shoulder height, palm facing the bark with fingers extended and slightly spread, thumb tucked toward the body side, wrist gently bent so the hand wraps lightly around the trunk edge; their right hand (on the left side of the image) hangs loosely at their side below the frame, fingers softly curled and relaxed. The head is turned three-quarters toward the upper right, with the chin lifted and the neck extended, while the torso remains angled toward the camera. Only these hand actions, head posture, gaze direction, and facial expression are to be rendered; all other identity, clothing, background, and lighting elements remain untouched.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

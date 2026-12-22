@@ -1,0 +1,156 @@
+{
+  "pair_id": "pair_079_6aaf5958",
+  "mode": "R1",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aaf59580000000029014dfe/6aaf59580000000029014dfe_7.jpg",
+  "target_sha256": "14573eef1593ad1371a97ec54a032fb059cc7b71d46b892ad442f57dede3547e",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aaf59580000000029014dfe/6aaf59580000000029014dfe_7.jpg"
+  ],
+  "n_input_images": 1,
+  "accepted": true,
+  "raw_words": 165,
+  "words": 165,
+  "boilerplate_stripped": false,
+  "appearance_leak_warnings": [],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 279.1,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 0.645,
+    "hands_min_dist_over_T": 0.571,
+    "hands_merged_in_r2": true,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.529,
+        "y_norm": 0.469,
+        "d_face_over_T": 0.645
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.672,
+        "y_norm": 0.559,
+        "d_face_over_T": 1.086
+      }
+    ]
+  },
+  "seconds_last": 1.68,
+  "seconds_total": 11.77,
+  "n_attempts": 5,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 5.28,
+      "finish_reason": "stop",
+      "raw_words": 144,
+      "words": 144,
+      "boilerplate_stripped": false,
+      "gender_hits": [
+        "her",
+        "Her",
+        "her",
+        "her",
+        "her"
+      ],
+      "appearance_leak_warnings": [
+        "background",
+        "trousers"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:gender=5"
+    },
+    {
+      "attempt": 2,
+      "seed": 43,
+      "temp": 0.35,
+      "seconds": 1.45,
+      "finish_reason": "stop",
+      "raw_words": 149,
+      "words": 149,
+      "boilerplate_stripped": false,
+      "gender_hits": [
+        "her",
+        "her",
+        "Her",
+        "her"
+      ],
+      "appearance_leak_warnings": [
+        "background",
+        "trousers"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:gender=4"
+    },
+    {
+      "attempt": 3,
+      "seed": 44,
+      "temp": 0.5,
+      "seconds": 1.66,
+      "finish_reason": "stop",
+      "raw_words": 168,
+      "words": 168,
+      "boilerplate_stripped": false,
+      "gender_hits": [
+        "her",
+        "Her",
+        "her",
+        "her",
+        "her"
+      ],
+      "appearance_leak_warnings": [
+        "trousers"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=168,gender=5"
+    },
+    {
+      "attempt": 4,
+      "seed": 45,
+      "temp": 0.65,
+      "seconds": 1.7,
+      "finish_reason": "stop",
+      "raw_words": 177,
+      "words": 177,
+      "boilerplate_stripped": false,
+      "gender_hits": [
+        "her"
+      ],
+      "appearance_leak_warnings": [
+        "shirt",
+        "trousers"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=177,gender=1"
+    },
+    {
+      "attempt": 5,
+      "seed": 46,
+      "temp": 0.8,
+      "seconds": 1.68,
+      "finish_reason": "stop",
+      "raw_words": 165,
+      "words": 165,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "d95a0d0ee60e199317c1b2f54bd2212f5c90aeff81c98b53b00b3502950b1a39"
+}

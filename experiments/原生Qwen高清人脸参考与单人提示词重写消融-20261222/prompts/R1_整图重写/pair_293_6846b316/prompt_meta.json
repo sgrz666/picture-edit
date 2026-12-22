@@ -1,0 +1,70 @@
+{
+  "pair_id": "pair_293_6846b316",
+  "mode": "R1",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6846b316000000000303c6b8/6846b316000000000303c6b8_6.jpg",
+  "target_sha256": "f366d0d7a448f0fcedb05167f6b685fb6584443768c3a3293cbd549e2adb14dd",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6846b316000000000303c6b8/6846b316000000000303c6b8_6.jpg"
+  ],
+  "n_input_images": 1,
+  "accepted": true,
+  "raw_words": 155,
+  "words": 150,
+  "boilerplate_stripped": true,
+  "appearance_leak_warnings": [
+    "skirt"
+  ],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 322.8,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 0.416,
+    "hands_min_dist_over_T": 0.821,
+    "hands_merged_in_r2": false,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.361,
+        "y_norm": 0.434,
+        "d_face_over_T": 0.416
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.65,
+        "y_norm": 0.478,
+        "d_face_over_T": 0.878
+      }
+    ]
+  },
+  "seconds_last": 2.24,
+  "seconds_total": 2.24,
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 2.24,
+      "finish_reason": "stop",
+      "raw_words": 155,
+      "words": 150,
+      "boilerplate_stripped": true,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "skirt"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "073a09182d8ba19bafc02b58c0967ee10c672b9a071c87e0036376f34671daab"
+}

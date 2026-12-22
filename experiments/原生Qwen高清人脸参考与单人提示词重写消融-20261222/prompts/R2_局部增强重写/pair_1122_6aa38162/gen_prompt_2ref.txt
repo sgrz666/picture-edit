@@ -1,0 +1,13 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+Keep the person's pose exactly as in the original full photo: head tilted slightly with a bright smile showing teeth, both eyes narrowed into cheerful squints while remaining open, gaze directed toward the camera, and mouth corners lifted upward. On the left side of the image, their raised arm extends fully upward with the wrist bent so the hand forms a V-sign, index and middle fingers extended upward and apart, thumb curled down over the folded ring and little fingers, palm facing away from the body, clearly separated from the face with no contact. On the right side of the image, their other arm hangs relaxed at the side with the hand resting naturally against the hip area, fingers gently curled, palm turned inward toward the body, fully separated from the raised hand with no touching or clasping between the two hands. Preserve the exact eye openness, squinting smile expression, head tilt, and both hand gestures pixel-faithfully to the original photo; change nothing else.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

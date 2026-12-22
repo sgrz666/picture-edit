@@ -1,0 +1,15 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+<image3> is a high-resolution facial reference of the exact same person from <image1>, used to accurately reproduce the person's facial structure, face shape, feature proportions, skin texture, and distinctive personal characteristics.
+
+<image3> provides ONLY identity and inherent facial features. Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+Tilt the person's head upward toward the upper right of the frame, keeping both eyes open with the gaze directed up and to the screen-right, eyebrows relaxed and lifted slightly, mouth corners raised in a broad open smile with teeth visible, exactly matching the expression in the close-up crops. Raise both hands together on the screen-right side of the image to hold the cluster of red and orange maple leaves, palms facing each other with fingers extended and gently curved over the leaves, the left hand's fingers resting on top of the right hand's fingers so the two hands overlap in a natural clasp, wrists bent upward toward the face. Keep the hands positioned in front of the chest and beside the cheek, with the leaf cluster held between the palms and fingers wrapping around its edges, omitting any hidden or uncertain finger details. Preserve the exact head posture, gaze direction, smile, and hand-and-leaf configuration from the original photo, changing nothing else.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

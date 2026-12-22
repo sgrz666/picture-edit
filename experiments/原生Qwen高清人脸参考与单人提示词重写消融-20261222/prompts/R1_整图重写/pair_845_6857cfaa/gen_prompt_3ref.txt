@@ -1,0 +1,15 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+<image3> is a high-resolution facial reference of the exact same person from <image1>, used to accurately reproduce the person's facial structure, face shape, feature proportions, skin texture, and distinctive personal characteristics.
+
+<image3> provides ONLY identity and inherent facial features. Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+The person keeps their head tilted slightly downward with the gaze directed down toward the lower left of the frame, both eyes open and looking downward, eyebrows relaxed, lips gently closed with a calm neutral expression. Their right hand rests on the bouquet of white flowers in front of them, fingers curled around the stems with the palm oriented downward, while the left arm lies along the body at the side of the dress, the left hand resting on the fabric near the hip with fingers relaxed and partially hidden by the lace sleeve. The head is inclined a few degrees toward the right side of the frame, the neck leaning against the wall behind. Both hands stay clear of the face, with no occlusion between hands and face, hair, or body beyond the natural contact of the right hand on the flower stems.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

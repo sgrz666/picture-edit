@@ -1,0 +1,15 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+<image3> is a high-resolution facial reference of the exact same person from <image1>, used to accurately reproduce the person's facial structure, face shape, feature proportions, skin texture, and distinctive personal characteristics.
+
+<image3> provides ONLY identity and inherent facial features. Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+The person turns their head toward the left side of the frame with a slight upward pitch, gazing at the seagull hovering above their outstretched hand, and smiles with lifted mouth corners and visible teeth while both eyes remain open. Their right arm extends toward the left of the frame with the palm facing upward and fingers gently spread in an offering gesture, wrist bent so the open palm sits beneath the flying seagull, while the other arm stays lowered at their side. The head orientation, open-eyed gaze, smiling expression, and the raised open-palm hand gesture all direct attention toward the bird on the left of the frame, with no occlusion between the hand and the face. Keep every other element — identity, hairstyle, red cap, gray puffer jacket, earrings, the lake, water surface, distant hills, buildings, sky, clouds, and all seagulls — exactly as in the input image.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

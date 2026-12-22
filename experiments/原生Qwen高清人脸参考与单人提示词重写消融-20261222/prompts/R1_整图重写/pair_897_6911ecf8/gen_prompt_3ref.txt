@@ -1,0 +1,15 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+<image3> is a high-resolution facial reference of the exact same person from <image1>, used to accurately reproduce the person's facial structure, face shape, feature proportions, skin texture, and distinctive personal characteristics.
+
+<image3> provides ONLY identity and inherent facial features. Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+The person tilts their head upward with a gentle upward pitch, gazing toward the upper right of the frame at the golden ginkgo leaves overhead, both eyes open and softly focused on that elevated point. Their expression is a bright, relaxed smile with lifted mouth corners and slightly parted lips showing teeth, eyebrows resting naturally, conveying cheerful delight. The person's left hand (on the right side of the image) rests flat against the tree trunk at shoulder height, palm facing the bark with fingers extended upward and gently spread, thumb tucked toward the side, wrist softly bent; the other arm hangs low at the side of the body, mostly out of frame, with only the forearm visible. The head is turned in a three-quarter view away from the camera, chin raised, while the torso remains angled toward the right of the frame.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

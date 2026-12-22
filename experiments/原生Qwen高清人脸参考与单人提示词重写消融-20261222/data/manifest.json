@@ -1,0 +1,1509 @@
+{
+  "experiment": "原生Qwen高清人脸参考与单人提示词重写消融-20261222",
+  "stage": "Stage 0",
+  "pilot8_plus_1238_ids": [
+    "pair_293_6846b316",
+    "pair_1122_6aa38162",
+    "pair_845_6857cfaa",
+    "pair_847_690c877b",
+    "pair_342_69e3542a",
+    "pair_079_6aaf5958",
+    "pair_228_6a61e37b",
+    "pair_518_6acccb62",
+    "pair_1238_6ad4db27"
+  ],
+  "val16_ids": [
+    "pair_079_6aaf5958",
+    "pair_342_69e3542a",
+    "pair_847_690c877b",
+    "pair_1122_6aa38162",
+    "pair_845_6857cfaa",
+    "pair_228_6a61e37b",
+    "pair_293_6846b316",
+    "pair_518_6acccb62",
+    "pair_349_6aec48bf",
+    "pair_469_690609d1",
+    "pair_1247_6ac6949b",
+    "pair_897_6911ecf8",
+    "pair_1290_6789f52b",
+    "pair_489_6a9956ea",
+    "pair_1238_6ad4db27",
+    "pair_1086_6833ee27"
+  ],
+  "reuse_audit_P0_P2_P4": {
+    "P0": {
+      "source_experiment": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222",
+      "source_folder": "A0_原生原图基线",
+      "verified_count": 16,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_079_6aaf5958.png",
+          "final_sha256": "d42b633d8aa9ee4a5299befb6942eaab08fea2f4f8c7762383f517d590e4a4a5",
+          "w600k": 0.66814,
+          "glint": 0.70089
+        },
+        "pair_342_69e3542a": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_342_69e3542a.png",
+          "final_sha256": "d1fbf674fac897299dbf5fdc0ba0aa17c93068f849645ba04df62d48677816df",
+          "w600k": 0.43458,
+          "glint": 0.42796
+        },
+        "pair_847_690c877b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_847_690c877b.png",
+          "final_sha256": "c9e02c238f5862f52d9d6f273df7902caa78cc87607fc0ef821220de4d0fecfc",
+          "w600k": 0.39678,
+          "glint": 0.38732
+        },
+        "pair_1122_6aa38162": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_1122_6aa38162.png",
+          "final_sha256": "63f6c166993f3e32003d5bf027e6e433facc710ac76465d79568940b1eaafd59",
+          "w600k": 0.43604,
+          "glint": 0.44551
+        },
+        "pair_845_6857cfaa": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_845_6857cfaa.png",
+          "final_sha256": "7073645c4eb97e7e1d9fb4966e80422477c074d2b27cf2fc074571f0dfcf909c",
+          "w600k": 0.44579,
+          "glint": 0.43227
+        },
+        "pair_228_6a61e37b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_228_6a61e37b.png",
+          "final_sha256": "1b64f633b5f6af3cdfc1e015a2a5c2afe210fb6ac5760130228efd55bd61d0fa",
+          "w600k": 0.77548,
+          "glint": 0.82151
+        },
+        "pair_293_6846b316": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_293_6846b316.png",
+          "final_sha256": "b3065a0d2c75add0ae7cc3daf0178a6f260895bbd71ac88defa838ef6c86bd0f",
+          "w600k": 0.61158,
+          "glint": 0.57495
+        },
+        "pair_518_6acccb62": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_518_6acccb62.png",
+          "final_sha256": "d3344e933ab6174ecb8ea61db9f3d0901ca7add104ef641e8c036b441c1a798f",
+          "w600k": 0.83746,
+          "glint": 0.86573
+        },
+        "pair_349_6aec48bf": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_349_6aec48bf.png",
+          "final_sha256": "59a905588ee939c2d9d199f6efd67abcf6183842f08d3e747b72df4a1ffbd79a",
+          "w600k": 0.69058,
+          "glint": 0.74218
+        },
+        "pair_469_690609d1": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_469_690609d1.png",
+          "final_sha256": "7edcd662a5a176b1bfd8b79d609d858980f16f3b8f21bd98a0dde9a154be5658",
+          "w600k": 0.74766,
+          "glint": 0.72311
+        },
+        "pair_1247_6ac6949b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_1247_6ac6949b.png",
+          "final_sha256": "175fd0d126df7aeada3587cf5f82ea7b7182d9f401eaa27dfa5f46b4a062b029",
+          "w600k": 0.38496,
+          "glint": 0.41967
+        },
+        "pair_897_6911ecf8": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_897_6911ecf8.png",
+          "final_sha256": "74d01dc022c60c1fa90d38a1e8b926730280dd9f4c5694eadbaab24daaa0e3c7",
+          "w600k": 0.53588,
+          "glint": 0.5263
+        },
+        "pair_1290_6789f52b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_1290_6789f52b.png",
+          "final_sha256": "3a2bde0198476062ca9c3356b3c908ee9b3793a0fea4a6f39c74115a9273d56c",
+          "w600k": 0.52205,
+          "glint": 0.53062
+        },
+        "pair_489_6a9956ea": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_489_6a9956ea.png",
+          "final_sha256": "4a6b5f23f4bf6cbddd65d22fa945417e726c983cd416ed9fe8346dd83b33d591",
+          "w600k": 0.80041,
+          "glint": 0.80876
+        },
+        "pair_1238_6ad4db27": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_1238_6ad4db27.png",
+          "final_sha256": "ebf898b783896063e2f49a212c0a0214448ecf4185892a9be75fbcde7ba7efe2",
+          "w600k": 0.57099,
+          "glint": 0.63781
+        },
+        "pair_1086_6833ee27": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A0_原生原图基线/pair_1086_6833ee27.png",
+          "final_sha256": "c83f72a19c02cd03285780035d423d6fbe16206f5bf7872e292deec839e26c33",
+          "w600k": 0.54411,
+          "glint": 0.59299
+        }
+      }
+    },
+    "P2": {
+      "source_experiment": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222",
+      "source_folder": "A4_三图对齐人脸",
+      "verified_count": 16,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_079_6aaf5958.png",
+          "final_sha256": "de0383bfa8957d1949f0dd668fdc96c6b8815c6326ca8fad0f3aa7238eb16d70",
+          "w600k": 0.70376,
+          "glint": 0.7297
+        },
+        "pair_342_69e3542a": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_342_69e3542a.png",
+          "final_sha256": "d871c288573a82eb18c12e32a0cc8c5482732b2bd976664f5c755310f1678529",
+          "w600k": 0.47335,
+          "glint": 0.48014
+        },
+        "pair_847_690c877b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_847_690c877b.png",
+          "final_sha256": "aa9515363bd9db30137073106506777d30e85e0a912c99c125abeb8fd12e5b1f",
+          "w600k": 0.42399,
+          "glint": 0.49335
+        },
+        "pair_1122_6aa38162": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_1122_6aa38162.png",
+          "final_sha256": "b5d544ccc86c6731535fffb24f31d9f8fc389c56dacba9fa644b1c7d085903d2",
+          "w600k": 0.47086,
+          "glint": 0.46264
+        },
+        "pair_845_6857cfaa": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_845_6857cfaa.png",
+          "final_sha256": "b252bc1e934b9034480dae9456d3bf2446434f056f87ec9bf7cc48c36b8347e1",
+          "w600k": 0.64941,
+          "glint": 0.62079
+        },
+        "pair_228_6a61e37b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_228_6a61e37b.png",
+          "final_sha256": "e806603fb653a8b3cae483e3edc72b95734dff421cc5f1a5707a189780e56fcc",
+          "w600k": 0.80205,
+          "glint": 0.83631
+        },
+        "pair_293_6846b316": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_293_6846b316.png",
+          "final_sha256": "1b5259f6530374459904dfc83d87558a0c7a1ab17beada82da43d492a00dd413",
+          "w600k": 0.88063,
+          "glint": 0.85049
+        },
+        "pair_518_6acccb62": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_518_6acccb62.png",
+          "final_sha256": "cbe00008fd24ab569d28c06cade1b21735fae9d3ed06904bfb068ab8852fc740",
+          "w600k": 0.81898,
+          "glint": 0.85758
+        },
+        "pair_349_6aec48bf": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_349_6aec48bf.png",
+          "final_sha256": "bd9c6734a6219ae2f6b246a5c892e300c985f9053955e08ab43eb2d5b3d399c1",
+          "w600k": 0.70305,
+          "glint": 0.75532
+        },
+        "pair_469_690609d1": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_469_690609d1.png",
+          "final_sha256": "cc16b1e95761cbc908617d0008618e04713f662062247a3e13690e43252ce443",
+          "w600k": 0.82329,
+          "glint": 0.82061
+        },
+        "pair_1247_6ac6949b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_1247_6ac6949b.png",
+          "final_sha256": "fc5324fb078407f154220de30336b3523fe30d694deb45c4b3ada87d64914d2c",
+          "w600k": 0.46231,
+          "glint": 0.49508
+        },
+        "pair_897_6911ecf8": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_897_6911ecf8.png",
+          "final_sha256": "2742764c9575a2b8c0b26a8ed6c05f92ff6b17ecb3886ad6447e107ae9a142ff",
+          "w600k": 0.53125,
+          "glint": 0.55991
+        },
+        "pair_1290_6789f52b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_1290_6789f52b.png",
+          "final_sha256": "a574ade215d4536348551513a8e49e172cb56c94e4400f891781af29daf5a8f9",
+          "w600k": 0.54087,
+          "glint": 0.55555
+        },
+        "pair_489_6a9956ea": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_489_6a9956ea.png",
+          "final_sha256": "f34c74428655d620181e66ae8cedb4a38cf040ec2f0e3e27cfd0bd711dd349f1",
+          "w600k": 0.84465,
+          "glint": 0.84659
+        },
+        "pair_1238_6ad4db27": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_1238_6ad4db27.png",
+          "final_sha256": "db2997eb34a7a44386da1303f6f6549fc5df3b1f047d087a5f948d46ab060188",
+          "w600k": 0.78714,
+          "glint": 0.79778
+        },
+        "pair_1086_6833ee27": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A4_三图对齐人脸/pair_1086_6833ee27.png",
+          "final_sha256": "8a289ed35a2c1de6f7e2ec5f19fae9fff92487e2b3c9a90b94ddfa03604b73c0",
+          "w600k": 0.53768,
+          "glint": 0.58431
+        }
+      }
+    },
+    "P4": {
+      "source_experiment": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222",
+      "source_folder": "A5_三图高清放大人脸",
+      "verified_count": 16,
+      "per_pair": {
+        "pair_079_6aaf5958": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_079_6aaf5958.png",
+          "final_sha256": "f16d4c30518f6e5d03ec59179cf603041912c189099c5094e3a688f1c4fa918e",
+          "w600k": 0.71977,
+          "glint": 0.73751
+        },
+        "pair_342_69e3542a": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_342_69e3542a.png",
+          "final_sha256": "794f74dac8805c2af6876f0b53e809f1e39e864663916f3cee022a182af35e8a",
+          "w600k": 0.45869,
+          "glint": 0.4703
+        },
+        "pair_847_690c877b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_847_690c877b.png",
+          "final_sha256": "7654edeafa12e09be3cfb40d99999c4e5ac296e5781b1522241bde9d4cf1719b",
+          "w600k": 0.46107,
+          "glint": 0.48599
+        },
+        "pair_1122_6aa38162": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_1122_6aa38162.png",
+          "final_sha256": "abd032c7dd28cc597f6b82ab59f0cace0cf8893868039a69d7ad286cb064c602",
+          "w600k": 0.38287,
+          "glint": 0.3915
+        },
+        "pair_845_6857cfaa": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_845_6857cfaa.png",
+          "final_sha256": "b573593cfcc3f7c17becf2ddebf4b83882dbb7c4e13a38a70e64fdaccf6ca3b5",
+          "w600k": 0.62047,
+          "glint": 0.59828
+        },
+        "pair_228_6a61e37b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_228_6a61e37b.png",
+          "final_sha256": "cd7437cc34de99f127aa6f60ff42aadb2617efa710b2c61172ce780adbb0ff78",
+          "w600k": 0.80394,
+          "glint": 0.84887
+        },
+        "pair_293_6846b316": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_293_6846b316.png",
+          "final_sha256": "42590fd26c2dc0865da690987c4fd905e8efce524808f68dfafb0960a66e5a29",
+          "w600k": 0.66382,
+          "glint": 0.63974
+        },
+        "pair_518_6acccb62": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_518_6acccb62.png",
+          "final_sha256": "d7c342eee25f00648fc5093274e1f7228391c5c73e28b15c69e0e80211d5c1a6",
+          "w600k": 0.85236,
+          "glint": 0.87446
+        },
+        "pair_349_6aec48bf": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_349_6aec48bf.png",
+          "final_sha256": "d11f206a31ed1940e4739865e989cbc550510984d1c473af93c820f2de60c43c",
+          "w600k": 0.70968,
+          "glint": 0.73491
+        },
+        "pair_469_690609d1": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_469_690609d1.png",
+          "final_sha256": "a5a516438656e6482d1db3a9e454a2c96edcd09823e03dd9c9dd860310b6dc5d",
+          "w600k": 0.77235,
+          "glint": 0.7454
+        },
+        "pair_1247_6ac6949b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_1247_6ac6949b.png",
+          "final_sha256": "8a70c909c46a01ea0880300343a73cf7017e6eaa5a79ba517f1329a6bfd44561",
+          "w600k": 0.50593,
+          "glint": 0.50794
+        },
+        "pair_897_6911ecf8": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_897_6911ecf8.png",
+          "final_sha256": "5005eb57c3c3b9a66fb89bdc26b2e67eabf4251770ffbf50783348d2e1b94e49",
+          "w600k": 0.55667,
+          "glint": 0.53329
+        },
+        "pair_1290_6789f52b": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_1290_6789f52b.png",
+          "final_sha256": "3c3e4ea19c2912006a7fe3e7b8bce09138763ed9319c733365f29bdc78d0352e",
+          "w600k": 0.55169,
+          "glint": 0.58008
+        },
+        "pair_489_6a9956ea": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_489_6a9956ea.png",
+          "final_sha256": "72bdd767f70ab6dc02290b1b1c8a1d6222a3185cb9d088ea36021b4770e57a2f",
+          "w600k": 0.83705,
+          "glint": 0.83784
+        },
+        "pair_1238_6ad4db27": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_1238_6ad4db27.png",
+          "final_sha256": "f18447dd71a308b70b0abefc459918bca212b7e6df58a8789843e25aab6f71fa",
+          "w600k": 0.75861,
+          "glint": 0.76716
+        },
+        "pair_1086_6833ee27": {
+          "image_path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/output/A5_三图高清放大人脸/pair_1086_6833ee27.png",
+          "final_sha256": "226ff056aa1d488a9e07be68a9c575a3152b071f99e588a8e78e05597a0f05fe",
+          "w600k": 0.55168,
+          "glint": 0.59293
+        }
+      }
+    }
+  },
+  "target_roi_bundles": {
+    "pair_079_6aaf5958": {
+      "pair_id": "pair_079_6aaf5958",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aaf59580000000029014dfe/6aaf59580000000029014dfe_7.jpg",
+      "target_hw": [
+        1440,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_079_6aaf5958_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_079_6aaf5958_face_roi.png",
+        "box_xyxy": [
+          540,
+          310,
+          764,
+          534
+        ],
+        "wh": [
+          224,
+          224
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_079_6aaf5958_hands_merged_roi.png",
+          "box_xyxy": [
+            454,
+            541,
+            841,
+            928
+          ],
+          "wh": [
+            387,
+            387
+          ],
+          "n_pts": [
+            21,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 279.1,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.645,
+        "hands_min_dist_over_T": 0.571,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.529,
+            "y_norm": 0.469,
+            "d_face_over_T": 0.645
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.672,
+            "y_norm": 0.559,
+            "d_face_over_T": 1.086
+          }
+        ]
+      }
+    },
+    "pair_342_69e3542a": {
+      "pair_id": "pair_342_69e3542a",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e3542a000000002102eac9/69e3542a000000002102eac9_4.jpg",
+      "target_hw": [
+        1444,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_342_69e3542a_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_342_69e3542a_face_roi.png",
+        "box_xyxy": [
+          515,
+          685,
+          739,
+          909
+        ],
+        "wh": [
+          224,
+          224
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_342_69e3542a_hands_merged_roi.png",
+          "box_xyxy": [
+            399,
+            695,
+            867,
+            1163
+          ],
+          "wh": [
+            468,
+            468
+          ],
+          "n_pts": [
+            21,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 172.4,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.019,
+        "hands_min_dist_over_T": 0.75,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.546,
+            "y_norm": 0.574,
+            "d_face_over_T": 0.019
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.587,
+            "y_norm": 0.71,
+            "d_face_over_T": 0.87
+          }
+        ]
+      }
+    },
+    "pair_847_690c877b": {
+      "pair_id": "pair_847_690c877b",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/690c877b000000000402bf1f/690c877b000000000402bf1f_5.jpg",
+      "target_hw": [
+        1440,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_847_690c877b_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_847_690c877b_face_roi.png",
+        "box_xyxy": [
+          561,
+          761,
+          785,
+          985
+        ],
+        "wh": [
+          224,
+          224
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_847_690c877b_hands_merged_roi.png",
+          "box_xyxy": [
+            378,
+            796,
+            618,
+            1036
+          ],
+          "wh": [
+            240,
+            240
+          ],
+          "n_pts": [
+            21,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 194.8,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.648,
+        "hands_min_dist_over_T": 0.062,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.446,
+            "y_norm": 0.624,
+            "d_face_over_T": 0.653
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.448,
+            "y_norm": 0.648,
+            "d_face_over_T": 0.648
+          }
+        ]
+      }
+    },
+    "pair_1122_6aa38162": {
+      "pair_id": "pair_1122_6aa38162",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aa3816200000000250359cd/6aa3816200000000250359cd_8.jpg",
+      "target_hw": [
+        1440,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_face_roi.png",
+        "box_xyxy": [
+          457,
+          374,
+          681,
+          598
+        ],
+        "wh": [
+          224,
+          224
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            207,
+            230,
+            407,
+            430
+          ],
+          "wh": [
+            200,
+            200
+          ],
+          "n_pts": 21
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1122_6aa38162_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            575,
+            845,
+            775,
+            1045
+          ],
+          "wh": [
+            200,
+            200
+          ],
+          "n_pts": 21
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 293.1,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.799,
+        "hands_min_dist_over_T": 2.216,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.278,
+            "y_norm": 0.233,
+            "d_face_over_T": 0.799
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.625,
+            "y_norm": 0.668,
+            "d_face_over_T": 1.338
+          }
+        ]
+      }
+    },
+    "pair_845_6857cfaa": {
+      "pair_id": "pair_845_6857cfaa",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6857cfaa0000000017034c33/6857cfaa0000000017034c33_9.jpg",
+      "target_hw": [
+        1620,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_845_6857cfaa_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_845_6857cfaa_face_roi.png",
+        "box_xyxy": [
+          540,
+          707,
+          764,
+          931
+        ],
+        "wh": [
+          224,
+          224
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_845_6857cfaa_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            527,
+            1044,
+            727,
+            1244
+          ],
+          "wh": [
+            200,
+            200
+          ],
+          "n_pts": 21
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_845_6857cfaa_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            648,
+            810,
+            848,
+            1010
+          ],
+          "wh": [
+            200,
+            200
+          ],
+          "n_pts": 11
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 228.2,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 11,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.314,
+        "hands_min_dist_over_T": 1.015,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.588,
+            "y_norm": 0.711,
+            "d_face_over_T": 1.029
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.692,
+            "y_norm": 0.557,
+            "d_face_over_T": 0.314
+          }
+        ]
+      }
+    },
+    "pair_228_6a61e37b": {
+      "pair_id": "pair_228_6a61e37b",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a61e37b000000002201ac03/6a61e37b000000002201ac03_8.jpg",
+      "target_hw": [
+        1620,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_228_6a61e37b_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_228_6a61e37b_face_roi.png",
+        "box_xyxy": [
+          505,
+          349,
+          909,
+          753
+        ],
+        "wh": [
+          404,
+          404
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_228_6a61e37b_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            398,
+            248,
+            781,
+            631
+          ],
+          "wh": [
+            383,
+            383
+          ],
+          "n_pts": 21
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_228_6a61e37b_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            869,
+            1252,
+            1080,
+            1463
+          ],
+          "wh": [
+            211,
+            211
+          ],
+          "n_pts": 21
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 541.5,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.121,
+        "hands_min_dist_over_T": 1.742,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.568,
+            "y_norm": 0.272,
+            "d_face_over_T": 0.121
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.98,
+            "y_norm": 0.847,
+            "d_face_over_T": 1.309
+          }
+        ]
+      }
+    },
+    "pair_293_6846b316": {
+      "pair_id": "pair_293_6846b316",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6846b316000000000303c6b8/6846b316000000000303c6b8_6.jpg",
+      "target_hw": [
+        1620,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_293_6846b316_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_293_6846b316_face_roi.png",
+        "box_xyxy": [
+          370,
+          317,
+          659,
+          606
+        ],
+        "wh": [
+          289,
+          289
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_293_6846b316_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            247,
+            524,
+            541,
+            818
+          ],
+          "wh": [
+            294,
+            294
+          ],
+          "n_pts": 21
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_293_6846b316_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            609,
+            675,
+            809,
+            875
+          ],
+          "wh": [
+            200,
+            200
+          ],
+          "n_pts": 21
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 322.8,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.416,
+        "hands_min_dist_over_T": 0.821,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.361,
+            "y_norm": 0.434,
+            "d_face_over_T": 0.416
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.65,
+            "y_norm": 0.478,
+            "d_face_over_T": 0.878
+          }
+        ]
+      }
+    },
+    "pair_518_6acccb62": {
+      "pair_id": "pair_518_6acccb62",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6acccb62000000000a025f2f/6acccb62000000000a025f2f_9.jpg",
+      "target_hw": [
+        1620,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_518_6acccb62_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_518_6acccb62_face_roi.png",
+        "box_xyxy": [
+          84,
+          181,
+          781,
+          878
+        ],
+        "wh": [
+          697,
+          697
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_518_6acccb62_hands_merged_roi.png",
+          "box_xyxy": [
+            357,
+            538,
+            714,
+            895
+          ],
+          "wh": [
+            357,
+            357
+          ],
+          "n_pts": [
+            14,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 635.8,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 14,
+        "min_hand_to_face_over_T": 0.012,
+        "hands_min_dist_over_T": 0.004,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.486,
+            "y_norm": 0.447,
+            "d_face_over_T": 0.012
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.545,
+            "y_norm": 0.416,
+            "d_face_over_T": 0.032
+          }
+        ]
+      }
+    },
+    "pair_349_6aec48bf": {
+      "pair_id": "pair_349_6aec48bf",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6aec48bf000000000300523d/6aec48bf000000000300523d_8.jpg",
+      "target_hw": [
+        1235,
+        925
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_349_6aec48bf_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_349_6aec48bf_face_roi.png",
+        "box_xyxy": [
+          395,
+          246,
+          619,
+          470
+        ],
+        "wh": [
+          224,
+          224
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_349_6aec48bf_hands_merged_roi.png",
+          "box_xyxy": [
+            408,
+            264,
+            648,
+            504
+          ],
+          "wh": [
+            240,
+            240
+          ],
+          "n_pts": [
+            21,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 248.1,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.002,
+        "hands_min_dist_over_T": 0.15,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.545,
+            "y_norm": 0.319,
+            "d_face_over_T": 0.002
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.595,
+            "y_norm": 0.296,
+            "d_face_over_T": 0.013
+          }
+        ]
+      }
+    },
+    "pair_469_690609d1": {
+      "pair_id": "pair_469_690609d1",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/690609d100000000030104e9/690609d100000000030104e9_2.jpg",
+      "target_hw": [
+        1623,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_469_690609d1_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_469_690609d1_face_roi.png",
+        "box_xyxy": [
+          241,
+          456,
+          717,
+          932
+        ],
+        "wh": [
+          476,
+          476
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_469_690609d1_hands_merged_roi.png",
+          "box_xyxy": [
+            575,
+            597,
+            1003,
+            1025
+          ],
+          "wh": [
+            428,
+            428
+          ],
+          "n_pts": [
+            21,
+            18
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 578.5,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 18,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.207,
+        "hands_min_dist_over_T": 0.004,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.737,
+            "y_norm": 0.488,
+            "d_face_over_T": 0.207
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.764,
+            "y_norm": 0.487,
+            "d_face_over_T": 0.32
+          }
+        ]
+      }
+    },
+    "pair_1247_6ac6949b": {
+      "pair_id": "pair_1247_6ac6949b",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6ac6949b000000001b020949/6ac6949b000000001b020949_2.jpg",
+      "target_hw": [
+        1439,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1247_6ac6949b_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1247_6ac6949b_face_roi.png",
+        "box_xyxy": [
+          286,
+          440,
+          642,
+          796
+        ],
+        "wh": [
+          356,
+          356
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1247_6ac6949b_hands_merged_roi.png",
+          "box_xyxy": [
+            63,
+            1001,
+            332,
+            1270
+          ],
+          "wh": [
+            269,
+            269
+          ],
+          "n_pts": [
+            21,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 521.8,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.823,
+        "hands_min_dist_over_T": 0.003,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.146,
+            "y_norm": 0.805,
+            "d_face_over_T": 0.849
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.164,
+            "y_norm": 0.788,
+            "d_face_over_T": 0.823
+          }
+        ]
+      }
+    },
+    "pair_897_6911ecf8": {
+      "pair_id": "pair_897_6911ecf8",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6911ecf80000000005032935/6911ecf80000000005032935_12.jpg",
+      "target_hw": [
+        1367,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_897_6911ecf8_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_897_6911ecf8_face_roi.png",
+        "box_xyxy": [
+          372,
+          318,
+          737,
+          683
+        ],
+        "wh": [
+          365,
+          365
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_897_6911ecf8_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            0,
+            1167,
+            200,
+            1367
+          ],
+          "wh": [
+            200,
+            200
+          ],
+          "n_pts": 19
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_897_6911ecf8_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            687,
+            659,
+            1080,
+            1052
+          ],
+          "wh": [
+            393,
+            393
+          ],
+          "n_pts": 21
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 552.0,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 19,
+        "min_hand_to_face_over_T": 0.689,
+        "hands_min_dist_over_T": 1.615,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.079,
+            "y_norm": 0.982,
+            "d_face_over_T": 1.446
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.892,
+            "y_norm": 0.606,
+            "d_face_over_T": 0.689
+          }
+        ]
+      }
+    },
+    "pair_1290_6789f52b": {
+      "pair_id": "pair_1290_6789f52b",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6789f52b000000001603f0f1/6789f52b000000001603f0f1_7.jpg",
+      "target_hw": [
+        1440,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1290_6789f52b_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1290_6789f52b_face_roi.png",
+        "box_xyxy": [
+          667,
+          585,
+          974,
+          892
+        ],
+        "wh": [
+          307,
+          307
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1290_6789f52b_hands_merged_roi.png",
+          "box_xyxy": [
+            243,
+            694,
+            483,
+            934
+          ],
+          "wh": [
+            240,
+            240
+          ],
+          "n_pts": [
+            6,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 457.9,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 6,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.789,
+        "hands_min_dist_over_T": 0.008,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_left",
+            "x_norm": 0.31,
+            "y_norm": 0.548,
+            "d_face_over_T": 0.904
+          },
+          {
+            "anat": "anat_right",
+            "x_norm": 0.327,
+            "y_norm": 0.56,
+            "d_face_over_T": 0.789
+          }
+        ]
+      }
+    },
+    "pair_489_6a9956ea": {
+      "pair_id": "pair_489_6a9956ea",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6a9956ea000000002a025b48/6a9956ea000000002a025b48_3.jpg",
+      "target_hw": [
+        1621,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_489_6a9956ea_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_489_6a9956ea_face_roi.png",
+        "box_xyxy": [
+          437,
+          262,
+          793,
+          618
+        ],
+        "wh": [
+          356,
+          356
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_489_6a9956ea_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            50,
+            1055,
+            389,
+            1394
+          ],
+          "wh": [
+            339,
+            339
+          ],
+          "n_pts": 21
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_489_6a9956ea_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            849,
+            1047,
+            1071,
+            1269
+          ],
+          "wh": [
+            222,
+            222
+          ],
+          "n_pts": 21
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 448.2,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 1.453,
+        "hands_min_dist_over_T": 1.379,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.181,
+            "y_norm": 0.755,
+            "d_face_over_T": 1.625
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.9,
+            "y_norm": 0.721,
+            "d_face_over_T": 1.453
+          }
+        ]
+      }
+    },
+    "pair_1238_6ad4db27": {
+      "pair_id": "pair_1238_6ad4db27",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6ad4db270000000027036107/6ad4db270000000027036107_6.jpg",
+      "target_hw": [
+        1620,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1238_6ad4db27_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1238_6ad4db27_face_roi.png",
+        "box_xyxy": [
+          492,
+          246,
+          809,
+          563
+        ],
+        "wh": [
+          317,
+          317
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "screen_left_hand",
+          "label": "画面左侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1238_6ad4db27_hand_1_screen_left_hand.png",
+          "box_xyxy": [
+            517,
+            759,
+            742,
+            984
+          ],
+          "wh": [
+            225,
+            225
+          ],
+          "n_pts": 21
+        },
+        {
+          "role": "screen_right_hand",
+          "label": "画面右侧手近景",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1238_6ad4db27_hand_2_screen_right_hand.png",
+          "box_xyxy": [
+            563,
+            353,
+            873,
+            663
+          ],
+          "wh": [
+            310,
+            310
+          ],
+          "n_pts": 21
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 369.6,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 0.017,
+        "hands_min_dist_over_T": 0.754,
+        "hands_merged_in_r2": false,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.603,
+            "y_norm": 0.536,
+            "d_face_over_T": 0.981
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.673,
+            "y_norm": 0.299,
+            "d_face_over_T": 0.017
+          }
+        ]
+      }
+    },
+    "pair_1086_6833ee27": {
+      "pair_id": "pair_1086_6833ee27",
+      "target_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_5.jpg",
+      "target_hw": [
+        1440,
+        1080
+      ],
+      "target_full_thumb": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1086_6833ee27_target_full.jpg",
+      "face_roi": {
+        "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1086_6833ee27_face_roi.png",
+        "box_xyxy": [
+          450,
+          376,
+          704,
+          630
+        ],
+        "wh": [
+          254,
+          254
+        ]
+      },
+      "hand_rois": [
+        {
+          "role": "both_hands_combined",
+          "label": "双手合并近景 (邻近/接触)",
+          "path": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1086_6833ee27_hands_merged_roi.png",
+          "box_xyxy": [
+            431,
+            833,
+            804,
+            1206
+          ],
+          "wh": [
+            373,
+            373
+          ],
+          "n_pts": [
+            21,
+            21
+          ]
+        }
+      ],
+      "geom_facts": {
+        "torso_T_px": 292.6,
+        "n_visible_hands": 2,
+        "face_pts_visible": 68,
+        "lhand_pts_visible": 21,
+        "rhand_pts_visible": 21,
+        "min_hand_to_face_over_T": 1.273,
+        "hands_min_dist_over_T": 0.505,
+        "hands_merged_in_r2": true,
+        "hand_screen_positions": [
+          {
+            "anat": "anat_right",
+            "x_norm": 0.505,
+            "y_norm": 0.739,
+            "d_face_over_T": 1.411
+          },
+          {
+            "anat": "anat_left",
+            "x_norm": 0.655,
+            "y_norm": 0.67,
+            "d_face_over_T": 1.273
+          }
+        ]
+      }
+    }
+  }
+}

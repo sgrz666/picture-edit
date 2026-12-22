@@ -1,0 +1,15 @@
+Adjust the person in <image1> to match the target pose shown in <image2>.
+
+<image1> provides the person's identity, overall appearance, hairstyle, clothing, accessories, background environment, and original photographic style.
+
+<image2> provides the target body pose, skeletal structure, and limb positions.
+
+<image3> is a high-resolution facial reference of the exact same person from <image1>, used to accurately reproduce the person's facial structure, face shape, feature proportions, skin texture, and distinctive personal characteristics.
+
+<image3> provides ONLY identity and inherent facial features. Generate the final head orientation, gaze direction, eye openness, mouth movement, facial expression, and hand actions according to the following description:
+
+Keep the person's head turned toward the left side of the image with a slight downward pitch, both eyes open and gazing off-camera to the left, eyebrows relaxed, mouth corners gently lifted in a soft closed-lip smile with no teeth visible; keep the right hand (on the left side of the image) raised at chest height holding the transparent tumbler by its cup body with fingers curled around it and the thumb resting along the near side, while the left hand (on the right side of the image) rests at the waist with fingers lightly hooked on the waistband of the white trousers and the wrist bent inward; keep the black shoulder bag strap over the shoulder with the bag hanging at the hip behind the right arm, the tumbler's straw pointing horizontally to the right side of the image, and the red string bracelet on the left wrist.
+
+Naturally coordinate changes in facial muscles, eyelids, lips, and cheeks, and accurately render finger arrangement, palm orientation, contact points, and occlusion relationships.
+
+Preserve the person's identity, clothing, background, lighting, and authentic photographic realism from <image1> to produce a natural, complete single-person photograph.

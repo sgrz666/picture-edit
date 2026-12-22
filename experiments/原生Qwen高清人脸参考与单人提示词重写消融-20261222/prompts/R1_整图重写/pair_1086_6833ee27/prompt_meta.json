@@ -1,0 +1,101 @@
+{
+  "pair_id": "pair_1086_6833ee27",
+  "mode": "R1",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_5.jpg",
+  "target_sha256": "6c7bb92f18585cd5b6cc07d1d2ba2e53c38b19a1f415b1daa3ae22cb9d114083",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_5.jpg"
+  ],
+  "n_input_images": 1,
+  "accepted": true,
+  "raw_words": 142,
+  "words": 142,
+  "boilerplate_stripped": false,
+  "appearance_leak_warnings": [
+    "background",
+    "dress",
+    "grass",
+    "skirt"
+  ],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 292.6,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 1.273,
+    "hands_min_dist_over_T": 0.505,
+    "hands_merged_in_r2": true,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.505,
+        "y_norm": 0.739,
+        "d_face_over_T": 1.411
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.655,
+        "y_norm": 0.67,
+        "d_face_over_T": 1.273
+      }
+    ]
+  },
+  "seconds_last": 1.47,
+  "seconds_total": 3.65,
+  "n_attempts": 2,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 2.18,
+      "finish_reason": "stop",
+      "raw_words": 143,
+      "words": 143,
+      "boilerplate_stripped": false,
+      "gender_hits": [
+        "Her",
+        "her",
+        "her",
+        "her"
+      ],
+      "appearance_leak_warnings": [
+        "background",
+        "dress",
+        "grass",
+        "skirt"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:gender=4"
+    },
+    {
+      "attempt": 2,
+      "seed": 43,
+      "temp": 0.35,
+      "seconds": 1.47,
+      "finish_reason": "stop",
+      "raw_words": 142,
+      "words": 142,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "background",
+        "dress",
+        "grass",
+        "skirt"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "9d85d6f49f52b11ee483c43e92efc6f5b5f0f2d7fe1cff03a325c689a651d7a5"
+}

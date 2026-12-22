@@ -1,0 +1,72 @@
+{
+  "pair_id": "pair_1086_6833ee27",
+  "mode": "R2",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_5.jpg",
+  "target_sha256": "6c7bb92f18585cd5b6cc07d1d2ba2e53c38b19a1f415b1daa3ae22cb9d114083",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/6833ee270000000022005ce5/6833ee270000000022005ce5_5.jpg",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1086_6833ee27_face_roi.png",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_1086_6833ee27_hands_merged_roi.png"
+  ],
+  "n_input_images": 3,
+  "accepted": true,
+  "raw_words": 180,
+  "words": 136,
+  "boilerplate_stripped": true,
+  "appearance_leak_warnings": [
+    "skirt"
+  ],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 292.6,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 1.273,
+    "hands_min_dist_over_T": 0.505,
+    "hands_merged_in_r2": true,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.505,
+        "y_norm": 0.739,
+        "d_face_over_T": 1.411
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.655,
+        "y_norm": 0.67,
+        "d_face_over_T": 1.273
+      }
+    ]
+  },
+  "seconds_last": 3.31,
+  "seconds_total": 3.31,
+  "n_attempts": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 3.31,
+      "finish_reason": "stop",
+      "raw_words": 180,
+      "words": 136,
+      "boilerplate_stripped": true,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "skirt"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "9275d115b2bd5dd980b7606697f3b3c9fd71bd95b68e3ede358c470634352c03"
+}

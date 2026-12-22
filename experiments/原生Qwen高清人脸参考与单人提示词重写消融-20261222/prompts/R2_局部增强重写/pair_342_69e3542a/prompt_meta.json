@@ -1,0 +1,161 @@
+{
+  "pair_id": "pair_342_69e3542a",
+  "mode": "R2",
+  "model": "qwen3.5_9b_qwen_image_2.1_pe_i2i.mtp.Q4_K_M",
+  "inference_mode": "q4km_single_gpu_mmproj_1024_nothink_stop_p1_c16384_v22",
+  "target_rgb_path": "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e3542a000000002102eac9/69e3542a000000002102eac9_4.jpg",
+  "target_sha256": "cf812ad788e1c2dea4e75acab24a382c8cbe4884d280b41eda3f488d17a46887",
+  "input_images": [
+    "/data/shangguanrz/datasets/xiaohongshu(single-rl)/frames/images/69e3542a000000002102eac9/69e3542a000000002102eac9_4.jpg",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_342_69e3542a_face_roi.png",
+    "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高清人脸参考与单人提示词重写消融-20261222/output/rois/pair_342_69e3542a_hands_merged_roi.png"
+  ],
+  "n_input_images": 3,
+  "accepted": true,
+  "raw_words": 152,
+  "words": 152,
+  "boilerplate_stripped": false,
+  "appearance_leak_warnings": [
+    "background"
+  ],
+  "geom_status": "OK",
+  "geom_conflicts": [],
+  "geom_facts": {
+    "torso_T_px": 172.4,
+    "n_visible_hands": 2,
+    "face_pts_visible": 68,
+    "lhand_pts_visible": 21,
+    "rhand_pts_visible": 21,
+    "min_hand_to_face_over_T": 0.019,
+    "hands_min_dist_over_T": 0.75,
+    "hands_merged_in_r2": true,
+    "hand_screen_positions": [
+      {
+        "anat": "anat_right",
+        "x_norm": 0.546,
+        "y_norm": 0.574,
+        "d_face_over_T": 0.019
+      },
+      {
+        "anat": "anat_left",
+        "x_norm": 0.587,
+        "y_norm": 0.71,
+        "d_face_over_T": 0.87
+      }
+    ]
+  },
+  "seconds_last": 1.59,
+  "seconds_total": 11.39,
+  "n_attempts": 6,
+  "attempts": [
+    {
+      "attempt": 1,
+      "seed": 42,
+      "temp": 0.2,
+      "seconds": 2.37,
+      "finish_reason": "stop",
+      "raw_words": 62,
+      "words": 62,
+      "boilerplate_stripped": true,
+      "gender_hits": [],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=62,think_leak"
+    },
+    {
+      "attempt": 2,
+      "seed": 43,
+      "temp": 0.35,
+      "seconds": 2.36,
+      "finish_reason": "stop",
+      "raw_words": 230,
+      "words": 230,
+      "boilerplate_stripped": true,
+      "gender_hits": [
+        "she",
+        "her",
+        "her"
+      ],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=230,gender=3,think_leak"
+    },
+    {
+      "attempt": 3,
+      "seed": 44,
+      "temp": 0.5,
+      "seconds": 0.98,
+      "finish_reason": "stop",
+      "raw_words": 60,
+      "words": 60,
+      "boilerplate_stripped": true,
+      "gender_hits": [],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=60,think_leak"
+    },
+    {
+      "attempt": 4,
+      "seed": 45,
+      "temp": 0.65,
+      "seconds": 1.86,
+      "finish_reason": "stop",
+      "raw_words": 172,
+      "words": 172,
+      "boilerplate_stripped": false,
+      "gender_hits": [
+        "her",
+        "she"
+      ],
+      "appearance_leak_warnings": [
+        "background",
+        "dress",
+        "hat",
+        "necklace"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=172,gender=2"
+    },
+    {
+      "attempt": 5,
+      "seed": 46,
+      "temp": 0.8,
+      "seconds": 2.23,
+      "finish_reason": "stop",
+      "raw_words": 221,
+      "words": 183,
+      "boilerplate_stripped": true,
+      "gender_hits": [
+        "her"
+      ],
+      "appearance_leak_warnings": [],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "rejected:words=183,gender=1"
+    },
+    {
+      "attempt": 6,
+      "seed": 47,
+      "temp": 0.3,
+      "seconds": 1.59,
+      "finish_reason": "stop",
+      "raw_words": 152,
+      "words": 152,
+      "boilerplate_stripped": false,
+      "gender_hits": [],
+      "appearance_leak_warnings": [
+        "background"
+      ],
+      "geom_status": "OK",
+      "geom_conflicts": [],
+      "status": "accepted"
+    }
+  ],
+  "cache_hit": false,
+  "reused_from_pair_id": null,
+  "action_sha256": "f94ebaefe6c7aded137557cd267838d2a482f0b0b392592ab1748aa097a1eb4c"
+}
