@@ -1,0 +1,53 @@
+{
+  "created_at_utc": "2026-12-21T17:23:04Z",
+  "server_git_head": "205f756a1884546e13831cb81370f2ba060d6cc9",
+  "canvas_contract_sha256": "125137ebdaa918e002dc06cb6dc22199a181091d8de15bfcd93bd88d3b7d6645",
+  "qwen_model_dir": "/data/shangguanrz/pic-edit-models/Qwen-Image-2.1",
+  "qwen_fingerprint_sha256": "ee1727122c0e8f0533199fc284224de93dda7db5362c4485c4ff9be6e2adfaa5",
+  "diffusers_version": "0.41.0.dev0",
+  "torch_version": "2.8.0+cu128",
+  "v2_checkpoint": "/data/shangguanrz/pic-edit-experiments/one/单人面部身份V2静态注入微调-20261219/20261219T1643Z/sft4000/update_04000.pt",
+  "v2_checkpoint_sha256": "32b9abca8ef5477074a1d3aae264fa69a9974244626826dda3f23561fc5712ff",
+  "union_checkpoint": "/data/shangguanrz/pic-edit-experiments/one/qwen21_union_migration_v1/models/Qwen-Image-2.1-Fun-Controlnet-Union/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
+  "union_checkpoint_exists": true,
+  "union_checkpoint_sha256": "65d6b66d734da9e7ff5ef04e7db3a133553a52a3f29a7fcb3e9cce8fa21dcfcd",
+  "expected_union_sha256": "65d6b66d734da9e7ff5ef04e7db3a133553a52a3f29a7fcb3e9cce8fa21dcfcd",
+  "sdpose_python": "/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python",
+  "sdpose_model_dir": "/data/shangguanrz/models/SDpose/SDPose-Wholebody",
+  "antelopev2_dir": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2",
+  "w600k_path": "/data/shangguanrz/models/insightface/models/buffalo_l/w600k_r50.onnx",
+  "gpus_snapshot": [
+    {
+      "index": 0,
+      "name": "NVIDIA RTX 6000D",
+      "free_gib": 68.14,
+      "total_gib": 83.05
+    },
+    {
+      "index": 1,
+      "name": "NVIDIA RTX 6000D",
+      "free_gib": 15.5,
+      "total_gib": 83.05
+    },
+    {
+      "index": 2,
+      "name": "NVIDIA RTX 6000D",
+      "free_gib": 82.57,
+      "total_gib": 83.05
+    }
+  ],
+  "protocol": {
+    "steps": 40,
+    "sampling_method": "ODE",
+    "main_seed": 42,
+    "stability_seeds": [
+      43,
+      44
+    ],
+    "dtype": "bfloat16",
+    "canvas_policy": "native_pad(pad_multiple=32, center=False)",
+    "adapter": "disabled (Group A/B); V2 diagnostic only (Group C)",
+    "lora": "disabled",
+    "postprocess": "disabled"
+  }
+}

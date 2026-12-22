@@ -1,0 +1,106 @@
+{
+  "experiment": "原生Qwen原图分辨率人脸参考与局部重绘消融-20261222",
+  "upstream_experiment": "/data/shangguanrz/pic-edit-experiments/one/原生Qwen高分辨率姿态编辑与人脸身份保持-20261221",
+  "pilot8_ids": [
+    "pair_079_6aaf5958",
+    "pair_342_69e3542a",
+    "pair_847_690c877b",
+    "pair_1122_6aa38162",
+    "pair_845_6857cfaa",
+    "pair_228_6a61e37b",
+    "pair_293_6846b316",
+    "pair_518_6acccb62"
+  ],
+  "val16_ids": [
+    "pair_079_6aaf5958",
+    "pair_342_69e3542a",
+    "pair_847_690c877b",
+    "pair_1122_6aa38162",
+    "pair_845_6857cfaa",
+    "pair_228_6a61e37b",
+    "pair_293_6846b316",
+    "pair_518_6acccb62",
+    "pair_349_6aec48bf",
+    "pair_469_690609d1",
+    "pair_1247_6ac6949b",
+    "pair_897_6911ecf8",
+    "pair_1290_6789f52b",
+    "pair_489_6a9956ea",
+    "pair_1238_6ad4db27",
+    "pair_1086_6833ee27"
+  ],
+  "group_a_arms": [
+    {
+      "code": "A0",
+      "folder": "A0_原生原图基线",
+      "label": "A0: 原生原图基线 (旧Prompt, 复用)",
+      "n_ref": 2,
+      "ref3_mode": null,
+      "prompt": "Change the person's pose to match <image2>. Preserve the identity, face, clothing and background in <image1>.",
+      "reuse_upstream_d": true
+    },
+    {
+      "code": "A0p",
+      "folder": "A0p_原生原图新提示词",
+      "label": "A0p: 原生原图 + 新Prompt (2图对照)",
+      "n_ref": 2,
+      "ref3_mode": null,
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features from <image1>. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    },
+    {
+      "code": "A1",
+      "folder": "A1_三图重复源图对照",
+      "label": "A1: 三图 Source原图重复对照",
+      "n_ref": 3,
+      "ref3_mode": "source_dup",
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Image <image3> is a facial detail reference of the person in <image1>; strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    },
+    {
+      "code": "A2",
+      "folder": "A2_三图紧裁人脸",
+      "label": "A2: 三图 紧裁人脸 (1.15x 原像素)",
+      "n_ref": 3,
+      "ref3_mode": "tight_1.15x",
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Image <image3> is a facial detail reference of the person in <image1>; strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    },
+    {
+      "code": "A3",
+      "folder": "A3_三图完整头部",
+      "label": "A3: 三图 完整头部 (1.8x 原像素)",
+      "n_ref": 3,
+      "ref3_mode": "head_1.8x",
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Image <image3> is a facial detail reference of the person in <image1>; strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    },
+    {
+      "code": "A4",
+      "folder": "A4_三图对齐人脸",
+      "label": "A4: 三图 五点对齐人脸 (256x256)",
+      "n_ref": 3,
+      "ref3_mode": "aligned_256",
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Image <image3> is a facial detail reference of the person in <image1>; strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    },
+    {
+      "code": "A5",
+      "folder": "A5_三图高清放大人脸",
+      "label": "A5: 三图 确定性放大紧裁人脸 (512)",
+      "n_ref": 3,
+      "ref3_mode": "upscaled_512",
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Image <image3> is a facial detail reference of the person in <image1>; strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    },
+    {
+      "code": "A6",
+      "folder": "A6_三图他人人脸诊断",
+      "label": "A6: 三图 他人人脸 (诊断对照, 512)",
+      "n_ref": 3,
+      "ref3_mode": "donor_512",
+      "prompt": "Change the person's pose to match <image2>. Image <image1> provides the person's identity, clothing, hairstyle, and background. Image <image2> provides the target body pose, head orientation, and hand posture. Image <image3> is a facial detail reference of the person in <image1>; strictly preserve the person's eye shape, nose structure, lip shape, face shape, and distinctive personal features. Naturally adapt head angle and facial expression to match the target pose in <image2> while keeping authentic photographic realism.",
+      "reuse_upstream_d": false
+    }
+  ]
+}
