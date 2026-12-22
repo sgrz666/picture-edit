@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glimmer 看清了吗？｜脸部评分与手势读图对照</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.68 "Microsoft YaHei",system-ui,sans-serif;color:#19292f;background:#f7f6f1;margin:auto;padding:0 4vw 60px;max-width:1420px;--line:#d3d9d6;--teal:#006758;--orange:#a64218}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}header{font:600 14px/1.6 Consolas,monospace;border-bottom:2px solid;padding:18px 0}header b:before{content:"";background:var(--orange);display:inline-block;width:11px;height:11px;margin-right:10px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:SimSun,serif}h1{font-size:clamp(30px,4vw,52px);margin:24px 0 8px;line-height:1.25}h2{font-size:26px}h3{font-size:16px}p{margin:7px 0}a{color:inherit;text-underline-offset:4px}small{font-size:13px;color:#526164}nav{border-block:1px solid var(--line);margin:20px 0 14px;padding:10px 0}
+button,select{cursor:pointer;border:1px solid #bbc6bf;background:white;color:inherit;border-radius:5px;font:inherit;padding:6px 11px}button:hover,button:focus-visible{outline:2px solid var(--teal)}.gallery{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:14px 0}.gallery button{min-width:0;padding:4px;text-align:center;font:600 14px/1.9 Consolas,monospace}.gallery button.active{background:#143933;color:white;border-color:#143933}img{display:block;image-rendering:pixelated;width:100%;aspect-ratio:1;object-fit:contain}
+.grid{display:grid;grid-template-columns:31% 1fr;gap:22px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.pics img{background:#e2e4df}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border-top:3px solid var(--c);background:white;padding:12px 15px}.card .row{color:var(--c)}.card strong{font:700 23px Consolas,monospace}.card p{font-size:14px}.note{padding:12px 16px;border-left:4px solid var(--orange);background:#f4eade;margin:14px 0}details{margin:12px 0}summary{cursor:pointer;font-weight:600;font-size:14px}.scroll{overflow:auto;margin:15px 0}table{width:100%;text-align:right;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px 13px;border-bottom:1px solid var(--line)}th{color:#455a5d;font-size:13px}td:first-child,th:first-child{text-align:left}section{margin-top:32px;border-top:2px solid;padding-top:16px}#handPics{grid-template-columns:repeat(8,1fr)}#handPics button{font-size:12px}#handDetail img{max-height:320px}footer{margin-top:24px}
+@media(max-width:960px){.gallery,#handPics{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:1fr}.pics{max-width:420px;margin:auto}#handDetail img{width:min(320px,95%);margin:auto}}
+@media(max-width:630px){.cards{grid-template-columns:1fr}.gallery,#handPics{gap:4px}.gallery button,#handPics button{font-size:11px;padding:2px}td,th{padding:6px 8px}}
+</style>
+<header><b>双人动作迁移　/　局部质量复核</b><span>1345　·　2026.12.22</span></header>
+<h1>同一张脸，四种评分怎么看？</h1>
+<p>候选脸只有 47–54 像素宽。在 Codex 组评中，Glimmer 对 16 张脸中的 15 张给了相同的身份分。点击候选，对照源脸、原始评语和逐脸复评。</p>
+<nav><div class="row"><button id="p1">P1 左侧人物</button><button id="p2">P2 右侧人物</button></div><div class="row"><a href="#summary">脸部统计</a>　<a href="#hands">手势与批量对照 ↓</a></div></nav>
+<div id="faces" class="gallery"></div>
+<div id="faceDetail" class="grid"></div>
+<section id="summary"><h2>与 Gemini 的评分一致程度</h2>
+<p>分母仅包括双方都有整数分的候选。每项显示同分数 / 可比数，括号内是平均绝对分差。身份分用于比较模型判断，不代表身份识别准确率。</p>
+<div class="scroll" id="stats"></div>
+<p class="note">同一人物的候选中，Gemini 脸部总分有高低的 40 对里，Codex 组评同向 11 对、反向 5 对、并列 24 对。逐脸复评同向 12 对、反向 4 对、并列 24 对。按整数分计算，不使用显式排名。</p>
+<details open><summary>四种记录的区别</summary>
+<p>Gemini 使用历史 20 图组评。Glimmer 直接 API 组评的视觉上限是每图 1024 token，Codex CLI 组评为 4096，按三批请求读图，日志无法逐张核实。两批 Glimmer 组评原答都未通过完整奖励校验，保留原分供诊断。接口、提示和视觉上限一起变化，不能单独归因于 Codex。</p>
+<p>新一轮 Codex 逐脸复评仅附源脸和对应候选脸，最近邻放大 8 倍，评分从 0 到 4。放大没有增加原始像素。未做独立人工标注。</p></details></section>
+<section id="hands"><h2>一次看 8 只手会漏看吗？</h2>
+<p class="note">上轮 Codex 组评窗口为 98,304 token，最后一次请求结束时有 54,807 token。四次请求均未截断。以下对照专门测试局部读图，不能还原整组 20 图与长篇回答的所有影响。</p>
+<p>原先选出的 6 张三指和 6 张双指清晰样本用于核对计数。32 只手全部参与同图对照。四组均使用 Codex CLI，比较时以第 2 行为基准。分歧表示两种设置给出不同计数，不等于计错。</p>
+<div class="scroll" id="handStats"></div>
+<p>放大后，单张与八张只有 C06 的 P1 左手读数不同。提示 V 手势后 32 处读数均未改变。原尺寸与放大后有 8 处不同，均不在 12 张清晰参照中，无法据此断言哪种更准确。单次复评没有测重复波动。</p>
+<div class="row"><select id="filter" aria-label="手指筛选"><option value="all">全部 32 只手</option><option value="ref">12 张目视参照</option><option value="change">单张与八张读数不同</option><option value="cue">提示动作后读数变化</option><option value="pixel">原图与放大图读数不同</option></select><small>缩略图下为单张 / 八张的读数</small></div>
+<div id="handPics" class="gallery"></div><div id="handDetail" class="grid"></div>
+<p>单张和八张都按附件顺序输出。八张按同一人同一侧手分组，三次使用同一乱序。原宽 70–90 像素。计数只看向上伸出的长指尖，伸出三指不等于多指畸形。这里的结构评分与训练中的区域奖励不同。</p>
+</section><footer class="row"><small>GPU 2　·　Muse-Glimmer 1.5 30B Q8_0　·　离线诊断</small><a href="#top">返回顶部 ↑</a></footer>
+<script>
+const [faces,hands,imgs]=/*DATA*/;
+const $=id=>document.getElementById(id),safe=s=>String(s??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const labels={score:'总分',identity:'身份',structure:'结构',detail:'细节',gem:'Gemini 组评',api:'Glimmer 直接 API',group:'Codex 组评',single:'Codex 逐脸',one:'单张 · 放大',eight:'八张 · 放大',hint:'八张 · 放大 · 提示 V',native:'八张 · 原尺寸'};
+const models=['gem','api','group','single'],modes=['one','eight','hint','native'],colors=['#2452a0','#667777','#a64218','#006758'];
+function evidence(v){return typeof v==='object'&&v?Object.entries(v).map(([k,x])=>safe(labels[k]||k)+' · '+safe(x?.evidence??x)).join('<br>'):safe(v)}
+function table(header,rows){return '<table><tr>'+header.map(t=>'<th>'+t+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table>'}
+function thumbnail(k,sel,txt){return '<button class="'+(sel===k?'active':'')+'" data-k="'+k+'"><img alt="'+k+'" src="'+imgs[k]+'">'+txt+'</button>'}
+function cards(keys,fn){return '<div class="cards">'+keys.map((k,i)=>'<div class="card" style="--c:'+colors[i]+'">'+fn(k)+'</div>').join('')+'</div>'}
+function face(k){
+ const p=k.split('_')[1],r=faces[k];
+ $('faces').innerHTML=Object.keys(faces).sort().filter(x=>x.includes(p)).map(x=>thumbnail(x,k,x.slice(0,3))).join('');
+ $('faceDetail').innerHTML='<div><div class="pics"><div><img alt="源脸" src="'+imgs['SRC_'+p+'_face']+'">源脸 '+p.toUpperCase()+'</div><div><img alt="候选脸" src="'+imgs[k]+'">候选 '+k.slice(0,3)+'</div></div><p><small>评分越高越自然。横向比较同一部位的描述，可重点查看眼镜、眼睛、牙齿及嘴角边缘。</small></p></div>'+cards(models,m=>{
+ let v=r[m];return '<div class="row"><h3>'+labels[m]+'</h3><strong>'+(v.score??'—')+' / 4</strong></div><small>'+['identity','structure','detail'].map(a=>labels[a]+' '+(v[a]??'—')).join('　')+'</small><p>'+evidence(v.evidence)+'</p>'+(v.attrs?'<details><summary>细项原评</summary><p>'+evidence(v.attrs)+'</p></details>':'')});
+}
+$('stats').innerHTML=table(['记录','总分','身份','结构','细节'],models.slice(1).map(m=>[labels[m],...['score','identity','structure','detail'].map(a=>{
+ let d=Object.values(faces).filter(r=>Number.isInteger(r[m][a])&&Number.isInteger(r.gem[a])).map(r=>Math.abs(r[m][a]-r.gem[a]));
+ return d.length?d.filter(x=>x===0).length+' / '+d.length+' ('+(d.reduce((x,y)=>x+y,0)/d.length).toFixed(2)+')':'—';
+})]));
+const all=Object.values(hands);
+$('handStats').innerHTML=table(['条件','三指数对','双指数对','与八张放大分歧','未给读数'],modes.map(m=>[labels[m],...[3,2].map(n=>all.filter(r=>r.ref===n&&r[m].count===n).length+' / 6'),m==='eight'?'基准':all.filter(r=>r[m].count!==r.eight.count).length+' / 32',all.filter(r=>r[m].count==null).length]));
+function hand(k){
+ const sel=$('filter').value,keys=Object.keys(hands).sort().filter(x=>{let r=hands[x];return {all:true,ref:r.ref,change:r.one.count!==r.eight.count,cue:r.hint.count!==r.eight.count,pixel:r.native.count!==r.eight.count}[sel]});
+ k=keys.includes(k)?k:keys[0];
+ $('handPics').innerHTML=keys.map(x=>thumbnail(x,k,x.slice(0,3)+' '+x.slice(4,6).toUpperCase()+(x.includes('left')?'左':'右')+' · '+(hands[x].one.count??'—')+'/'+(hands[x].eight.count??'—'))).join('');
+ if(!k){$('handDetail').textContent='没有符合条件的样本。';return}
+ let r=hands[k];
+ $('handDetail').innerHTML='<div><img alt="'+k+'" src="'+imgs[k]+'"><p>'+k.slice(0,3)+' '+k.slice(4,6).toUpperCase()+(k.includes('left')?' 左手':' 右手')+'　'+(r.ref?'目视 '+r.ref+' 指':'无目视参照')+'</p></div>'+cards(modes,m=>'<div class="row"><h3>'+labels[m]+'</h3><strong>'+(r[m].count??'—')+' 指</strong></div><small>结构 '+(r[m].score??'未评')+' / 4</small><p>'+evidence(r[m].evidence)+'</p>');
+}
+$('p1').onclick=()=>face('C02_p1_face');$('p2').onclick=()=>face('C04_p2_face');$('filter').onchange=()=>hand('');
+document.onclick=e=>{let k=e.target.closest('[data-k]')?.dataset.k;if(k)k.endsWith('face')?face(k):hand(k)};
+face('C04_p2_face');hand('C08_p1_left_hand');
+</script></html>

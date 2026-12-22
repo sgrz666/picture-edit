@@ -90,6 +90,14 @@ echo "$pid" > "$GLIMMER_ROI_DIR/pid"
 
 在 sg 用 Qwen21 Python 执行 `scripts/finger_blind.py 新输出目录绝对路径`，通过本地 Codex CLI 向 Glimmer 逐张送图。服务器本实验下的 `逐手盲评与伸指核对-20261222` 保存本轮输入索引、日志和 32 份原答。在该目录内将 `*.txt index.json` 打成 tar，回到本地实验目录，运行 `python scripts/build_finger_report.py report/Gemini与Codex-Glimmer同组盲评.html 本轮.tar 新报告.html`。模板仅适用于这组固定图片和旧评语。
 
+## 手势读图对照与逐脸复评（2026-12-22）
+
+打开 `report/Glimmer脸部与手势复评.html`，切换 P1、P2 和候选编号，对照源脸和四份评语。1345 组脸部整数总分与 Gemini 相同的有直接 API 9/16、Codex 组评 6/16、Codex 逐脸 7/16。历史两份 Glimmer 组评均未通过完整协议校验。没有人工真值，无法由同分率判断身份识别准确率。
+
+共 60 次独立 Codex 请求，含 16 次逐脸、32 次单手和 12 次八手组评。8 倍放大后单张与八张的伸指计数有 1/32 处不同，八张加 V 提示后无变化，改回原尺寸有 8/32 处不同。四种设置对预选的 12 张清晰样本都数对。每种条件只测一次，未测随机波动或重演 20 图长上下文。
+
+在 sg 用 Qwen21 Python 运行 `scripts/glimmer_focus.py 新输出目录绝对路径`。服务器本实验的 `手势读图对照与逐脸复评-20261222` 保存任务表、附件和原答。在该目录内打包 `jobs.json *.txt` 为 tar。将 `glimmer-20261222/treatment_20img-full-1797914223390402940/raw.json` 和 tar 带回本地，保留之前的同组盲评和逐手盲评 HTML。在实验目录运行 `python scripts/build_focus_report.py 原答.tar raw.json 新报告.html`。页面的结论仅适用该轮原始记录。
+
 ## 上下游
 
 - 上游为[双人 Gemini 组评实验](../group-semantic-reward-rollout-20261214/README.md)的 Step 16 LoRA 和固定回归集。旧候选仅供明确标注的离线对照。
