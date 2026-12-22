@@ -98,6 +98,12 @@ echo "$pid" > "$GLIMMER_ROI_DIR/pid"
 
 在 sg 用 Qwen21 Python 运行 `scripts/glimmer_focus.py 新输出目录绝对路径`。服务器本实验的 `手势读图对照与逐脸复评-20261222` 保存任务表、附件和原答。在该目录内打包 `jobs.json *.txt` 为 tar。将 `glimmer-20261222/treatment_20img-full-1797914223390402940/raw.json` 和 tar 带回本地，保留之前的同组盲评和逐手盲评 HTML。在实验目录运行 `python scripts/build_focus_report.py 原答.tar raw.json 新报告.html`。页面的结论仅适用该轮原始记录。
 
+## Gemini 如何给一组双人动作迁移图打分
+
+本地打开 `report/Gemini-A02.html`，点击图片查看原尺寸，Word 版为同名 docx。图文取自 A 组 U02 的真实更新。20 张评分输入中有 8 对整图与细节图，另有源图、目标骨架和两张对照板。C06 的 P1 右手期望分归一化为 0.2125，分项融合后的优势为 −0.9981。该组排名权重为 0。最初复评的 1345 校准组另见上文。
+
+复现时以服务器本实验的 `phase1-run-20261221T0825Z` 为起点，将 `Rollout数据池/A_空间GRPO脸手联合基线/U02/attempt-0000/author4_pair_180_67f26705` 下的根级 JSON、private 和 judge_results 中的 JSON、judge_workspace 中的 manifest.json 与全部 PNG、advantage.png 和 0007/masks.png 按原目录结构复制到本地新目录。另将 `output/A_空间GRPO脸手联合基线/updates.jsonl` 复制到该目录根部。在新目录下用装有 python-docx 的 Python 运行 `python <实验目录>/scripts/gemini_a02.py <新输出文件前缀>`。脚本绑定该组 bank 摘要，核对分数、轨迹与更新贡献，输出 HTML、Word 和供检查的正文段落 Markdown。人物图片和含图文档不进 Git。
+
 ## 上下游
 
 - 上游为[双人 Gemini 组评实验](../group-semantic-reward-rollout-20261214/README.md)的 Step 16 LoRA 和固定回归集。旧候选仅供明确标注的离线对照。
