@@ -43,3 +43,21 @@
   - `experiments/原生Qwen高分辨率姿态编辑与人脸身份保持-20261221/`：提供原图分辨率基线结论与 `val_16` 样本。
   - `experiments/原生Qwen原图分辨率人脸参考与局部重绘消融-20261222/`：提供可直接复用的 `P0 (A0)`、`P2 (A4)`、`P4 (A5)` 16/16 历史生成产物与 SDPose 真值缓存。
 - **下游**：待 Mentor 审阅 Stage 0 页面并拍板是否先修补上述 4 项规则后，再启动 Stage 1（`pilot8 + 1238` 9 对先导生成）、Stage 2（`val_16` + 多 Seed）与 Stage 3（独立 48 对验证）。
+
+## 5. Stage 0 复核与替代模型对照
+
+[逐图对照与复核稿](report/02_单人动作读图复核.html) 读取同目录实验的 55 张本地目标图与裁图。原记录中 897 的“闭唇”标注有误，面部裁图可见上排牙齿。保留旧记录以便核对。
+
+用同一批 16 张目标原图测 PE 和 Glimmer，另给 PE 单独看脸、只问表情。结构化问答取消最低词数，模型输出见 report/pe.jsonl、glimmer.jsonl、face.jsonl。露齿与本次目视复核一致的分别有 13、15、16 张。只看脸时 847、1122、349 仍被判为嘴唇微张。Glimmer 在 847 把前景另一人的手也写进来。这里的复核由 Codex 看图完成，未作独立人工盲评。三组平均单次请求耗时分别为 2.85、10.34、1.21 秒，不含启动，服务版本、视觉预算和推理参数不同。
+
+[复核稿](prompts/reviewed_actions.jsonl) 逐行按 pair_id 读取，action 是单独动作，prompt_2ref 和 prompt_3ref 已拼入原模板。仅用于 val_16 的单独对照，不能算作模型自动重写。未启动生图或替换生产模型。原脚本和 R1/R2 均未改动。
+
+在服务器实验根目录用 qwen21 环境运行。每次换新的输出文件名。PE 路径与 SHA 沿用 data/model_lock.json。对照服务的模型别名为 glimmer，使用 /data/shangguanrz/models/Muse-Glimmer-1.5-30B-Q8_0/，GGUF SHA256 为 96a42f913739867535d7d8ee2037ac74f7d2d8d858f08da9afb511af79459af5，mmproj 为 c4710bf65bd1434e801932207a8912944b0b00153c748949fd76b266f7e5eb48。现有本机服务端口 18302，视觉上限 4096。首次 256 token 测试连续 5 条截断，改用 low 和 2048 后完成 16 条，统计只用完整复测。
+
+~~~sh
+python scripts/probe_actions.py pe --gpu 0 --out pe_new.jsonl
+python scripts/probe_actions.py pe --gpu 0 --face-only --out face_new.jsonl
+python scripts/probe_actions.py glimmer --port 18302 --out glimmer_new.jsonl
+~~~
+
+本地运行 python scripts/review_actions.py 校验原图记录 SHA、裁图 SHA、完成状态和样本覆盖并重建页面。python scripts/check_actions.py 读取已交付的 Glimmer 整图和 PE 面部结果，输出 [待复核列表](report/review_queue.json) 对应的 JSON。两路冲突的表情字段暂不采纳，手部词汇与人数风险只作初筛。没有标记的样本也需核对主体归属与 SDPose 几何。该诊断脚本不直接向生成器写入提示词。
