@@ -71,7 +71,8 @@ def review(root, locations):
                     stat = cell["stats"].get(branch,{})
                     if gains is not None and stat:
                         assert math.isclose(stat["raw"]*gains[j],stat["actual"],abs_tol=1e-6,rel_tol=1e-5)
-                    row[branch+"_rms_ratio"] = stat.get("ratio",0)
+                    row[branch+"_rms_ratio"] = stat.get("ratio")
+                    row[branch+"_delta_rms"] = stat.get("actual")
                     row[branch+"_writes"] = stat.get("writes",0)
                 records.append(row)
             assert len(noise)==1

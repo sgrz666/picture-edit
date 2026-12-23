@@ -44,8 +44,10 @@ if __name__=="__main__":
                     nme=extra["nme"],sharpness=extra["sharpness"]))
     report["seed43"]=summarize(second,["repeat","face-off"])
     report["seed43_people"]=second
-    report["face_rms_ratios"]=[s["rms_ratio"] for c in CASES for s in read(
-        root/"confirm"/c/"repeat.json")["face_stats"]]
+    points=[s for c in CASES for s in read(root/"confirm"/c/"repeat.json")["face_stats"]]
+    key_rms = "delta_rms" if "delta_rms" in points[0] else "rms_ratio"
+    label = "face_delta_rms" if key_rms == "delta_rms" else "face_rms_ratios"
+    report[label]=[s[key_rms] for s in points]
     report["reference_cosine"]=stats.mean(r["ref_cos"] for r in rows if r["arm"]=="repeat")
     report["source_vae_cosine"]=stats.mean(x for c in CASES for x in read(root/"vae-check"/(c+".json"))["source"]["cos"])
     with (root/"summary.json").open("x",encoding="utf8") as f:
@@ -54,4 +56,4 @@ if __name__=="__main__":
         for k,r in report[key].items():
             print(key,k,*(round(r[m],4) for m in ("cos","w600k","nme","sharpness")),r["miss"])
         print(report[key]["face-off"])
-    print("RMS",min(report["face_rms_ratios"]),max(report["face_rms_ratios"]))
+    print(label,min(report[label]),max(report[label]))

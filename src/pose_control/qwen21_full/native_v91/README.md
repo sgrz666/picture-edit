@@ -1,5 +1,13 @@
 # Native Full V9.1 / V9.1.1 — Identity-Only FaceID 架构 (`src/pose_control/qwen21_full/native_v91`)
 
+## 当前注入方式
+
+V9.1 和 V9.1.1 默认使用 `condition_only_v1`。Body、PoseLink 和 Interaction 在 block 输出处相加，Contact Hand 和 FaceID 在 attention 输出处相加。残差由条件、层号、sigma 和控制配置决定。Qwen 输入只用于核对形状、设备和目标位置，控制器不取 Qwen 隐状态、Q/K/V 或输出特征做查询、门控、限幅或统计。
+
+训练、RL 回放和推理继续使用 `install_native_full_v91` 和 `bind_native_full_v91`。`--diagnostics` 记录残差绝对 RMS，旧的 `--probe-faceid-impact` 已停用。消融回调的第五个参数固定为 `None`。旧 checkpoint 缺少残差来源标记时，加载器会告警并按静态方式运行。旧的相对限幅阈值需要重新校准。
+
+在仓库根目录运行 `python -m pytest -q tests/test_native_v91_static.py`。测试固定条件和 sigma，替换图像与文本输入，逐层对比五路写入和诊断，并检查残差到两路输入的梯度。
+
 ## 1. 架构重构目的与演进边界
 
 V9 消融实测表明关闭旧 Face 与 Detail 分支后人脸破坏显著缓解。Native V9.1 彻底退役旧 Face Geometry / Landmark / Jaw / DINO Texture / VAE Detail Bridge 分支，替换为 Identity-Only 的 **Native FaceID Adapter（NFI）**；**Native V9.1.1** 在保留原有 Body、PoseLink、Interaction、Contact Hand V3、GlintR100、Identity Resampler、Native-width Attention 及 V9.1 Coordinator 主体的前提下，完成 P0 正确性修复与 P1/P2 模块化完善。
@@ -16,7 +24,7 @@ V9 消融实测表明关闭旧 Face 与 Detail 分支后人脸破坏显著缓解
 2. **新增但尚未验证生成有效性的架构机制（P1，仅完成工程正确性验证）**
    - `SemanticActivationGate` 新增 `native_lowrank` 模式（`4096 -> 64 -> 256`）替代 32 Head 直接均值。
    - 独立模块化 `InterpretableFaceQualityEstimator`（6 项细分指标，已验证 GlintR100 归一化前范数随模糊/低清/暗图单调下降），提供 `composite` 质量模式。
-   - `per_person_roi_rms` 逐人独立残差限幅（在 Scatter Add 前基于 `qwen_pre_attention_hidden` 独立计算，A 限幅不影响 B）。
+   - `per_person_roi_rms` 逐人独立残差限幅（在 Scatter Add 前按每人残差的绝对 RMS 独立计算，A 限幅不影响 B）。
 
 3. **保留的实验候选配置（P2 与对照开关，待阶段二消融）**
    - Identity Resampler 容量档位：`full`（默认 `1024/4/16/32`，72.64 M）、`medium`（`768/3/12/24`，37.75 M）、`lite`（`512/2/8/16`，17.94 M）。
@@ -32,7 +40,7 @@ V9 消融实测表明关闭旧 Face 与 Detail 分支后人脸破坏显著缓解
 | `src/pose_control/qwen21_full/native_v91/coordinator.py` | `DenoiseControlCoordinatorV91`：真实 `sigma` 调度、`faceid_cap_spec()` 与 `joint_roi_rms` 对照限幅 |
 | `src/pose_control/qwen21_full/native_v91/conditions.py` | `prepare_single_faceid_condition`（按共享 Source 分组联合匹配 + V2 缓存）与支持 `B>=1` 的 `prepare_faceid_condition` |
 | `src/pose_control/qwen21_full/native_v91/runtime.py` | `NativeFullRuntimeV91`：`from_v8_or_v9_checkpoint()`、`from_v91_checkpoint()`（4 类显式张量台账，零 `strict=False`）、`from_checkpoint()`（严格支持 V9.1 & V9.1.1） |
-| `src/pose_control/qwen21_full/native_v91/integration.py` | `NativeV91BlockMixin`、`NativeV91TransformerMixin`（支持 `per_person_roi_rms` 透传、Hand+FaceID 并行捕获、非重入 Gradient Checkpointing、隔离 Hand 状态的 ON/OFF 探针） |
+| `src/pose_control/qwen21_full/native_v91/integration.py` | `NativeV91BlockMixin`、`NativeV91TransformerMixin`（支持 `per_person_roi_rms` 透传、Hand 和 FaceID 静态写入、非重入 Gradient Checkpointing） |
 | `configs/native_v91_faceid.json` | 保留的 V9.1 原始配置（`head_mean`，不破坏旧入口） |
 | `configs/native_v911_faceid.json` | V9.1.1 生产默认配置（`native_lowrank`、Full/Medium/Lite 预设与完整消融开关清单） |
 | `scripts/data/migrate_qwen21_native_full_v91.py` | V8/V9 → V9.1 迁移脚本（原样保留） |

@@ -31,9 +31,14 @@ def _roi_masks(masks, valid_mask: torch.Tensor | None) -> dict[str, torch.Tensor
     }
 
 
-def _rms_ratio(delta: torch.Tensor, hidden: torch.Tensor, mask: torch.Tensor | None, eps: float = 1e-6) -> dict:
+def _rms_ratio(delta: torch.Tensor, hidden: torch.Tensor | None, mask: torch.Tensor | None, eps: float = 1e-6) -> dict:
     with torch.no_grad():
         d = delta.detach().float()
+        if hidden is None:
+            if mask is not None:
+                d = d[mask]
+            return {'tokens': int(d.shape[0]), 'delta_rms': float(d.square().mean().sqrt()) if d.numel() else 0.0,
+                    'hidden_rms': None, 'rms_ratio': None}
         h = hidden.detach().float()
         if mask is not None:
             if not bool(mask.any()):
@@ -91,6 +96,7 @@ class DiagnosticsV9(DiagnosticsV62):
         self.probe_step_indices = tuple(int(i) for i in probe_step_indices)
         self.eps = float(eps)
         self.step_count = 0
+        self._absolute = None
         self.roi_records: list[dict] = []
         self.cosine_records: list[dict] = []
         self.hand_attention_records: list[dict] = []
@@ -127,6 +133,11 @@ class DiagnosticsV9(DiagnosticsV62):
     def should_probe_hand_step(self, step_index: int) -> bool:
         return (not self._paused) and self.probe_hand_block_impact and (step_index in self.probe_step_indices)
 
+    def set_reference(self, *, absolute: bool):
+        if self._absolute is not None and self._absolute != absolute:
+            raise ValueError('Cannot mix absolute and relative residual diagnostics')
+        self._absolute = absolute
+
     def record_attenuation(self, *, step: int, layer: int, sigma: float, target: str, attenuation: torch.Tensor, masks):
         if self._paused:
             return
@@ -162,16 +173,18 @@ class DiagnosticsV9(DiagnosticsV62):
         step: int,
         layer: int,
         sigma: float,
-        hidden: torch.Tensor,
+        hidden: torch.Tensor | None,
         branch_deltas: dict[str, torch.Tensor],
         masks,
         valid_mask: torch.Tensor | None,
     ):
         if self._paused:
             return
+        self.set_reference(absolute=hidden is None)
         rois = _roi_masks(masks, valid_mask)
         if not rois:
-            base_valid = torch.ones(hidden.shape[:2], device=hidden.device, dtype=torch.bool) if valid_mask is None else (valid_mask > 0.05)
+            sample = next(iter(branch_deltas.values()))
+            base_valid = torch.ones(sample.shape[:2], device=sample.device, dtype=torch.bool) if valid_mask is None else (valid_mask > 0.05)
             rois = {'global': base_valid}
 
         # 1. Per-branch, per-ROI RMS Ratio R_b(l, sigma)
@@ -213,13 +226,14 @@ class DiagnosticsV9(DiagnosticsV62):
         qwen_layer: int,
         sigma: float,
         effective_delta: torch.Tensor,
-        roi_hidden: torch.Tensor,
+        roi_hidden: torch.Tensor | None,
         effective_strength: float,
         external_multiplier: float,
         cap_info: dict | None = None,
     ):
         if self._paused:
             return
+        self.set_reference(absolute=roi_hidden is None)
         stats = _rms_ratio(effective_delta, roi_hidden, None, self.eps)
         self.hand_attention_records.append({
             'step': int(step),
@@ -274,13 +288,13 @@ class DiagnosticsV9(DiagnosticsV62):
         })
 
     def summary(self) -> dict:
-        # Aggregate RMS ratio by (branch, phase, roi)
+        metric = 'delta_rms' if self._absolute else 'rms_ratio'
         rms_acc: dict[tuple[str, str, str], list[float]] = {}
         for row in self.roi_records:
             b, ph = row['branch'], row['phase']
             for roi_name, stats in row['rois'].items():
                 if stats['tokens'] > 0:
-                    rms_acc.setdefault((b, ph, roi_name), []).append(stats['rms_ratio'])
+                    rms_acc.setdefault((b, ph, roi_name), []).append(stats[metric])
         rms_summary: dict[str, dict] = {}
         for (b, ph, roi_name), vals in sorted(rms_acc.items()):
             rms_summary.setdefault(b, {}).setdefault(ph, {})[roi_name] = {
@@ -311,9 +325,9 @@ class DiagnosticsV9(DiagnosticsV62):
         hand_attn_acc: dict[str, list[float]] = {}
         for row in self.hand_attention_records:
             if row['tokens'] > 0:
-                hand_attn_acc.setdefault(row['phase'], []).append(row['rms_ratio'])
+                hand_attn_acc.setdefault(row['phase'], []).append(row[metric])
         hand_attn_summary = {
-            ph: {'mean_rms_ratio': float(sum(v) / len(v)), 'max_rms_ratio': float(max(v)), 'count': len(v)}
+            ph: {f'mean_{metric}': float(sum(v) / len(v)), f'max_{metric}': float(max(v)), 'count': len(v)}
             for ph, v in sorted(hand_attn_acc.items())
         }
 
@@ -331,7 +345,8 @@ class DiagnosticsV9(DiagnosticsV62):
         cap_triggered = sum(1 for r in self.cap_records if r.get('capped'))
         return {
             'steps_recorded': self.step_count,
-            'rms_ratio_by_branch_phase_roi': rms_summary,
+            'reference_space': 'absolute_rms' if self._absolute else 'qwen_hidden',
+            f'{metric}_by_branch_phase_roi': rms_summary,
             'cosine_by_pair_phase_roi': cos_summary,
             'hand_attention_by_phase': hand_attn_summary,
             'hand_block_impact_by_phase': hand_impact_summary,
@@ -342,7 +357,7 @@ class DiagnosticsV9(DiagnosticsV62):
         base = super().report()
         return {
             **base,
-            'schema': 'native_v9_diagnostics_v1',
+            'schema': 'native_v91_static_diagnostics_v1' if self._absolute else 'native_v9_diagnostics_v1',
             'summary': self.summary(),
             'roi_records': list(self.roi_records),
             'cosine_records': list(self.cosine_records),

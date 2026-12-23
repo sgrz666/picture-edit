@@ -279,8 +279,7 @@ def test_v911_5_6_7_support_constrained_inner_feather_occlusion_conflict_and_sma
     feat = _make_features(num_people=2, global_id_dim=cfg.global_id_dim, local_feature_dim=cfg.local_feature_dim, local_feature_tokens=cfg.local_feature_tokens)
     feat = replace(feat, person_ids=(('p0', 'p1'),))
     mem = adapter.prepare(FaceIDCondition(feat, routing))
-    q = torch.randn(1, th * tw, cfg.base_heads, cfg.head_dim)
-    delta, _ = adapter.forward_attention(q, mem, 0, torch.tensor([0.5]), strength=1.0)
+    delta, _ = adapter.forward_attention(None, mem, 0, torch.tensor([0.5]), strength=1.0)
     assert torch.count_nonzero(delta[0, 1 * tw + 1]).item() == 0       # Occluded
     assert torch.count_nonzero(delta[0, 1 * tw + 3]).item() == 0       # Ambiguous tie
     assert torch.count_nonzero(delta[0, bg_indices]).item() == 0       # Background
@@ -327,13 +326,12 @@ def test_v911_8_semantic_gate_modes_forward_and_backward(mode):
     feat = _make_features(num_people=2, global_id_dim=cfg.global_id_dim, local_feature_dim=cfg.local_feature_dim, local_feature_tokens=cfg.local_feature_tokens)
     routing = _make_non_overlapping_routing(th=4, tw=6, num_people=2)
     mem = adapter.prepare(FaceIDCondition(feat, routing))
-    q = torch.randn(1, 24, cfg.base_heads, cfg.head_dim, requires_grad=True)
-    delta, meta = adapter.forward_attention(q, mem, 0, torch.tensor([0.5]), strength=1.0)
+    delta, meta = adapter.forward_attention(None, mem, 0, torch.tensor([0.5]), strength=1.0)
     assert delta.shape == (1, 24, cfg.base_width)
     delta.square().mean().backward()
 
-    # Main Attention Query stays full native width and receives gradients in all 3 modes
-    assert q.grad is not None and q.grad.abs().sum().item() > 0
+    # Every mode propagates gradients through the identity bank.
+    assert adapter.attention.k_proj.weight.grad.abs().sum().item() > 0
     if mode == 'disabled':
         assert all(st['sem_gate_mean'] == pytest.approx(1.0) for st in meta['person_stats'])
     else:
@@ -356,14 +354,13 @@ def test_v911_9_zero_init_step1_and_post_update_full_gradient_chain():
 
     feat = _make_features(num_people=2, global_id_dim=cfg.global_id_dim, local_feature_dim=cfg.local_feature_dim, local_feature_tokens=cfg.local_feature_tokens)
     routing = _make_non_overlapping_routing(th=2, tw=4, num_people=2)
-    q = torch.randn(1, 8, cfg.base_heads, cfg.head_dim)
     target = torch.ones(1, 8, cfg.base_width)
     opt = torch.optim.SGD(adapter.parameters(), lr=0.5)
 
     # --- Step 1 (strict zero-init): output is exact 0; gradient flows into up.weight! ---
     opt.zero_grad(set_to_none=True)
     mem1 = adapter.prepare(FaceIDCondition(feat, routing))
-    delta1, _ = adapter.forward_attention(q, mem1, 0, torch.tensor([0.5]), strength=1.0)
+    delta1, _ = adapter.forward_attention(None, mem1, 0, torch.tensor([0.5]), strength=1.0)
     assert torch.count_nonzero(delta1).item() == 0
     (delta1 - target).square().mean().backward()
 
@@ -376,7 +373,7 @@ def test_v911_9_zero_init_step1_and_post_update_full_gradient_chain():
     # --- Step 2 (after up.weight updates): full chain receives non-zero gradients! ---
     opt.zero_grad(set_to_none=True)
     mem2 = adapter.prepare(FaceIDCondition(feat, routing))
-    delta2, _ = adapter.forward_attention(q, mem2, 0, torch.tensor([0.5]), strength=1.0)
+    delta2, _ = adapter.forward_attention(None, mem2, 0, torch.tensor([0.5]), strength=1.0)
     assert delta2.abs().sum().item() > 0.0
     (delta2 - target).square().mean().backward()
 
@@ -408,13 +405,11 @@ def test_v911_10_per_person_residual_cap_independence_and_diagnostics():
     routing = _make_non_overlapping_routing(th=4, tw=6, num_people=2)
     mem = adapter.prepare(FaceIDCondition(feat, routing))
 
-    q = torch.randn(1, 24, cfg.base_heads, cfg.head_dim)
-    pre_attn_h = torch.ones(1, 24, cfg.base_width)
     p0_mask = routing.person_weights[0, 0] > 0
     p1_mask = routing.person_weights[0, 1] > 0
 
     with torch.no_grad():
-        delta_uncapped, _ = adapter.forward_attention(q, mem, 0, torch.tensor([0.5]), strength=1.0)
+        delta_uncapped, _ = adapter.forward_attention(None, mem, 0, torch.tensor([0.5]), strength=1.0)
         rms_a = delta_uncapped[0, p0_mask].square().mean().sqrt().item()
         rms_b = delta_uncapped[0, p1_mask].square().mean().sqrt().item()
         assert rms_a > rms_b * 5.0
@@ -423,8 +418,8 @@ def test_v911_10_per_person_residual_cap_independence_and_diagnostics():
         assert rms_b < cap_val < rms_a
 
         delta_per_person, meta = adapter.forward_attention(
-            q, mem, 0, torch.tensor([0.5]), strength=1.0,
-            pre_attn_hidden=pre_attn_h, per_person_cap=cap_val,
+            None, mem, 0, torch.tensor([0.5]), strength=1.0,
+            per_person_cap=cap_val,
         )
 
     # Person A is clamped down to cap_val; Person B is BIT-FOR-BIT identical to uncapped!
@@ -432,7 +427,7 @@ def test_v911_10_per_person_residual_cap_independence_and_diagnostics():
     assert torch.equal(delta_per_person[0, p1_mask], delta_uncapped[0, p1_mask])
     st0, st1 = meta['person_stats']
     assert st0['cap_triggered'] is True and st0['cap_scale'] < 1.0
-    assert st0['cap_reference_space'] == 'qwen_pre_attention_hidden'
+    assert st0['cap_reference_space'] == 'absolute_rms'
     assert st1['cap_triggered'] is False and st1['cap_scale'] == pytest.approx(1.0)
 
     # Record in FaceIDDiagnostics and verify trigger rate & space metadata
@@ -440,12 +435,12 @@ def test_v911_10_per_person_residual_cap_independence_and_diagnostics():
     with diag.capture():
         diag.record_attention_step(
             step=0, adapter_layer=0, qwen_layer=0, sigma=0.5, effective_strength=1.0,
-            pre_attn_target_hidden=pre_attn_h, attn_meta=meta,
+            attn_meta=meta,
             cap_info={'mode': 'per_person_roi_rms', 'scale': 1.0},
         )
     rep = diag.report()
     assert rep['summary']['per_person_cap_trigger_rate'] == pytest.approx(0.5)
-    assert rep['attention_records'][0]['reference_space'] == 'qwen_pre_attention_hidden'
+    assert rep['attention_records'][0]['reference_space'] == 'absolute_rms'
 
 
 # ---------------------------------------------------------------------------
@@ -509,8 +504,7 @@ def test_v911_12_multi_sample_condition_preparation_and_batch_collate(tmp_path):
     with torch.no_grad():
         adapter.attention.output_heads[0].up.weight.normal_(std=0.05)
     mem = adapter.prepare(collated)
-    q_b2 = torch.randn(2, 8, cfg.base_heads, cfg.head_dim)
-    delta_b2, _ = adapter.forward_attention(q_b2, mem, 0, torch.tensor([0.5, 0.3]), strength=1.0)
+    delta_b2, _ = adapter.forward_attention(None, mem, 0, torch.tensor([0.5, 0.3]), strength=1.0)
     assert delta_b2.shape == (2, 8, cfg.base_width)
     assert delta_b2[0].abs().sum() > 0 and delta_b2[1].abs().sum() > 0
 

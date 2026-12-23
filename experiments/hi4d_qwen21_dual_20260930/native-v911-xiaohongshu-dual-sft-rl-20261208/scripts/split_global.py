@@ -38,14 +38,14 @@ class Trace:
     def record(self, branch, layer, raw, actual, hidden, positions):
         # Accumulate on device, without retaining feature tensors.
         if branch in BRANCHES:
-            self.values[branch].append(torch.stack([v.float().square().mean() for v in (raw,actual,hidden)]))
+            self.values[branch].append(torch.stack([v.float().square().mean() for v in (raw,actual)]))
 
     def finish(self, gains):
         result = {}
         for name, seq in self.values.items():
-            raw, y, hidden = torch.stack(seq).mean(0).sqrt().tolist()
+            raw, y = torch.stack(seq).mean(0).sqrt().tolist()
             check(abs(y - raw * Split(gains).for_branch(name)) < 1e-5 * max(1,raw), "write scale")
-            result[name] = dict(writes=len(seq), raw=raw, actual=y, ratio=y/max(hidden,1e-12))
+            result[name] = dict(writes=len(seq), raw=raw, actual=y)
         return result
 
 

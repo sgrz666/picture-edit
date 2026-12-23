@@ -87,10 +87,9 @@ class ResidualTrace:
     def record(self, branch, layer, raw, actual, hidden, positions):
         raw_power = raw.detach().float().square().mean(-1)
         actual_power = actual.detach().float().square().mean(-1)
-        hidden_power = hidden.detach().float().square().mean(-1)
         self.sites.append({'step': len(self.steps), 'layer': layer, 'branch': branch,
                            'measured_tokens': raw_power.numel()})
-        self.values.append(torch.stack([raw_power.mean(), actual_power.mean(), hidden_power.mean()]).sqrt())
+        self.values.append(torch.stack([raw_power.mean(), actual_power.mean()]).sqrt())
         powers = torch.stack([raw_power, actual_power]).flatten(1)
         if positions is not None:
             # Attention positions include the packed reference prefix.
@@ -108,9 +107,8 @@ class ResidualTrace:
             means = torch.stack(self.values).cpu().tolist()
             maps = torch.stack(self.maps).cpu().numpy().reshape(-1, 2, *self.hw)
             np.savez_compressed(path / '残差空间图.npz', rms=maps)
-            for site, (raw, actual, hidden) in zip(self.sites, means):
-                site.update(raw_rms=raw, injected_rms=actual, hidden_rms=hidden,
-                            residual_hidden_ratio=actual / (hidden + 1e-6))
+            for site, (raw, actual) in zip(self.sites, means):
+                site.update(raw_rms=raw, injected_rms=actual)
         return {'steps': self.steps, 'sites': self.sites, 'token_hw': self.hw,
                 'map_channels': ['raw_rms', 'injected_rms']}
 

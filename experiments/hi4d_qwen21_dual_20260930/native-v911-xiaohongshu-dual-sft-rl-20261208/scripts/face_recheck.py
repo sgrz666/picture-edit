@@ -49,7 +49,7 @@ def main(out):
                     for person in (0,1):
                         points=[x["persons"][person] for x in diag.attention_records]
                         stats.append({k:statistics.mean(v[k] for v in points) for k in
-                                      ("rms_ratio","sem_gate_mean","eff_gate_mean","roi_tokens")})
+                                      ("delta_rms","sem_gate_mean","eff_gate_mean","roi_tokens")})
                 write_json(folder/(name+".json"),dict(arm=name,seed=43,noise=noise,parent=SHA,
                     condition=data.conditions[key][0]["sha256"],sha256=file_sha(pic),
                     rewards=rewards,detail=detail,face_stats=stats))

@@ -98,15 +98,17 @@ class DenoiseControlCoordinatorV91(DenoiseControlCoordinator):
             float(self.v91_config.face_id_residual_cap_eps),
         )
 
+    def apply_residual_cap(self, branch, delta, *, active_mask=None):
+        return super().apply_residual_cap(branch, delta, None, active_mask=active_mask)
+
     def apply_faceid_attention_cap(
         self,
         delta_id: torch.Tensor,          # [B, N, 4096]
-        pre_attn_hidden: torch.Tensor | None,
         routing,
     ) -> tuple[torch.Tensor, dict]:
         """Joint-ROI Attention-space residual cap for FaceID (retained as comparison mode; default OFF)."""
         cap = self.v91_config.face_id_residual_cap
-        space = 'absolute_rms' if pre_attn_hidden is None else 'qwen_pre_attention_hidden'
+        space = 'absolute_rms'
         if cap is None or delta_id.numel() == 0:
             return delta_id, {
                 'mode': 'joint_roi_rms',
@@ -128,7 +130,7 @@ class DenoiseControlCoordinatorV91(DenoiseControlCoordinator):
             }
         d = delta_id.float()[active]
         d_rms = d.square().mean().sqrt()
-        ratio = d_rms if pre_attn_hidden is None else d_rms / (pre_attn_hidden.float()[active].square().mean().sqrt() + eps)
+        ratio = d_rms
         scale = (cap / ratio.clamp_min(eps)).clamp_max(1.0)
         scale_val = float(scale.detach().item())
         capped = (delta_id.float() * scale).to(delta_id.dtype) if scale_val < 1.0 - 1e-6 else delta_id

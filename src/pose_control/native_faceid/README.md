@@ -15,8 +15,8 @@
 | `routing.py` | `build_faceid_routing_from_native` / `build_faceid_routing_from_masks`：像素空间先求联合合法 `Support` 再单次池化，配合 Support-Constrained Inner Feather 零外泄 |
 | `attention.py` | `NativeFaceIDAttention`、`SemanticActivationGate`（`head_mean` / `native_lowrank` / `disabled`）、`LowRankResidualHead`（`down` 非零、`up` 严格全零），支持 Scatter Add 前逐人独立 RMS 限幅 |
 | `runtime.py` | `NativeFaceIDAdapter`：串联 `prepare()`、`forward_attention()` 与 `parameter_report()` |
-| `integration.py` | **Unified Native Attention Capture**（`UnifiedAttentionCapture`、`attach_unified_attention_hooks`）与独立安装/绑定入口 `install_faceid_adapter`、`bind_faceid_condition` |
-| `diagnostics.py` | `FaceIDDiagnostics`：严格区分 `space='qwen_attention_output'` 与 `space='qwen_block_output'`，记录逐人质量/覆盖率/门控均值、A/B 越界审计与逐人限幅前/后 RMS 及触发率 |
+| `integration.py` | `install_faceid_adapter` 和 `bind_faceid_condition` 将身份条件绑定到静态 attention 输出钩子 |
+| `diagnostics.py` | 记录逐人质量、覆盖率、门控、A/B 越界审计及限幅前后的绝对 RMS。诊断不再对 Qwen block 做开关对照 |
 
 ## 3. V9.1.1 核心完善内容
 
@@ -34,7 +34,7 @@
 - `_support_constrained_inner_feather()` 仅在 `Support` 内部羽化，背景/遮挡/他方领地严格为 `0.0`；同时对单 Token 小面积人脸显式免疫腐蚀（保留 100% 权重）。
 
 ### 3.3 P1 Multi-head Semantic Activation Gate（新增待验证架构机制）
-- 新增默认 `semantic_query_mode='native_lowrank'`：`Q_sparse [R, 32, 128] -> Flatten [R, 4096] -> Linear(4096, 64) -> Linear(64, 256)`，避免对 32 个 Head 直接求均值造成响应抵消；不改变主 Attention 的原生 4096 维 Query 与 Qwen 原生 Q/K/V。
+- 每个人的 Query 只从本人的身份 K 向量池化并归一化得到。默认 `native_lowrank` 将 32 个头拼成 4096 维，再经 64 维投影得到 256 维门控特征。每个 ROI 内按支持权重分配残差。调用 `forward_attention(None, memory, layer_index, sigma)` 时，第一个参数固定为 `None`。
 - 完整保留 `head_mean`（V9.1 原版）、`native_lowrank`（V9.1.1 默认）、`disabled`（恒等 1.0）三种可切换模式。
 - 零初始化特性明确验证：Step 1 时 `LowRankResidualHead.up.weight == 0` 保证残差严格为 0 且梯度流向 `up.weight`；更新 `up.weight` 后 Step 2 全链路（Resampler、K/V、`down/up`、Semantic Gate）均获非零梯度。
 
@@ -45,7 +45,7 @@
   - `composite` 模式采用有界加权组合（拒绝未校准项直接连乘）；默认保持 `detector_only` 待阶段二实验校准。
 
 ### 3.5 P1 逐人残差幅度约束（默认关闭，支持对照）
-- 新增 `per_person_roi_rms` 模式：在逐人 Scatter Add 之前，基于明确参考空间 `qwen_pre_attention_hidden` 独立计算每人 `ratio_i = RMS(delta_i) / (RMS(h_i) + eps)` 与 `scale_i = min(1, cap / (ratio_i + eps))`，人物 A 限幅绝不改变人物 B 残差。保留 `joint_roi_rms` 作为对照；FaceID Cap 默认关闭（`None`）。
+- 新增 `per_person_roi_rms` 模式：在逐人 Scatter Add 之前，按每人的残差绝对 RMS 计算 `scale_i = min(1, cap / (RMS(delta_i) + eps))`，人物 A 限幅绝不改变人物 B 残差。保留 `joint_roi_rms` 作为对照；FaceID Cap 默认关闭（`None`）。
 
 ## 4. 生产参数量对比（`base_width=4096, base_heads=32, layers=8, shared_kv=True`）
 

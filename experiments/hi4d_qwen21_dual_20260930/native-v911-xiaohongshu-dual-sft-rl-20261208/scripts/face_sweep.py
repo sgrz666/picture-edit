@@ -28,15 +28,15 @@ class LocalTrace(sweep.Trace):
             return
         if branch not in self.positions:
             self.positions[branch] = set(positions.detach().reshape(-1).cpu().tolist())
-        self.values[branch].append(torch.stack([v.float().square().mean() for v in (raw,actual,hidden)]))
+        self.values[branch].append(torch.stack([v.float().square().mean() for v in (raw,actual)]))
 
     def finish(self, gains):
         result = {}
         for name, seq in self.values.items():
-            raw, applied, hidden = torch.stack(seq).mean(0).sqrt().tolist()
+            raw, applied = torch.stack(seq).mean(0).sqrt().tolist()
             factor = FaceScale(gains).for_branch(name)
             sweep.check(abs(applied-raw*factor)<1e-5*max(1,raw),name)
-            result[name]=dict(raw=raw,actual=applied,ratio=applied/max(hidden,1e-12),
+            result[name]=dict(raw=raw,actual=applied,
                               calls=len(seq),first_roi_tokens=len(self.positions[name]))
         result["first_hand_face_overlap"]=len(self.positions.get("face",set()) &
                                               self.positions.get("hand",set()))

@@ -373,8 +373,8 @@ def main(root: Path, prior: Path, verify_dir: Path):
 
     print("\n================ FACE WRITE CHECK ================")
     f0_max = max(r["face_actual"] for r in face_writes if r["face"] == 0)
-    f1_ratios = [r["face_ratio"] for r in face_writes if r["face"] == 1]
-    print(f"f0 max actual write RMS = {f0_max:.8f} (15/15 exact zero); f1 ratio range = {min(f1_ratios):.4f}..{max(f1_ratios):.4f}")
+    f1_rms = [r["face_actual"] for r in face_writes if r["face"] == 1]
+    print(f"f0 max actual write RMS = {f0_max:.8f} (15/15 exact zero); f1 actual RMS range = {min(f1_rms):.4f}..{max(f1_rms):.4f}")
 
 
 if __name__ == "__main__":

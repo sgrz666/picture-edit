@@ -373,9 +373,9 @@ def test_acceptance_7_hand_faceid_hook_coexistence_additivity_and_probe_isolatio
     rep = diag.report()
     assert rep['spaces_separated'] is True
     assert rep['summary']['attention_space_records'] == 2
-    assert rep['summary']['block_output_probe_records'] == 2
+    assert rep['summary']['block_output_probe_records'] == 0
     assert all(r['space'] == 'qwen_attention_output' for r in rep['attention_records'])
-    assert all(r['space'] == 'qwen_block_output' for r in rep['block_impact_records'])
+    assert rep['block_impact_records'] == [] and rep['summary']['block_probe_disabled']
 
 
 # ---------------------------------------------------------------------------
@@ -642,8 +642,7 @@ def test_coordinator_v91_config_json_faceid_schedule_beta_face_and_attention_cap
     cfg_cap = ControlConfigV91(preset='custom', face_id_residual_cap=0.1)
     coord_cap = DenoiseControlCoordinatorV91(cfg_cap)
     routing = _faceid_condition_for_case(ROLES[1]).routing
-    h = torch.ones(1, 8, 32)
     delta = torch.ones(1, 8, 32) * 2.0
-    capped, info = coord_cap.apply_faceid_attention_cap(delta, h, routing)
+    capped, info = coord_cap.apply_faceid_attention_cap(delta, routing)
     assert info['capped'] is True and info['scale'] < 1.0 and info['pre_ratio'] == pytest.approx(2.0, rel=1e-4)
     assert capped.pow(2).mean().sqrt().item() == pytest.approx(0.1, abs=1e-4)

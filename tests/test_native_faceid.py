@@ -292,14 +292,19 @@ def test_faceid_attention_zero_init_roi_locality_and_person_isolation(share_kv):
     q_pre_rope = torch.randn(1, 24, cfg.base_heads, cfg.head_dim)
     sigma = torch.tensor([0.5])
 
+    with pytest.raises(ValueError, match='Static FaceID'):
+        adapter.forward_attention(q_pre_rope, mem, 0, sigma)
+    with pytest.raises(ValueError, match='Static FaceID'):
+        adapter.forward_attention(None, mem, 0, sigma, pre_attn_hidden=q_pre_rope.flatten(2))
+
     # 1. Zero-init output must be strictly zero
-    delta_zero, _ = adapter.forward_attention(q_pre_rope, mem, 0, sigma, strength=1.0)
+    delta_zero, _ = adapter.forward_attention(None, mem, 0, sigma, strength=1.0)
     assert torch.count_nonzero(delta_zero).item() == 0
 
     # 2. Activate output head -> modifies ONLY Person 0 & Person 1 ROI tokens (zero on background!)
     with torch.no_grad():
         adapter.attention.output_heads[0].up.weight.normal_(std=0.05)
-    delta_1, stats = adapter.forward_attention(q_pre_rope, mem, 0, sigma, strength=1.0)
+    delta_1, stats = adapter.forward_attention(None, mem, 0, sigma, strength=1.0)
     assert [s['roi_tokens'] for s in stats['person_stats']] == [4, 4]
     bg_mask = routing.person_weights.sum(dim=1) == 0
     assert torch.count_nonzero(delta_1[bg_mask]).item() == 0
@@ -313,7 +318,7 @@ def test_faceid_attention_zero_init_roi_locality_and_person_isolation(share_kv):
     feat_mod.global_id[:, 0] = torch.randn_like(feat_mod.global_id[:, 0]) * 4.0
     feat_mod.local_features[:, 0] = torch.randn_like(feat_mod.local_features[:, 0]) * 4.0
     mem_mod = adapter.prepare(FaceIDCondition(features=feat_mod, routing=routing))
-    delta_2, _ = adapter.forward_attention(q_pre_rope, mem_mod, 0, sigma, strength=1.0)
+    delta_2, _ = adapter.forward_attention(None, mem_mod, 0, sigma, strength=1.0)
     assert not torch.equal(delta_1[0, p0_mask], delta_2[0, p0_mask])
     assert torch.equal(delta_1[0, p1_mask], delta_2[0, p1_mask])
     assert torch.count_nonzero(delta_2[bg_mask]).item() == 0
@@ -322,7 +327,7 @@ def test_faceid_attention_zero_init_roi_locality_and_person_isolation(share_kv):
     feat_miss = deepcopy(feat)
     feat_miss.valid[0, 0] = False
     mem_miss = adapter.prepare(FaceIDCondition(features=feat_miss, routing=routing))
-    delta_miss, _ = adapter.forward_attention(q_pre_rope, mem_miss, 0, sigma, strength=1.0)
+    delta_miss, _ = adapter.forward_attention(None, mem_miss, 0, sigma, strength=1.0)
     assert torch.isfinite(delta_miss).all()
     assert torch.count_nonzero(delta_miss[0, p0_mask]).item() == 0
     assert torch.equal(delta_miss[0, p1_mask], delta_1[0, p1_mask])
@@ -336,7 +341,7 @@ def test_faceid_attention_zero_init_roi_locality_and_person_isolation(share_kv):
         config=cfg,
     )
     delta_empty, _ = adapter.forward_attention(
-        q_pre_rope, adapter.prepare(FaceIDCondition(features=feat, routing=empty_routing)), 0, sigma, strength=1.0
+        None, adapter.prepare(FaceIDCondition(features=feat, routing=empty_routing)), 0, sigma, strength=1.0
     )
     assert torch.isfinite(delta_empty).all()
     assert torch.count_nonzero(delta_empty).item() == 0
@@ -352,6 +357,8 @@ def test_standalone_faceid_install_and_diagnostics_space_separation(installed):
             head.up.weight.normal_(std=0.04)
 
     report = install_faceid_adapter(model, adapter)
+    assert not report['unified_attention_capture']
+    assert all(not block.attn.norm_q._forward_hooks for block in model.transformer_blocks)
     assert report['hooked_blocks'] == 2
     assert report['faceid_layers'] == (0, 3)
 
@@ -376,7 +383,7 @@ def test_standalone_faceid_install_and_diagnostics_space_separation(installed):
     assert torch.equal(out_face[:, :-8], out_base[:, :-8])
     assert not torch.equal(out_face[:, -8:], out_base[:, -8:])
     rep = diag.report()
-    assert rep['schema'] == 'native_faceid_diagnostics_v1'
+    assert rep['schema'] == 'native_faceid_static_diagnostics_v1'
     assert rep['spaces_separated'] is True
     assert rep['summary']['attention_space_records'] == 2
     assert all(r['space'] == 'qwen_attention_output' for r in rep['attention_records'])

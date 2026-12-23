@@ -272,7 +272,7 @@ def _hand_installation_blocks(model, adapter, hand_prior):
 
     if not isinstance(model, QwenImage21Transformer2DModel) or not isinstance(adapter, ContactHandAdapter):
         raise TypeError("Contact Hand Adapter requires the QwenImage21Transformer2DModel")
-    if any(hasattr(model, attr) for attr in ("contact_hand_adapter", "native_body", "control_blocks")):
+    if any(hasattr(model, attr) for attr in ("contact_hand_adapter", "native_faceid_adapter", "native_body", "control_blocks")):
         raise ValueError("Install on a clean Qwen transformer once")
     config = adapter.config
     if (not model.config.causal_condition or config.base_width != model.inner_dim
@@ -290,13 +290,18 @@ def _hand_installation_blocks(model, adapter, hand_prior):
     return blocks
 
 
-def _attach_hand_adapter(model, adapter, hand_prior, blocks, signature):
+def _register_hand_context(model, adapter, hand_prior, blocks, signature):
     model.add_module("contact_hand_adapter", adapter)
     model.add_module("contact_hand_prior", None if hand_prior is None else hand_prior.requires_grad_(False).eval())
     model._contact_hand_signature = signature
     model._contact_hand_binding = ContextVar("contact_hand_binding", default=None)
     model._contact_hand_execution = ContextVar("contact_hand_execution", default=None)
     model._contact_hand_blocks = frozenset(blocks)
+
+
+def _attach_hand_adapter(model, adapter, hand_prior, blocks, signature):
+    """Historical Native V8/V9 and frozen prior comparisons only."""
+    _register_hand_context(model, adapter, hand_prior, blocks, signature)
     for block, (index, prior_index) in blocks.items():
         attention = block.attn
         if index is not None:
@@ -315,11 +320,20 @@ def _attach_hand_adapter(model, adapter, hand_prior, blocks, signature):
 
 
 def install_hand_adapter(model, adapter, *, hand_prior=None):
-    """Install once on a clean causal Qwen transformer and freeze its original parameters."""
-    blocks = _hand_installation_blocks(model, adapter, hand_prior)
+    """Standalone condition-only writes. Never fall back to native Qwen query capture."""
+    from ..qwen21_full.native_v91.static_attention import attach_static_attention
+
+    blocks = _hand_installation_blocks(model, adapter, None)
+    if hand_prior is not None or adapter.native_lora:
+        raise ValueError("Condition-only Hand cannot use Qwen-dependent Hand Prior or native hand LoRA")
     signature = inspect.signature(type(model).forward)
     model.requires_grad_(False)
-    _attach_hand_adapter(model, adapter, hand_prior, blocks, signature)
+    _register_hand_context(model, adapter, None, blocks, signature)
+    attach_static_attention(model, hand_adapter=adapter, hand_execution=model._contact_hand_execution)
+    return _wrap_hand_transformer(model)
+
+
+def _wrap_hand_transformer(model):
     model.__class__ = type("HandControlled" + type(model).__name__, (_TransformerIntegration, type(model)), {})
     if model.gradient_checkpointing:
         model._install_hand_checkpoint_bridge()

@@ -16,6 +16,19 @@ def small_cpu_threads():
     torch.set_num_threads(original)
 
 
+def install_legacy_hand_adapter(model, adapter, *, hand_prior=None):
+    """Exercise the original V8/V9 hooks only in historical Prior/LoRA regressions."""
+    import inspect
+    from src.pose_control.contact_hand_adapter.integration import (
+        _attach_hand_adapter, _hand_installation_blocks, _wrap_hand_transformer,
+    )
+
+    blocks = _hand_installation_blocks(model, adapter, hand_prior)
+    model.requires_grad_(False)
+    _attach_hand_adapter(model, adapter, hand_prior, blocks, inspect.signature(type(model).forward))
+    return _wrap_hand_transformer(model)
+
+
 def condition(hw=(64, 96)):
     from src.pose_control.contact_hand_adapter import HandCondition, HandPair
 
@@ -131,7 +144,7 @@ def test_install_preserves_native_flex_processor_identity():
             assert torch.equal(base(**inputs)[0], expected)
 
 
-def test_qwen_dynamic_state_checkpoint_and_forward_reset():
+def test_static_hand_checkpoint_and_forward_reset():
     from src.pose_control.contact_hand_adapter import install_hand_adapter, bind_hand_condition
 
     base, adapter, inputs = fixture_model()
@@ -146,7 +159,8 @@ def test_qwen_dynamic_state_checkpoint_and_forward_reset():
         second = base(**inputs)[0]
     hook.remove()
     assert len(seen) == 4
-    assert not torch.equal(seen[0], seen[1])
+    assert torch.equal(seen[0], seen[1])
+    assert all(not b.attn.norm_q._forward_hooks for b in base.transformer_blocks)
     assert torch.equal(seen[0], seen[2])
     assert torch.equal(first, second)
     first.square().mean().backward()
@@ -368,7 +382,9 @@ def test_optional_lora_is_roi_local_and_warm_starts_from_pure_adapter(tmp_path):
     cfg = replace(adapter.config, hand_lora_rank=4)
     lora = ContactHandAdapter(cfg)
     assert initialize_adapter(lora, path, base_sha=signature) == 100
-    install_hand_adapter(base, lora)
+    with pytest.raises(ValueError, match='Condition-only'):
+        install_hand_adapter(base, lora)
+    install_legacy_hand_adapter(base, lora)
     with bind_hand_condition(base, condition()):
         after = base(**inputs)[0]
     assert torch.equal(before, after)

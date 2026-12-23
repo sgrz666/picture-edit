@@ -40,8 +40,8 @@ def observe_branch(branch,delta,hidden,*,layer,metadata):
     if observer is None:return
     import torch
     with torch.no_grad():
-        d=delta.detach().float();h=hidden.detach().float()
+        d=delta.detach().float()
         observer.records.append({'kind':'branch','branch':branch,'layer':int(layer),
             'rms':float(d.square().mean().sqrt()),
-            'relative_l2':float(d.norm()/(h.norm()+1e-6)),
+            'relative_l2':None if hidden is None else float(d.norm()/(hidden.detach().float().norm()+1e-6)),
             'gate_reasons':[str(row.get(branch+'_gate_reason','existing_owned_roi')) for row in metadata]})

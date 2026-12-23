@@ -8,7 +8,7 @@ V3 继承 V2.1 的 19 维 Joint GCN、MANO 编码与多尺度接触关系。单�
 
 CNN/FPN 使用 21 张关节热图、五指骨链、16 类分区，以及可用的深度和法线。关节、手指和表面锚点在四个尺度各采样四个可学习偏移。3 层单手和 4 层跨手 Transformer 融合手级、部位级和稀疏表面接触。可选的拟合、法线、跨视角、穿透四项质量与源置信度相乘，再用 8 mm 带宽的高斯距离核形成软接触分。未核实的表面关系保留 Unknown，不生成硬接触监督。 [Deformable DETR](https://arxiv.org/abs/2010.04159)
 
-每次 DiT forward 从静态几何记忆初始化。V3 在重叠 ROI 中保留四手槽的独立空间特征。当前 Qwen 图像特征结合实例 coverage、深度、遮挡和接触证据选手槽，再更新动态状态。跨手深度相对顺序只在共同相机已核实时进入路由。Hand K/V 分支继续复用原生 RoPE Query。Hand、Joint、Surface、Contact、Appearance 五类门控的早期、中期和后期初值可随训练调整。宽度 768、8 个注入层配置下，compressed、low_rank、direct 的可训练参数分别为 94.69M、90.57M、107.08M。默认保留 compressed。 [OminiControl](https://openaccess.thecvf.com/content/ICCV2025/html/Tan_OminiControl_Minimal_and_Universal_Control_for_Diffusion_Transformer_ICCV_2025_paper.html) · [V1 条件与评测背景](../../../docs/superpowers/specs/2026-11-27-contact-hand-adapter-design.md)
+独立安装和 Native V9.1 的每一层都从同一份手部条件计算残差。先按 ROI 覆盖率汇合手槽的空间特征，再用 Adapter 自己的投影生成 Query 和上下文。实例路由仍保留各手槽的深度、遮挡和接触证据。各层不读取 Qwen Query，也不继承上一层的手部状态。Hand、Joint、Surface、Contact、Appearance 五类门控的早期、中期和后期初值可随训练调整。宽度 768、8 个注入层配置下，compressed、low_rank、direct 的可训练参数分别为 94.69M、90.57M、107.08M。默认保留 compressed。 [OminiControl](https://openaccess.thecvf.com/content/ICCV2025/html/Tan_OminiControl_Minimal_and_Universal_Control_for_Diffusion_Transformer_ICCV_2025_paper.html) · [V1 条件与评测背景](../../../docs/superpowers/specs/2026-11-27-contact-hand-adapter-design.md)
 
 源外观使用 256×256 裁片。全局分支提供与像素位置无关的掩码颜色统计，并可加冻结 DINOv3 的 CLS 和掩码池化 patch 特征。局部分支按源图解剖分区池化多尺度 CNN 特征，映射到目标图同名关节或表面锚点。缺少部位证据时保留全局外观 token。离线缓存可用 `FrozenDinoAppearance(local_model_dir, expected_sha=...)` 和 `attach_dino_appearance(condition, extractor, ordered_source_hashes)` 生成，绑定模型、裁片、掩码和源图 SHA。是否有助于保持外观，需要在目标条件固定、源手姿态变化的对照中测量。 [DINOv3](https://github.com/facebookresearch/dinov3)
 
@@ -66,9 +66,9 @@ python scripts/train/train_contact_hand_adapter.py \
   --updates 1 --accumulate 1 --out /path/to/run/hand-step1.pt
 ```
 
-训练退出前输出 checkpoint SHA256。中间权重由 `--save-every` 保存。相同数据和配置用 `--resume` 恢复优化器与采样随机数，换数据阶段用 `--init-adapter` 继承同版本权重。整人换位默认概率 0.5，可用 `--person-swap-probability 0` 关闭。`--local-fraction 0.7` 固定局部训练配额，`--local-context-weights 1 1 1` 在三类上下文之间等权采样。已有注入层、表面 token、接触级别和可选 LoRA 消融仍可从 `--help` 查到。
+训练退出前输出 checkpoint SHA256。中间权重由 `--save-every` 保存。相同数据和配置用 `--resume` 恢复优化器与采样随机数，换数据阶段用 `--init-adapter` 继承同版本权重。整人换位默认概率 0.5，可用 `--person-swap-probability 0` 关闭。`--local-fraction 0.7` 固定局部训练配额，`--local-context-weights 1 1 1` 在三类上下文之间等权采样。已有注入层、表面 token 和接触级别消融仍可从 `--help` 查到。
 
-消融用 `--spatial-mode instance|average`、`--gate-mode typed|uniform`、`--residual-mode compressed|low_rank|direct`、`--appearance-mode part|global|off` 和 `--no-appearance-dino`。独立 Hand Prior 用 `--hand-prior FILE --hand-prior-sha SHA256` 在训练和推理中加载。该权重保持冻结，Q/K/V/O 先验只向目标手部 query 写入直接修正，权重随去噪推进增加。可比较原生 Qwen、仅 Adapter、仅 Prior 和联用。推理传 `--strength 0` 保留 Prior 单独工作，传 `--hand-prior-strength 0` 保留 Adapter 单独工作。现有官方 Prior 只完成过 1 次更新及重载冒烟，质量需要独立留出集验证。 [Hand Prior 运行记录](../../../experiments/qwen21-hand-prior-lora/README.md)
+消融用 `--spatial-mode instance|average`、`--gate-mode typed|uniform`、`--residual-mode compressed|low_rank|direct`、`--appearance-mode part|global|off` 和 `--no-appearance-dino`。默认安装器拒绝需要读取 Qwen 特征的 Hand Prior 和原生输出 LoRA。旧版 Hand Prior 仅作历史对照，见 [Hand Prior 运行记录](../../../experiments/qwen21-hand-prior-lora/README.md)
 
 同一份权重支持 `global`、`local` 和 `global-local`。Global-Local 用第一遍生成的全图作上下文。Local 默认遍历所有手部连通组，合并膨胀后相交的编辑区，在各自的 512×512 画布去噪并只按编辑掩码贴回。传 `--current-support old.pt` 可将上下文画布上已知的旧手掩码一起纳入。该文件为 `torch.save` 存的 `[4,H,W]` 张量，顺序为 A-L、A-R、B-L、B-R。省略时按目标手部范围编辑。`--local-dilation` 默认 8 个全图画布像素，也可用 `--slot` 限定待编辑组。
 

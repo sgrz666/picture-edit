@@ -43,8 +43,6 @@ def main(argv=None):
                    help='v91_default|v91_zero_faceid|v91_e0_compat|v91_hand_spatial')
     p.add_argument('--v91-config-json', type=Path, default=None, help='Optional V9.1 JSON overriding --v91-preset')
     p.add_argument('--diagnostics', action='store_true')
-    p.add_argument('--probe-faceid-impact', action='store_true',
-                   help='Run fixed-input FaceID ON/OFF block-output impact probe on early/mid/late steps')
     p.add_argument('--hand-condition', type=Path, default=None)
     p.add_argument('--hand-condition-sha', default=None)
     p.add_argument('--hand-condition-driver-sha', default=None)
@@ -152,12 +150,7 @@ def main(argv=None):
     pipe.text_encoder.to('cpu')
 
     args.output.mkdir(parents=True, exist_ok=False)
-    probe_steps = (0, max(0, args.steps // 2 - 1), max(0, args.steps - 2)) if args.probe_faceid_impact else ()
-    observer = (
-        FaceIDDiagnostics(probe_faceid_block_impact=args.probe_faceid_impact, probe_step_indices=probe_steps)
-        if (args.diagnostics or args.probe_faceid_impact)
-        else None
-    )
+    observer = FaceIDDiagnostics() if args.diagnostics else None
     sampling = {} if observer is not None else None
     with torch.no_grad():
         image = generate_native(

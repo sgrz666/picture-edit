@@ -5,7 +5,7 @@ import json
 import pytest
 import torch
 
-from tests.test_contact_hand_adapter import condition, fixture_model
+from tests.test_contact_hand_adapter import condition, fixture_model, install_legacy_hand_adapter
 
 
 @pytest.fixture(autouse=True, scope="module")
@@ -23,14 +23,17 @@ def tiny_prior():
 
 
 def test_prior_updates_only_packed_hand_query_rows_and_preserves_native_processor():
-    from src.pose_control.contact_hand_adapter import bind_hand_condition, install_hand_adapter
+    from src.pose_control.contact_hand_adapter import bind_hand_condition
+    from src.pose_control.contact_hand_adapter import install_hand_adapter
     from src.pose_control.contact_hand_adapter.geometry import pixel_geometry
 
     model, adapter, inputs = fixture_model()
     sample = condition()
     attention = model.transformer_blocks[0].attn
     processor = attention.processor
-    install_hand_adapter(model, adapter, hand_prior=tiny_prior())
+    with pytest.raises(ValueError, match='Condition-only'):
+        install_hand_adapter(model, adapter, hand_prior=tiny_prior())
+    install_legacy_hand_adapter(model, adapter, hand_prior=tiny_prior())
     observed = []
     hook = attention.register_forward_hook(lambda _, inputs, output: observed.append(output.detach()))
     with torch.no_grad(), bind_hand_condition(model, sample, strength=0):
@@ -76,10 +79,10 @@ def test_standard_prior_hooks_update_all_tokens_without_runtime_binding():
 
 
 def test_prior_off_empty_or_at_initial_noise_is_exact_native_identity():
-    from src.pose_control.contact_hand_adapter import bind_hand_condition, install_hand_adapter
+    from src.pose_control.contact_hand_adapter import bind_hand_condition
 
     model, adapter, inputs = fixture_model()
-    install_hand_adapter(model, adapter, hand_prior=tiny_prior())
+    install_legacy_hand_adapter(model, adapter, hand_prior=tiny_prior())
     empty = condition()
     empty.visible.zero_()
     initial = {**inputs, "timestep": torch.ones(1)}
@@ -92,11 +95,11 @@ def test_prior_off_empty_or_at_initial_noise_is_exact_native_identity():
 
 
 def test_combined_frozen_prior_keeps_adapter_gradients_with_checkpointing():
-    from src.pose_control.contact_hand_adapter import bind_hand_condition, install_hand_adapter
+    from src.pose_control.contact_hand_adapter import bind_hand_condition
 
     model, adapter, inputs = fixture_model()
     prior = tiny_prior()
-    install_hand_adapter(model, adapter, hand_prior=prior)
+    install_legacy_hand_adapter(model, adapter, hand_prior=prior)
     sample = condition()
 
     def run():

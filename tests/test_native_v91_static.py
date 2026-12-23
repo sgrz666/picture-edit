@@ -5,6 +5,8 @@ from dataclasses import asdict, replace
 import pytest
 import torch
 
+from src.pose_control.native_faceid.diagnostics import FaceIDDiagnostics
+from src.pose_control.qwen21_full.native_v9.diagnostics import DiagnosticsV9
 from src.pose_control.residual_ablation import ResidualScales, residual_ablation
 from src.pose_control.qwen21_full.native_v9.contracts import ResidualCapConfigV9
 from src.pose_control.qwen21_full.native_v91 import ControlConfigV91, NativeFullRuntimeV91
@@ -55,18 +57,27 @@ def test_five_static_residuals_are_nonzero_and_independent_of_qwen(installed, co
         writes = {}
 
         def capture(branch, layer, raw, actual, hidden, positions):
+            assert hidden is None
             assert (branch, layer) not in writes
             writes[branch, layer] = actual.detach().clone()
 
-        with torch.no_grad(), _bind_v91(model, data, ROLES[1], face), residual_ablation(ResidualScales(), capture):
-            out = model(**batch)[0]
+        diag = DiagnosticsV9(probe_hand_block_impact=True)
+        fid = FaceIDDiagnostics(probe_faceid_block_impact=True)
+        with torch.no_grad(), _bind_v91(model, data, ROLES[1], face), diag.capture(), fid.capture():
+            with residual_ablation(ResidualScales(), capture):
+                out = model(**batch)[0]
+        assert not diag.hand_impact_records and not fid.report()['block_impact_records']
+        assert diag.summary()['delta_rms_by_branch_phase_roi']['body']
+        assert diag.hand_attention_records and all(r['hidden_rms'] is None for r in diag.hand_attention_records)
+        assert fid.report()['summary']['attention_space_mean_delta_rms'] > 0
         # The normal route must be identical, even for the old E0 fast path.
         with torch.no_grad(), _bind_v91(model, data, ROLES[1], face):
             assert torch.equal(model(**batch)[0], out)
-        return out, writes
+        return out, writes, (diag.report(), fid.report())
 
-    original, first = run(inputs)
-    changed, second = run(other)
+    original, first, first_stats = run(inputs)
+    changed, second, second_stats = run(other)
+    assert first_stats == second_stats
     assert not torch.equal(original[:, -8:], changed[:, -8:])
     expected = {(key, layer) for key in ('body', 'interaction', 'poselink') for layer in range(6)}
     expected |= {(key, layer) for key in ('hand', 'face') for layer in (0, 3)}
@@ -78,6 +89,30 @@ def test_five_static_residuals_are_nonzero_and_independent_of_qwen(installed, co
     for block in model.transformer_blocks:
         assert not block.attn.norm_q._forward_hooks
         assert not block.attn.to_out[0]._forward_pre_hooks
+
+
+def test_training_deltas_have_no_gradient_path_to_qwen_inputs(installed):
+    model, runtime, _, data, face = _active_case(installed, ControlConfigV91.v91_default())
+    for module in (runtime.base.body, runtime.interaction_head, runtime.poselink,
+                   runtime.contact_hand_adapter, runtime.faceid_adapter):
+        module.requires_grad_(True)
+    batch = dict(data[2])
+    streams = [batch[name].detach().requires_grad_() for name in ('hidden_states', 'encoder_hidden_states')]
+    batch['hidden_states'], batch['encoder_hidden_states'] = streams
+    terms = {}
+
+    def capture(branch, layer, raw, actual, hidden, positions):
+        assert hidden is None and actual.requires_grad
+        terms[branch, layer] = actual.square().mean()
+
+    with _bind_v91(model, data, ROLES[1], face), residual_ablation(ResidualScales(), capture):
+        output = model(**batch)[0]
+    assert {branch for branch, _ in terms} == {'body', 'interaction', 'poselink', 'hand', 'face'}
+    gradients = torch.autograd.grad(sum(terms.values()), streams, allow_unused=True, retain_graph=True)
+    assert gradients == (None, None)
+    # Only the additive backbone path may propagate a gradient to the input.
+    grad, = torch.autograd.grad(output[:, -8:].square().mean(), streams[:1])
+    assert torch.isfinite(grad).all() and grad.count_nonzero()
 
 
 def test_static_checkpoint_upgrades_only_known_headers():

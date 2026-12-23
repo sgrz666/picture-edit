@@ -281,8 +281,9 @@ def evaluate(cells, settings, destination, device):
                         pose_overlay(images[arm], target.poses, poses).save(stream, format='PNG')
                 sites = json.loads((cell / 'diagnostics.json').read_text(encoding='utf-8'))['sites']
                 for branch in sorted({site['branch'] for site in sites}):
-                    ratios = [site['residual_hidden_ratio'] for site in sites if site['branch'] == branch]
-                    result['metrics'][f'{branch}_mean_residual_hidden_ratio'] = mean(ratios)
+                    rows = [site for site in sites if site['branch'] == branch]
+                    metric = 'residual_hidden_ratio' if 'residual_hidden_ratio' in rows[0] else 'injected_rms'
+                    result['metrics'][f'{branch}_mean_{metric}'] = mean(site[metric] for site in rows)
                 write_json(destination / 'per_sample' / f'{key}-{arm}.json', result)
                 all_rows.append({k: result[k] for k in ('pair', 'stratum', 'arm', 'status', 'image_sha256')}
                                 | result['metrics'])

@@ -68,18 +68,17 @@ class AllBranchTrace:
     def record(self, branch, layer, raw, actual, hidden, positions):
         if raw is None or not raw.numel():
             return
-        self.values[branch].append(torch.stack([v.float().square().mean() for v in (raw, actual, hidden)]))
+        self.values[branch].append(torch.stack([v.float().square().mean() for v in (raw, actual)]))
 
     def finish(self, scales: ResidualScales) -> dict:
         out = {}
         for name, seq in self.values.items():
-            raw, applied, hidden = torch.stack(seq).mean(0).sqrt().tolist()
+            raw, applied = torch.stack(seq).mean(0).sqrt().tolist()
             factor = scales.for_branch(name)
             check(abs(applied - raw * factor) < 1e-5 * max(1.0, raw), f"scale mismatch {name}")
             out[name] = {
                 "raw": raw,
                 "actual": applied,
-                "ratio": applied / max(hidden, 1e-12),
                 "calls": len(seq),
             }
         return out

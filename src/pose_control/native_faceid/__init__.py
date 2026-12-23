@@ -30,7 +30,6 @@ from .encoder import (
 from .integration import (
     FaceIDBinding,
     FaceIDExecution,
-    UnifiedAttentionCapture,
     attach_unified_attention_hooks,
     bind_faceid_condition,
     install_faceid_adapter,
@@ -81,7 +80,6 @@ __all__ = [
     'FaceIDDiagnostics',
     'FaceIDBinding',
     'FaceIDExecution',
-    'UnifiedAttentionCapture',
     'attach_unified_attention_hooks',
     'install_faceid_adapter',
     'bind_faceid_condition',
