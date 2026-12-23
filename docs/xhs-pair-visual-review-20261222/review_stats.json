@@ -1,0 +1,71 @@
+{
+ "date": "2026-12-23",
+ "total_pairs": 14073,
+ "totals": {
+  "good": 13820,
+  "bad": 250,
+  "review": 3
+ },
+ "by_source": {
+  "a3vid/rl": {
+   "good": 1458,
+   "bad": 29
+  },
+  "a3vid/sft": {
+   "good": 1328,
+   "bad": 16
+  },
+  "v11/rl": {
+   "good": 740,
+   "bad": 9
+  },
+  "v11/sft": {
+   "good": 174,
+   "bad": 5
+  },
+  "v1rl/rl": {
+   "good": 508,
+   "bad": 23
+  },
+  "v4/rl": {
+   "good": 1132,
+   "bad": 39
+  },
+  "v4/sft": {
+   "good": 643,
+   "bad": 5
+  },
+  "v5/v5_one/rl": {
+   "good": 5064,
+   "bad": 75,
+   "review": 3
+  },
+  "v5/v5_one/sft": {
+   "good": 2672,
+   "bad": 46
+  },
+  "v5/v5_two/rl": {
+   "good": 81,
+   "bad": 2
+  },
+  "v5/v5_two/sft": {
+   "good": 20,
+   "bad": 1
+  }
+ },
+ "bad_by_tier": {
+  "a3vid_two": 45,
+  "v4_one": 44,
+  "v5_one": 121,
+  "v5_two": 3,
+  "v11_two": 14,
+  "v1rl_one": 23
+ },
+ "reviewed_this_round": 13941,
+ "previously_reviewed_carried_good": 132,
+ "this_round_totals": {
+  "good": 13688,
+  "bad": 250,
+  "review": 3
+ }
+}
