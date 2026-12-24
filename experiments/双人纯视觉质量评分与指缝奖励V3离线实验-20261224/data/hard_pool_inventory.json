@@ -1,0 +1,763 @@
+{
+  "available": true,
+  "pool_root": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池",
+  "total_groups": 40,
+  "recommended_hard_categories": [
+    "narrow_or_adhered_fingers",
+    "normal_closed_fingers",
+    "fist_or_holding",
+    "hand_occlusion",
+    "extra_face",
+    "extra_limb",
+    "residual_source_pose",
+    "normal_body_control"
+  ],
+  "groups": [
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U02/attempt-0000/author4_pair_180_67f26705",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U02/attempt-0000/author4_pair_180_67f26705",
+      "condition_name": "author4_pair_180_67f26705",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "joint_deformation": 13,
+        "other": 3,
+        "normal_occlusion": 8,
+        "unassessable": 8,
+        "face_texture": 4,
+        "fused_fingers": 1
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U03/attempt-0001/author6_pair_089_6944dc24",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U03/attempt-0001/author6_pair_089_6944dc24",
+      "condition_name": "author6_pair_089_6944dc24",
+      "status": "eligible",
+      "hw": [
+        1632,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "historical_error_counts": {
+        "joint_deformation": 4,
+        "other": 6,
+        "hand_blur": 4,
+        "face_blur": 2,
+        "identity": 1
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U04/attempt-0002/author4_pair_140_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U04/attempt-0002/author4_pair_140_6450d60e",
+      "condition_name": "author4_pair_140_6450d60e",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "missing_finger": 1,
+        "other": 1,
+        "joint_deformation": 1,
+        "eye_deformation": 1
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U05/attempt-0003/author4_pair_290_66473d38",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U05/attempt-0003/author4_pair_290_66473d38",
+      "condition_name": "author4_pair_290_66473d38",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 6,
+        "mouth_teeth": 1,
+        "joint_deformation": 1,
+        "hand_blur": 2,
+        "face_texture": 1
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "condition_name": "author3_video_rl_vpair_1361_69d50a7d",
+      "status": "eligible",
+      "hw": [
+        960,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blob": 1,
+        "hand_blur": 5,
+        "face_blur": 1,
+        "joint_deformation": 6,
+        "face_texture": 3,
+        "mouth_teeth": 1,
+        "eye_deformation": 2,
+        "fused_fingers": 1,
+        "face_structure": 2
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U07/attempt-0005/author4_pair_325_660d2e1f",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U07/attempt-0005/author4_pair_325_660d2e1f",
+      "condition_name": "author4_pair_325_660d2e1f",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 6,
+        "other": 5,
+        "joint_deformation": 1,
+        "face_blur": 1,
+        "fused_fingers": 1,
+        "face_texture": 2
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U08/attempt-0006/author4_vpair_015_68e0e93b",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U08/attempt-0006/author4_vpair_015_68e0e93b",
+      "condition_name": "author4_vpair_015_68e0e93b",
+      "status": "eligible",
+      "hw": [
+        1280,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 7,
+        "hand_blur": 4,
+        "face_blur": 1,
+        "identity": 5,
+        "face_texture": 2
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U09/attempt-0007/author4_pair_294_647469e2",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U09/attempt-0007/author4_pair_294_647469e2",
+      "condition_name": "author4_pair_294_647469e2",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "identity": 9,
+        "spatial_occlusion": 2,
+        "hand_blur": 1
+      }
+    },
+    {
+      "rel_path": "A_空间GRPO脸手联合基线/U10/attempt-0008/author4_pair_580_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/A_空间GRPO脸手联合基线/U10/attempt-0008/author4_pair_580_6450d60e",
+      "condition_name": "author4_pair_580_6450d60e",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "contact": 8,
+        "other": 4
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "condition_name": "author4_pair_180_67f26705",
+      "status": "skipped",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "joint_deformation": 4,
+        "other": 5,
+        "normal_occlusion": 8,
+        "unassessable": 8
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U02/attempt-0001/author4_pair_140_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U02/attempt-0001/author4_pair_140_6450d60e",
+      "condition_name": "author4_pair_140_6450d60e",
+      "status": "skipped",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "joint_deformation": 2,
+        "missing_finger": 2
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U02/attempt-0002/author4_pair_290_66473d38",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U02/attempt-0002/author4_pair_290_66473d38",
+      "condition_name": "author4_pair_290_66473d38",
+      "status": "skipped",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 1,
+        "contact": 3
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U02/attempt-0003/author4_pair_325_660d2e1f",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U02/attempt-0003/author4_pair_325_660d2e1f",
+      "condition_name": "author4_pair_325_660d2e1f",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 6,
+        "face_texture": 1,
+        "hand_blur": 3
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U03/attempt-0004/author6_pair_089_6944dc24",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U03/attempt-0004/author6_pair_089_6944dc24",
+      "condition_name": "author6_pair_089_6944dc24",
+      "status": "eligible",
+      "hw": [
+        1632,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [
+        0,
+        2,
+        3,
+        6,
+        7
+      ],
+      "historical_error_counts": {
+        "other": 9,
+        "face_blur": 2,
+        "hand_blur": 2,
+        "face_texture": 3,
+        "lost_contact": 1
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U04/attempt-0005/author4_pair_294_647469e2",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U04/attempt-0005/author4_pair_294_647469e2",
+      "condition_name": "author4_pair_294_647469e2",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "identity": 8,
+        "hand_blur": 1,
+        "penetration": 1,
+        "other": 1,
+        "contact": 2
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U05/attempt-0006/author4_pair_580_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U05/attempt-0006/author4_pair_580_6450d60e",
+      "condition_name": "author4_pair_580_6450d60e",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "identity": 2,
+        "other": 1,
+        "hand_blur": 2,
+        "joint_deformation": 2
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U06/attempt-0007/author3_video_rl_vpair_1361_69d50a7d",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U06/attempt-0007/author3_video_rl_vpair_1361_69d50a7d",
+      "condition_name": "author3_video_rl_vpair_1361_69d50a7d",
+      "status": "error",
+      "hw": [
+        960,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {}
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U06/attempt-0008/author4_vpair_015_68e0e93b",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U06/attempt-0008/author4_vpair_015_68e0e93b",
+      "condition_name": "author4_vpair_015_68e0e93b",
+      "status": "eligible",
+      "hw": [
+        1280,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 5,
+        "hand_blob": 1,
+        "identity": 6,
+        "joint_deformation": 1
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U07/attempt-0009/author4_pair_308_65fc2e18",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U07/attempt-0009/author4_pair_308_65fc2e18",
+      "condition_name": "author4_pair_308_65fc2e18",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 4,
+        "other": 2,
+        "lost_contact": 7,
+        "joint_deformation": 4,
+        "identity": 1,
+        "normal_occlusion": 1
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U08/attempt-0010/pair_438_6a9291cd",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U08/attempt-0010/pair_438_6a9291cd",
+      "condition_name": "pair_438_6a9291cd",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 3,
+        "contact": 4,
+        "other": 3,
+        "spatial_occlusion": 2,
+        "penetration": 1,
+        "hand_blob": 1,
+        "merged_hands": 1,
+        "face_texture": 1,
+        "normal_occlusion": 2
+      }
+    },
+    {
+      "rel_path": "B_仅人脸NFT有保护/U09/attempt-0011/author4_pair_326_660d2e1f",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U09/attempt-0011/author4_pair_326_660d2e1f",
+      "condition_name": "author4_pair_326_660d2e1f",
+      "status": "error",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {}
+    },
+    {
+      "rel_path": "C_仅手部NFT有保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/C_仅手部NFT有保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "condition_name": "author4_pair_180_67f26705",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "joint_deformation": 8,
+        "normal_occlusion": 8,
+        "unassessable": 8,
+        "face_texture": 4
+      }
+    },
+    {
+      "rel_path": "C_仅手部NFT有保护/U03/attempt-0001/author6_pair_089_6944dc24",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/C_仅手部NFT有保护/U03/attempt-0001/author6_pair_089_6944dc24",
+      "condition_name": "author6_pair_089_6944dc24",
+      "status": "eligible",
+      "hw": [
+        1632,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "historical_error_counts": {
+        "other": 6,
+        "joint_deformation": 6
+      }
+    },
+    {
+      "rel_path": "C_仅手部NFT有保护/U04/attempt-0002/author4_pair_140_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/C_仅手部NFT有保护/U04/attempt-0002/author4_pair_140_6450d60e",
+      "condition_name": "author4_pair_140_6450d60e",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "joint_deformation": 1,
+        "identity": 1
+      }
+    },
+    {
+      "rel_path": "C_仅手部NFT有保护/U05/attempt-0003/author4_pair_290_66473d38",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/C_仅手部NFT有保护/U05/attempt-0003/author4_pair_290_66473d38",
+      "condition_name": "author4_pair_290_66473d38",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 7,
+        "contact": 1
+      }
+    },
+    {
+      "rel_path": "C_仅手部NFT有保护/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/C_仅手部NFT有保护/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "condition_name": "author3_video_rl_vpair_1361_69d50a7d",
+      "status": "error",
+      "hw": [
+        960,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {}
+    },
+    {
+      "rel_path": "C_仅手部NFT有保护/U06/attempt-0005/author4_vpair_015_68e0e93b",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/C_仅手部NFT有保护/U06/attempt-0005/author4_vpair_015_68e0e93b",
+      "condition_name": "author4_vpair_015_68e0e93b",
+      "status": "error",
+      "hw": [
+        1280,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {}
+    },
+    {
+      "rel_path": "D_脸手联合NFT有保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/D_脸手联合NFT有保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "condition_name": "author4_pair_180_67f26705",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "unassessable": 8,
+        "joint_deformation": 7,
+        "fused_fingers": 1,
+        "face_texture": 1
+      }
+    },
+    {
+      "rel_path": "D_脸手联合NFT有保护/U03/attempt-0001/author6_pair_089_6944dc24",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/D_脸手联合NFT有保护/U03/attempt-0001/author6_pair_089_6944dc24",
+      "condition_name": "author6_pair_089_6944dc24",
+      "status": "eligible",
+      "hw": [
+        1632,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "historical_error_counts": {
+        "other": 8,
+        "joint_deformation": 3,
+        "hand_blur": 1,
+        "face_texture": 1
+      }
+    },
+    {
+      "rel_path": "D_脸手联合NFT有保护/U04/attempt-0002/author4_pair_140_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/D_脸手联合NFT有保护/U04/attempt-0002/author4_pair_140_6450d60e",
+      "condition_name": "author4_pair_140_6450d60e",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 3,
+        "normal_occlusion": 8,
+        "missing_finger": 2
+      }
+    },
+    {
+      "rel_path": "D_脸手联合NFT有保护/U05/attempt-0003/author4_pair_290_66473d38",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/D_脸手联合NFT有保护/U05/attempt-0003/author4_pair_290_66473d38",
+      "condition_name": "author4_pair_290_66473d38",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 4,
+        "joint_deformation": 1,
+        "hand_blur": 1
+      }
+    },
+    {
+      "rel_path": "D_脸手联合NFT有保护/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/D_脸手联合NFT有保护/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "condition_name": "author3_video_rl_vpair_1361_69d50a7d",
+      "status": "eligible",
+      "hw": [
+        960,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "joint_deformation": 5,
+        "hand_blur": 5,
+        "identity": 1,
+        "face_texture": 4,
+        "face_blur": 2,
+        "eye_deformation": 1,
+        "hand_blob": 1,
+        "face_structure": 1
+      }
+    },
+    {
+      "rel_path": "D_脸手联合NFT有保护/U07/attempt-0005/author4_pair_325_660d2e1f",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/D_脸手联合NFT有保护/U07/attempt-0005/author4_pair_325_660d2e1f",
+      "condition_name": "author4_pair_325_660d2e1f",
+      "status": "error",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {}
+    },
+    {
+      "rel_path": "E_脸手联合NFT无保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/E_脸手联合NFT无保护/U02/attempt-0000/author4_pair_180_67f26705",
+      "condition_name": "author4_pair_180_67f26705",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 4,
+        "normal_occlusion": 8,
+        "unassessable": 8,
+        "hand_blob": 1,
+        "joint_deformation": 10,
+        "face_blur": 2,
+        "other": 1,
+        "identity": 2
+      }
+    },
+    {
+      "rel_path": "E_脸手联合NFT无保护/U03/attempt-0001/author6_pair_089_6944dc24",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/E_脸手联合NFT无保护/U03/attempt-0001/author6_pair_089_6944dc24",
+      "condition_name": "author6_pair_089_6944dc24",
+      "status": "eligible",
+      "hw": [
+        1632,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "historical_error_counts": {
+        "other": 10,
+        "joint_deformation": 4,
+        "face_texture": 7,
+        "identity": 1
+      }
+    },
+    {
+      "rel_path": "E_脸手联合NFT无保护/U04/attempt-0002/author4_pair_140_6450d60e",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/E_脸手联合NFT无保护/U04/attempt-0002/author4_pair_140_6450d60e",
+      "condition_name": "author4_pair_140_6450d60e",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "missing_finger": 1,
+        "normal_occlusion": 8,
+        "other": 5,
+        "joint_deformation": 1
+      }
+    },
+    {
+      "rel_path": "E_脸手联合NFT无保护/U05/attempt-0003/author4_pair_290_66473d38",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/E_脸手联合NFT无保护/U05/attempt-0003/author4_pair_290_66473d38",
+      "condition_name": "author4_pair_290_66473d38",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 2,
+        "other": 2
+      }
+    },
+    {
+      "rel_path": "E_脸手联合NFT无保护/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/E_脸手联合NFT无保护/U06/attempt-0004/author3_video_rl_vpair_1361_69d50a7d",
+      "condition_name": "author3_video_rl_vpair_1361_69d50a7d",
+      "status": "eligible",
+      "hw": [
+        960,
+        736
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 6,
+        "face_texture": 7,
+        "joint_deformation": 1,
+        "other": 2,
+        "fused_fingers": 1,
+        "mouth_teeth": 1,
+        "missing_finger": 1,
+        "eye_deformation": 1,
+        "face_structure": 1
+      }
+    },
+    {
+      "rel_path": "E_脸手联合NFT无保护/U07/attempt-0005/author4_pair_325_660d2e1f",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/E_脸手联合NFT无保护/U07/attempt-0005/author4_pair_325_660d2e1f",
+      "condition_name": "author4_pair_325_660d2e1f",
+      "status": "error",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {}
+    },
+    {
+      "rel_path": "首轮共享/attempt-0000/author4_pair_164_6829aee9",
+      "abs_path": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/首轮共享/attempt-0000/author4_pair_164_6829aee9",
+      "condition_name": "author4_pair_164_6829aee9",
+      "status": "eligible",
+      "hw": [
+        1440,
+        1088
+      ],
+      "body_diagnosis_flags": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 7,
+        "hand_blur": 1,
+        "other": 10,
+        "contact": 6
+      }
+    }
+  ]
+}

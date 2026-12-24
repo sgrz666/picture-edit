@@ -1,0 +1,132 @@
+{
+  "arm": "S2_3x3_gemini",
+  "anon_task_id": "Task_001",
+  "dimension": "p1:left_hand",
+  "board_layout": "3x3",
+  "candidate_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "status": "dry_run_ok",
+  "leakage_audit_passed": true,
+  "extra_review_sessions": 0,
+  "prompt_sha256": "7f64b824b99c0541b442f3af72da206a24a24919e818f1394b9fce017c80ecab",
+  "prompt_text": "# 双人图像纯视觉质量横向分档排名（V3 阶段二：独立上下文盲排）\n\n你正在对任务 `Task_001` 的局部部位 `p1:left_hand` 进行纯视觉横向分档排名。\n请使用 `read_file` 打开这张 1:1 原像素3×3 紧凑方阵对比板：`/tmp/v3-iso/ws/stage2_3x3.png`（不要读取其他文件，不要执行命令）。\n\n## 比较标准\n请根据当前提供的手部图片，\n比较各候选手部的视觉质量和人体解剖自然度。\n\n重点检查：\n\n- 手指数量及指掌连接。\n- 指缝自然程度及手指独立性。\n- 手指粘连、融合和异常皮肤连接。\n- 手腕与前臂连接。\n- 手指比例、形态及纹理。\n\n不同手势之间不存在预设优劣，\n请勿猜测目标动作或目标手指数。\n\n允许并列，无法可靠评价的候选应排除。\n\n## 分档排名规则（允许并列）\n- 参与候选共 8 个：C01、C02、C03、C04、C05、C06、C07、C08。\n- 按视觉质量从**最好到最差**分成若干档（`rank_groups` 为二维数组，如 `[[\"C08\"],[\"C01\",\"C06\"],[\"C03\",\"C05\"]]`）。\n- 质量相近、没有可靠可见差异的候选应放入同一档（并列）；如果全部候选都没有可靠差异，请将它们全部并列在同一档，不要强行制造虚假高低。\n- 若某个候选裁剪完全看不清、被正常遮挡或标为 N/A 导致无法可靠评估，将其放入 `excluded`，不要强行排入 `rank_groups`。\n- `C01、C02、C03、C04、C05、C06、C07、C08` 中的每个编号在 `rank_groups` 与 `excluded` 合计中必须**恰好出现一次**。\n- 在 `tier_notes` 中用简短中文说明每档相对优劣的可见视觉依据。\n- `schema_version` 固定填 `\"rl_reward_v3_stage2_rank\"`，`task_id` 填 `\"Task_001\"`，`dimension` 填 `\"p1:left_hand\"`。\n- 最终只输出符合 JSON Schema 的纯 JSON 对象，不要输出任何额外说明或 Markdown 围栏。\n",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "schema_version": {
+        "type": "string",
+        "enum": [
+          "rl_reward_v3_stage2_rank"
+        ]
+      },
+      "task_id": {
+        "type": "string",
+        "enum": [
+          "Task_001"
+        ]
+      },
+      "dimension": {
+        "type": "string",
+        "enum": [
+          "p1:left_hand"
+        ]
+      },
+      "rank_groups": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "C01",
+              "C02",
+              "C03",
+              "C04",
+              "C05",
+              "C06",
+              "C07",
+              "C08"
+            ]
+          }
+        }
+      },
+      "excluded": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07",
+            "C08"
+          ]
+        }
+      },
+      "tier_notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tier": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "candidates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "C01",
+                  "C02",
+                  "C03",
+                  "C04",
+                  "C05",
+                  "C06",
+                  "C07",
+                  "C08"
+                ]
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tier",
+            "candidates",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "evidence": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "task_id",
+      "dimension",
+      "rank_groups",
+      "excluded",
+      "tier_notes",
+      "evidence"
+    ],
+    "additionalProperties": false
+  }
+}

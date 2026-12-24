@@ -1,0 +1,34 @@
+{
+  "schema": "v3_blind_visual_reference_v1",
+  "protocol_note": "所有困难样本与指缝标注必须在查看任何 V3 模型评分结果之前独立完成；严禁根据模型输出事后修改真值。",
+  "hard_sample_categories": [
+    "narrow_or_adhered_fingers",
+    "normal_closed_fingers",
+    "fist_or_holding",
+    "hand_occlusion",
+    "extra_face",
+    "extra_limb",
+    "residual_source_pose",
+    "normal_body_control"
+  ],
+  "finger_separation_labels": [
+    "natural_separated",
+    "normal_closed_fingers",
+    "narrow_adhesion",
+    "fused_fingers",
+    "unassessable_occluded"
+  ],
+  "whole_body_labels": [
+    "normal_body",
+    "local_only_defect",
+    "confirmed_whole_body_deformity",
+    "unassessable_body"
+  ],
+  "tasks": {
+    "Task_001": {
+      "notes": "V2 T1 匿名化任务；请在运行 V3 模型前补充逐手指缝标签与整图标签。",
+      "whole_body": {},
+      "finger_separation": {}
+    }
+  }
+}
