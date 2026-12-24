@@ -10,6 +10,9 @@
 - `round2_ab_verdicts.jsonl` —— Round 2 高清 `A|B` 复核判定（306 行：295 对 `pending_history` 候选 + 11 对 `backlog_review` 积压；均基于 >=560px/侧 `A|B` 拼图逐对定夺）。
 - `pending_history_final_verdicts.jsonl` —— `pending/历史配对待核_20261224/` 2,580 对最终判定表（无漏判、无重复、0 `review`；字段含 `sid`/`pair_id`/`source_tag`/`note_id`/`fa`/`fb`/`pa`/`pb`/`verdict`/`reason`/`verdict_source`）。
 - `backlog_review_verdicts.jsonl` —— 既有 11 对 `review` 积压最终判定表（`pic-v12` 5 对、`pic-v11` 3 对、`pic-v5` 3 对，0 `review`）。
+- `author3_one_video_verdicts.jsonl` —— 全量复扫新发现的 `author/3.小野一舟/one` 5 对未目检单人视频对最终判定表（5/5 `bad`）。
+- `a1a2_two_video_verdicts.jsonl` —— 全量复扫新发现的 `author1_video_sft`（58 对）+ `author2_video_sft`（25 对）共 83 对双人视频 SFT 两轮最终判定表（59 `good` / 24 `bad` / 0 `review`）。
+- `picv6_v12_one_final_verdicts.jsonl` —— `pic-v6` ~ `pic-v12/one/pictures/`（1,145 个独立单人笔记 / 3,212 张原图）新配对 351 对两轮最终判定表（260 `good` / 91 `bad` / 0 `review`；SFT 153 对、RL 204 对）。
 - `scripts/prepare_review_20261224.py` —— Round 2 候选归集（含已移走帧 `todelete/visual_review_pending_20261224/` 路径回退）、560px/侧 `A|B` 复核图渲染及 chunk worklist 生成脚本。
 - `scripts/aggregate_verdicts_20261224.py` —— Round 1 + Round 2 判定归并脚本，强制校验 2,580 + 11 条完整性、无重复且 `verdict in {"good", "bad"}`（零 `review`）。
 - 下游同步与核验报告：仓库 [`scripts/data/sync_xhs_review_20261224.py`](../../scripts/data/sync_xhs_review_20261224.py) 与服务端 `sg:/data/shangguanrz/xhs_review_final_20261222/sync_20261224_report.json`。
@@ -33,9 +36,14 @@
      - `pending/single-v1`：`165 -> 141` 对（清理 24 对 `bad`，`frames` `141 -> 109`，`0` 删图），141 对 `good` 已备好待 `single.lock` 释放后转正进 `single-rl`。
      - `pending/历史配对待核_20261224`：从 2,580 基线完整对账为 `2,349` `good` / `231` `bad` / `0` `review`（39 对历史误判 `good` 帧已核验回补、`9/14` 队列外 `review` 判 `bad` 过滤），`frames` `2,703 -> 2,358`（`0` missing RGB），远端 `review_queue_pending_history_20261224/` 已保留 `.bak_20261224_sync` 后更新。
    - **四大正式训练库同步**：
-     - `xiaohongshu(two)`（未锁定）：`6,491 -> 6,481` 对（清理 9 对 `author8_video_sft` + 1 对 `picv12`，对应 10 个 `pairs/pairs/` 目录 MD5 校验备份至 `todelete/visual_review_20261224/` 后删除；`frames` `7,192 -> 7,175`；`ok=True`）。
-     - `xiaohognshu(two-rl)`（未锁定）：`14,707 -> 14,703` 对（清理 4 对 `picv12`，并清理 6 条历史悬空 `source_pair_ids` 引用；`frames` `10,760 -> 10,748`；`ok=True`）。
-     - `xiaohongshu(single-rl)` 与 `xiaohongshu(single-sft)`（**因 `single.lock` 被 `PID 3495859` `run1525.py single` / `03_refine.py` 持有而暂停写入**）：已完成 dry-run 方案暂存（`single-rl`：`14,406 -> 14,542`，即 `-5` `bad` + `+141` 转正 `single-v1`；`single-sft`：`9,328 -> 9,223`，即 `-105` `bad`），对锁定库未做任何写入。
+     - `xiaohongshu(two)`（未锁定）：先同步清理 9 对 `author8_video_sft` + 1 对 `picv12`（`6,491 -> 6,481`），后经全量复扫再清理 24 对 `author1_video_sft`/`author2_video_sft` 坏对至 **`6,457` 对**（`frames 7,144`、`geo 5,998`、`ok=True`，全部目录已 MD5 备份至 `todelete/` 后删除）。
+     - `xiaohognshu(two-rl)`（未锁定）：先清理 4 对 `picv12`（`14,707 -> 14,703`），再清理 24 对 `author1_video_sft`/`author2_video_sft` 坏对至 **`14,679` 对**（`frames 10,717`、`geo 13,021`、`ok=True`）；`pending/` 全部清零（`pending/历史配对待核_20261224` `3 -> 0`，`pending/作者复核_20261224` `70 -> 0` 归入 `excluded/` 计 113 对）。
+     - `xiaohongshu(single-rl)` 与 `xiaohongshu(single-sft)`（**因 `single.lock` 仍由 `PID 3495859` `03_refine.py` 持有而安全等待中**）：锁释放后将依次执行 `sync_xhs_review_20261224.py --apply`（`single-rl`: `-5` bad + `+141` `single-v1`；`single-sft`: `-105` bad）与 `sync_single_extra_20261224.py --apply`（移除 5 对 `author3_video_sft` 坏对并将 `pending/作者复核_20261224` 114 对坏对归入 `excluded/`）。
+5. **全量复扫补漏与未配对原图挖掘目检（2026-12-24 19:15 ~ 22:25）**：
+   - **源目录补清**：将 `pending_history` 231 对确认坏对对应的全部 **249 个源 pair 目录**（跨 14 份源 manifest）备份至 `todelete/visual_review_20261224_pending_history/` 并逐文件 MD5 校验删除（`0` mismatch），14 份 manifest 留 `.bak_20261224_source_cleanup` 同步更新（报告 `pending_history_source_cleanup_20261224.json`）。
+   - **`author/3.小野一舟/one` 视频对补审**：全仓零历史目检记录的 5 SFT + 3 RL（5 对去重）经高清 A|B 逐对复核 **5/5 判 `bad`**（全部含大号中文字幕/花字贴纸），8 个源目录已备份删除（`0` mismatch），已纳入待锁释放后的单人库过滤脚本。
+   - **`author1_video_sft`（58 对）+ `author2_video_sft`（25 对）双人视频补审**：19 张 note 拼图初筛 + 32 对高清 A|B 第二轮复核（推翻 8 对误判），最终 **59 `good` / 24 `bad` / 0 `review`**（`author1` 9 对背影/重度遮脸，`author2` 15 对中文字幕/绿勾/3×3 取景网格/贴纸），已同步清理源目录及 `xiaohongshu(two)` / `xiaohognshu(two-rl)`（报告 `a1a2_two_video_cleanup_20261224.json`）。
+   - **`pic-v6` ~ `pic-v12/one/pictures/` 单人原图新配对与两轮目检**：全盘扫描发现 1,145 个独立单人笔记（3,212 张图，与单人库零重叠）从未配对；在 GPU 1 跑完 `pair_mine.py` + `export_clean_pairs.py`（官方 SFT/RL 门限）导出并集 **351 对**（SFT 205 + RL 281，87 notes）至 `raw-picures/pic-v6_v12_one_single_20261224/pairs/{sft,rl}`；两轮全量目检（22 页总览 + 33 张 600px/侧 四联高清 A|B，推翻 38 对误判）最终 **`good` 260 / `bad` 91 / `review` 0**；MD5 校验备份删坏后净余 **SFT 153 对（42 notes）**、**RL 204 对（59 notes）**（`0` mismatch，报告 `picv6_v12_one_cleanup_20261224.json`）。
 
 ## 与其他实验的关系
 
