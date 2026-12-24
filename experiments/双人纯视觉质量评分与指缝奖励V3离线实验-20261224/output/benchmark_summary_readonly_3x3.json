@@ -1,0 +1,954 @@
+{
+  "schema": "dual_rl_reward_v3_benchmark_summary_v2",
+  "s2_layout": "3x3",
+  "arms": [
+    "A1",
+    "A2",
+    "B1",
+    "B2",
+    "C1",
+    "C2",
+    "D1",
+    "D2"
+  ],
+  "tasks": [
+    "Task_001",
+    "Task_002",
+    "Task_003",
+    "Task_004",
+    "Task_005",
+    "Task_006",
+    "Task_007",
+    "Task_008",
+    "Task_009",
+    "Task_010"
+  ],
+  "fusion_schemes": [
+    "R0_100_0",
+    "R1_80_20",
+    "R2_70_30",
+    "R3_50_50"
+  ],
+  "v3_reference_coverage": {
+    "independent_images": 80,
+    "whole_body_regions": 80,
+    "hand_regions": 320,
+    "total_annotated_regions": 400,
+    "whole_body_by_label": {
+      "normal_body": 52,
+      "local_only_defect": 13,
+      "confirmed_whole_body_deformity": 15
+    },
+    "finger_separation_by_label": {
+      "natural_separated": 108,
+      "narrow_adhesion": 18,
+      "fused_fingers": 4,
+      "unassessable_occluded": 126,
+      "normal_closed_fingers": 64
+    }
+  },
+  "metrics_by_arm": {
+    "A1": {
+      "meta": {
+        "model": "gemini",
+        "variant": "V2_C1",
+        "uses_finger_sep": false,
+        "uses_elimination": false,
+        "source": "v2_archive"
+      },
+      "arm_status": "evaluated",
+      "state_counts": {
+        "not_run": 40,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 40
+      },
+      "region_unevaluable_count": 12,
+      "prompt_leakage_count": 0,
+      "target_pose_input_count": 40,
+      "extra_review_sessions_count": 0,
+      "finger_separation_completeness": {
+        "rate": 0.0,
+        "present": 0,
+        "total": 160
+      },
+      "eliminated_in_training_count": 0,
+      "eliminated_affecting_group_stats_count": 0,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": 0,
+        "R1_80_20": 0,
+        "R2_70_30": 0,
+        "R3_50_50": 0
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 7,
+          "rate": 0.0
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 7,
+          "rate": 0.0
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 7,
+          "rate": 0.0
+        },
+        "R3_50_50": {
+          "pos": 1,
+          "total": 7,
+          "rate": 0.1429
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": 0.0,
+        "tp": 0,
+        "fn": 0,
+        "unevaluable_null": 10,
+        "total_pos": 10
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": 0.0,
+        "fp": 0,
+        "tn": 0,
+        "unevaluable_null": 35,
+        "total_ctrl": 35
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 240,
+        "precision": 0.2222,
+        "recall": 0.8571,
+        "tp": 6,
+        "fp": 21,
+        "fn": 1,
+        "tn": 212
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 40,
+        "evaluated_candidates_total": 40,
+        "elimination_rate": 0.0,
+        "hold_null_rate": 0.0,
+        "ref_tp": 0,
+        "ref_fp": 0,
+        "ref_fn": 3,
+        "ref_tn": 37
+      },
+      "effective_training_region_coverage": {
+        "rate": 0.9,
+        "active": 27,
+        "total": 30
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": 0.3231,
+      "face_rank_agreement_s1": 0.4454,
+      "archived_protocol_valid_n": "39/40",
+      "revalidated_protocol_valid_n": "40/40",
+      "revalidator_version": "v2_protocol_locked_20261222",
+      "revalidator_sha256": "06b1c6f6ad7d64153cab4ec89a867ff2ab1b5141156534f9c7b43dafadc0eea1",
+      "protocol_valid_discrepancies": [
+        {
+          "anon_task_id": "Task_001",
+          "orig_task_id": "T1_double_v_1345",
+          "candidate_id": "C01",
+          "archived_protocol_valid": false,
+          "revalidated_protocol_valid": true,
+          "archived_errors": [
+            "p2:left_hand: severe defect score 2 > 1 cap",
+            "p2:left_hand: severe defect has nonzero mass on 2/3/4"
+          ],
+          "revalidated_errors": [],
+          "explanation": "Archived V2 run used an earlier severe-error rule that flagged conditional joint_deformation(severity='obvious', severe_defect=False) as severe; locked final v2_protocol validator only caps unconditional errors or severe/critical/severe_defect=True."
+        }
+      ],
+      "mean_group_elapsed_s_serial": 1502.3,
+      "mean_group_tokens": 827823
+    },
+    "A2": {
+      "meta": {
+        "model": "glimmer",
+        "variant": "V2_C2",
+        "uses_finger_sep": false,
+        "uses_elimination": false,
+        "source": "v2_archive"
+      },
+      "arm_status": "evaluated",
+      "state_counts": {
+        "not_run": 40,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 40
+      },
+      "region_unevaluable_count": 9,
+      "prompt_leakage_count": 0,
+      "target_pose_input_count": 40,
+      "extra_review_sessions_count": 0,
+      "finger_separation_completeness": {
+        "rate": 0.0,
+        "present": 0,
+        "total": 160
+      },
+      "eliminated_in_training_count": 0,
+      "eliminated_affecting_group_stats_count": 0,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": 0,
+        "R1_80_20": 0,
+        "R2_70_30": 0,
+        "R3_50_50": 0
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 2,
+          "total": 7,
+          "rate": 0.2857
+        },
+        "R1_80_20": {
+          "pos": 2,
+          "total": 7,
+          "rate": 0.2857
+        },
+        "R2_70_30": {
+          "pos": 1,
+          "total": 7,
+          "rate": 0.1429
+        },
+        "R3_50_50": {
+          "pos": 1,
+          "total": 7,
+          "rate": 0.1429
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": 0.0,
+        "tp": 0,
+        "fn": 0,
+        "unevaluable_null": 10,
+        "total_pos": 10
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": 0.0,
+        "fp": 0,
+        "tn": 0,
+        "unevaluable_null": 35,
+        "total_ctrl": 35
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 240,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7,
+        "tn": 233
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 40,
+        "evaluated_candidates_total": 40,
+        "elimination_rate": 0.0,
+        "hold_null_rate": 0.0,
+        "ref_tp": 0,
+        "ref_fp": 0,
+        "ref_fn": 3,
+        "ref_tn": 37
+      },
+      "effective_training_region_coverage": {
+        "rate": 0.7,
+        "active": 21,
+        "total": 30
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": 0.2838,
+      "face_rank_agreement_s1": 0.3974,
+      "archived_protocol_valid_n": "40/40",
+      "revalidated_protocol_valid_n": "40/40",
+      "revalidator_version": "v2_protocol_locked_20261222",
+      "revalidator_sha256": "06b1c6f6ad7d64153cab4ec89a867ff2ab1b5141156534f9c7b43dafadc0eea1",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": 990.1,
+      "mean_group_tokens": 263116
+    },
+    "B1": {
+      "meta": {
+        "model": "gemini",
+        "variant": "B",
+        "uses_finger_sep": false,
+        "uses_elimination": false,
+        "source": "v3_run"
+      },
+      "arm_status": "not_run",
+      "state_counts": {
+        "not_run": 80,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 0
+      },
+      "region_unevaluable_count": 0,
+      "prompt_leakage_count": null,
+      "target_pose_input_count": null,
+      "extra_review_sessions_count": null,
+      "finger_separation_completeness": {
+        "rate": null,
+        "present": 0,
+        "total": 0
+      },
+      "eliminated_in_training_count": null,
+      "eliminated_affecting_group_stats_count": null,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": null,
+        "R1_80_20": null,
+        "R2_70_30": null,
+        "R3_50_50": null
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R3_50_50": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": null,
+        "tp": null,
+        "fn": null,
+        "unevaluable_null": null,
+        "total_pos": 0
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": null,
+        "fp": null,
+        "tn": null,
+        "unevaluable_null": null,
+        "total_ctrl": 0
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 0,
+        "precision": null,
+        "recall": null,
+        "tp": null,
+        "fp": null,
+        "fn": null,
+        "tn": null
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 80,
+        "evaluated_candidates_total": 0,
+        "elimination_rate": null,
+        "hold_null_rate": null,
+        "ref_tp": null,
+        "ref_fp": null,
+        "ref_fn": null,
+        "ref_tn": null
+      },
+      "effective_training_region_coverage": {
+        "rate": null,
+        "active": 0,
+        "total": 0
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": null,
+      "face_rank_agreement_s1": null,
+      "archived_protocol_valid_n": "N/A",
+      "revalidated_protocol_valid_n": "N/A",
+      "revalidator_version": "v3_protocol_6gate",
+      "revalidator_sha256": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": null,
+      "mean_group_tokens": null
+    },
+    "B2": {
+      "meta": {
+        "model": "glimmer",
+        "variant": "B",
+        "uses_finger_sep": false,
+        "uses_elimination": false,
+        "source": "v3_run"
+      },
+      "arm_status": "not_run",
+      "state_counts": {
+        "not_run": 80,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 0
+      },
+      "region_unevaluable_count": 0,
+      "prompt_leakage_count": null,
+      "target_pose_input_count": null,
+      "extra_review_sessions_count": null,
+      "finger_separation_completeness": {
+        "rate": null,
+        "present": 0,
+        "total": 0
+      },
+      "eliminated_in_training_count": null,
+      "eliminated_affecting_group_stats_count": null,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": null,
+        "R1_80_20": null,
+        "R2_70_30": null,
+        "R3_50_50": null
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R3_50_50": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": null,
+        "tp": null,
+        "fn": null,
+        "unevaluable_null": null,
+        "total_pos": 0
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": null,
+        "fp": null,
+        "tn": null,
+        "unevaluable_null": null,
+        "total_ctrl": 0
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 0,
+        "precision": null,
+        "recall": null,
+        "tp": null,
+        "fp": null,
+        "fn": null,
+        "tn": null
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 80,
+        "evaluated_candidates_total": 0,
+        "elimination_rate": null,
+        "hold_null_rate": null,
+        "ref_tp": null,
+        "ref_fp": null,
+        "ref_fn": null,
+        "ref_tn": null
+      },
+      "effective_training_region_coverage": {
+        "rate": null,
+        "active": 0,
+        "total": 0
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": null,
+      "face_rank_agreement_s1": null,
+      "archived_protocol_valid_n": "N/A",
+      "revalidated_protocol_valid_n": "N/A",
+      "revalidator_version": "v3_protocol_6gate",
+      "revalidator_sha256": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": null,
+      "mean_group_tokens": null
+    },
+    "C1": {
+      "meta": {
+        "model": "gemini",
+        "variant": "C",
+        "uses_finger_sep": true,
+        "uses_elimination": false,
+        "source": "v3_run"
+      },
+      "arm_status": "not_run",
+      "state_counts": {
+        "not_run": 80,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 0
+      },
+      "region_unevaluable_count": 0,
+      "prompt_leakage_count": null,
+      "target_pose_input_count": null,
+      "extra_review_sessions_count": null,
+      "finger_separation_completeness": {
+        "rate": null,
+        "present": 0,
+        "total": 0
+      },
+      "eliminated_in_training_count": null,
+      "eliminated_affecting_group_stats_count": null,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": null,
+        "R1_80_20": null,
+        "R2_70_30": null,
+        "R3_50_50": null
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R3_50_50": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": null,
+        "tp": null,
+        "fn": null,
+        "unevaluable_null": null,
+        "total_pos": 0
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": null,
+        "fp": null,
+        "tn": null,
+        "unevaluable_null": null,
+        "total_ctrl": 0
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 0,
+        "precision": null,
+        "recall": null,
+        "tp": null,
+        "fp": null,
+        "fn": null,
+        "tn": null
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 80,
+        "evaluated_candidates_total": 0,
+        "elimination_rate": null,
+        "hold_null_rate": null,
+        "ref_tp": null,
+        "ref_fp": null,
+        "ref_fn": null,
+        "ref_tn": null
+      },
+      "effective_training_region_coverage": {
+        "rate": null,
+        "active": 0,
+        "total": 0
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": null,
+      "face_rank_agreement_s1": null,
+      "archived_protocol_valid_n": "N/A",
+      "revalidated_protocol_valid_n": "N/A",
+      "revalidator_version": "v3_protocol_6gate",
+      "revalidator_sha256": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": null,
+      "mean_group_tokens": null
+    },
+    "C2": {
+      "meta": {
+        "model": "glimmer",
+        "variant": "C",
+        "uses_finger_sep": true,
+        "uses_elimination": false,
+        "source": "v3_run"
+      },
+      "arm_status": "not_run",
+      "state_counts": {
+        "not_run": 80,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 0
+      },
+      "region_unevaluable_count": 0,
+      "prompt_leakage_count": null,
+      "target_pose_input_count": null,
+      "extra_review_sessions_count": null,
+      "finger_separation_completeness": {
+        "rate": null,
+        "present": 0,
+        "total": 0
+      },
+      "eliminated_in_training_count": null,
+      "eliminated_affecting_group_stats_count": null,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": null,
+        "R1_80_20": null,
+        "R2_70_30": null,
+        "R3_50_50": null
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R3_50_50": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": null,
+        "tp": null,
+        "fn": null,
+        "unevaluable_null": null,
+        "total_pos": 0
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": null,
+        "fp": null,
+        "tn": null,
+        "unevaluable_null": null,
+        "total_ctrl": 0
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 0,
+        "precision": null,
+        "recall": null,
+        "tp": null,
+        "fp": null,
+        "fn": null,
+        "tn": null
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 80,
+        "evaluated_candidates_total": 0,
+        "elimination_rate": null,
+        "hold_null_rate": null,
+        "ref_tp": null,
+        "ref_fp": null,
+        "ref_fn": null,
+        "ref_tn": null
+      },
+      "effective_training_region_coverage": {
+        "rate": null,
+        "active": 0,
+        "total": 0
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": null,
+      "face_rank_agreement_s1": null,
+      "archived_protocol_valid_n": "N/A",
+      "revalidated_protocol_valid_n": "N/A",
+      "revalidator_version": "v3_protocol_6gate",
+      "revalidator_sha256": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": null,
+      "mean_group_tokens": null
+    },
+    "D1": {
+      "meta": {
+        "model": "gemini",
+        "variant": "D",
+        "uses_finger_sep": true,
+        "uses_elimination": true,
+        "source": "v3_run"
+      },
+      "arm_status": "not_run",
+      "state_counts": {
+        "not_run": 80,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 0
+      },
+      "region_unevaluable_count": 0,
+      "prompt_leakage_count": null,
+      "target_pose_input_count": null,
+      "extra_review_sessions_count": null,
+      "finger_separation_completeness": {
+        "rate": null,
+        "present": 0,
+        "total": 0
+      },
+      "eliminated_in_training_count": null,
+      "eliminated_affecting_group_stats_count": null,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": null,
+        "R1_80_20": null,
+        "R2_70_30": null,
+        "R3_50_50": null
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R3_50_50": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": null,
+        "tp": null,
+        "fn": null,
+        "unevaluable_null": null,
+        "total_pos": 0
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": null,
+        "fp": null,
+        "tn": null,
+        "unevaluable_null": null,
+        "total_ctrl": 0
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 0,
+        "precision": null,
+        "recall": null,
+        "tp": null,
+        "fp": null,
+        "fn": null,
+        "tn": null
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 80,
+        "evaluated_candidates_total": 0,
+        "elimination_rate": null,
+        "hold_null_rate": null,
+        "ref_tp": null,
+        "ref_fp": null,
+        "ref_fn": null,
+        "ref_tn": null
+      },
+      "effective_training_region_coverage": {
+        "rate": null,
+        "active": 0,
+        "total": 0
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": null,
+      "face_rank_agreement_s1": null,
+      "archived_protocol_valid_n": "N/A",
+      "revalidated_protocol_valid_n": "N/A",
+      "revalidator_version": "v3_protocol_6gate",
+      "revalidator_sha256": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": null,
+      "mean_group_tokens": null
+    },
+    "D2": {
+      "meta": {
+        "model": "glimmer",
+        "variant": "D",
+        "uses_finger_sep": true,
+        "uses_elimination": true,
+        "source": "v3_run"
+      },
+      "arm_status": "not_run",
+      "state_counts": {
+        "not_run": 80,
+        "invalid": 0,
+        "eliminated": 0,
+        "hold_uncertain": 0,
+        "evaluated": 0
+      },
+      "region_unevaluable_count": 0,
+      "prompt_leakage_count": null,
+      "target_pose_input_count": null,
+      "extra_review_sessions_count": null,
+      "finger_separation_completeness": {
+        "rate": null,
+        "present": 0,
+        "total": 0
+      },
+      "eliminated_in_training_count": null,
+      "eliminated_affecting_group_stats_count": null,
+      "local_severe_positive_advantage_by_scheme": {
+        "R0_100_0": null,
+        "R1_80_20": null,
+        "R2_70_30": null,
+        "R3_50_50": null
+      },
+      "ref_severe_positive_advantage_by_scheme": {
+        "R0_100_0": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R1_80_20": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R2_70_30": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        },
+        "R3_50_50": {
+          "pos": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "finger_adhesion_metrics": {
+        "recall_incl_null_as_miss": null,
+        "tp": null,
+        "fn": null,
+        "unevaluable_null": null,
+        "total_pos": 0
+      },
+      "normal_closed_fingers_metrics": {
+        "fp_rate": null,
+        "fp": null,
+        "tn": null,
+        "unevaluable_null": null,
+        "total_ctrl": 0
+      },
+      "severe_error_metrics": {
+        "evaluated_regions": 0,
+        "precision": null,
+        "recall": null,
+        "tp": null,
+        "fp": null,
+        "fn": null,
+        "tn": null
+      },
+      "whole_body_elimination_metrics": {
+        "eliminated_total": 0,
+        "held_uncertain_total": 0,
+        "invalid_scorer_total": 0,
+        "not_run_total": 80,
+        "evaluated_candidates_total": 0,
+        "elimination_rate": null,
+        "hold_null_rate": null,
+        "ref_tp": null,
+        "ref_fp": null,
+        "ref_fn": null,
+        "ref_tn": null
+      },
+      "effective_training_region_coverage": {
+        "rate": null,
+        "active": 0,
+        "total": 0
+      },
+      "finger_separation_null_rate": {
+        "rate": null,
+        "null_count": 0,
+        "total": 0
+      },
+      "face_rank_agreement_s2": null,
+      "face_rank_agreement_s1": null,
+      "archived_protocol_valid_n": "N/A",
+      "revalidated_protocol_valid_n": "N/A",
+      "revalidator_version": "v3_protocol_6gate",
+      "revalidator_sha256": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54",
+      "protocol_valid_discrepancies": [],
+      "mean_group_elapsed_s_serial": null,
+      "mean_group_tokens": null
+    }
+  }
+}

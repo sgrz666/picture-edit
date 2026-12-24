@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
-"""Unified, resumable V3 pure-visual offline evaluation runner for Gemini (B1, C1, D1, S2) and Glimmer (B2, C2, D2, S2).
+"""Unified, signature-safe V3 offline evaluation runner for Gemini (B1, C1, D1, S2) and Glimmer (B2, C2, D2, S2).
 
-Key V3 guarantees:
-1. A1 (V2 C1 Gemini) and A2 (V2 C2 Glimmer) are reused from V2 archives — NEVER re-called.
-2. Hard zero-leakage gate (`proto.audit_payload_leakage`) runs before EVERY single model invocation;
-   any trace of editing prompt, target skeleton B, gesture tags, or original task ID aborts immediately.
-3. Same-session severe review (D1/D2) executes inside the single Stage 1 session (`extra_review_sessions = 0`).
-4. Supports `--dry-run` to inspect exact prompts, schemas, staged image lists, and leakage audit results
-   with ZERO external API calls (required for Gate 1 review).
-5. Supports both Stage 2 compact `3x3` and horizontal `1x9` boards, plus optional `--stage2-exclude-eliminated`
-   to physically omit Stage 1 D1/D2 whole-body eliminated candidates from Stage 2 boards.
+P0 Safety Guarantees (verified in Gate 1 remediation):
+1. 6-gate validity check (`evaluate_stage1_job_validity` / `evaluate_stage2_job_validity`):
+   Requires returncode==0, complete image reads (0 tool errors), zero-leakage pass, JSON parse,
+   strict JSON Schema match, and bidirectional consistency. Failures are saved as `status="invalid"`,
+   `record_state="invalid"`, `eligibility.status="invalid_scorer"`, NEVER reused as valid.
+2. Per-arm isolated Stage 2 ranking with MANDATORY eliminate-before-board filtering:
+   - `S2_{layout}_{arm}` (e.g., `S2_3x3_B1`, `S2_3x3_C1`, `S2_3x3_D1`) uses ONLY the valid surviving
+     candidates from that exact arm's Stage 1 results.
+   - Missing Stage 1 results are NEVER defaulted to surviving.
+   - D1/D2 physically omit eliminated, held_uncertain, invalid, and not_run candidates BEFORE creating
+     the Stage 2 comparison board.
+   - Fewer than 4 surviving candidates IMMEDIATELY skips Stage 2 (NEVER falls back to an older ranking).
+3. Immutable evaluation signature (`eval_signature_sha256`):
+   Covers model, protocol_version, arm, elimination_policy, prompt_sha256, schema_sha256, all input
+   image SHA256s, ordered candidate_ids, and Stage 2 board layout + SHA256.
+   - Resume reuses an existing file ONLY if its signature matches 100% AND it passes all 6 validity gates.
+   - If an existing file has a DIFFERENT signature, writes to a fresh signature-isolated directory
+     (`results_sig_<sig12>/...`) without overwriting or reusing stale records.
 """
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -26,7 +34,7 @@ import sys
 import tempfile
 import threading
 import time
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -37,6 +45,7 @@ DEFAULT_OUT_ROOT = Path("/data/shangguanrz/pic-edit-experiments/RL/双人纯视�
 AGY_PROXY = Path("/home/shangguanrz/.local/agy-proxy/bin/agy")
 CODEX_GLIMMER = Path("/data/shangguanrz/tools/glimmer-20261222/glimmer_codex_local.sh")
 GEMINI_MODEL = "gemini-helium-high"
+GLIMMER_MODEL = "glimmer-1.5-30B-Q8_0"
 
 DENIED_TOOLS = [
     "run_command", "write_file", "edit_file", "search_web", "invoke_subagent",
@@ -98,20 +107,129 @@ def sanitized_env() -> dict[str, str]:
     return env
 
 
-def _sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def model_id_for_family(model_family: str) -> str:
+    return GEMINI_MODEL if model_family == "gemini" else GLIMMER_MODEL
+
+
+def elimination_policy_for_arm(arm: str) -> str:
+    if arm.startswith("D"):
+        return "v3_exclude_whole_body_eliminated_held_invalid_and_missing"
+    return "v3_exclude_invalid_and_missing_only"
+
+
+def resolve_resume_or_target_path(
+    out_path: Path,
+    *,
+    eval_signature_sha256: str,
+    validity_checker: Callable[[Mapping[str, Any]], tuple[bool, list[str]]],
+    allow_reuse: bool = True,
+) -> tuple[dict[str, Any] | None, Path]:
+    """Check whether an existing record can be safely reused under P0-3 signature rules.
+
+    Returns (reusable_record_or_None, target_write_path):
+    - If `out_path` does not exist -> (None, out_path)
+    - If `out_path` exists AND signature matches 100% AND passes validity_checker -> (existing, out_path)
+    - If `out_path` exists AND signature matches 100% BUT failed validity -> archive invalid copy, re-run into out_path
+    - If `out_path` exists AND signature DIFFERS -> NEVER reuse & NEVER overwrite; route to signature-isolated sibling dir!
+    """
+    if not out_path.exists():
+        return None, out_path
+
+    try:
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+    except Exception:
+        existing = {}
+
+    existing_sig = existing.get("eval_signature_sha256")
+    if existing_sig == eval_signature_sha256:
+        if allow_reuse:
+            ok, _ = validity_checker(existing)
+            if ok:
+                return existing, out_path
+        # Same signature, previously invalid -> archive failed attempt so history is preserved, then re-run
+        arch = out_path.with_name(f"{out_path.stem}.invalid_{int(time.time())}.json")
+        shutil.copy2(out_path, arch)
+        return None, out_path
+
+    # Signature mismatch! Route to fresh signature-isolated directory (never reuse, never clobber)
+    sig12 = eval_signature_sha256[:12]
+    # Insert sig suffix onto the arm directory (parent.parent)
+    arm_dir = out_path.parent.parent
+    task_dir_name = out_path.parent.name
+    new_path = arm_dir.parent / f"{arm_dir.name}__sig_{sig12}" / task_dir_name / out_path.name
+    if new_path.exists() and allow_reuse:
+        try:
+            ex2 = json.loads(new_path.read_text(encoding="utf-8"))
+        except Exception:
+            ex2 = {}
+        if ex2.get("eval_signature_sha256") == eval_signature_sha256:
+            ok2, _ = validity_checker(ex2)
+            if ok2:
+                return ex2, new_path
+    return None, new_path
+
+
+def determine_surviving_candidates_for_arm(
+    *,
+    res_root: Path,
+    source_arm: str,
+    variant: str,
+    tm_anon: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Inspect Stage 1 records for `source_arm` and determine surviving candidates strictly.
+
+    NEVER treats missing (`not_run`) or `invalid` candidates as surviving!
+    """
+    anon_tid = tm_anon["anon_task_id"]
+    all_cids = list(tm_anon["read_order"])
+    surviving: list[str] = []
+    excluded_reasons: dict[str, str] = {}
+    per_cid_state: dict[str, str] = {}
+
+    for cid in all_cids:
+        p = res_root / source_arm / anon_tid / f"{cid}_run1.json"
+        if not p.exists():
+            excluded_reasons[cid] = "not_run_stage1_missing"
+            per_cid_state[cid] = "not_run"
+            continue
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        ok, errs = proto.evaluate_stage1_job_validity(
+            rec, variant=variant, anon_task_id=anon_tid, candidate_id=cid, require_leakage_audit=True
+        )
+        if not ok:
+            excluded_reasons[cid] = f"invalid_stage1:{';'.join(errs[:2])}"
+            per_cid_state[cid] = "invalid"
+            continue
+        elig = proto.classify_candidate_eligibility(rec.get("parsed"), variant=variant, protocol_valid=True)
+        if not elig["participates"]:
+            excluded_reasons[cid] = f"{elig['status']}:{elig.get('reason', '')}"
+            per_cid_state[cid] = elig["status"]
+            continue
+        surviving.append(cid)
+        per_cid_state[cid] = "evaluated"
+
+    return {
+        "source_arm": source_arm,
+        "variant": variant,
+        "all_cids": all_cids,
+        "surviving_cids": surviving,
+        "excluded_before_stage2": excluded_reasons,
+        "per_cid_state": per_cid_state,
+    }
 
 
 def build_stage1_payload(
     *,
+    arm: str,
     variant: str,
     model_family: str,
     tm_anon: Mapping[str, Any],
     cid: str,
+    file_list: Sequence[tuple[str, str]],
     staged_descs: list[tuple[str, str]],
     extra_forbidden_tokens: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Build Stage 1 prompt + schema and strictly verify zero leakage."""
+    """Build Stage 1 prompt + schema + immutable signature and verify zero leakage."""
     anon_tid = tm_anon["anon_task_id"]
     cand = tm_anon["candidates"][cid]
     schema_obj = proto.build_stage1_schema(variant=variant, anon_task_id=anon_tid, candidate_id=cid)
@@ -136,10 +254,28 @@ def build_stage1_payload(
     )
     if not ok:
         raise RuntimeError(f"V3 zero-leakage gate FAILED for {anon_tid}/{cid} ({variant}): {violations}")
+
+    img_shas = [(k, proto.sha256_file_if_exists(p)) for k, p in file_list]
+    sig = proto.compute_eval_signature(
+        stage="stage1",
+        model=model_id_for_family(model_family),
+        protocol_version=proto.schema_version_for_variant(variant),
+        arm=arm,
+        elimination_policy=elimination_policy_for_arm(arm),
+        prompt_text=prompt,
+        schema_obj=schema_obj,
+        input_images_sha256=img_shas,
+        candidate_ids_ordered=[cid],
+        board_layout="none",
+        board_sha256=None,
+    )
     return {
         "prompt": prompt,
-        "prompt_sha256": _sha256_text(prompt),
+        "prompt_sha256": sig["prompt_sha256"],
         "schema": schema_obj,
+        "schema_sha256": sig["schema_sha256"],
+        "eval_signature": sig,
+        "eval_signature_sha256": sig["eval_signature_sha256"],
         "image_descriptions": staged_descs,
         "leakage_audit_passed": True,
         "leakage_violations": [],
@@ -148,15 +284,18 @@ def build_stage1_payload(
 
 def build_stage2_payload(
     *,
+    arm_name: str,
+    source_arm: str,
     model_family: str,
     anon_task_id: str,
     dimension: str,
     candidate_ids: Sequence[str],
+    board_real_path: str | Path,
     board_path_for_prompt: str,
     board_layout: str,
     extra_forbidden_tokens: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Build Stage 2 prompt + schema and strictly verify zero leakage."""
+    """Build Stage 2 prompt + schema + immutable signature and verify zero leakage."""
     schema_obj = proto.build_stage2_schema(
         anon_task_id=anon_task_id, dimension=dimension, candidate_ids=candidate_ids
     )
@@ -180,11 +319,30 @@ def build_stage2_payload(
     )
     if not ok:
         raise RuntimeError(f"V3 Stage 2 zero-leakage gate FAILED for {anon_task_id}/{dimension}: {violations}")
+
+    b_sha = proto.sha256_file_if_exists(board_real_path)
+    sig = proto.compute_eval_signature(
+        stage="stage2",
+        model=model_id_for_family(model_family),
+        protocol_version="rl_reward_v3_stage2_rank",
+        arm=arm_name,
+        elimination_policy=elimination_policy_for_arm(source_arm),
+        prompt_text=prompt,
+        schema_obj=schema_obj,
+        input_images_sha256=[(f"stage2_{board_layout}", b_sha)],
+        candidate_ids_ordered=list(candidate_ids),
+        board_layout=board_layout,
+        board_sha256=b_sha,
+    )
     return {
         "prompt": prompt,
-        "prompt_sha256": _sha256_text(prompt),
+        "prompt_sha256": sig["prompt_sha256"],
         "schema": schema_obj,
-        "board_path": board_path_for_prompt,
+        "schema_sha256": sig["schema_sha256"],
+        "eval_signature": sig,
+        "eval_signature_sha256": sig["eval_signature_sha256"],
+        "board_path": str(board_real_path),
+        "board_sha256": b_sha,
         "board_layout": board_layout,
         "leakage_audit_passed": True,
         "leakage_violations": [],
@@ -297,6 +455,7 @@ def run_gemini_isolated(
             "verified_read_images": len(read_files),
             "tool_errors": tool_errors,
             "prompt_sha256": built["prompt_sha256"],
+            "schema_sha256": built["schema_sha256"],
             "prompt_text": prompt,
             "leakage_audit_passed": built["leakage_audit_passed"],
             "extra_review_sessions": 0,
@@ -320,7 +479,6 @@ def run_glimmer_codex(
     ws.mkdir()
     out_file = iso_root / "out.txt"
     try:
-        # Stage images under strictly anonymized names so `-i` paths never leak anything
         args = ["bash", str(CODEX_GLIMMER), "--json", "-o", str(out_file)]
         for key, img_p in image_paths:
             dst = ws / f"{key}.png"
@@ -372,13 +530,14 @@ def run_glimmer_codex(
 
         return {
             "backend": "glimmer_codex_cli",
-            "model": "glimmer-1.5-30B-Q8_0",
+            "model": GLIMMER_MODEL,
             "returncode": proc.returncode,
             "elapsed_s": elapsed_s,
             "usage": usage_total,
             "thread_id": thread_id,
             "attached_images": len(image_paths),
             "prompt_sha256": built_payload["prompt_sha256"],
+            "schema_sha256": built_payload["schema_sha256"],
             "prompt_text": built_payload["prompt"],
             "leakage_audit_passed": built_payload["leakage_audit_passed"],
             "extra_review_sessions": 0,
@@ -401,26 +560,25 @@ def execute_stage1_job(
     out_path: Path,
     extra_forbidden_tokens: Sequence[str],
     dry_run: bool = False,
+    runner_override: Callable[..., dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    if not dry_run and out_path.exists():
-        existing = json.loads(out_path.read_text(encoding="utf-8"))
-        if existing.get("status") == "ok" and existing.get("parsed") is not None:
-            return existing
-
     anon_tid = tm_anon["anon_task_id"]
     cand = tm_anon["candidates"][cid]
     file_list: list[tuple[str, str]] = [tuple(x) for x in cand["input_files"]]
 
+    # Build canonical pre-call payload & immutable signature FIRST (before checking resume!)
+    canonical_descs = [
+        (f"/tmp/v3-iso/ws/{k}.png" if model_family == "gemini" else f"{k}.png", proto.IMAGE_DESC_MAP_V3.get(k, k))
+        for k, _ in file_list
+    ]
+    canonical_built = build_stage1_payload(
+        arm=arm, variant=variant, model_family=model_family,
+        tm_anon=tm_anon, cid=cid, file_list=file_list,
+        staged_descs=canonical_descs, extra_forbidden_tokens=extra_forbidden_tokens,
+    )
+    sig_sha = canonical_built["eval_signature_sha256"]
+
     if dry_run:
-        staged_descs = [(f"/tmp/v3-iso/ws/{k}.png", proto.IMAGE_DESC_MAP_V3.get(k, k)) for k, _ in file_list]
-        built = build_stage1_payload(
-            variant=variant,
-            model_family=model_family,
-            tm_anon=tm_anon,
-            cid=cid,
-            staged_descs=staged_descs,
-            extra_forbidden_tokens=extra_forbidden_tokens,
-        )
         record = {
             "arm": arm,
             "variant": variant,
@@ -428,54 +586,67 @@ def execute_stage1_job(
             "anon_task_id": anon_tid,
             "candidate_id": cid,
             "status": "dry_run_ok",
+            "record_state": "dry_run",
             "n_images": len(file_list),
             "sent_image_keys": [k for k, _ in file_list],
             "missing_regions": cand.get("missing_regions", {}),
-            "leakage_audit_passed": built["leakage_audit_passed"],
+            "leakage_audit_passed": canonical_built["leakage_audit_passed"],
             "extra_review_sessions": 0,
-            "prompt_sha256": built["prompt_sha256"],
-            "prompt_text": built["prompt"],
-            "schema": built["schema"],
+            "eval_signature_sha256": sig_sha,
+            "eval_signature": canonical_built["eval_signature"],
+            "prompt_sha256": canonical_built["prompt_sha256"],
+            "schema_sha256": canonical_built["schema_sha256"],
+            "prompt_text": canonical_built["prompt"],
+            "schema": canonical_built["schema"],
         }
         atomic_write_json(out_path, record)
         return record
 
+    reused, target_path = resolve_resume_or_target_path(
+        out_path,
+        eval_signature_sha256=sig_sha,
+        validity_checker=lambda rec: proto.evaluate_stage1_job_validity(
+            rec, variant=variant, anon_task_id=anon_tid, candidate_id=cid, require_leakage_audit=True
+        ),
+    )
+    if reused is not None:
+        return reused
+
     best_res = None
     for attempt in range(1, 5):
-        if model_family == "gemini":
+        if runner_override is not None:
+            res = runner_override(file_list=file_list, built_payload=canonical_built)
+        elif model_family == "gemini":
             wait_if_quota_paused()
             def _builder(staged_descs):
                 return build_stage1_payload(
-                    variant=variant,
-                    model_family="gemini",
-                    tm_anon=tm_anon,
-                    cid=cid,
-                    staged_descs=staged_descs,
-                    extra_forbidden_tokens=extra_forbidden_tokens,
+                    arm=arm, variant=variant, model_family="gemini",
+                    tm_anon=tm_anon, cid=cid, file_list=file_list,
+                    staged_descs=staged_descs, extra_forbidden_tokens=extra_forbidden_tokens,
                 )
             res = run_gemini_isolated(image_paths=file_list, payload_builder=_builder, timeout_s=360)
         else:
-            descs = [(f"{k}.png", proto.IMAGE_DESC_MAP_V3.get(k, k)) for k, _ in file_list]
-            built = build_stage1_payload(
-                variant=variant,
-                model_family="glimmer",
-                tm_anon=tm_anon,
-                cid=cid,
-                staged_descs=descs,
-                extra_forbidden_tokens=extra_forbidden_tokens,
-            )
-            res = run_glimmer_codex(image_paths=file_list, built_payload=built, timeout_s=480)
+            res = run_glimmer_codex(image_paths=file_list, built_payload=canonical_built, timeout_s=480)
 
-        parsed = res.get("parsed")
-        if parsed is not None:
-            valid, errs = proto.validate_stage1_response(
-                parsed, variant=variant, anon_task_id=anon_tid, candidate_id=cid
-            )
-            res["protocol_valid"] = valid
-            res["validation_errors"] = errs
-            res["eligibility"] = proto.classify_candidate_eligibility(parsed, variant=variant)
+        res.setdefault("n_images", len(file_list))
+        res.setdefault("leakage_audit_passed", True)
+        valid, errs = proto.evaluate_stage1_job_validity(
+            res, variant=variant, anon_task_id=anon_tid, candidate_id=cid, require_leakage_audit=True
+        )
+        res["protocol_valid"] = valid
+        res["validation_errors"] = errs
+        res["attempt"] = attempt
+
+        if valid:
             res["status"] = "ok"
-            res["attempt"] = attempt
+            res["record_state"] = "evaluated"
+            res["eligibility"] = proto.classify_candidate_eligibility(
+                res.get("parsed"), variant=variant, protocol_valid=True
+            )
+            if res["eligibility"]["eliminated"]:
+                res["record_state"] = "eliminated"
+            elif res["eligibility"]["held_uncertain"]:
+                res["record_state"] = "hold_uncertain"
             best_res = res
             break
 
@@ -484,10 +655,13 @@ def execute_stage1_job(
             trigger_quota_pause(q_wait)
             wait_if_quota_paused()
             continue
-        res["protocol_valid"] = False
-        res["validation_errors"] = [res.get("parse_error") or "no_json_parsed"]
-        res["status"] = "error"
-        res["attempt"] = attempt
+
+        # Invalid scorer / transport / read / schema / logic failure -> NEVER mark status="ok"!
+        res["status"] = "invalid"
+        res["record_state"] = "invalid"
+        res["eligibility"] = proto.classify_candidate_eligibility(
+            res.get("parsed"), variant=variant, protocol_valid=False
+        )
         best_res = res
         if attempt >= 2:
             break
@@ -500,13 +674,15 @@ def execute_stage1_job(
         "candidate_id": cid,
         "n_images": len(file_list),
         "sent_image_keys": [k for k, _ in file_list],
+        "eval_signature_sha256": sig_sha,
+        "eval_signature": canonical_built["eval_signature"],
         **best_res,
     }
-    atomic_write_json(out_path, record)
+    atomic_write_json(target_path, record)
     print(
-        f"[{arm}] {anon_tid} {cid}: status={record['status']} valid={record['protocol_valid']} "
-        f"elig={(record.get('eligibility') or {}).get('status')} t={record.get('elapsed_s')}s "
-        f"tok={(record.get('usage') or {}).get('total_tokens')} errs={record['validation_errors'][:2]}",
+        f"[{arm}] {anon_tid} {cid}: status={record['status']} state={record['record_state']} "
+        f"valid={record['protocol_valid']} elig={(record.get('eligibility') or {}).get('status')} "
+        f"errs={record['validation_errors'][:2]}",
         flush=True,
     )
     return record
@@ -515,123 +691,168 @@ def execute_stage1_job(
 def execute_stage2_job(
     *,
     model_family: str,
+    source_arm: str,
     tm_anon: Mapping[str, Any],
     dim: str,
     board_layout: str,
     out_path: Path,
     extra_forbidden_tokens: Sequence[str],
-    surviving_cids: Sequence[str] | None = None,
-    dynamic_board_dir: Path | None = None,
+    surviving_cids: Sequence[str],
+    excluded_before_stage2: Mapping[str, str],
+    dynamic_board_dir: Path,
     dry_run: bool = False,
+    runner_override: Callable[..., dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    if not dry_run and out_path.exists():
-        existing = json.loads(out_path.read_text(encoding="utf-8"))
-        if existing.get("status") == "ok" and existing.get("parsed") is not None:
-            return existing
+    """Execute Stage 2 ranking STRICTLY on `surviving_cids` with immutable signature checks.
 
+    - Checks `len(surviving_cids) < 4` FIRST before inspecting any cached file!
+    - Always builds a surviving-only board when `surviving_cids != read_order` (physically omitting
+      eliminated / held / invalid / missing candidates BEFORE showing images to the model).
+    """
     anon_tid = tm_anon["anon_task_id"]
     all_cids = list(tm_anon["read_order"])
-    cids = list(surviving_cids) if surviving_cids is not None else all_cids
+    cids = list(surviving_cids)
+    arm_name = f"S2_{board_layout}_{source_arm}"
 
-    if surviving_cids is not None and len(cids) < 4:
-        record = {
-            "arm": f"S2_{board_layout}_{model_family}",
-            "anon_task_id": anon_tid,
-            "dimension": dim,
-            "board_layout": board_layout,
-            "candidate_ids": cids,
-            "status": "skipped_insufficient_candidates",
-            "protocol_valid": True,
-            "validation_errors": [],
-            "extra_review_sessions": 0,
-            "parsed": None,
-        }
-        atomic_write_json(out_path, record)
-        return record
-
-    if surviving_cids is not None and set(cids) != set(all_cids) and dynamic_board_dir is not None:
-        dynamic_board_dir.mkdir(parents=True, exist_ok=True)
-        board_file = dynamic_board_dir / f"{dim.replace(':', '_')}_{board_layout}_surviving.png"
-        prep.build_surviving_stage2_board(tm_anon, dim, cids, board_file, layout=board_layout)
-        board_path = str(board_file)
-    else:
-        bkey = "stage2_boards_3x3" if board_layout == "3x3" else "stage2_boards_1x9"
-        board_path = tm_anon[bkey][dim]["board_path"]
-
-    arm_name = f"S2_{board_layout}_{model_family}"
-    if dry_run:
-        staged_name = f"/tmp/v3-iso/ws/stage2_{board_layout}.png" if model_family == "gemini" else f"stage2_{board_layout}.png"
-        built = build_stage2_payload(
-            model_family=model_family,
-            anon_task_id=anon_tid,
-            dimension=dim,
-            candidate_ids=cids,
-            board_path_for_prompt=staged_name,
+    # P0-3: Check minimum candidate count FIRST before touching any historical file!
+    if len(cids) < 4:
+        skip_sig = proto.compute_eval_signature(
+            stage="stage2_skipped",
+            model=model_id_for_family(model_family),
+            protocol_version="rl_reward_v3_stage2_rank",
+            arm=arm_name,
+            elimination_policy=elimination_policy_for_arm(source_arm),
+            prompt_text=f"SKIPPED:{anon_tid}:{dim}:{cids}",
+            schema_obj={"skipped": True, "n_surviving": len(cids)},
+            input_images_sha256=[],
+            candidate_ids_ordered=cids,
             board_layout=board_layout,
-            extra_forbidden_tokens=extra_forbidden_tokens,
+            board_sha256=None,
+        )
+        _, target_path = resolve_resume_or_target_path(
+            out_path,
+            eval_signature_sha256=skip_sig["eval_signature_sha256"],
+            validity_checker=lambda rec: (rec.get("status") == "skipped_insufficient_candidates", []),
+            allow_reuse=False,
         )
         record = {
             "arm": arm_name,
+            "source_arm": source_arm,
             "anon_task_id": anon_tid,
             "dimension": dim,
             "board_layout": board_layout,
             "candidate_ids": cids,
-            "status": "dry_run_ok",
-            "leakage_audit_passed": built["leakage_audit_passed"],
+            "excluded_before_stage2": dict(excluded_before_stage2),
+            "status": "skipped_insufficient_candidates",
+            "record_state": "skipped_insufficient_candidates",
+            "protocol_valid": True,
+            "validation_errors": [],
             "extra_review_sessions": 0,
-            "prompt_sha256": built["prompt_sha256"],
-            "prompt_text": built["prompt"],
-            "schema": built["schema"],
+            "eval_signature_sha256": skip_sig["eval_signature_sha256"],
+            "eval_signature": skip_sig,
+            "board_path": None,
+            "board_sha256": None,
+            "parsed": None,
+        }
+        atomic_write_json(target_path, record)
+        return record
+
+    # Physically construct surviving-only board whenever any candidate was excluded!
+    if cids != all_cids:
+        dynamic_board_dir.mkdir(parents=True, exist_ok=True)
+        cid_tag = "_".join(cids)
+        board_file = dynamic_board_dir / f"{dim.replace(':', '_')}_{board_layout}_{cid_tag}.png"
+        bmeta = prep.build_surviving_stage2_board(tm_anon, dim, cids, board_file, layout=board_layout)
+        board_path = bmeta["path"]
+        is_filtered_board = True
+    else:
+        bkey = "stage2_boards_3x3" if board_layout == "3x3" else "stage2_boards_1x9"
+        board_path = tm_anon[bkey][dim]["board_path"]
+        is_filtered_board = False
+
+    canonical_prompt_board = f"/tmp/v3-iso/ws/stage2_{board_layout}.png" if model_family == "gemini" else f"stage2_{board_layout}.png"
+    canonical_built = build_stage2_payload(
+        arm_name=arm_name, source_arm=source_arm, model_family=model_family,
+        anon_task_id=anon_tid, dimension=dim, candidate_ids=cids,
+        board_real_path=board_path, board_path_for_prompt=canonical_prompt_board,
+        board_layout=board_layout, extra_forbidden_tokens=extra_forbidden_tokens,
+    )
+    sig_sha = canonical_built["eval_signature_sha256"]
+
+    if dry_run:
+        record = {
+            "arm": arm_name,
+            "source_arm": source_arm,
+            "anon_task_id": anon_tid,
+            "dimension": dim,
+            "board_layout": board_layout,
+            "board_path": str(board_path),
+            "board_sha256": canonical_built["board_sha256"],
+            "is_filtered_board": is_filtered_board,
+            "candidate_ids": cids,
+            "excluded_before_stage2": dict(excluded_before_stage2),
+            "status": "dry_run_ok",
+            "record_state": "dry_run",
+            "leakage_audit_passed": canonical_built["leakage_audit_passed"],
+            "extra_review_sessions": 0,
+            "eval_signature_sha256": sig_sha,
+            "eval_signature": canonical_built["eval_signature"],
+            "prompt_sha256": canonical_built["prompt_sha256"],
+            "schema_sha256": canonical_built["schema_sha256"],
+            "prompt_text": canonical_built["prompt"],
+            "schema": canonical_built["schema"],
         }
         atomic_write_json(out_path, record)
         return record
 
+    reused, target_path = resolve_resume_or_target_path(
+        out_path,
+        eval_signature_sha256=sig_sha,
+        validity_checker=lambda rec: proto.evaluate_stage2_job_validity(
+            rec, anon_task_id=anon_tid, dimension=dim, candidate_ids=cids, require_leakage_audit=True
+        ),
+    )
+    if reused is not None:
+        return reused
+
     best_res = None
     for attempt in range(1, 5):
-        if model_family == "gemini":
+        if runner_override is not None:
+            res = runner_override(board_path=board_path, built_payload=canonical_built)
+        elif model_family == "gemini":
             wait_if_quota_paused()
             def _builder(staged_descs):
                 return build_stage2_payload(
-                    model_family="gemini",
-                    anon_task_id=anon_tid,
-                    dimension=dim,
-                    candidate_ids=cids,
-                    board_path_for_prompt=staged_descs[0][0],
-                    board_layout=board_layout,
-                    extra_forbidden_tokens=extra_forbidden_tokens,
+                    arm_name=arm_name, source_arm=source_arm, model_family="gemini",
+                    anon_task_id=anon_tid, dimension=dim, candidate_ids=cids,
+                    board_real_path=board_path, board_path_for_prompt=staged_descs[0][0],
+                    board_layout=board_layout, extra_forbidden_tokens=extra_forbidden_tokens,
                 )
             res = run_gemini_isolated(
-                image_paths=[(f"stage2_{board_layout}", board_path)],
-                payload_builder=_builder,
-                timeout_s=240,
+                image_paths=[(f"stage2_{board_layout}", str(board_path))],
+                payload_builder=_builder, timeout_s=240,
             )
         else:
-            built = build_stage2_payload(
-                model_family="glimmer",
-                anon_task_id=anon_tid,
-                dimension=dim,
-                candidate_ids=cids,
-                board_path_for_prompt=f"stage2_{board_layout}.png",
-                board_layout=board_layout,
-                extra_forbidden_tokens=extra_forbidden_tokens,
-            )
             res = run_glimmer_codex(
-                image_paths=[(f"stage2_{board_layout}", board_path)],
-                built_payload=built,
-                timeout_s=300,
+                image_paths=[(f"stage2_{board_layout}", str(board_path))],
+                built_payload=canonical_built, timeout_s=300,
             )
 
-        parsed = res.get("parsed")
-        if parsed is not None:
-            valid, errs = proto.validate_stage2_response(
-                parsed, anon_task_id=anon_tid, dimension=dim, candidate_ids=cids
+        res.setdefault("n_images", 1)
+        res.setdefault("leakage_audit_passed", True)
+        valid, errs = proto.evaluate_stage2_job_validity(
+            res, anon_task_id=anon_tid, dimension=dim, candidate_ids=cids, require_leakage_audit=True
+        )
+        res["protocol_valid"] = valid
+        res["validation_errors"] = errs
+        res["attempt"] = attempt
+
+        if valid:
+            res["compiled"] = proto.compile_stage2_rank_rewards(
+                res["parsed"]["rank_groups"], res["parsed"]["excluded"], cids
             )
-            res["protocol_valid"] = valid
-            res["validation_errors"] = errs
-            if valid:
-                res["compiled"] = proto.compile_stage2_rank_rewards(parsed["rank_groups"], parsed["excluded"], cids)
             res["status"] = "ok"
-            res["attempt"] = attempt
+            res["record_state"] = "evaluated"
             best_res = res
             break
 
@@ -640,10 +861,8 @@ def execute_stage2_job(
             trigger_quota_pause(q_wait)
             wait_if_quota_paused()
             continue
-        res["protocol_valid"] = False
-        res["validation_errors"] = [res.get("parse_error") or "no_json_parsed"]
-        res["status"] = "error"
-        res["attempt"] = attempt
+        res["status"] = "invalid"
+        res["record_state"] = "invalid"
         best_res = res
         if attempt >= 2:
             break
@@ -651,24 +870,40 @@ def execute_stage2_job(
 
     record = {
         "arm": arm_name,
+        "source_arm": source_arm,
         "anon_task_id": anon_tid,
         "dimension": dim,
         "board_layout": board_layout,
+        "board_path": str(board_path),
+        "board_sha256": canonical_built["board_sha256"],
+        "is_filtered_board": is_filtered_board,
         "candidate_ids": cids,
+        "excluded_before_stage2": dict(excluded_before_stage2),
+        "eval_signature_sha256": sig_sha,
+        "eval_signature": canonical_built["eval_signature"],
         **best_res,
     }
-    atomic_write_json(out_path, record)
-    tiers = len((record.get("parsed") or {}).get("rank_groups") or [])
+    atomic_write_json(target_path, record)
     print(
         f"[{arm_name}] {anon_tid} {dim}: status={record['status']} valid={record['protocol_valid']} "
-        f"tiers={tiers} t={record.get('elapsed_s')}s tok={(record.get('usage') or {}).get('total_tokens')}",
+        f"n_cids={len(cids)} filtered={is_filtered_board}",
         flush=True,
     )
     return record
 
 
+def _parse_simulated_eliminations(items: Sequence[str] | None) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {}
+    for item in items or []:
+        if ":" not in item:
+            continue
+        tid, cstr = item.split(":", 1)
+        out[tid.strip()] = {c.strip() for c in cstr.split(",") if c.strip()}
+    return out
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Run V3 pure-visual offline evaluation (or dry-run zero-leakage audit).")
+    ap = argparse.ArgumentParser(description="Run V3 pure-visual offline evaluation (with mandatory per-arm Stage 2 isolation & signature checks).")
     ap.add_argument("--out-root", type=Path, default=DEFAULT_OUT_ROOT)
     ap.add_argument("--model", choices=["gemini", "glimmer"], required=True)
     ap.add_argument("--workers", type=int, default=1)
@@ -676,11 +911,17 @@ def main() -> None:
         "--stages", nargs="+", default=["B", "C", "D", "S2_3x3", "S2_1x9"],
         help="Subset of: B, C, D, S2_3x3, S2_1x9",
     )
+    ap.add_argument(
+        "--stage2-variants", nargs="+", default=["B", "C", "D"],
+        help="Which Stage 1 variants to build isolated Stage 2 rankings for (default: B C D).",
+    )
     ap.add_argument("--tasks", nargs="+", default=None, help="Optional subset of anonymized task IDs (e.g. Task_001)")
     ap.add_argument("--cids", nargs="+", default=None, help="Optional subset of candidate IDs (e.g. C01 C04)")
-    ap.add_argument("--dry-run", action="store_true", help="Dump prompts/schemas & verify zero leakage without calling any model.")
-    ap.add_argument("--stage2-exclude-eliminated", action="store_true",
-                    help="Build surviving-only Stage 2 boards excluding candidates eliminated by D1/D2.")
+    ap.add_argument("--dry-run", action="store_true", help="Dump prompts/schemas/signatures & verify zero leakage without calling any model.")
+    ap.add_argument(
+        "--dry-run-simulate-eliminated", nargs="*", default=None,
+        help="Dry-run only: simulate eliminated candidates for D arm, e.g. Task_001:C02,C05",
+    )
     args = ap.parse_args()
 
     idx = json.loads((args.out_root / "dataset/index_anon.json").read_text(encoding="utf-8"))
@@ -693,6 +934,7 @@ def main() -> None:
 
     res_root = args.out_root / ("dry_run_audit" if args.dry_run else "results")
     workers = 1 if (args.model == "glimmer" or args.dry_run) else max(1, args.workers)
+    sim_elim = _parse_simulated_eliminations(args.dry_run_simulate_eliminated)
 
     def _forbidden_for(anon_tid: str) -> list[str]:
         p = priv_map.get(anon_tid) or {}
@@ -731,35 +973,35 @@ def main() -> None:
             _run_pool(jobs)
         elif stg in ("S2_3x3", "S2_1x9"):
             layout = "3x3" if stg == "S2_3x3" else "1x9"
-            arm_name = f"S2_{layout}_{args.model}"
-            print(f"=== {'[DRY-RUN] ' if args.dry_run else ''}Running {arm_name} (layout={layout}) ===", flush=True)
-            jobs = []
-            for tm in manifests:
-                anon_tid = tm["anon_task_id"]
-                forb = _forbidden_for(anon_tid)
-                surviving = None
-                if args.stage2_exclude_eliminated and not args.dry_run:
-                    d_arm = f"D{suffix}"
-                    surviving = []
-                    for cid in tm["read_order"]:
-                        dp = res_root / d_arm / anon_tid / f"{cid}_run1.json"
-                        if dp.exists():
-                            drec = json.loads(dp.read_text(encoding="utf-8"))
-                            elig = proto.classify_candidate_eligibility(drec.get("parsed"), variant="D")
-                            if elig["participates"]:
-                                surviving.append(cid)
-                        else:
-                            surviving.append(cid)
-                for dim in proto.ALL_STAGE2_DIMS:
-                    out_p = res_root / arm_name / anon_tid / f"{dim.replace(':', '_')}_run1.json"
-                    jobs.append(lambda tm=tm, dim=dim, out_p=out_p, forb=forb, layout=layout, surviving=surviving: execute_stage2_job(
-                        model_family=args.model, tm_anon=tm, dim=dim, board_layout=layout,
-                        out_path=out_p, extra_forbidden_tokens=forb,
-                        surviving_cids=surviving,
-                        dynamic_board_dir=(res_root / "_surviving_boards" / tm["anon_task_id"]) if surviving is not None else None,
-                        dry_run=args.dry_run,
-                    ))
-            _run_pool(jobs)
+            for var in args.stage2_variants:
+                source_arm = f"{var}{suffix}"
+                arm_name = f"S2_{layout}_{source_arm}"
+                print(f"=== {'[DRY-RUN] ' if args.dry_run else ''}Running {arm_name} (isolated per-arm Stage 2) ===", flush=True)
+                jobs = []
+                for tm in manifests:
+                    anon_tid = tm["anon_task_id"]
+                    forb = _forbidden_for(anon_tid)
+                    if args.dry_run:
+                        excl_set = sim_elim.get(anon_tid, set()) if var == "D" else set()
+                        surv = [c for c in tm["read_order"] if c not in excl_set]
+                        excl_map = {c: "dry_run_simulated_whole_body_eliminated" for c in tm["read_order"] if c in excl_set}
+                    else:
+                        det = determine_surviving_candidates_for_arm(
+                            res_root=res_root, source_arm=source_arm, variant=var, tm_anon=tm
+                        )
+                        surv = det["surviving_cids"]
+                        excl_map = det["excluded_before_stage2"]
+
+                    for dim in proto.ALL_STAGE2_DIMS:
+                        out_p = res_root / arm_name / anon_tid / f"{dim.replace(':', '_')}_run1.json"
+                        board_dir = res_root / "_filtered_boards" / arm_name / anon_tid
+                        jobs.append(lambda tm=tm, dim=dim, out_p=out_p, forb=forb, layout=layout, source_arm=source_arm, surv=surv, excl_map=excl_map, board_dir=board_dir: execute_stage2_job(
+                            model_family=args.model, source_arm=source_arm, tm_anon=tm, dim=dim,
+                            board_layout=layout, out_path=out_p, extra_forbidden_tokens=forb,
+                            surviving_cids=surv, excluded_before_stage2=excl_map,
+                            dynamic_board_dir=board_dir, dry_run=args.dry_run,
+                        ))
+                _run_pool(jobs)
         else:
             raise ValueError(f"Unknown stage: {stg!r}")
 

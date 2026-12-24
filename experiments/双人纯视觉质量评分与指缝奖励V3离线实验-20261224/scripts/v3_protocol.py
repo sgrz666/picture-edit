@@ -3,17 +3,22 @@
 
 Supports the three progressive V3 ablation variants shared strictly between Gemini and Glimmer:
   - Variant B (B1/B2): Pure visual scoring — removes editing prompt, target skeleton B, gesture tags,
-    action-bearing task IDs, and gesture_mismatch. Uses <= 12 native-pixel images.
+    action-bearing task IDs, gesture_mismatch, and any finger_separation instructions. Uses <= 12 native-pixel images.
   - Variant C (C1/C2): Variant B + `finger_separation` observation, scoring attribute (0..4/null),
     and updated hand weights (20/20/15/15/10/20).
   - Variant D (D1/D2): Full V3 — Variant C + simplified overall naturalness (0..4/null) whole-image
-    disqualification rubric + same-session `severe_review` self-verification.
+    disqualification rubric + same-session `severe_review` with strict bidirectional consistency validation.
 
-Historical baselines A1 (V2 C1 Gemini) and A2 (V2 C2 Glimmer) are reused directly without duplicate calls.
+Includes:
+  - Strict zero-dependency JSON Schema validator (`validate_against_schema`)
+  - 6-gate Stage 1 & Stage 2 job validity verifiers (`evaluate_stage1_job_validity`, `evaluate_stage2_job_validity`)
+  - Immutable evaluation signature builder (`compute_eval_signature`) to prevent stale resume reuse
 """
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 import re
 from typing import Any, Mapping, Sequence
 
@@ -92,7 +97,6 @@ IMAGE_SLOTS_V3: list[tuple[str, str]] = [
 ]
 IMAGE_DESC_MAP_V3 = dict(IMAGE_SLOTS_V3)
 
-# Built-in static tokens that must NEVER appear in V3 model-facing payloads
 STATIC_FORBIDDEN_TOKENS = (
     "target_pose",
     "dwpose",
@@ -118,7 +122,7 @@ STATIC_FORBIDDEN_TOKENS = (
 ANON_TASK_ID_RE = re.compile(r"^Task_\d{3}$")
 
 # ---------------------------------------------------------------------------
-# JSON Schema Builders
+# JSON Schema Builders & Strict Schema Validator
 # ---------------------------------------------------------------------------
 
 
@@ -142,7 +146,6 @@ _OPT_INT_COUNT = {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 8}, {"t
 _ATTR_ITEM = _obj({"score": _SCORE, "confidence": _CONF, "evidence": {"type": "string"}})
 _OPT_ATTR = {"anyOf": [_ATTR_ITEM, {"type": "null"}]}
 
-# Section 5.3: structured finger_separation object (always present on every hand in C/D)
 _FINGER_SEPARATION_ITEM = _obj({
     "evaluable": {"type": "boolean"},
     "score": _OPT_SCORE,
@@ -150,7 +153,6 @@ _FINGER_SEPARATION_ITEM = _obj({
     "evidence": {"type": "string"},
 })
 
-# Section 6: structured severe_review object
 _SEVERE_REVIEW_ITEM = _obj({
     "status": {"type": "string", "enum": SEVERE_REVIEW_STATUS_ENUM},
     "region": {"type": "string", "enum": SEVERE_REVIEW_REGIONS},
@@ -187,7 +189,6 @@ def build_stage1_schema(*, variant: str, anon_task_id: str, candidate_id: str) -
         hand_obs_props["finger_separation_desc"] = {"type": "string"}
     hand_obs = _obj(hand_obs_props)
 
-    # Notice: NO `gesture_mismatch` anywhere in V3!
     hand_diag_props: dict[str, Any] = {
         "extra_or_missing_finger": _OPT_BOOL,
         "fused_or_merged": _OPT_BOOL,
@@ -315,7 +316,7 @@ def build_stage2_schema(*, anon_task_id: str, dimension: str, candidate_ids: Seq
         raise ValueError(f"Task ID must be anonymized as Task_NNN, got {anon_task_id!r}")
     cid_enum = {"type": "string", "enum": list(candidate_ids)}
     tier_note = _obj({
-        "tier": {"type": "integer", "minimum": 1, "maximum": len(candidate_ids)},
+        "tier": {"type": "integer", "minimum": 1, "maximum": max(1, len(candidate_ids))},
         "candidates": {"type": "array", "minItems": 1, "items": cid_enum},
         "reason": {"type": "string"},
     })
@@ -331,6 +332,82 @@ def build_stage2_schema(*, anon_task_id: str, dimension: str, candidate_ids: Seq
         "tier_notes": {"type": "array", "items": tier_note},
         "evidence": {"type": "string"},
     })
+
+
+def validate_against_schema(instance: Any, schema: Mapping[str, Any], path: str = "$") -> list[str]:
+    """Zero-dependency strict JSON Schema validator covering our protocol schema subset."""
+    errors: list[str] = []
+    if "anyOf" in schema:
+        sub_errs = [validate_against_schema(instance, sub, path) for sub in schema["anyOf"]]
+        if any(len(e) == 0 for e in sub_errs):
+            return []
+        return [f"{path}: failed all anyOf branches ({sub_errs[0][0] if sub_errs and sub_errs[0] else 'invalid'})"]
+
+    stype = schema.get("type")
+    if stype == "null":
+        if instance is not None:
+            errors.append(f"{path}: expected null, got {type(instance).__name__}")
+        return errors
+    if stype == "boolean":
+        if type(instance) is not bool:
+            errors.append(f"{path}: expected boolean, got {type(instance).__name__}")
+        return errors
+    if stype == "integer":
+        if type(instance) is not int:
+            errors.append(f"{path}: expected integer, got {type(instance).__name__}")
+            return errors
+        if "minimum" in schema and instance < schema["minimum"]:
+            errors.append(f"{path}: {instance} < minimum {schema['minimum']}")
+        if "maximum" in schema and instance > schema["maximum"]:
+            errors.append(f"{path}: {instance} > maximum {schema['maximum']}")
+        return errors
+    if stype == "number":
+        if type(instance) not in (int, float) or type(instance) is bool:
+            errors.append(f"{path}: expected number, got {type(instance).__name__}")
+            return errors
+        if "minimum" in schema and float(instance) < schema["minimum"]:
+            errors.append(f"{path}: {instance} < minimum {schema['minimum']}")
+        if "maximum" in schema and float(instance) > schema["maximum"]:
+            errors.append(f"{path}: {instance} > maximum {schema['maximum']}")
+        return errors
+    if stype == "string":
+        if not isinstance(instance, str):
+            errors.append(f"{path}: expected string, got {type(instance).__name__}")
+            return errors
+        if "enum" in schema and instance not in schema["enum"]:
+            errors.append(f"{path}: value {instance!r} not in enum")
+        return errors
+    if stype == "array":
+        if not isinstance(instance, list):
+            errors.append(f"{path}: expected array, got {type(instance).__name__}")
+            return errors
+        if "minItems" in schema and len(instance) < schema["minItems"]:
+            errors.append(f"{path}: array len {len(instance)} < minItems {schema['minItems']}")
+        if "maxItems" in schema and len(instance) > schema["maxItems"]:
+            errors.append(f"{path}: array len {len(instance)} > maxItems {schema['maxItems']}")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, Mapping):
+            for idx, item in enumerate(instance):
+                errors.extend(validate_against_schema(item, item_schema, f"{path}[{idx}]"))
+        return errors
+    if stype == "object":
+        if not isinstance(instance, Mapping):
+            errors.append(f"{path}: expected object, got {type(instance).__name__}")
+            return errors
+        props = schema.get("properties") or {}
+        req = schema.get("required") or []
+        for rk in req:
+            if rk not in instance:
+                errors.append(f"{path}: missing required key {rk!r}")
+        if schema.get("additionalProperties") is False:
+            extra = [k for k in instance.keys() if k not in props]
+            if extra:
+                errors.append(f"{path}: unexpected additionalProperties {extra}")
+        for pk, pschema in props.items():
+            if pk in instance:
+                errors.extend(validate_against_schema(instance[pk], pschema, f"{path}.{pk}"))
+        return errors
+    return errors
 
 
 # ---------------------------------------------------------------------------
@@ -356,10 +433,7 @@ def build_stage1_prompt(
     schema_obj: dict[str, Any] | None = None,
     use_read_file: bool = False,
 ) -> str:
-    """Build V3 Stage 1 pure-visual prompt for variant B, C, or D.
-
-    Strictly forbids editing prompts, target pose/skeleton, gesture tags, or action-bearing task IDs.
-    """
+    """Build V3 Stage 1 pure-visual prompt for variant B, C, or D."""
     if variant not in VARIANTS:
         raise ValueError(f"Invalid variant={variant!r}")
     if not ANON_TASK_ID_RE.match(anon_task_id):
@@ -389,7 +463,6 @@ def build_stage1_prompt(
         lines = [f"- `{k}`：未提供裁剪（原因：{v}），请结合生成完整图核实，不可凭空臆测。" for k, v in missing_regions.items()]
         missing_block = "\n### 缺失局部裁剪说明\n" + "\n".join(lines) + "\n"
 
-    # Section 4.1: New Master Pure-Visual Prompt (verbatim core)
     header_prompt = f"""# 双人图像纯视觉质量独立评审（V3-{variant} 阶段一）
 
 你是一名图像生成质量评审员。
@@ -423,7 +496,6 @@ def build_stage1_prompt(
 - 人物身份对应：{mapping_str}（固定使用人物编号 `p1`/`p2` 与解剖学左右手 `left_hand`/`right_hand`）。
 """
 
-    # Section 5.1: Finger Separation Hand Prompt (for C and D)
     if has_fs:
         hand_section = """## 二、四只手评审要求（`p1:left_hand`、`p1:right_hand`、`p2:left_hand`、`p2:right_hand`）
 
@@ -501,7 +573,6 @@ def build_stage1_prompt(
 - 若画面中两位人物之间没有明显接触或缺乏可靠判断证据，标 `evaluable=false, visibility="insufficient_evidence", score=null, score_distribution=null, contact_score=null`。
 """
 
-    # Section 4.2 + Section 6 for Variant D; simpler body_diagnosis for B/C
     if has_v3_full:
         body_and_review_section = """## 四、整体画面自然度（`overall_naturalness`）
 
@@ -562,20 +633,24 @@ def build_stage1_prompt(
 
 请仅提交最终复核结论及简短的可见证据。
 
-复核字段填写规则：
-- `severe_review_items` 列出所有你初步怀疑为严重错误的区域复核结论（无疑似严重错误时为空数组 `[]`）；
-- `severe_review` 填写最重要的一条最终复核结论（若确认存在 `whole_body` 整体严重畸形，优先填写 `whole_body`；若无任何疑似严重错误，填写 `{"status":"not_required","region":"none","error_type":"none","evidence":"未发现疑似严重错误。"}`）。
-- 状态枚举：`confirmed`（复核确认严重错误）、`dismissed`（排除初步怀疑）、`uncertain`（无法确认）、`not_required`（没有发现疑似严重错误）。
-- 若某个疑似严重错误经复核为 `dismissed` 或 `uncertain`，请同步修正该区域的最终判断与分数，不得保留确认严重错误标记。
+复核字段填写规则（严格双向一致）：
+- **每一个**被你最终判为严重错误的区域（包括 `whole_body` 淘汰、任意脸/手/交互的 `severe_defect=true`、以及任意手的 `finger_separation.score <= 1`），都**必须**在 `severe_review_items`（或 `severe_review`）中有一条对应 `region` 且 `status="confirmed"` 的复核记录；不得跳过复核。
+- 若某个疑似严重错误经复核为 `dismissed` 或 `uncertain`，请同步修正该区域的最终判断与分数，不得保留严重错误标记、不得判 `score <= 1` 强惩罚，也不得同一区域同时出现 `confirmed` 与 `dismissed`/`uncertain`。
+- `severe_review` 填写最重要的一条最终复核结论（若确认 `whole_body` 淘汰，优先填写 `whole_body`；若全图与全部局部均无疑似严重错误，填写 `{"status":"not_required","region":"none","error_type":"none","evidence":"未发现疑似严重错误。"}` 且 `severe_review_items=[]`）。
 """
     else:
         body_and_review_section = """## 四、整体画面与下半身观察（`body_diagnosis`）
 结合生成完整图与下半身裁剪，检查画面人数是否为 2 人、是否存在重复/残留肢体或严重人体解剖畸形，并给出整体分 `overall_score`（0–4 或 `null`）及五档概率分布 `overall_distribution`（整数和为 `100` 或 `null`）。
 """
 
+    uneval_attr_note = (
+        "细分属性为 `null`（其中 `finger_separation` 保持对象结构且 `evaluable=false, score=null`）"
+        if has_fs
+        else "各细分属性均为 `null`"
+    )
     gates_section = f"""## {"六" if has_v3_full else "五"}、硬性一致性门禁与输出格式
 - 只要某局部区域确认存在严重畸形（`severe_defect=true` 或 `severity` 为 `severe`/`critical` 或确认 `extra_finger`/`missing_finger`/`fused_fingers`/`wrist_disconnect`/`hand_blob`/`missing_hand`/`double_features`/`merged_hands`），该区域 `score` **最高为 1**，且 `score_distribution` 中 `"2"`、`"3"`、`"4"` 必须全为 `0`。
-- 若某区域 `evaluable=false`，则 `score=null`、`score_distribution=null`、`severe_defect=false`、`severity="none"`，细分属性为 `null`（其中 `finger_separation` 保持对象结构且 `evaluable=false, score=null`）。
+- 若某区域 `evaluable=false`，则 `score=null`、`score_distribution=null`、`severe_defect=false`、`severity="none"`，{uneval_attr_note}。
 - `schema_version` 固定填 `"{schema_version_for_variant(variant)}"`，`task_id` 填 `"{anon_task_id}"`，`candidate_id` 填 `"{candidate_id}"`。
 - 最终只输出符合 JSON Schema 的纯 JSON 对象，不要输出任何额外说明或 Markdown 围栏。
 """
@@ -624,7 +699,6 @@ def build_stage2_prompt(
 
 允许并列，无法可靠评价的候选应排除。"""
     else:
-        # Section 8 exact hand ranking prompt
         criteria = """请根据当前提供的手部图片，
 比较各候选手部的视觉质量和人体解剖自然度。
 
@@ -641,6 +715,11 @@ def build_stage2_prompt(
 
 允许并列，无法可靠评价的候选应排除。"""
 
+    c0 = candidate_ids[0] if len(candidate_ids) > 0 else "C01"
+    c1 = candidate_ids[1] if len(candidate_ids) > 1 else c0
+    c2 = candidate_ids[2] if len(candidate_ids) > 2 else c1
+    example_groups = f'[["{c0}"],["{c1}","{c2}"]]' if len(candidate_ids) >= 3 else f'[["{c0}"]]'
+
     prompt = f"""# 双人图像纯视觉质量横向分档排名（V3 阶段二：独立上下文盲排）
 
 你正在对任务 `{anon_task_id}` 的局部部位 `{dimension}` 进行纯视觉横向分档排名。
@@ -651,7 +730,7 @@ def build_stage2_prompt(
 
 ## 分档排名规则（允许并列）
 - 参与候选共 {len(candidate_ids)} 个：{cids_str}。
-- 按视觉质量从**最好到最差**分成若干档（`rank_groups` 为二维数组，如 `[["C08"],["C01","C06"],["C03","C05"]]`）。
+- 按视觉质量从**最好到最差**分成若干档（`rank_groups` 为二维数组，如 `{example_groups}`）。
 - 质量相近、没有可靠可见差异的候选应放入同一档（并列）；如果全部候选都没有可靠差异，请将它们全部并列在同一档，不要强行制造虚假高低。
 - 若某个候选裁剪完全看不清、被正常遮挡或标为 N/A 导致无法可靠评估，将其放入 `excluded`，不要强行排入 `rank_groups`。
 - `{cids_str}` 中的每个编号在 `rank_groups` 与 `excluded` 合计中必须**恰好出现一次**。
@@ -665,14 +744,18 @@ def build_stage2_prompt(
 
 
 # ---------------------------------------------------------------------------
-# Zero-Leakage Auditor
+# Zero-Leakage Auditor & Immutable Evaluation Signature
 # ---------------------------------------------------------------------------
 
-
+_SCHEMA_ENUM_VOCAB = frozenset(
+    HAND_ERROR_TYPES + FACE_ERROR_TYPES + INTERACTION_ERROR_TYPES + WHOLE_BODY_ERROR_TYPES
+    + VISIBILITY_ENUM + SEVERITY_ENUM + OVERALL_DECISION_ENUM + SEVERE_REVIEW_STATUS_ENUM
+)
 _GENERIC_RUBRIC_WORDS = frozenset((
     "double", "palm", "hand", "hands", "face", "arm", "arms", "body", "occl", "open", "point", "grip",
+    "adhesion", "extra", "limb", "merged", "vpair", "pair",
     "遮挡", "双人交互", "全身景别", "遮挡重叠", "4手全可见",
-))
+)) | _SCHEMA_ENUM_VOCAB
 
 
 def extract_prompt_forbidden_fragments(
@@ -686,16 +769,15 @@ def extract_prompt_forbidden_fragments(
     if original_task_id:
         tokens.append(original_task_id)
         parts = [p for p in re.split(r"[_\-\s/]+", original_task_id) if p]
-        # Adjacent bigrams (e.g., double_v, open_palm, crossed_arms, shoulder_wrap, point_fist)
         for i in range(len(parts) - 1):
             bi = f"{parts[i]}_{parts[i + 1]}"
-            if len(bi) >= 5 and not re.match(r"^T\d+_", bi):
+            bl = bi.lower()
+            if len(bi) >= 5 and not re.match(r"^[TH]\d+_", bi) and bl not in _GENERIC_RUBRIC_WORDS and not any(bl in e.lower() for e in _SCHEMA_ENUM_VOCAB):
                 tokens.append(bi)
-        # Numeric IDs (e.g., 1345, 164, 180, 089, 325) & distinctive non-generic words (e.g., bouquet, crossed)
         for part in parts:
             if re.fullmatch(r"\d{3,}", part):
                 tokens.append(part)
-            elif len(part) >= 5 and part.lower() not in _GENERIC_RUBRIC_WORDS and not re.match(r"^T\d+$", part):
+            elif len(part) >= 5 and part.lower() not in _GENERIC_RUBRIC_WORDS and not re.match(r"^[TH]\d+$", part):
                 tokens.append(part)
     if gesture_tags:
         for tag in gesture_tags:
@@ -703,7 +785,6 @@ def extract_prompt_forbidden_fragments(
             if len(t) >= 2 and t not in _GENERIC_RUBRIC_WORDS:
                 tokens.append(t)
     if original_prompt:
-        # Take distinctive non-trivial phrases / long chunks from the editing prompt
         cleaned = re.sub(r"\s+", " ", original_prompt).strip()
         if len(cleaned) >= 16:
             tokens.append(cleaned[:24])
@@ -715,7 +796,6 @@ def extract_prompt_forbidden_fragments(
                 tokens.append(seg[:18])
                 if len(tokens) >= 24:
                     break
-    # Deduplicate preserving order
     seen: set[str] = set()
     out: list[str] = []
     for t in tokens:
@@ -735,15 +815,10 @@ def audit_payload_leakage(
     image_items: Sequence[tuple[str, str]],
     extra_forbidden_tokens: Sequence[str] = (),
 ) -> tuple[bool, list[str]]:
-    """Verify ZERO action/prompt/skeleton/task-name leakage in model-facing payload.
-
-    Returns (passed, violations). Must pass before ANY model invocation.
-    """
+    """Verify ZERO action/prompt/skeleton/task-name leakage in model-facing payload."""
     violations: list[str] = []
-
     if not ANON_TASK_ID_RE.match(anon_task_id):
         violations.append(f"non_anonymized_task_id:{anon_task_id!r}")
-
     if stage == "stage1" and len(image_items) > 12:
         violations.append(f"too_many_stage1_images:{len(image_items)}>12")
 
@@ -752,7 +827,6 @@ def audit_payload_leakage(
     combined = f"{prompt_text}\n{schema_str}\n{image_str}"
     combined_lower = combined.lower()
 
-    # Check target skeleton / pose file explicitly
     for key, path in image_items:
         kl, pl = key.lower(), str(path).lower()
         if any(bad in kl or bad in pl for bad in ("target_pose", "dwpose", "skeleton", "pose_guide", "02_target")):
@@ -769,8 +843,62 @@ def audit_payload_leakage(
     return len(violations) == 0, violations
 
 
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def sha256_file_if_exists(path: str | Path) -> str | None:
+    p = Path(path)
+    if not p.exists():
+        return None
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def compute_eval_signature(
+    *,
+    stage: str,
+    model: str,
+    protocol_version: str,
+    arm: str,
+    elimination_policy: str,
+    prompt_text: str,
+    schema_obj: Mapping[str, Any],
+    input_images_sha256: Sequence[tuple[str, str | None]],
+    candidate_ids_ordered: Sequence[str],
+    board_layout: str = "none",
+    board_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Build immutable evaluation signature covering all 8 required P0-3 identity fields."""
+    prompt_sha = sha256_text(prompt_text)
+    schema_canonical = json.dumps(schema_obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    schema_sha = sha256_text(schema_canonical)
+
+    payload = {
+        "stage": stage,
+        "model": model,
+        "protocol_version": protocol_version,
+        "arm": arm,
+        "elimination_policy": elimination_policy,
+        "prompt_sha256": prompt_sha,
+        "schema_sha256": schema_sha,
+        "input_images_sha256": [[k, s] for k, s in input_images_sha256],
+        "candidate_ids_ordered": list(candidate_ids_ordered),
+        "board_layout": board_layout,
+        "board_sha256": board_sha256,
+    }
+    # Content signature (arm-independent) to verify whether two arms sent identical visual inputs/prompts
+    content_payload = {k: v for k, v in payload.items() if k not in ("arm", "elimination_policy")}
+    sig_sha = sha256_text(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+    content_sha = sha256_text(json.dumps(content_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+    return {
+        **payload,
+        "eval_signature_sha256": sig_sha,
+        "content_signature_sha256": content_sha,
+    }
+
+
 # ---------------------------------------------------------------------------
-# Parsing, Severity, Eligibility & Validation
+# Parsing, Severity, Eligibility & Bidirectional Validation
 # ---------------------------------------------------------------------------
 
 
@@ -822,7 +950,6 @@ def is_local_severe_v3(row: Mapping[str, Any]) -> bool:
         return True
     if sev in ("severe", "critical"):
         return True
-    # Check finger_separation <= 1 (confirmed severe finger fusion)
     fs = (row.get("attributes") or {}).get("finger_separation")
     if isinstance(fs, Mapping) and fs.get("evaluable") is True:
         fscore = fs.get("score")
@@ -831,36 +958,51 @@ def is_local_severe_v3(row: Mapping[str, Any]) -> bool:
     return False
 
 
-def classify_candidate_eligibility(parsed: Mapping[str, Any] | None, *, variant: str) -> dict[str, Any]:
+def classify_candidate_eligibility(
+    parsed: Mapping[str, Any] | None,
+    *,
+    variant: str,
+    protocol_valid: bool = True,
+) -> dict[str, Any]:
     """Classify candidate whole-image eligibility for V3.
 
-    Returns dict with:
-      - status: "keep" | "keep_flagged" | "eliminate" | "hold_uncertain"
-      - eliminated: bool (True ONLY for confirmed whole-body severe deformity)
-      - held_uncertain: bool (True when overall_naturalness score is null / unassessable)
-      - participates: bool (True iff status in ("keep", "keep_flagged"))
-      - overall_score: int | None
-      - reason: str
-      - severe_review_status: str | None
+    Strictly distinguishes:
+      - `invalid_scorer` (model/read/schema/consistency failure -> participates=False, NOT image elimination!)
+      - `eliminate` (confirmed whole-body severe deformity -> participates=False)
+      - `hold_uncertain` (`overall_naturalness=null` -> participates=False, tracked separately)
+      - `keep` / `keep_flagged` (valid & surviving -> participates=True)
     """
+    if not protocol_valid:
+        return {
+            "status": "invalid_scorer",
+            "eliminated": False,
+            "held_uncertain": False,
+            "invalid": True,
+            "participates": False,
+            "overall_score": None,
+            "reason": "scorer_or_protocol_validation_failed",
+            "severe_review_status": None,
+        }
+
     if not isinstance(parsed, Mapping):
         return {
-            "status": "hold_uncertain",
+            "status": "not_run",
             "eliminated": False,
-            "held_uncertain": True,
+            "held_uncertain": False,
+            "invalid": False,
             "participates": False,
             "overall_score": None,
             "reason": "missing_parsed_response",
             "severe_review_status": None,
         }
 
-    # Variants B & C do NOT perform V3 whole-image disqualification
     if variant in ("B", "C"):
         bd = parsed.get("body_diagnosis") or {}
         return {
             "status": "keep",
             "eliminated": False,
             "held_uncertain": False,
+            "invalid": False,
             "participates": True,
             "overall_score": bd.get("overall_score"),
             "reason": "variant_without_whole_body_elimination",
@@ -876,7 +1018,6 @@ def classify_candidate_eligibility(parsed: Mapping[str, Any] | None, *, variant:
     evid = on.get("evidence") or ""
     err_types = [e for e in (on.get("error_types") or []) if e not in ("none", "unassessable")]
 
-    # Check whether same-session severe review explicitly confirmed whole_body
     wb_reviews = [
         item for item in ([sr] + list(sr_items))
         if isinstance(item, Mapping) and item.get("region") == "whole_body"
@@ -889,6 +1030,7 @@ def classify_candidate_eligibility(parsed: Mapping[str, Any] | None, *, variant:
             "status": "hold_uncertain",
             "eliminated": False,
             "held_uncertain": True,
+            "invalid": False,
             "participates": False,
             "overall_score": None,
             "reason": evid or "overall_naturalness_null_uncertain",
@@ -907,6 +1049,7 @@ def classify_candidate_eligibility(parsed: Mapping[str, Any] | None, *, variant:
             "status": "eliminate",
             "eliminated": True,
             "held_uncertain": False,
+            "invalid": False,
             "participates": False,
             "overall_score": int(score) if isinstance(score, int) else 1,
             "reason": "; ".join(reason_parts) or "confirmed_whole_body_severe_deformity",
@@ -918,6 +1061,7 @@ def classify_candidate_eligibility(parsed: Mapping[str, Any] | None, *, variant:
             "status": "keep_flagged",
             "eliminated": False,
             "held_uncertain": False,
+            "invalid": False,
             "participates": True,
             "overall_score": int(score) if isinstance(score, int) else 2,
             "reason": evid or "obvious_issue_without_confirmed_whole_body_deformity",
@@ -928,6 +1072,7 @@ def classify_candidate_eligibility(parsed: Mapping[str, Any] | None, *, variant:
         "status": "keep",
         "eliminated": False,
         "held_uncertain": False,
+        "invalid": False,
         "participates": True,
         "overall_score": int(score) if isinstance(score, int) else None,
         "reason": evid or "natural",
@@ -942,18 +1087,14 @@ def validate_stage1_response(
     anon_task_id: str,
     candidate_id: str,
 ) -> tuple[bool, list[str]]:
-    """Strictly validate a V3 Stage 1 response. Returns (valid, errors)."""
+    """Strictly validate a V3 Stage 1 response (Schema + bidirectional severe_review consistency)."""
     errors: list[str] = []
     if variant not in VARIANTS:
         return False, [f"invalid variant={variant!r}"]
 
-    expected_sv = schema_version_for_variant(variant)
-    if data.get("schema_version") != expected_sv:
-        errors.append(f"bad schema_version={data.get('schema_version')!r}, expected {expected_sv!r}")
-    if data.get("task_id") != anon_task_id:
-        errors.append(f"bad task_id={data.get('task_id')!r}, expected {anon_task_id!r}")
-    if data.get("candidate_id") != candidate_id:
-        errors.append(f"bad candidate_id={data.get('candidate_id')!r}, expected {candidate_id!r}")
+    # 1. Strict JSON Schema validation first
+    schema_obj = build_stage1_schema(variant=variant, anon_task_id=anon_task_id, candidate_id=candidate_id)
+    errors.extend(validate_against_schema(data, schema_obj))
 
     has_fs = variant in ("C", "D")
     has_v3_full = variant == "D"
@@ -966,6 +1107,8 @@ def validate_stage1_response(
         errors.append("hands missing required region_ids")
 
     region_by_id: dict[str, Mapping[str, Any]] = {}
+    severe_local_regions: set[str] = set()
+    severe_fs_hands: set[str] = set()
 
     def _check_region(row: Mapping[str, Any], kind: str) -> None:
         rid = str(row.get("region_id", kind))
@@ -981,7 +1124,6 @@ def validate_stage1_response(
         score = row.get("score")
         dist = row.get("score_distribution")
 
-        # Validate finger_separation on EVERY hand in C/D regardless of evaluable
         if kind == "hand" and has_fs:
             attrs = row.get("attributes")
             if not isinstance(attrs, Mapping) or "finger_separation" not in attrs or not isinstance(attrs["finger_separation"], Mapping):
@@ -990,21 +1132,15 @@ def validate_stage1_response(
                 fs = attrs["finger_separation"]
                 fs_ev = fs.get("evaluable")
                 fs_score = fs.get("score")
-                fs_conf = fs.get("confidence")
-                if type(fs_ev) is not bool:
-                    errors.append(f"{rid}.finger_separation: evaluable must be bool")
-                elif not fs_ev:
-                    if fs_score is not None:
-                        errors.append(f"{rid}.finger_separation: unevaluable must have score=null")
-                else:
+                if fs_ev is False and fs_score is not None:
+                    errors.append(f"{rid}.finger_separation: unevaluable must have score=null")
+                elif fs_ev is True:
                     if not ev:
                         errors.append(f"{rid}.finger_separation: cannot be evaluable when hand is unevaluable")
                     if type(fs_score) is not int or not 0 <= fs_score <= 4:
                         errors.append(f"{rid}.finger_separation: invalid score {fs_score!r}")
-                if not isinstance(fs_conf, (int, float)) or not 0.0 <= float(fs_conf) <= 1.0:
-                    errors.append(f"{rid}.finger_separation: invalid confidence {fs_conf!r}")
-                if not isinstance(fs.get("evidence"), str):
-                    errors.append(f"{rid}.finger_separation: evidence must be string")
+                    elif fs_score <= 1:
+                        severe_fs_hands.add(rid)
 
         if not ev:
             if score is not None or dist is not None:
@@ -1022,6 +1158,7 @@ def validate_stage1_response(
                 errors.append(f"{rid}: score {score} not in distribution argmax")
 
         if is_local_severe_v3(row):
+            severe_local_regions.add(rid)
             if score is not None and score > 1:
                 errors.append(f"{rid}: severe defect score {score} > 1 cap")
             if isinstance(dist, Mapping) and any((dist.get(str(k)) or 0) > 0 for k in (2, 3, 4)):
@@ -1043,17 +1180,11 @@ def validate_stage1_response(
 
     if has_v3_full:
         on = data.get("overall_naturalness")
-        if not isinstance(on, Mapping):
-            errors.append("missing overall_naturalness object")
-        else:
+        if isinstance(on, Mapping):
             on_ev = on.get("evaluable")
             on_score = on.get("score")
             on_dec = on.get("decision")
             on_sev = on.get("severe_whole_body_defect")
-            if type(on_ev) is not bool:
-                errors.append("overall_naturalness.evaluable must be bool")
-            if on_dec not in OVERALL_DECISION_ENUM:
-                errors.append(f"overall_naturalness.decision invalid: {on_dec!r}")
             if on_score is None:
                 if on_ev is not False or on_dec != "hold_uncertain" or on_sev is not False:
                     errors.append("overall_naturalness score=null requires evaluable=false, decision='hold_uncertain', severe_whole_body_defect=false")
@@ -1069,53 +1200,73 @@ def validate_stage1_response(
                 else:
                     if on_dec != "keep" or on_sev is not False:
                         errors.append(f"overall_naturalness score={on_score} requires decision='keep' and severe_whole_body_defect=false")
-            else:
-                errors.append(f"overall_naturalness.score invalid: {on_score!r}")
 
         sr = data.get("severe_review")
         sr_items = data.get("severe_review_items")
-        if not isinstance(sr, Mapping):
-            errors.append("missing severe_review object")
-        else:
-            if sr.get("status") not in SEVERE_REVIEW_STATUS_ENUM:
-                errors.append(f"severe_review.status invalid: {sr.get('status')!r}")
-            if sr.get("region") not in SEVERE_REVIEW_REGIONS:
-                errors.append(f"severe_review.region invalid: {sr.get('region')!r}")
-            if sr.get("error_type") not in ALL_SEVERE_REVIEW_ERROR_TYPES:
-                errors.append(f"severe_review.error_type invalid: {sr.get('error_type')!r}")
+        if isinstance(sr, Mapping) and isinstance(sr_items, list):
+            # Combine primary + items (ignoring pure not_required sentinel in region status maps)
+            all_reviews = [sr] + [x for x in sr_items if isinstance(x, Mapping)]
+            statuses_by_region: dict[str, set[str]] = {}
+            statuses_by_pair: dict[tuple[str, str], set[str]] = {}
 
-        if not isinstance(sr_items, list):
-            errors.append("missing severe_review_items array")
-        else:
-            all_reviews = [sr] + [x for x in sr_items if isinstance(x, Mapping)] if isinstance(sr, Mapping) else []
-            confirmed_regions: set[str] = set()
-            non_confirmed_only: set[str] = set()
             for item in all_reviews:
                 st = item.get("status")
                 reg = item.get("region")
-                if st == "confirmed" and reg and reg != "none":
-                    confirmed_regions.add(str(reg))
-                elif st in ("dismissed", "uncertain") and reg and reg != "none":
-                    non_confirmed_only.add(str(reg))
-            non_confirmed_only -= confirmed_regions
+                et = item.get("error_type")
+                if st == "not_required":
+                    continue
+                if reg and reg != "none":
+                    statuses_by_region.setdefault(str(reg), set()).add(str(st))
+                    statuses_by_pair.setdefault((str(reg), str(et)), set()).add(str(st))
 
-            # Cross-check whole_body consistency
+            # Rule A: Same region / (region, error_type) cannot simultaneously be confirmed AND dismissed/uncertain
+            for (reg, et), sts in statuses_by_pair.items():
+                if "confirmed" in sts and ({"dismissed", "uncertain"} & sts):
+                    errors.append(f"contradictory_severe_review_for_pair:{reg}:{et}:{sorted(sts)}")
+            for reg, sts in statuses_by_region.items():
+                if "confirmed" in sts and ({"dismissed", "uncertain"} & sts):
+                    errors.append(f"contradictory_severe_review_for_region:{reg}:{sorted(sts)}")
+
+            confirmed_regions = {r for r, sts in statuses_by_region.items() if "confirmed" in sts}
+            dismissed_only = {r for r, sts in statuses_by_region.items() if "dismissed" in sts and "confirmed" not in sts}
+            uncertain_only = {r for r, sts in statuses_by_region.items() if "uncertain" in sts and "confirmed" not in sts}
+
+            # Rule B: not_required consistency
+            if sr.get("status") == "not_required":
+                if len(sr_items) > 0:
+                    errors.append("severe_review status='not_required' requires empty severe_review_items")
+                if severe_local_regions or severe_fs_hands or (isinstance(on, Mapping) and on.get("decision") == "eliminate"):
+                    errors.append("severe_review status='not_required' contradicts confirmed severe error or elimination")
+
+            # Rule C: Bidirectional whole_body check
             if isinstance(on, Mapping):
-                if "whole_body" in confirmed_regions and on.get("decision") != "eliminate":
+                wb_elim = (on.get("decision") == "eliminate") or (isinstance(on.get("score"), int) and on["score"] <= 1)
+                if "whole_body" in confirmed_regions and not wb_elim:
                     errors.append("severe_review confirmed whole_body but overall_naturalness.decision != 'eliminate'")
-                if on.get("decision") == "eliminate" and "whole_body" not in confirmed_regions:
+                if wb_elim and "whole_body" not in confirmed_regions:
                     errors.append("overall_naturalness.decision == 'eliminate' requires confirmed whole_body in severe_review")
+                if ("whole_body" in uncertain_only or "whole_body" in dismissed_only) and wb_elim:
+                    errors.append("whole_body review is uncertain/dismissed but overall_naturalness still eliminates")
 
-            # Cross-check local confirmed/dismissed consistency
+            # Rule D: Bidirectional local severe & finger_separation <= 1 check
             for reg in confirmed_regions:
                 if reg in region_by_id and not is_local_severe_v3(region_by_id[reg]):
                     errors.append(f"severe_review confirmed {reg} but region is not marked severe")
-            for reg in non_confirmed_only:
-                if reg in region_by_id and is_local_severe_v3(region_by_id[reg]):
-                    errors.append(f"severe_review marked {reg} dismissed/uncertain but region still flagged severe")
-    else:
-        if not isinstance(data.get("body_diagnosis"), Mapping):
-            errors.append("missing body_diagnosis object")
+            for reg in sorted(severe_local_regions):
+                if reg not in confirmed_regions:
+                    errors.append(f"missing_confirmed_severe_review_for_region:{reg}")
+            for reg in sorted(severe_fs_hands):
+                if reg not in confirmed_regions:
+                    errors.append(f"missing_confirmed_severe_review_for_finger_separation:{reg}")
+
+            # Rule E: Dismissed or uncertain review must NOT keep severe flag or harsh score <= 1 penalty
+            for reg in sorted(dismissed_only | uncertain_only):
+                if reg in region_by_id:
+                    row = region_by_id[reg]
+                    if is_local_severe_v3(row):
+                        errors.append(f"severe_review marked {reg} dismissed/uncertain but region still flagged severe")
+                    if reg in uncertain_only and row.get("evaluable") is True and isinstance(row.get("score"), int) and row["score"] <= 1:
+                        errors.append(f"uncertain_review_still_penalized_severely:{reg}:score={row['score']}")
 
     return len(errors) == 0, errors
 
@@ -1128,17 +1279,13 @@ def validate_stage2_response(
     candidate_ids: Sequence[str],
 ) -> tuple[bool, list[str]]:
     errors: list[str] = []
-    if data.get("schema_version") != "rl_reward_v3_stage2_rank":
-        errors.append(f"bad schema_version={data.get('schema_version')!r}")
-    if data.get("task_id") != anon_task_id:
-        errors.append(f"bad task_id={data.get('task_id')!r}")
-    if data.get("dimension") != dimension:
-        errors.append(f"bad dimension={data.get('dimension')!r}")
+    schema_obj = build_stage2_schema(anon_task_id=anon_task_id, dimension=dimension, candidate_ids=candidate_ids)
+    errors.extend(validate_against_schema(data, schema_obj))
+
     rgs = data.get("rank_groups")
     exc = data.get("excluded")
     if not isinstance(rgs, list) or not isinstance(exc, list):
-        errors.append("rank_groups or excluded not a list")
-        return False, errors
+        return False, errors or ["rank_groups or excluded not a list"]
     flat = []
     for g in rgs:
         if not isinstance(g, list) or not g:
@@ -1151,6 +1298,86 @@ def validate_stage2_response(
     return len(errors) == 0, errors
 
 
+# ---------------------------------------------------------------------------
+# 6-Gate Job Validity Verifiers (P0-1)
+# ---------------------------------------------------------------------------
+
+
+def _check_transport_and_image_read(rec: Mapping[str, Any], *, require_leakage_audit: bool = True) -> list[str]:
+    errs: list[str] = []
+    if not isinstance(rec, Mapping) or not rec:
+        return ["empty_record"]
+    if rec.get("status") == "dry_run_ok":
+        return ["dry_run_only_not_scored"]
+    if rec.get("returncode") != 0:
+        errs.append(f"nonzero_returncode:{rec.get('returncode')}")
+    backend = rec.get("backend")
+    if backend == "gemini_cli":
+        exp_i = int(rec.get("expected_images") or 0)
+        ver_i = int(rec.get("verified_read_images") or 0)
+        tool_e = int(rec.get("tool_errors") or 0)
+        if exp_i <= 0:
+            errs.append("gemini_zero_expected_images")
+        if ver_i < exp_i:
+            errs.append(f"incomplete_image_reads:{ver_i}/{exp_i}")
+        if tool_e > 0:
+            errs.append(f"tool_errors:{tool_e}")
+    elif backend == "glimmer_codex_cli":
+        att = int(rec.get("attached_images") or 0)
+        n_img = int(rec.get("n_images") or att)
+        if att <= 0 or att < n_img:
+            errs.append(f"incomplete_glimmer_attachments:{att}/{n_img}")
+    else:
+        # Unknown backend only allowed if explicitly marked synthetic test with returncode==0
+        if backend is not None and backend != "synthetic_test":
+            errs.append(f"unknown_backend:{backend!r}")
+    if require_leakage_audit and rec.get("leakage_audit_passed") is not True:
+        errs.append("leakage_audit_not_passed")
+    if rec.get("parsed") is None:
+        errs.append("missing_parsed_json")
+    return errs
+
+
+def evaluate_stage1_job_validity(
+    rec: Mapping[str, Any],
+    *,
+    variant: str,
+    anon_task_id: str,
+    candidate_id: str,
+    require_leakage_audit: bool = True,
+) -> tuple[bool, list[str]]:
+    """Enforce ALL 6 P0-1 gates before a Stage 1 record may enter reward/ranking calculations."""
+    errs = _check_transport_and_image_read(rec, require_leakage_audit=require_leakage_audit)
+    parsed = rec.get("parsed")
+    if isinstance(parsed, Mapping):
+        ok, verrs = validate_stage1_response(
+            parsed, variant=variant, anon_task_id=anon_task_id, candidate_id=candidate_id
+        )
+        if not ok:
+            errs.extend(verrs)
+    return len(errs) == 0, errs
+
+
+def evaluate_stage2_job_validity(
+    rec: Mapping[str, Any],
+    *,
+    anon_task_id: str,
+    dimension: str,
+    candidate_ids: Sequence[str],
+    require_leakage_audit: bool = True,
+) -> tuple[bool, list[str]]:
+    """Enforce ALL 6 P0-1 gates before a Stage 2 ranking record may enter reward fusion."""
+    errs = _check_transport_and_image_read(rec, require_leakage_audit=require_leakage_audit)
+    parsed = rec.get("parsed")
+    if isinstance(parsed, Mapping):
+        ok, verrs = validate_stage2_response(
+            parsed, anon_task_id=anon_task_id, dimension=dimension, candidate_ids=candidate_ids
+        )
+        if not ok:
+            errs.extend(verrs)
+    return len(errs) == 0, errs
+
+
 def compile_stage2_rank_rewards(
     rank_groups: Sequence[Sequence[str]],
     excluded: Sequence[str],
@@ -1158,12 +1385,7 @@ def compile_stage2_rank_rewards(
     *,
     surviving_cids: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    """Compute tie-aware R_rank = 1 - (r_mid - 1) / (N - 1).
-
-    CRITICAL V3 INVARIANT: If `surviving_cids` is provided, eliminated / held candidates are stripped
-    from `rank_groups` BEFORE computing N, average ranks, and R_rank so disqualified candidates have
-    ZERO effect on surviving candidates' rank rewards.
-    """
+    """Compute tie-aware R_rank = 1 - (r_mid - 1) / (N - 1) strictly on surviving candidates."""
     allowed = set(surviving_cids) if surviving_cids is not None else set(candidate_ids)
     filtered_groups: list[list[str]] = []
     for g in rank_groups:

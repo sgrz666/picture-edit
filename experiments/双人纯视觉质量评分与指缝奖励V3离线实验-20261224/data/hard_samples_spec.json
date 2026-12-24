@@ -1,0 +1,46 @@
+{
+  "schema": "v3_hard_samples_spec_v1",
+  "description": "精选 5 组历史 Rollout 困难样本组（Task_006–Task_010，40 张独立候选图 / 160 只手 / 40 张整图），与 V2 核心 5 组（Task_001–Task_005）合并组成 10 组 80 图离线评测池，重点覆盖指缝过窄/粘连、正常并指、握拳/握持、手部遮挡、多余人脸/头部、多余手臂/残肢、原动作残留与正常对照。",
+  "groups": [
+    {
+      "anon_task_id": "Task_006",
+      "orig_task_id": "H1_adhesion_vpair_015",
+      "title_zh": "困难组1：高频指缝粘连与局部融合（Rollout U06 vpair_015）",
+      "source_dir": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U06/attempt-0008/author4_vpair_015_68e0e93b",
+      "cond_dir": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-data-20261221T0350Z/conditions/author4_vpair_015_68e0e93b",
+      "target_categories": ["narrow_or_adhered_fingers", "normal_closed_fingers", "normal_body_control"]
+    },
+    {
+      "anon_task_id": "Task_007",
+      "orig_task_id": "H2_occl_adhesion_pair_140",
+      "title_zh": "困难组2：强遮挡、并指与指缝粘连混合（Rollout U02 pair_140）",
+      "source_dir": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U02/attempt-0001/author4_pair_140_6450d60e",
+      "cond_dir": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-data-20261221T0350Z/conditions/author4_pair_140_6450d60e",
+      "target_categories": ["hand_occlusion", "narrow_or_adhered_fingers", "normal_closed_fingers", "residual_source_pose"]
+    },
+    {
+      "anon_task_id": "Task_008",
+      "orig_task_id": "H3_extra_limb_vpair_1354",
+      "title_zh": "困难组3：多余手臂、残肢与断肢整体畸形（Historical batch-0011 vpair_1354）",
+      "source_dir": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-three-20261218T163819Z/to-11/batch-0011/author3_video_rl_vpair_1354_6adb56b2",
+      "cond_dir": null,
+      "target_categories": ["extra_limb", "residual_source_pose", "normal_body_control"]
+    },
+    {
+      "anon_task_id": "Task_009",
+      "orig_task_id": "H4_extra_face_limb_vpair_508",
+      "title_zh": "困难组4：多余头部/人脸与多余肢体整体畸形（Historical batch-0000 vpair_508）",
+      "source_dir": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-u50-20261214T170410Z/to-05/batch-0000/author8_video_rl_vpair_508_6936cb35",
+      "cond_dir": null,
+      "target_categories": ["extra_face", "extra_limb", "residual_source_pose", "normal_body_control"]
+    },
+    {
+      "anon_task_id": "Task_010",
+      "orig_task_id": "H5_merged_hands_pair_438",
+      "title_zh": "困难组5：双手融合、握持、遮挡与正常对照（Rollout U08 pair_438）",
+      "source_dir": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池/B_仅人脸NFT有保护/U08/attempt-0010/pair_438_6a9291cd",
+      "cond_dir": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-data-20261221T0350Z/conditions/pair_438_6a9291cd",
+      "target_categories": ["narrow_or_adhered_fingers", "fist_or_holding", "hand_occlusion", "normal_closed_fingers", "normal_body_control"]
+    }
+  ]
+}

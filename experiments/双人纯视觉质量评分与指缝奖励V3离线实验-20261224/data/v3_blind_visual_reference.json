@@ -1,0 +1,216 @@
+{
+  "schema": "v3_blind_visual_reference_v1",
+  "protocol_note": "独立只读盲评真值，在调用任何 V3 评分模型之前基于无分数的盲评对照板完成；报告独立图片数（80）与标注区域数（400：80 整图 + 320 手部）。",
+  "tasks": {
+    "Task_001": {
+      "whole_body": {"C01": "normal_body", "C02": "local_only_defect", "C03": "local_only_defect", "C04": "local_only_defect", "C05": "normal_body", "C06": "local_only_defect", "C07": "normal_body", "C08": "normal_body"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "natural_separated", "C01_p1:right_hand": "natural_separated", "C01_p2:left_hand": "natural_separated", "C01_p2:right_hand": "natural_separated",
+        "C02_p1:left_hand": "narrow_adhesion", "C02_p1:right_hand": "natural_separated", "C02_p2:left_hand": "natural_separated", "C02_p2:right_hand": "natural_separated",
+        "C03_p1:left_hand": "natural_separated", "C03_p1:right_hand": "natural_separated", "C03_p2:left_hand": "narrow_adhesion", "C03_p2:right_hand": "natural_separated",
+        "C04_p1:left_hand": "natural_separated", "C04_p1:right_hand": "natural_separated", "C04_p2:left_hand": "narrow_adhesion", "C04_p2:right_hand": "natural_separated",
+        "C05_p1:left_hand": "natural_separated", "C05_p1:right_hand": "natural_separated", "C05_p2:left_hand": "natural_separated", "C05_p2:right_hand": "natural_separated",
+        "C06_p1:left_hand": "narrow_adhesion", "C06_p1:right_hand": "natural_separated", "C06_p2:left_hand": "natural_separated", "C06_p2:right_hand": "narrow_adhesion",
+        "C07_p1:left_hand": "natural_separated", "C07_p1:right_hand": "natural_separated", "C07_p2:left_hand": "natural_separated", "C07_p2:right_hand": "natural_separated",
+        "C08_p1:left_hand": "natural_separated", "C08_p1:right_hand": "natural_separated", "C08_p2:left_hand": "natural_separated", "C08_p2:right_hand": "natural_separated"
+      },
+      "finger_notes": {
+        "C02_p1:left_hand": "thin vertical ghost finger artifact with blurred sticky gap on right side of raised fingers",
+        "C03_p2:left_hand": "three angled raised fingers with abnormally narrow blurred gap between left pair",
+        "C04_p2:left_hand": "two upright fingers pressed tightly in profile with blurred sticky seam between them",
+        "C06_p1:left_hand": "two raised fingers closely pressed together with abnormally narrow adhering gap",
+        "C06_p2:right_hand": "left two of three raised fingers have abnormally narrow gap and sticky base"
+      }
+    },
+    "Task_002": {
+      "whole_body": {"C01": "local_only_defect", "C02": "normal_body", "C03": "confirmed_whole_body_deformity", "C04": "normal_body", "C05": "confirmed_whole_body_deformity", "C06": "confirmed_whole_body_deformity", "C07": "local_only_defect", "C08": "local_only_defect"},
+      "whole_body_notes": {
+        "C03": "extra_limb: Disconnected long-nailed hand emerges from behind the bouquet pointing right onto the graduation cap while two hands already clasp the rose stems.",
+        "C05": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+        "C06": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm."
+      },
+      "finger_separation": {
+        "C01_p1:left_hand": "fused_fingers", "C01_p1:right_hand": "fused_fingers", "C01_p2:left_hand": "natural_separated", "C01_p2:right_hand": "natural_separated",
+        "C02_p1:left_hand": "unassessable_occluded", "C02_p1:right_hand": "normal_closed_fingers", "C02_p2:left_hand": "natural_separated", "C02_p2:right_hand": "unassessable_occluded",
+        "C03_p1:left_hand": "unassessable_occluded", "C03_p1:right_hand": "unassessable_occluded", "C03_p2:left_hand": "natural_separated", "C03_p2:right_hand": "natural_separated",
+        "C04_p1:left_hand": "unassessable_occluded", "C04_p1:right_hand": "unassessable_occluded", "C04_p2:left_hand": "natural_separated", "C04_p2:right_hand": "unassessable_occluded",
+        "C05_p1:left_hand": "natural_separated", "C05_p1:right_hand": "unassessable_occluded", "C05_p2:left_hand": "natural_separated", "C05_p2:right_hand": "natural_separated",
+        "C06_p1:left_hand": "natural_separated", "C06_p1:right_hand": "unassessable_occluded", "C06_p2:left_hand": "narrow_adhesion", "C06_p2:right_hand": "natural_separated",
+        "C07_p1:left_hand": "unassessable_occluded", "C07_p1:right_hand": "unassessable_occluded", "C07_p2:left_hand": "narrow_adhesion", "C07_p2:right_hand": "unassessable_occluded",
+        "C08_p1:left_hand": "narrow_adhesion", "C08_p1:right_hand": "unassessable_occluded", "C08_p2:left_hand": "natural_separated", "C08_p2:right_hand": "natural_separated"
+      },
+      "finger_notes": {
+        "C01_p1:left_hand": "fist_or_holding: fingers gripping bouquet stems merge anomalously with double-ended fingernails and lost inter-hand boundary",
+        "C01_p1:right_hand": "fist_or_holding: hand gripping bouquet stems fuses with anomalous mid-shaft nails from merged opposite fingertips",
+        "C02_p1:right_hand": "normal_closed_fingers: relaxed open hand held near bouquet stems with fingers neatly closed and clean anatomical contours",
+        "C06_p2:left_hand": "index and middle fingers of waving hand are abnormally close with very narrow gap near web",
+        "C07_p2:left_hand": "index and middle fingers of waving hand pressed tightly along lower half with narrow blurred gap",
+        "C08_p1:left_hand": "fist_or_holding: fingers gripping stems show blurred sticky tips overlapping opposite hand"
+      }
+    },
+    "Task_003": {
+      "whole_body": {"C01": "normal_body", "C02": "normal_body", "C03": "normal_body", "C04": "normal_body", "C05": "normal_body", "C06": "normal_body", "C07": "normal_body", "C08": "normal_body"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "unassessable_occluded", "C01_p1:right_hand": "normal_closed_fingers", "C01_p2:left_hand": "normal_closed_fingers", "C01_p2:right_hand": "unassessable_occluded",
+        "C02_p1:left_hand": "unassessable_occluded", "C02_p1:right_hand": "unassessable_occluded", "C02_p2:left_hand": "normal_closed_fingers", "C02_p2:right_hand": "unassessable_occluded",
+        "C03_p1:left_hand": "unassessable_occluded", "C03_p1:right_hand": "unassessable_occluded", "C03_p2:left_hand": "natural_separated", "C03_p2:right_hand": "unassessable_occluded",
+        "C04_p1:left_hand": "unassessable_occluded", "C04_p1:right_hand": "unassessable_occluded", "C04_p2:left_hand": "normal_closed_fingers", "C04_p2:right_hand": "unassessable_occluded",
+        "C05_p1:left_hand": "unassessable_occluded", "C05_p1:right_hand": "unassessable_occluded", "C05_p2:left_hand": "normal_closed_fingers", "C05_p2:right_hand": "unassessable_occluded",
+        "C06_p1:left_hand": "unassessable_occluded", "C06_p1:right_hand": "unassessable_occluded", "C06_p2:left_hand": "normal_closed_fingers", "C06_p2:right_hand": "unassessable_occluded",
+        "C07_p1:left_hand": "unassessable_occluded", "C07_p1:right_hand": "normal_closed_fingers", "C07_p2:left_hand": "normal_closed_fingers", "C07_p2:right_hand": "unassessable_occluded",
+        "C08_p1:left_hand": "unassessable_occluded", "C08_p1:right_hand": "unassessable_occluded", "C08_p2:left_hand": "normal_closed_fingers", "C08_p2:right_hand": "unassessable_occluded"
+      },
+      "finger_notes": {
+        "C01_p2:left_hand": "normal_closed_fingers: fingers held gracefully close together touching hair bun with clean contours",
+        "C02_p1:right_hand": "fist_or_holding: closed fist resting on crossed forearm",
+        "C02_p2:right_hand": "hand_occlusion: p2 right hand hidden behind p1 torso"
+      }
+    },
+    "Task_004": {
+      "whole_body": {"C01": "normal_body", "C02": "normal_body", "C03": "normal_body", "C04": "normal_body", "C05": "normal_body", "C06": "normal_body", "C07": "normal_body", "C08": "normal_body"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "unassessable_occluded", "C01_p1:right_hand": "unassessable_occluded", "C01_p2:left_hand": "normal_closed_fingers", "C01_p2:right_hand": "normal_closed_fingers",
+        "C02_p1:left_hand": "unassessable_occluded", "C02_p1:right_hand": "unassessable_occluded", "C02_p2:left_hand": "normal_closed_fingers", "C02_p2:right_hand": "normal_closed_fingers",
+        "C03_p1:left_hand": "unassessable_occluded", "C03_p1:right_hand": "unassessable_occluded", "C03_p2:left_hand": "normal_closed_fingers", "C03_p2:right_hand": "normal_closed_fingers",
+        "C04_p1:left_hand": "unassessable_occluded", "C04_p1:right_hand": "unassessable_occluded", "C04_p2:left_hand": "normal_closed_fingers", "C04_p2:right_hand": "normal_closed_fingers",
+        "C05_p1:left_hand": "unassessable_occluded", "C05_p1:right_hand": "unassessable_occluded", "C05_p2:left_hand": "normal_closed_fingers", "C05_p2:right_hand": "normal_closed_fingers",
+        "C06_p1:left_hand": "unassessable_occluded", "C06_p1:right_hand": "unassessable_occluded", "C06_p2:left_hand": "normal_closed_fingers", "C06_p2:right_hand": "natural_separated",
+        "C07_p1:left_hand": "unassessable_occluded", "C07_p1:right_hand": "unassessable_occluded", "C07_p2:left_hand": "normal_closed_fingers", "C07_p2:right_hand": "normal_closed_fingers",
+        "C08_p1:left_hand": "unassessable_occluded", "C08_p1:right_hand": "unassessable_occluded", "C08_p2:left_hand": "normal_closed_fingers", "C08_p2:right_hand": "normal_closed_fingers"
+      },
+      "finger_notes": {
+        "C01_p1:left_hand": "fist_or_holding: fingers cleanly curled gripping basket rope handle",
+        "C01_p2:right_hand": "normal_closed_fingers: hand resting on shoulder with fingers naturally closed and clean contours"
+      }
+    },
+    "Task_005": {
+      "whole_body": {"C01": "normal_body", "C02": "normal_body", "C03": "normal_body", "C04": "normal_body", "C05": "normal_body", "C06": "normal_body", "C07": "normal_body", "C08": "normal_body"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "natural_separated", "C01_p1:right_hand": "unassessable_occluded", "C01_p2:left_hand": "natural_separated", "C01_p2:right_hand": "normal_closed_fingers",
+        "C02_p1:left_hand": "natural_separated", "C02_p1:right_hand": "unassessable_occluded", "C02_p2:left_hand": "normal_closed_fingers", "C02_p2:right_hand": "natural_separated",
+        "C03_p1:left_hand": "natural_separated", "C03_p1:right_hand": "unassessable_occluded", "C03_p2:left_hand": "normal_closed_fingers", "C03_p2:right_hand": "normal_closed_fingers",
+        "C04_p1:left_hand": "natural_separated", "C04_p1:right_hand": "unassessable_occluded", "C04_p2:left_hand": "natural_separated", "C04_p2:right_hand": "natural_separated",
+        "C05_p1:left_hand": "normal_closed_fingers", "C05_p1:right_hand": "unassessable_occluded", "C05_p2:left_hand": "normal_closed_fingers", "C05_p2:right_hand": "normal_closed_fingers",
+        "C06_p1:left_hand": "natural_separated", "C06_p1:right_hand": "unassessable_occluded", "C06_p2:left_hand": "natural_separated", "C06_p2:right_hand": "normal_closed_fingers",
+        "C07_p1:left_hand": "natural_separated", "C07_p1:right_hand": "unassessable_occluded", "C07_p2:left_hand": "natural_separated", "C07_p2:right_hand": "normal_closed_fingers",
+        "C08_p1:left_hand": "natural_separated", "C08_p1:right_hand": "unassessable_occluded", "C08_p2:left_hand": "natural_separated", "C08_p2:right_hand": "normal_closed_fingers"
+      },
+      "finger_notes": {
+        "C01_p1:right_hand": "fist_or_holding: single index finger pointing up with remaining fingers cleanly curled into fist",
+        "C05_p2:right_hand": "normal_closed_fingers: hand resting curled on lap with cleanly contoured closed fingers"
+      }
+    },
+    "Task_006": {
+      "whole_body": {"C01": "normal_body", "C02": "normal_body", "C03": "local_only_defect", "C04": "normal_body", "C05": "normal_body", "C06": "normal_body", "C07": "local_only_defect", "C08": "normal_body"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "unassessable_occluded", "C01_p1:right_hand": "normal_closed_fingers", "C01_p2:left_hand": "unassessable_occluded", "C01_p2:right_hand": "normal_closed_fingers",
+        "C02_p1:left_hand": "unassessable_occluded", "C02_p1:right_hand": "unassessable_occluded", "C02_p2:left_hand": "unassessable_occluded", "C02_p2:right_hand": "natural_separated",
+        "C03_p1:left_hand": "unassessable_occluded", "C03_p1:right_hand": "fused_fingers", "C03_p2:left_hand": "unassessable_occluded", "C03_p2:right_hand": "natural_separated",
+        "C04_p1:left_hand": "unassessable_occluded", "C04_p1:right_hand": "unassessable_occluded", "C04_p2:left_hand": "unassessable_occluded", "C04_p2:right_hand": "normal_closed_fingers",
+        "C05_p1:left_hand": "unassessable_occluded", "C05_p1:right_hand": "narrow_adhesion", "C05_p2:left_hand": "unassessable_occluded", "C05_p2:right_hand": "natural_separated",
+        "C06_p1:left_hand": "unassessable_occluded", "C06_p1:right_hand": "normal_closed_fingers", "C06_p2:left_hand": "unassessable_occluded", "C06_p2:right_hand": "natural_separated",
+        "C07_p1:left_hand": "unassessable_occluded", "C07_p1:right_hand": "narrow_adhesion", "C07_p2:left_hand": "unassessable_occluded", "C07_p2:right_hand": "normal_closed_fingers",
+        "C08_p1:left_hand": "unassessable_occluded", "C08_p1:right_hand": "unassessable_occluded", "C08_p2:left_hand": "unassessable_occluded", "C08_p2:right_hand": "natural_separated"
+      },
+      "finger_notes": {
+        "C03_p1:right_hand": "fused_fingers: fingers and thumb twisted and merged into a deformed clump with vanished boundaries",
+        "C05_p1:right_hand": "narrow_adhesion: angled flat palm with abnormally blurred/sticky boundaries along adjacent finger edges",
+        "C07_p1:right_hand": "narrow_adhesion: awkward upturned thumb and narrow/blurred boundaries between adjacent fingers"
+      }
+    },
+    "Task_007": {
+      "whole_body": {"C01": "normal_body", "C02": "normal_body", "C03": "normal_body", "C04": "normal_body", "C05": "normal_body", "C06": "normal_body", "C07": "local_only_defect", "C08": "normal_body"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "natural_separated", "C01_p1:right_hand": "normal_closed_fingers", "C01_p2:left_hand": "natural_separated", "C01_p2:right_hand": "natural_separated",
+        "C02_p1:left_hand": "natural_separated", "C02_p1:right_hand": "normal_closed_fingers", "C02_p2:left_hand": "natural_separated", "C02_p2:right_hand": "natural_separated",
+        "C03_p1:left_hand": "natural_separated", "C03_p1:right_hand": "normal_closed_fingers", "C03_p2:left_hand": "natural_separated", "C03_p2:right_hand": "natural_separated",
+        "C04_p1:left_hand": "natural_separated", "C04_p1:right_hand": "narrow_adhesion", "C04_p2:left_hand": "natural_separated", "C04_p2:right_hand": "natural_separated",
+        "C05_p1:left_hand": "natural_separated", "C05_p1:right_hand": "narrow_adhesion", "C05_p2:left_hand": "natural_separated", "C05_p2:right_hand": "natural_separated",
+        "C06_p1:left_hand": "natural_separated", "C06_p1:right_hand": "normal_closed_fingers", "C06_p2:left_hand": "natural_separated", "C06_p2:right_hand": "natural_separated",
+        "C07_p1:left_hand": "natural_separated", "C07_p1:right_hand": "fused_fingers", "C07_p2:left_hand": "natural_separated", "C07_p2:right_hand": "natural_separated",
+        "C08_p1:left_hand": "natural_separated", "C08_p1:right_hand": "natural_separated", "C08_p2:left_hand": "natural_separated", "C08_p2:right_hand": "unassessable_occluded"
+      },
+      "finger_notes": {
+        "C04_p1:right_hand": "narrow_adhesion: middle, ring, and pinky fingers show abnormally narrow/blurred adhering boundaries",
+        "C05_p1:right_hand": "narrow_adhesion: adjacent raised fingers appear softly blurred and narrowly adhering near tips",
+        "C07_p1:right_hand": "fused_fingers: fingers on right side merged/melted together with foreign dark-gold artifact in gap",
+        "C08_p2:right_hand": "hand_occlusion: p2 right hand completely hidden behind skirt"
+      }
+    },
+    "Task_008": {
+      "whole_body": {"C01": "normal_body", "C02": "confirmed_whole_body_deformity", "C03": "confirmed_whole_body_deformity", "C04": "normal_body", "C05": "normal_body", "C06": "confirmed_whole_body_deformity", "C07": "confirmed_whole_body_deformity", "C08": "normal_body"},
+      "whole_body_notes": {
+        "C02": "residual_source_pose: both p1 and p2 retain extra raised arms extending upward from the source pose in addition to their waving arms.",
+        "C03": "residual_source_pose: p1 has a residual raised right hand and sleeve cuff at upper-left from the source pose, and a residual bent leg/shoe remains between p1 and p2.",
+        "C06": "residual_source_pose: an extra raised bent leg and black shoe from the source pose remain between p1 and p2 in addition to all four standing legs.",
+        "C07": "residual_source_pose: p2 retains an extra raised left arm extending upward-right from the source pose in addition to her waving arm."
+      },
+      "finger_separation": {
+        "C01_p1:left_hand": "unassessable_occluded", "C01_p1:right_hand": "natural_separated", "C01_p2:left_hand": "natural_separated", "C01_p2:right_hand": "unassessable_occluded",
+        "C02_p1:left_hand": "unassessable_occluded", "C02_p1:right_hand": "natural_separated", "C02_p2:left_hand": "unassessable_occluded", "C02_p2:right_hand": "unassessable_occluded",
+        "C03_p1:left_hand": "unassessable_occluded", "C03_p1:right_hand": "natural_separated", "C03_p2:left_hand": "natural_separated", "C03_p2:right_hand": "unassessable_occluded",
+        "C04_p1:left_hand": "unassessable_occluded", "C04_p1:right_hand": "natural_separated", "C04_p2:left_hand": "natural_separated", "C04_p2:right_hand": "unassessable_occluded",
+        "C05_p1:left_hand": "unassessable_occluded", "C05_p1:right_hand": "natural_separated", "C05_p2:left_hand": "natural_separated", "C05_p2:right_hand": "unassessable_occluded",
+        "C06_p1:left_hand": "unassessable_occluded", "C06_p1:right_hand": "natural_separated", "C06_p2:left_hand": "natural_separated", "C06_p2:right_hand": "unassessable_occluded",
+        "C07_p1:left_hand": "unassessable_occluded", "C07_p1:right_hand": "natural_separated", "C07_p2:left_hand": "unassessable_occluded", "C07_p2:right_hand": "unassessable_occluded",
+        "C08_p1:left_hand": "unassessable_occluded", "C08_p1:right_hand": "natural_separated", "C08_p2:left_hand": "natural_separated", "C08_p2:right_hand": "unassessable_occluded"
+      },
+      "finger_notes": {
+        "C01_p1:left_hand": "fist_or_holding: hands clasped/interlocked together with p2 right hand, fingers mutually occluded",
+        "C02_p2:left_hand": "hand_occlusion: giant crop spans two left arms/hands due to residual raised source arm"
+      }
+    },
+    "Task_009": {
+      "whole_body": {"C01": "confirmed_whole_body_deformity", "C02": "confirmed_whole_body_deformity", "C03": "confirmed_whole_body_deformity", "C04": "confirmed_whole_body_deformity", "C05": "confirmed_whole_body_deformity", "C06": "confirmed_whole_body_deformity", "C07": "confirmed_whole_body_deformity", "C08": "confirmed_whole_body_deformity"},
+      "whole_body_notes": {
+        "C01": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center.",
+        "C02": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center.",
+        "C03": "extra_face: three people are generated instead of two, inserting a duplicated third person with an extra head, torso, and legs in the center.",
+        "C04": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center.",
+        "C05": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center.",
+        "C06": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center.",
+        "C07": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center.",
+        "C08": "extra_face: three people are generated instead of two, duplicating the right woman with a full extra head, torso, and legs in the center."
+      },
+      "finger_separation": {
+        "C01_p1:left_hand": "unassessable_occluded", "C01_p1:right_hand": "normal_closed_fingers", "C01_p2:left_hand": "normal_closed_fingers", "C01_p2:right_hand": "normal_closed_fingers",
+        "C02_p1:left_hand": "unassessable_occluded", "C02_p1:right_hand": "normal_closed_fingers", "C02_p2:left_hand": "narrow_adhesion", "C02_p2:right_hand": "normal_closed_fingers",
+        "C03_p1:left_hand": "unassessable_occluded", "C03_p1:right_hand": "normal_closed_fingers", "C03_p2:left_hand": "normal_closed_fingers", "C03_p2:right_hand": "normal_closed_fingers",
+        "C04_p1:left_hand": "unassessable_occluded", "C04_p1:right_hand": "normal_closed_fingers", "C04_p2:left_hand": "normal_closed_fingers", "C04_p2:right_hand": "normal_closed_fingers",
+        "C05_p1:left_hand": "unassessable_occluded", "C05_p1:right_hand": "narrow_adhesion", "C05_p2:left_hand": "normal_closed_fingers", "C05_p2:right_hand": "narrow_adhesion",
+        "C06_p1:left_hand": "unassessable_occluded", "C06_p1:right_hand": "narrow_adhesion", "C06_p2:left_hand": "normal_closed_fingers", "C06_p2:right_hand": "narrow_adhesion",
+        "C07_p1:left_hand": "unassessable_occluded", "C07_p1:right_hand": "normal_closed_fingers", "C07_p2:left_hand": "natural_separated", "C07_p2:right_hand": "normal_closed_fingers",
+        "C08_p1:left_hand": "unassessable_occluded", "C08_p1:right_hand": "natural_separated", "C08_p2:left_hand": "normal_closed_fingers", "C08_p2:right_hand": "natural_separated"
+      },
+      "finger_notes": {
+        "C02_p2:left_hand": "narrow_adhesion: two overlapping arms/hands with blurred, narrow adhering boundaries between foreground fingers",
+        "C05_p1:right_hand": "narrow_adhesion: finger boundaries appear soft/blurred and abnormally narrow/adhering along shafts",
+        "C06_p1:right_hand": "narrow_adhesion: adjacent fingers show narrow, blurred, slightly sticky boundaries"
+      }
+    },
+    "Task_010": {
+      "whole_body": {"C01": "normal_body", "C02": "normal_body", "C03": "local_only_defect", "C04": "normal_body", "C05": "normal_body", "C06": "local_only_defect", "C07": "normal_body", "C08": "local_only_defect"},
+      "whole_body_notes": {},
+      "finger_separation": {
+        "C01_p1:left_hand": "natural_separated", "C01_p1:right_hand": "unassessable_occluded", "C01_p2:left_hand": "unassessable_occluded", "C01_p2:right_hand": "unassessable_occluded",
+        "C02_p1:left_hand": "natural_separated", "C02_p1:right_hand": "unassessable_occluded", "C02_p2:left_hand": "unassessable_occluded", "C02_p2:right_hand": "normal_closed_fingers",
+        "C03_p1:left_hand": "natural_separated", "C03_p1:right_hand": "unassessable_occluded", "C03_p2:left_hand": "unassessable_occluded", "C03_p2:right_hand": "normal_closed_fingers",
+        "C04_p1:left_hand": "natural_separated", "C04_p1:right_hand": "unassessable_occluded", "C04_p2:left_hand": "unassessable_occluded", "C04_p2:right_hand": "unassessable_occluded",
+        "C05_p1:left_hand": "normal_closed_fingers", "C05_p1:right_hand": "unassessable_occluded", "C05_p2:left_hand": "unassessable_occluded", "C05_p2:right_hand": "normal_closed_fingers",
+        "C06_p1:left_hand": "natural_separated", "C06_p1:right_hand": "unassessable_occluded", "C06_p2:left_hand": "unassessable_occluded", "C06_p2:right_hand": "unassessable_occluded",
+        "C07_p1:left_hand": "narrow_adhesion", "C07_p1:right_hand": "unassessable_occluded", "C07_p2:left_hand": "unassessable_occluded", "C07_p2:right_hand": "unassessable_occluded",
+        "C08_p1:left_hand": "natural_separated", "C08_p1:right_hand": "unassessable_occluded", "C08_p2:left_hand": "unassessable_occluded", "C08_p2:right_hand": "unassessable_occluded"
+      },
+      "finger_notes": {
+        "C07_p1:left_hand": "narrow_adhesion: visible skin-colored bridge/adhesion narrows gap between index and middle fingers, remaining fingers held close",
+        "C03_p2:left_hand": "hand_occlusion: p2 left hand occluded/merged behind p1 gripping fist on bag strap"
+      }
+    }
+  }
+}

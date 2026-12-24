@@ -1,0 +1,42 @@
+{
+  "arm": "S2_3x3_D1",
+  "source_arm": "D1",
+  "anon_task_id": "Task_009",
+  "dimension": "p1:face",
+  "board_layout": "3x3",
+  "candidate_ids": [],
+  "excluded_before_stage2": {
+    "C01": "dry_run_simulated_whole_body_eliminated",
+    "C02": "dry_run_simulated_whole_body_eliminated",
+    "C03": "dry_run_simulated_whole_body_eliminated",
+    "C04": "dry_run_simulated_whole_body_eliminated",
+    "C05": "dry_run_simulated_whole_body_eliminated",
+    "C06": "dry_run_simulated_whole_body_eliminated",
+    "C07": "dry_run_simulated_whole_body_eliminated",
+    "C08": "dry_run_simulated_whole_body_eliminated"
+  },
+  "status": "skipped_insufficient_candidates",
+  "record_state": "skipped_insufficient_candidates",
+  "protocol_valid": true,
+  "validation_errors": [],
+  "extra_review_sessions": 0,
+  "eval_signature_sha256": "b01e3b588a87024aacd1176abc8726e24422eb42113b2019e79c23126a5ef48a",
+  "eval_signature": {
+    "stage": "stage2_skipped",
+    "model": "gemini-helium-high",
+    "protocol_version": "rl_reward_v3_stage2_rank",
+    "arm": "S2_3x3_D1",
+    "elimination_policy": "v3_exclude_whole_body_eliminated_held_invalid_and_missing",
+    "prompt_sha256": "66146b17a3472cf56396cd3a878d02762fbdc1e26a6ad007d512c380d9a52e4b",
+    "schema_sha256": "197ec5596ffea16337ef64dbccdb3803b2da95f3178f7f8712079cc9144822b0",
+    "input_images_sha256": [],
+    "candidate_ids_ordered": [],
+    "board_layout": "3x3",
+    "board_sha256": null,
+    "eval_signature_sha256": "b01e3b588a87024aacd1176abc8726e24422eb42113b2019e79c23126a5ef48a",
+    "content_signature_sha256": "10c5e99b941a57b8051a14e9f375df97e9129f0722c629f7a0c25a54b1abef9d"
+  },
+  "board_path": null,
+  "board_sha256": null,
+  "parsed": null
+}

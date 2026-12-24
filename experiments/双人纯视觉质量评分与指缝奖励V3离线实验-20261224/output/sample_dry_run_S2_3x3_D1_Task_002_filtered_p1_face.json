@@ -1,0 +1,158 @@
+{
+  "arm": "S2_3x3_D1",
+  "source_arm": "D1",
+  "anon_task_id": "Task_002",
+  "dimension": "p1:face",
+  "board_layout": "3x3",
+  "board_path": "/data/shangguanrz/pic-edit-experiments/RL/双人纯视觉质量评分与指缝奖励V3离线实验-20261224/dry_run_audit/_filtered_boards/S2_3x3_D1/Task_002/p1_face_3x3_C01_C02_C04_C07_C08.png",
+  "board_sha256": "9f76f633115c6fb3214067db74b402113a889a576efb893695a845ccc3ee4e17",
+  "is_filtered_board": true,
+  "candidate_ids": [
+    "C01",
+    "C02",
+    "C04",
+    "C07",
+    "C08"
+  ],
+  "excluded_before_stage2": {
+    "C03": "dry_run_simulated_whole_body_eliminated",
+    "C05": "dry_run_simulated_whole_body_eliminated",
+    "C06": "dry_run_simulated_whole_body_eliminated"
+  },
+  "status": "dry_run_ok",
+  "record_state": "dry_run",
+  "leakage_audit_passed": true,
+  "extra_review_sessions": 0,
+  "eval_signature_sha256": "69d3d40adb784b2f835eaf2769d58a2e825ec4d2801fbb164a6804a2d278bfa2",
+  "eval_signature": {
+    "stage": "stage2",
+    "model": "gemini-helium-high",
+    "protocol_version": "rl_reward_v3_stage2_rank",
+    "arm": "S2_3x3_D1",
+    "elimination_policy": "v3_exclude_whole_body_eliminated_held_invalid_and_missing",
+    "prompt_sha256": "9c4c8396b5735f86ae0a0a41f26fe08d0c1486df840ef552e1f14d9c5f3b5e1e",
+    "schema_sha256": "1223408ea54a4a3ecdf0736fa0ead3be077fab4747496beda8bf81e0fe8a6c2a",
+    "input_images_sha256": [
+      [
+        "stage2_3x3",
+        "9f76f633115c6fb3214067db74b402113a889a576efb893695a845ccc3ee4e17"
+      ]
+    ],
+    "candidate_ids_ordered": [
+      "C01",
+      "C02",
+      "C04",
+      "C07",
+      "C08"
+    ],
+    "board_layout": "3x3",
+    "board_sha256": "9f76f633115c6fb3214067db74b402113a889a576efb893695a845ccc3ee4e17",
+    "eval_signature_sha256": "69d3d40adb784b2f835eaf2769d58a2e825ec4d2801fbb164a6804a2d278bfa2",
+    "content_signature_sha256": "21c7865d19255b9e048a9203f1d9b4e450279c3ca26e5b0ef054ac82b4a19a10"
+  },
+  "prompt_sha256": "9c4c8396b5735f86ae0a0a41f26fe08d0c1486df840ef552e1f14d9c5f3b5e1e",
+  "schema_sha256": "1223408ea54a4a3ecdf0736fa0ead3be077fab4747496beda8bf81e0fe8a6c2a",
+  "prompt_text": "# 双人图像纯视觉质量横向分档排名（V3 阶段二：独立上下文盲排）\n\n你正在对任务 `Task_002` 的局部部位 `p1:face` 进行纯视觉横向分档排名。\n请使用 `read_file` 打开这张 1:1 原像素3×3 紧凑方阵对比板：`/tmp/v3-iso/ws/stage2_3x3.png`（不要读取其他文件，不要执行命令）。\n\n## 比较标准\n请根据当前提供的人脸对比图片，\n比较各候选人脸与 `SRC` 源脸的身份一致性及视觉质量。\n\n重点检查：\n\n- 与 `SRC` 源脸的身份一致性（眼距、鼻形、下颌及稳定面部特征）。\n- 五官结构完整性与自然度（双眼、口鼻、牙齿及面部轮廓）。\n- 清晰度与皮肤纹理自然度。\n\n允许合理的角度、表情和光照变化。\n请勿猜测目标动作或编辑要求。\n\n允许并列，无法可靠评价的候选应排除。\n\n## 分档排名规则（允许并列）\n- 参与候选共 5 个：C01、C02、C04、C07、C08。\n- 按视觉质量从**最好到最差**分成若干档（`rank_groups` 为二维数组，如 `[[\"C01\"],[\"C02\",\"C04\"]]`）。\n- 质量相近、没有可靠可见差异的候选应放入同一档（并列）；如果全部候选都没有可靠差异，请将它们全部并列在同一档，不要强行制造虚假高低。\n- 若某个候选裁剪完全看不清、被正常遮挡或标为 N/A 导致无法可靠评估，将其放入 `excluded`，不要强行排入 `rank_groups`。\n- `C01、C02、C04、C07、C08` 中的每个编号在 `rank_groups` 与 `excluded` 合计中必须**恰好出现一次**。\n- 在 `tier_notes` 中用简短中文说明每档相对优劣的可见视觉依据。\n- `schema_version` 固定填 `\"rl_reward_v3_stage2_rank\"`，`task_id` 填 `\"Task_002\"`，`dimension` 填 `\"p1:face\"`。\n- 最终只输出符合 JSON Schema 的纯 JSON 对象，不要输出任何额外说明或 Markdown 围栏。\n",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "schema_version": {
+        "type": "string",
+        "enum": [
+          "rl_reward_v3_stage2_rank"
+        ]
+      },
+      "task_id": {
+        "type": "string",
+        "enum": [
+          "Task_002"
+        ]
+      },
+      "dimension": {
+        "type": "string",
+        "enum": [
+          "p1:face"
+        ]
+      },
+      "rank_groups": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "C01",
+              "C02",
+              "C04",
+              "C07",
+              "C08"
+            ]
+          }
+        }
+      },
+      "excluded": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "C01",
+            "C02",
+            "C04",
+            "C07",
+            "C08"
+          ]
+        }
+      },
+      "tier_notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tier": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "candidates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "C01",
+                  "C02",
+                  "C04",
+                  "C07",
+                  "C08"
+                ]
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tier",
+            "candidates",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "evidence": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "task_id",
+      "dimension",
+      "rank_groups",
+      "excluded",
+      "tier_notes",
+      "evidence"
+    ],
+    "additionalProperties": false
+  }
+}
