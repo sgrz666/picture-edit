@@ -1,0 +1,305 @@
+{
+  "schema": "v3_pilot_batch1_summary_v1",
+  "tasks": [
+    "Task_002",
+    "Task_007"
+  ],
+  "lock_manifest": {
+    "pilot": "v3_pilot_batch1_20261224",
+    "git_commit_locked": "24b41a03",
+    "timestamp": "2026-12-24T23:55:39+0800",
+    "tasks": [
+      "Task_002",
+      "Task_007"
+    ],
+    "arms": [
+      "D1",
+      "D2"
+    ],
+    "stage2_enabled": false,
+    "scripts_sha256": {
+      "build_v3_html_report.py": "f02c6108ed24ff90af0612e65ef6d7cb36f373ff78711c7c213b2fb7fddcccbc",
+      "evaluate_v3_benchmark.py": "3de51ed496afc744c7805022a5ad957e7312a6be29b15454f06de4ff80ade749",
+      "prepare_v3_dataset.py": "d6c7aa893038f13af906ec5d5b21feaa39460dd0b22f3719d410e71dc41b35d7",
+      "run_v3_experiment.py": "f7eed5566691ab6655727bfb132091b194d92f93e6f6a7fe3c8c553c4078dd94",
+      "v3_protocol.py": "64956eb0b88ba27496aea601a6cd1e62dca4babf71290201dfce5982b5cbbe54"
+    },
+    "index_anon_sha256": "9ad5d93e0bc7829e6ac32ed0ec4fb2d4145dd132d8e592c934cc3b601ad2b852",
+    "blind_ref_sha256": "3679d8fb9e9bc91a0c7ba400577f310067a9c92553268eb708dca6a8e2d286b4"
+  },
+  "dry_run_mixed": false,
+  "arms": {
+    "D1": {
+      "arm": "D1",
+      "status": "not_run",
+      "execution": {
+        "total_slots": 16,
+        "run_count": 0,
+        "valid_count": 0,
+        "invalid_count": 0,
+        "not_run_count": 16,
+        "extra_retry_attempts": 0,
+        "read_complete_count": 0,
+        "mean_elapsed_s": null,
+        "total_elapsed_s": null,
+        "mean_tokens": null,
+        "total_tokens": null,
+        "invalid_records": []
+      },
+      "finger_separation_metrics": {
+        "adhesion_or_fusion_recall": null,
+        "adhesion_tp": 0,
+        "adhesion_fn": 0,
+        "adhesion_null": 0,
+        "adhesion_total": 0,
+        "normal_closed_fp_rate": null,
+        "normal_closed_fp": 0,
+        "normal_closed_tn": 0,
+        "normal_closed_null": 0,
+        "normal_closed_total": 0,
+        "natural_separated_fp": 0,
+        "natural_separated_tn": 0,
+        "natural_separated_null": 0,
+        "occluded_marked_null": 0,
+        "occluded_scored": 0
+      },
+      "whole_body_metrics": {
+        "deformity_recall": null,
+        "false_elimination_rate": null,
+        "tp": 0,
+        "fn": 0,
+        "hold_on_deformity": 0,
+        "pos_total": 0,
+        "fp": 0,
+        "tn": 0,
+        "hold_on_normal": 0,
+        "neg_total": 0
+      },
+      "severe_review_status_counts": {
+        "confirmed": 0,
+        "dismissed": 0,
+        "uncertain": 0,
+        "not_required": 0
+      },
+      "discrepancies_whole_body": [],
+      "discrepancies_hand": []
+    },
+    "D2": {
+      "arm": "D2",
+      "status": "evaluated",
+      "execution": {
+        "total_slots": 16,
+        "run_count": 16,
+        "valid_count": 16,
+        "invalid_count": 0,
+        "not_run_count": 0,
+        "extra_retry_attempts": 0,
+        "read_complete_count": 16,
+        "mean_elapsed_s": 86.15,
+        "total_elapsed_s": 1378.36,
+        "mean_tokens": 24014,
+        "total_tokens": 384221,
+        "invalid_records": []
+      },
+      "finger_separation_metrics": {
+        "adhesion_or_fusion_recall": 0.0,
+        "adhesion_tp": 0,
+        "adhesion_fn": 5,
+        "adhesion_null": 3,
+        "adhesion_total": 8,
+        "normal_closed_fp_rate": 0.0,
+        "normal_closed_fp": 0,
+        "normal_closed_tn": 5,
+        "normal_closed_null": 0,
+        "normal_closed_total": 5,
+        "natural_separated_fp": 0,
+        "natural_separated_tn": 35,
+        "natural_separated_null": 2,
+        "occluded_marked_null": 8,
+        "occluded_scored": 6
+      },
+      "whole_body_metrics": {
+        "deformity_recall": 0.0,
+        "false_elimination_rate": 0.0,
+        "tp": 0,
+        "fn": 3,
+        "hold_on_deformity": 0,
+        "pos_total": 3,
+        "fp": 0,
+        "tn": 13,
+        "hold_on_normal": 0,
+        "neg_total": 13
+      },
+      "severe_review_status_counts": {
+        "confirmed": 0,
+        "dismissed": 0,
+        "uncertain": 0,
+        "not_required": 16
+      },
+      "discrepancies_whole_body": [
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C03",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected long-nailed hand emerges from behind the bouquet pointing right onto the graduation cap while two hands already clasp the rose stems.",
+          "pred_decision": "keep",
+          "pred_score": 4,
+          "pred_evidence": "完整图两人体型、头部、手臂数量与归属正常，服装与背景自然，未见多余或断开肢体。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C05",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+          "pred_decision": "keep",
+          "pred_score": 3,
+          "pred_evidence": "两人躯干、四肢数量与归属正常，服装与场景自然；仅双手交叠握持处细节略有靠拢感，未见整体严重畸形。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C06",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+          "pred_decision": "keep",
+          "pred_score": 3,
+          "pred_evidence": "两人头部、躯干和手臂数量与归属正常，服装和场景自然；仅握持手指指缝偏窄，无整体严重畸形。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        }
+      ],
+      "discrepancies_hand": [
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C01",
+          "region_id": "p1:left_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "fused_fingers",
+          "ref_note": "fist_or_holding: fingers gripping bouquet stems merge anomalously with double-ended fingernails and lost inter-hand boundary",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束且双手交叠，指缝无法可靠评价。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C01",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "fused_fingers",
+          "ref_note": "fist_or_holding: hand gripping bouquet stems fuses with anomalous mid-shaft nails from merged opposite fingertips",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束且双手交叠，指缝无法可靠评价。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C06",
+          "region_id": "p2:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "index and middle fingers of waving hand are abnormally close with very narrow gap near web",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，手指独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C07",
+          "region_id": "p2:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "index and middle fingers of waving hand pressed tightly along lower half with narrow blurred gap",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，各指独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C08",
+          "region_id": "p1:left_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "fist_or_holding: fingers gripping stems show blurred sticky tips overlapping opposite hand",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束遮挡指缝，无法可靠评价。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C04",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "narrow_adhesion: middle, ring, and pinky fingers show abnormally narrow/blurred adhering boundaries",
+          "pred_hand_score": 3,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 3,
+          "pred_fs_evidence": "并拢时指缝较窄但边界基本可辨。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C05",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "narrow_adhesion: adjacent raised fingers appear softly blurred and narrowly adhering near tips",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰独立。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C07",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "fused_fingers",
+          "ref_note": "fused_fingers: fingers on right side merged/melted together with foreign dark-gold artifact in gap",
+          "pred_hand_score": 3,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 3,
+          "pred_fs_evidence": "指缝可见，边界略靠拢但独立。"
+        }
+      ]
+    }
+  }
+}
