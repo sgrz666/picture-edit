@@ -1,0 +1,142 @@
+{
+  "schema": "dual_v3_stage3_holdout_pool_audit_v1",
+  "pool_root": "/data/shangguanrz/pic-edit-experiments/RL/人脸手部空间强化学习五组消融-20261220/phase1-run-20261221T0825Z/Rollout数据池",
+  "total_pool_groups": 40,
+  "excluded_overlap_or_incomplete": [
+    "author4_pair_180_67f26705",
+    "author6_pair_089_6944dc24",
+    "author4_pair_140_6450d60e",
+    "author4_pair_325_660d2e1f",
+    "author4_vpair_015_68e0e93b",
+    "author4_pair_180_67f26705",
+    "author4_pair_140_6450d60e",
+    "author4_pair_325_660d2e1f",
+    "author6_pair_089_6944dc24",
+    "author4_vpair_015_68e0e93b",
+    "pair_438_6a9291cd",
+    "author4_pair_180_67f26705",
+    "author6_pair_089_6944dc24",
+    "author4_pair_140_6450d60e",
+    "author4_vpair_015_68e0e93b",
+    "author4_pair_180_67f26705",
+    "author6_pair_089_6944dc24",
+    "author4_pair_140_6450d60e",
+    "author4_pair_325_660d2e1f",
+    "author4_pair_180_67f26705",
+    "author6_pair_089_6944dc24",
+    "author4_pair_140_6450d60e",
+    "author4_pair_325_660d2e1f",
+    "author4_pair_164_6829aee9"
+  ],
+  "deduplicated_unseen_groups": 6,
+  "deduplicated_unseen_candidates": 48,
+  "aggregated_historical_error_counts_unseen_pool": {
+    "other": 12,
+    "mouth_teeth": 2,
+    "joint_deformation": 11,
+    "hand_blur": 12,
+    "face_texture": 4,
+    "hand_blob": 1,
+    "face_blur": 1,
+    "eye_deformation": 2,
+    "fused_fingers": 1,
+    "face_structure": 2,
+    "normal_occlusion": 9,
+    "identity": 10,
+    "spatial_occlusion": 2,
+    "contact": 8,
+    "lost_contact": 7
+  },
+  "total_pose_det_not_two_candidates_unseen_pool": 0,
+  "production_gate_target_check": {
+    "target_fused_hands": 30,
+    "pool_historical_fused_fingers": 1,
+    "target_bad_faces": 30,
+    "pool_historical_face_defects_sum": 6,
+    "target_extra_face_or_limb": 30,
+    "pool_pose_det_not_two": 0,
+    "meets_production_gate_sample_size": false
+  },
+  "selected_holdout_groups": [
+    {
+      "holdout_task_id": "Holdout_01",
+      "condition_name": "author3_video_rl_vpair_1361_69d50a7d",
+      "pair_key": "author3_video_rl_vpair_1361",
+      "hw": [
+        960,
+        736
+      ],
+      "richness_score": 17,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blob": 1,
+        "hand_blur": 5,
+        "face_blur": 1,
+        "joint_deformation": 6,
+        "face_texture": 3,
+        "mouth_teeth": 1,
+        "eye_deformation": 2,
+        "fused_fingers": 1,
+        "face_structure": 2
+      },
+      "has_credit_json": true
+    },
+    {
+      "holdout_task_id": "Holdout_02",
+      "condition_name": "author4_pair_290_66473d38",
+      "pair_key": "author4_pair_290",
+      "hw": [
+        1440,
+        1088
+      ],
+      "richness_score": 3,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "other": 6,
+        "mouth_teeth": 1,
+        "joint_deformation": 1,
+        "hand_blur": 2,
+        "face_texture": 1
+      },
+      "has_credit_json": true
+    },
+    {
+      "holdout_task_id": "Holdout_03",
+      "condition_name": "author4_pair_294_647469e2",
+      "pair_key": "author4_pair_294",
+      "hw": [
+        1440,
+        1088
+      ],
+      "richness_score": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "normal_occlusion": 8,
+        "identity": 9,
+        "spatial_occlusion": 2,
+        "hand_blur": 1
+      },
+      "has_credit_json": true
+    },
+    {
+      "holdout_task_id": "Holdout_04",
+      "condition_name": "author4_pair_308_65fc2e18",
+      "pair_key": "author4_pair_308",
+      "hw": [
+        1440,
+        1088
+      ],
+      "richness_score": 0,
+      "pose_det_not_two_candidates": [],
+      "historical_error_counts": {
+        "hand_blur": 4,
+        "other": 2,
+        "lost_contact": 7,
+        "joint_deformation": 4,
+        "identity": 1,
+        "normal_occlusion": 1
+      },
+      "has_credit_json": true
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "schema": "dual_v3_defect_models_lock_v1",
+  "models": {
+    "SDG-GRPO": {
+      "source": "https://huggingface.co/P1n3/sdg-detector-grpo",
+      "revision": "c04b67d07bb6f0d51842e9ced5205215bb69f34f",
+      "local_dir": "/data/shangguanrz/models/sdg-detector-grpo-c04b67d",
+      "reused_existing": true,
+      "license": "cc-by-nc-4.0",
+      "verified_at_utc": "2026-12-25T03:37:29Z",
+      "files": {
+        "model.safetensors": {
+          "bytes": 8875719408,
+          "sha256": "7d37c57acbb1b1f5dab462514ffed8503834ee65179619720d96739bba9d25b1",
+          "verified_against_upstream": true
+        },
+        "chat_template.jinja": {
+          "bytes": 5292,
+          "sha256": "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4",
+          "verified_against_upstream": false
+        },
+        "config.json": {
+          "bytes": 1692,
+          "sha256": "c03f6108907cb87e3ab1e86cbc551362a10827109b2493e557c83a07dc309d0b",
+          "verified_against_upstream": false
+        },
+        "generation_config.json": {
+          "bytes": 213,
+          "sha256": "92569ff7f1ad784e7d25009d3b16a06be91c94dc84eca43abf79f30c0ae122b4",
+          "verified_against_upstream": false
+        },
+        "processor_config.json": {
+          "bytes": 1259,
+          "sha256": "29debefcb813a6163627f888355c967798d2e6778847d71c2df5d41d810e39cd",
+          "verified_against_upstream": false
+        },
+        "tokenizer.json": {
+          "bytes": 11422650,
+          "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+          "verified_against_upstream": false
+        },
+        "tokenizer_config.json": {
+          "bytes": 418,
+          "sha256": "09bbc8d235d72ce43f6ab3c1d15e55319f52b672780f977f40441345048c2443",
+          "verified_against_upstream": false
+        }
+      }
+    },
+    "antelopev2": {
+      "local_dir": "/data/shangguanrz/pic-edit-models/repo-models/antelopev2",
+      "reused_existing": true,
+      "verified_at_utc": "2026-12-25T03:37:29Z",
+      "files": {
+        "scrfd_10g_bnkps.onnx": {
+          "bytes": 16923827,
+          "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "verified_against_upstream": true
+        },
+        "glintr100.onnx": {
+          "bytes": 260665334,
+          "sha256": "4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf",
+          "verified_against_upstream": true
+        }
+      }
+    },
+    "AdaFace-KPRPE": {
+      "local_dir": "/data/shangguanrz/models/face/cvlface_adaface_vit_base_kprpe_webface4m",
+      "rpe_extension": "/data/shangguanrz/pic-edit-experiments/姿态估计/face/build/rpe/rpe_index_cpp.cpython-312-x86_64-linux-gnu.so",
+      "python_env": "/data/shangguanrz/pic-edit-experiments/姿态估计/face/.venv/bin/python",
+      "reused_existing": true,
+      "verified_at_utc": "2026-12-25T03:37:42Z",
+      "files": {
+        "model.safetensors": {
+          "bytes": 460344344,
+          "sha256": "3c6d37ea874c2f38ffc9a7f0e9247efc994c3fb5c12d044759ac294e19d127f7",
+          "verified_against_upstream": true
+        },
+        "rpe_index_cpp.so": {
+          "path": "/data/shangguanrz/pic-edit-experiments/姿态估计/face/build/rpe/rpe_index_cpp.cpython-312-x86_64-linux-gnu.so",
+          "bytes": 308248,
+          "sha256": "9a46f3e5078af0a19bcf4b7e79952a7dfab2a34622e65f2d45793976356322ea",
+          "verified_against_upstream": false
+        }
+      }
+    },
+    "mit-b5": {
+      "source": "https://huggingface.co/nvidia/mit-b5",
+      "revision": "40357155205b036cf11b61f132d53d2f8861f170",
+      "local_dir": "/data/shangguanrz/pic-edit-models/手脸异常评测/mit-b5/40357155205b036cf11b61f132d53d2f8861f170",
+      "downloaded_at_utc": "2026-12-25T03:38:59Z",
+      "files": {
+        "pytorch_model.bin": {
+          "bytes": 328277459,
+          "sha256": "a389c0a604458fa205446fd08a2c01b74e6591a5da3e77de668c6ca5cbf75356",
+          "verified_against_upstream": true
+        },
+        "config.json": {
+          "bytes": 70045,
+          "sha256": "a78b8803dc51bd7c2daede736e2ca03446255dac6be963f56e12aa07fbab611c",
+          "verified_against_upstream": false
+        },
+        "preprocessor_config.json": {
+          "bytes": 272,
+          "sha256": "d96ab2cb112985c19d5ea32f1d1f2369104fc78b1379f5ce26e33ca8646202a7",
+          "verified_against_upstream": false
+        }
+      }
+    },
+    "DiffDoctor": {
+      "source": "https://github.com/ali-vilab/DiffDoctor",
+      "revision": "8332a2207c9d331686c7cb2175a3903cae7db626",
+      "local_dir": "/data/shangguanrz/pic-edit-models/手脸异常评测/DiffDoctor/8332a2207c9d331686c7cb2175a3903cae7db626",
+      "downloaded_at_utc": "2026-12-25T03:40:13Z",
+      "files": {
+        "checkpoints/ad_pytorch_model.bin": {
+          "bytes": 338869510,
+          "sha256": "574db3ea1d2296051ec3edafbb921417c65ca6a933e779075eaf622934539612",
+          "verified_against_upstream": true
+        }
+      }
+    },
+    "MagicAssessor-7B": {
+      "source": "https://huggingface.co/wj-inf/MagicAssessor-7B",
+      "revision": "772c51b9be8e3165945072f70defd8360a1fe86a",
+      "local_dir": "/data/shangguanrz/pic-edit-models/手脸异常评测/MagicAssessor-7B/772c51b9be8e3165945072f70defd8360a1fe86a",
+      "downloaded_at_utc": "2026-12-25T07:18:50Z",
+      "files": {
+        "model-00001-of-00004.safetensors": {
+          "bytes": 4974989768,
+          "sha256": "37ec9384171e144be2621b55de1ede5be41833fe07ade196a494542bbc62bc2a",
+          "verified_against_upstream": true
+        },
+        "model-00002-of-00004.safetensors": {
+          "bytes": 4992084320,
+          "sha256": "23232ed6271138dee987d5695589e7425b330ea62ddd67dfb9d4174eb7db7d59",
+          "verified_against_upstream": true
+        },
+        "model-00003-of-00004.safetensors": {
+          "bytes": 4980423184,
+          "sha256": "9b647a92197e26d3ad1a51d1eb819b0f2cb9f5093fb7406386dc60b4134975a0",
+          "verified_against_upstream": true
+        },
+        "model-00004-of-00004.safetensors": {
+          "bytes": 1636917208,
+          "sha256": "0cf699de53180e6b4cb07b64eebe878b320eebdcbda17f006c90f1509f5a3853",
+          "verified_against_upstream": true
+        },
+        "added_tokens.json": {
+          "bytes": 605,
+          "sha256": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+          "verified_against_upstream": false
+        },
+        "chat_template.json": {
+          "bytes": 1049,
+          "sha256": "94174d7176c52a7192f96fc34eb2cf23c7c2059d63cdbfadca1586ba89731fb7",
+          "verified_against_upstream": false
+        },
+        "config.json": {
+          "bytes": 1488,
+          "sha256": "242c2b6339fd4b69e14cfc260703302193a00d72cf539d2cfc14b64684501798",
+          "verified_against_upstream": false
+        },
+        "generation_config.json": {
+          "bytes": 121,
+          "sha256": "c49930c8db4a99b02ae518aed5d694179f256fe399ccdb7b61f1874d22560fd2",
+          "verified_against_upstream": false
+        },
+        "merges.txt": {
+          "bytes": 1671853,
+          "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+          "verified_against_upstream": false
+        },
+        "model.safetensors.index.json": {
+          "bytes": 57619,
+          "sha256": "c777b62bcfa3e5694055e956e7ea6651da3171005db81d879d2e69e30e34a7c7",
+          "verified_against_upstream": false
+        },
+        "preprocessor_config.json": {
+          "bytes": 763,
+          "sha256": "c1c9d43adb750cc52f317b130734fefa8edba78a5814066f6c10ecc1826e98af",
+          "verified_against_upstream": false
+        },
+        "special_tokens_map.json": {
+          "bytes": 613,
+          "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+          "verified_against_upstream": false
+        },
+        "tokenizer.json": {
+          "bytes": 11421896,
+          "sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+          "verified_against_upstream": false
+        },
+        "tokenizer_config.json": {
+          "bytes": 7346,
+          "sha256": "e823947b9cd89ee7c10e07bce016a4662cb55083943020a275af545d6bd8a3a5",
+          "verified_against_upstream": false
+        },
+        "vocab.json": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+          "verified_against_upstream": false
+        }
+      }
+    },
+    "HADM": {
+      "source": "https://github.com/wangkaihong/hadm",
+      "revision": "d09f66758e169a9271efadf6233c7bb912eb1a9e",
+      "local_dir": "/data/shangguanrz/pic-edit-models/手脸异常评测/HADM/d09f66758e169a9271efadf6233c7bb912eb1a9e",
+      "repo_dir": "/data/shangguanrz/pic-edit-models/手脸异常评测/HADM/d09f66758e169a9271efadf6233c7bb912eb1a9e/repo",
+      "downloaded_at_utc": "2026-12-25T07:25:56Z",
+      "files": {
+        "HADM-L_0249999.pth": {
+          "path": "/data/shangguanrz/pic-edit-models/手脸异常评测/HADM/d09f66758e169a9271efadf6233c7bb912eb1a9e/pretrained_models/HADM-L_0249999.pth",
+          "bytes": 5733865413,
+          "sha256": "3a495952778fbb9e67024d1fc48e49a5be55a21a58c608741ccb02c1dfd407f3",
+          "format_check": "zip_pytorch_checkpoint",
+          "verified_against_upstream": false,
+          "source_verification_note": "Upstream Dropbox links provide no published SHA256; verified non-HTML/non-LFS binary checkpoint format and recorded first-download byte size + local SHA256."
+        },
+        "HADM-G_0249999.pth": {
+          "path": "/data/shangguanrz/pic-edit-models/手脸异常评测/HADM/d09f66758e169a9271efadf6233c7bb912eb1a9e/pretrained_models/HADM-G_0249999.pth",
+          "bytes": 5734160901,
+          "sha256": "0ea87ee8123a30c3c86f95630e3cf7c0f418cca6be62eb87b14a361a5c0a8a71",
+          "format_check": "zip_pytorch_checkpoint",
+          "verified_against_upstream": false,
+          "source_verification_note": "Upstream Dropbox links provide no published SHA256; verified non-HTML/non-LFS binary checkpoint format and recorded first-download byte size + local SHA256."
+        }
+      }
+    },
+    "SDG-SFT": {
+      "source": "https://huggingface.co/P1n3/sdg-detector-sft",
+      "revision": "414b1853b8b06db8626a1da995ba842aed47de99",
+      "local_dir": "/data/shangguanrz/pic-edit-models/手脸异常评测/SDG-SFT/414b1853b8b06db8626a1da995ba842aed47de99",
+      "license": "cc-by-nc-4.0",
+      "downloaded_at_utc": "2026-12-25T09:24:25Z",
+      "files": {
+        "model-00001-of-00002.safetensors": {
+          "bytes": 4990497880,
+          "sha256": "37f6fed102df673f1f29be2e8e5e9779c98611f6333a1da308e7c5bb31c0c335",
+          "verified_against_upstream": true
+        },
+        "model-00002-of-00002.safetensors": {
+          "bytes": 4663133960,
+          "sha256": "4c98916e60f4f0df7650bb42f66d123bccc7ee7bcbd125f8f29d7bdca191e593",
+          "verified_against_upstream": true
+        },
+        "added_tokens.json": {
+          "bytes": 707,
+          "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+          "verified_against_upstream": false
+        },
+        "chat_template.jinja": {
+          "bytes": 5292,
+          "sha256": "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4",
+          "verified_against_upstream": false
+        },
+        "config.json": {
+          "bytes": 1680,
+          "sha256": "13dcb4e39b24931bbfd67e71002f9b993fd79979b7ccbf83ff9dbae0a5d37198",
+          "verified_against_upstream": false
+        },
+        "generation_config.json": {
+          "bytes": 213,
+          "sha256": "a12101ea177dca07e73e58c38379eac5f023e4524253df22ccfd097f6b4b6a2d",
+          "verified_against_upstream": false
+        },
+        "merges.txt": {
+          "bytes": 1671853,
+          "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+          "verified_against_upstream": false
+        },
+        "model.safetensors.index.json": {
+          "bytes": 64836,
+          "sha256": "7cb8b19d73f397586c8e836212f45b06879459161a3f0d964c87e75df669d70c",
+          "verified_against_upstream": false
+        },
+        "preprocessor_config.json": {
+          "bytes": 390,
+          "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+          "verified_against_upstream": false
+        },
+        "special_tokens_map.json": {
+          "bytes": 613,
+          "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+          "verified_against_upstream": false
+        },
+        "tokenizer.json": {
+          "bytes": 11422654,
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "verified_against_upstream": false
+        },
+        "tokenizer_config.json": {
+          "bytes": 5445,
+          "sha256": "81ec7bb9530159b326c0bef1d0b6c33d392090524014ea3f0123a3c1eb9c2af5",
+          "verified_against_upstream": false
+        },
+        "video_preprocessor_config.json": {
+          "bytes": 817,
+          "sha256": "59c5c9eb52182eb14c06ffb10ca9effd29adce5f238a95de23ca14a38dbd2cb1",
+          "verified_against_upstream": false
+        },
+        "vocab.json": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+          "verified_against_upstream": false
+        }
+      }
+    }
+  },
+  "updated_at_utc": "2026-12-25T09:24:25Z"
+}

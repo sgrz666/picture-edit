@@ -1,0 +1,431 @@
+{
+  "schema": "dual_v3_stage3_holdout_evaluation_v1",
+  "script_sha256": "e9767b4c5237265fd2ac90a03b1f65272275c3867c688651ec6c98c449339d3e",
+  "pool_audit_gate_summary": {
+    "deduplicated_unseen_groups_total": 6,
+    "stage3_evaluated_groups": 4,
+    "stage3_evaluated_candidates": 32,
+    "meets_production_gate_sample_size": false,
+    "production_gate_target_check": {
+      "target_fused_hands": 30,
+      "pool_historical_fused_fingers": 1,
+      "target_bad_faces": 30,
+      "pool_historical_face_defects_sum": 6,
+      "target_extra_face_or_limb": 30,
+      "pool_pose_det_not_two": 0,
+      "meets_production_gate_sample_size": false
+    }
+  },
+  "arms": {
+    "1_纯视觉局部异常_HADM-L": {
+      "status": "evaluated",
+      "predictions_count": 32,
+      "flagged_abnormal": 0,
+      "flag_rate": 0.0,
+      "technical_failures": 0,
+      "mean_elapsed_s_per_input": 0.2706,
+      "peak_vram_gb": 3.692,
+      "vs_historical_rl_judge_severe_ref": {
+        "warning": "historical_rl_judge_ref_only_NOT_human_blind_GT",
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 20,
+        "hist_severe_total": 12,
+        "hist_non_severe_total": 20,
+        "recall_vs_hist_severe": 0.0,
+        "flag_rate_on_hist_non_severe": 0.0
+      }
+    },
+    "2_纯视觉额外部位_HADM-G": {
+      "status": "evaluated",
+      "predictions_count": 32,
+      "flagged_abnormal": 0,
+      "flag_rate": 0.0,
+      "technical_failures": 0,
+      "mean_elapsed_s_per_input": 0.2689,
+      "peak_vram_gb": 3.692,
+      "vs_historical_rl_judge_severe_ref": {
+        "warning": "historical_rl_judge_ref_only_NOT_human_blind_GT",
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 20,
+        "hist_severe_total": 12,
+        "hist_non_severe_total": 20,
+        "recall_vs_hist_severe": 0.0,
+        "flag_rate_on_hist_non_severe": 0.0
+      }
+    },
+    "3_手脸分类_MagicAssessor": {
+      "status": "evaluated",
+      "predictions_count": 32,
+      "flagged_abnormal": 26,
+      "flag_rate": 0.8125,
+      "technical_failures": 0,
+      "mean_elapsed_s_per_input": 1.6397,
+      "peak_vram_gb": 19.326,
+      "vs_historical_rl_judge_severe_ref": {
+        "warning": "historical_rl_judge_ref_only_NOT_human_blind_GT",
+        "tp": 12,
+        "fp": 14,
+        "fn": 0,
+        "tn": 6,
+        "hist_severe_total": 12,
+        "hist_non_severe_total": 20,
+        "recall_vs_hist_severe": 1.0,
+        "flag_rate_on_hist_non_severe": 0.7
+      }
+    },
+    "4_缺陷框_SDG-GRPO": {
+      "status": "evaluated",
+      "predictions_count": 32,
+      "flagged_abnormal": 2,
+      "flag_rate": 0.0625,
+      "technical_failures": 0,
+      "mean_elapsed_s_per_input": 4.8772,
+      "peak_vram_gb": 11.296,
+      "vs_historical_rl_judge_severe_ref": {
+        "warning": "historical_rl_judge_ref_only_NOT_human_blind_GT",
+        "tp": 1,
+        "fp": 1,
+        "fn": 11,
+        "tn": 19,
+        "hist_severe_total": 12,
+        "hist_non_severe_total": 20,
+        "recall_vs_hist_severe": 0.0833,
+        "flag_rate_on_hist_non_severe": 0.05
+      }
+    },
+    "5_缺陷框_SDG-SFT": {
+      "status": "evaluated",
+      "predictions_count": 32,
+      "flagged_abnormal": 0,
+      "flag_rate": 0.0,
+      "technical_failures": 0,
+      "mean_elapsed_s_per_input": 4.3732,
+      "peak_vram_gb": 11.231,
+      "vs_historical_rl_judge_severe_ref": {
+        "warning": "historical_rl_judge_ref_only_NOT_human_blind_GT",
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 20,
+        "hist_severe_total": 12,
+        "hist_non_severe_total": 20,
+        "recall_vs_hist_severe": 0.0,
+        "flag_rate_on_hist_non_severe": 0.0
+      }
+    },
+    "6_异常热图_DiffDoctor": {
+      "status": "evaluated",
+      "predictions_count": 32,
+      "flagged_abnormal": 5,
+      "flag_rate": 0.1562,
+      "technical_failures": 0,
+      "mean_elapsed_s_per_input": 0.2729,
+      "peak_vram_gb": 0.813,
+      "vs_historical_rl_judge_severe_ref": {
+        "warning": "historical_rl_judge_ref_only_NOT_human_blind_GT",
+        "tp": 2,
+        "fp": 3,
+        "fn": 10,
+        "tn": 17,
+        "hist_severe_total": 12,
+        "hist_non_severe_total": 20,
+        "recall_vs_hist_severe": 0.1667,
+        "flag_rate_on_hist_non_severe": 0.15
+      }
+    }
+  },
+  "stage3_8_choose_1_replay_vs_hist_judge": {
+    "baseline_non_judge": {
+      "status": "evaluated",
+      "n_groups": 4,
+      "severe_hist_error_picks": "2/4",
+      "mean_judge_overall": 0.7281,
+      "mean_judge_hand": 0.7883,
+      "mean_judge_face": 0.9225,
+      "total_vlm_full_calls": 0,
+      "vlm_calls_per_group": 0.0,
+      "per_group": {
+        "Holdout_01": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.475,
+          "judge_hand": 0.525,
+          "judge_face": 0.875,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:hand_blob"
+          ]
+        },
+        "Holdout_02": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.6875,
+          "judge_hand": 0.8125,
+          "judge_face": 0.9,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_03": {
+          "selected_candidate": "C03",
+          "judge_overall": 0.925,
+          "judge_hand": 0.9625,
+          "judge_face": 0.9625,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_04": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.825,
+          "judge_hand": 0.853125,
+          "judge_face": 0.9524999999999999,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:joint_deformation"
+          ]
+        }
+      }
+    },
+    "pure_vision_hadm": {
+      "status": "evaluated",
+      "n_groups": 4,
+      "severe_hist_error_picks": "2/4",
+      "mean_judge_overall": 0.7281,
+      "mean_judge_hand": 0.7883,
+      "mean_judge_face": 0.9225,
+      "total_vlm_full_calls": 0,
+      "vlm_calls_per_group": 0.0,
+      "per_group": {
+        "Holdout_01": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.475,
+          "judge_hand": 0.525,
+          "judge_face": 0.875,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:hand_blob"
+          ]
+        },
+        "Holdout_02": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.6875,
+          "judge_hand": 0.8125,
+          "judge_face": 0.9,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_03": {
+          "selected_candidate": "C03",
+          "judge_overall": 0.925,
+          "judge_hand": 0.9625,
+          "judge_face": 0.9625,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_04": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.825,
+          "judge_hand": 0.853125,
+          "judge_face": 0.9524999999999999,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:joint_deformation"
+          ]
+        }
+      }
+    },
+    "pure_vision_diffdoctor": {
+      "status": "evaluated",
+      "n_groups": 4,
+      "severe_hist_error_picks": "2/4",
+      "mean_judge_overall": 0.7375,
+      "mean_judge_hand": 0.7961,
+      "mean_judge_face": 0.9334,
+      "total_vlm_full_calls": 0,
+      "vlm_calls_per_group": 0.0,
+      "per_group": {
+        "Holdout_01": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.475,
+          "judge_hand": 0.525,
+          "judge_face": 0.875,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:hand_blob"
+          ]
+        },
+        "Holdout_02": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.725,
+          "judge_hand": 0.84375,
+          "judge_face": 0.94375,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_03": {
+          "selected_candidate": "C03",
+          "judge_overall": 0.925,
+          "judge_hand": 0.9625,
+          "judge_face": 0.9625,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_04": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.825,
+          "judge_hand": 0.853125,
+          "judge_face": 0.9524999999999999,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:joint_deformation"
+          ]
+        }
+      }
+    },
+    "vision_hadm_plus_magicassessor_review": {
+      "status": "evaluated",
+      "n_groups": 4,
+      "severe_hist_error_picks": "2/4",
+      "mean_judge_overall": 0.7281,
+      "mean_judge_hand": 0.7883,
+      "mean_judge_face": 0.9225,
+      "total_vlm_full_calls": 0,
+      "vlm_calls_per_group": 0.0,
+      "per_group": {
+        "Holdout_01": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.475,
+          "judge_hand": 0.525,
+          "judge_face": 0.875,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:hand_blob"
+          ]
+        },
+        "Holdout_02": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.6875,
+          "judge_hand": 0.8125,
+          "judge_face": 0.9,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_03": {
+          "selected_candidate": "C03",
+          "judge_overall": 0.925,
+          "judge_hand": 0.9625,
+          "judge_face": 0.9625,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_04": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.825,
+          "judge_hand": 0.853125,
+          "judge_face": 0.9524999999999999,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:joint_deformation"
+          ]
+        }
+      }
+    },
+    "full_vlm_magicassessor": {
+      "status": "evaluated",
+      "n_groups": 4,
+      "severe_hist_error_picks": "2/4",
+      "mean_judge_overall": 0.7281,
+      "mean_judge_hand": 0.7883,
+      "mean_judge_face": 0.9225,
+      "total_vlm_full_calls": 32,
+      "vlm_calls_per_group": 8.0,
+      "per_group": {
+        "Holdout_01": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.475,
+          "judge_hand": 0.525,
+          "judge_face": 0.875,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:hand_blob"
+          ]
+        },
+        "Holdout_02": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.6875,
+          "judge_hand": 0.8125,
+          "judge_face": 0.9,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_03": {
+          "selected_candidate": "C03",
+          "judge_overall": 0.925,
+          "judge_hand": 0.9625,
+          "judge_face": 0.9625,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_04": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.825,
+          "judge_hand": 0.853125,
+          "judge_face": 0.9524999999999999,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:joint_deformation"
+          ]
+        }
+      }
+    },
+    "full_vlm_sdg_grpo": {
+      "status": "evaluated",
+      "n_groups": 4,
+      "severe_hist_error_picks": "2/4",
+      "mean_judge_overall": 0.7281,
+      "mean_judge_hand": 0.7883,
+      "mean_judge_face": 0.9225,
+      "total_vlm_full_calls": 32,
+      "vlm_calls_per_group": 8.0,
+      "per_group": {
+        "Holdout_01": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.475,
+          "judge_hand": 0.525,
+          "judge_face": 0.875,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:hand_blob"
+          ]
+        },
+        "Holdout_02": {
+          "selected_candidate": "C08",
+          "judge_overall": 0.6875,
+          "judge_hand": 0.8125,
+          "judge_face": 0.9,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_03": {
+          "selected_candidate": "C03",
+          "judge_overall": 0.925,
+          "judge_hand": 0.9625,
+          "judge_face": 0.9625,
+          "has_severe_hist_error": false,
+          "severe_errors": []
+        },
+        "Holdout_04": {
+          "selected_candidate": "C05",
+          "judge_overall": 0.825,
+          "judge_hand": 0.853125,
+          "judge_face": 0.9524999999999999,
+          "has_severe_hist_error": true,
+          "severe_errors": [
+            "p1:left_hand:joint_deformation"
+          ]
+        }
+      }
+    }
+  }
+}

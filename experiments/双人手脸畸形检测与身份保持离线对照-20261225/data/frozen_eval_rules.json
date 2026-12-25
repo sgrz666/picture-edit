@@ -1,0 +1,85 @@
+{
+  "schema": "dual_v3_defect_frozen_eval_rules_v1",
+  "calibrated_on": "pilot16_only (Task_002, Task_007)",
+  "hadm_l": {
+    "hand_screen_score_thresh": 0.35,
+    "hand_severe_score_thresh": 0.55,
+    "face_screen_score_thresh": 0.35,
+    "full_box_iou_thresh": 0.5,
+    "hand_classes": [
+      "hand"
+    ],
+    "face_classes": [
+      "face"
+    ],
+    "whole_body_classes": [
+      "arm",
+      "leg",
+      "torso",
+      "feet",
+      "hand",
+      "face"
+    ]
+  },
+  "hadm_g": {
+    "whole_body_alert_score_thresh": 0.3,
+    "whole_body_severe_score_thresh": 0.5,
+    "extra_limb_or_face_classes": [
+      "human with extra arm",
+      "human with extra face",
+      "human with extra feet",
+      "human with extra hand",
+      "human with extra leg",
+      "human with extra torso"
+    ],
+    "missing_part_classes": [
+      "human missing arm",
+      "human missing face",
+      "human missing feet",
+      "human missing hand",
+      "human missing leg",
+      "human missing torso"
+    ]
+  },
+  "magicassessor": {
+    "hand_l3_tags": [
+      "L3: Hand Structure Deformity"
+    ],
+    "face_l3_tags": [
+      "L3: Facial Structure Deformity"
+    ],
+    "whole_body_l3_tags": [
+      "L3: Limb Structure Deformity",
+      "L3: Trunk Structure Deformity",
+      "L3: Foot Structure Deformity",
+      "L3: Abnormal Human Anatomy",
+      "L3: Abnormal and Uncoordinated Posture"
+    ],
+    "finger_adhesion_think_regex": "\\b(fus(?:ed|ion|ing)|merg(?:ed|ing)|adher(?:ed|ing|ence)|webbed|stuck together|melded|melted together|conjoined|blurr(?:ed|y)\\s+between\\s+fingers)\\b",
+    "occlusion_uncertain_regex": "\\b(cannot reliably|unable to determine|occluded|hidden from view|not clearly visible|cannot be assessed)\\b"
+  },
+  "sdg_grpo": {
+    "coord_order": "xyxy_0_1000",
+    "hand_artifact_imp_thresh": 60.0,
+    "hand_severe_imp_thresh": 70.0,
+    "face_artifact_imp_thresh": 50.0,
+    "whole_body_imp_thresh": 60.0,
+    "full_box_iou_thresh": 0.5,
+    "finger_adhesion_desc_regex": "\\b(fus(?:ed|ion|ing)|merg(?:ed|ing)|adher(?:ed|ing|ence)|webbed|stuck together|melded|melted|lack(?:ing)?\\s+(?:clear|distinct)\\s+separation|blurr(?:ed|y)\\s+boundar|conjoined|clump)\\b",
+    "extra_limb_desc_regex": "\\b(extra\\s+(?:hand|arm|limb|leg|head|face|person|body)|third\\s+person|duplicat(?:ed|ing)\\s+(?:person|woman|man|head|face|arm|leg|hand|limb)|disconnected\\s+(?:hand|arm|limb)|floating\\s+hand|residual\\s+(?:arm|leg|limb))\\b",
+    "hand_desc_regex": "\\b(hand|finger|thumb|palm|wrist|knuckle|nail|digit|polydactyly)\\b",
+    "face_desc_regex": "\\b(face|eye|eyes|pupil|iris|eyelid|nose|mouth|lip|teeth|tooth|jaw|chin|cheek|ear|facial)\\b"
+  },
+  "sdg_sft": {
+    "coord_order": "auto_verified_on_pilot",
+    "ignore_misalignment_label": true,
+    "full_box_iou_thresh": 0.5
+  },
+  "diffdoctor": {
+    "hand_roi_max_thresh": 0.2,
+    "face_roi_max_thresh": 0.2,
+    "whole_body_p99_thresh": 0.12,
+    "whole_body_max_thresh": 0.35,
+    "pixel_positive_thresh": 0.2
+  }
+}

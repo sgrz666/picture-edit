@@ -1,0 +1,3583 @@
+{
+  "schema": "dual_v3_dataset_verification_v1",
+  "v3_root": "/data/shangguanrz/pic-edit-experiments/RL/双人纯视觉质量评分与指缝奖励V3离线实验-20261224",
+  "index_anon_sha256": "9ad5d93e0bc7829e6ac32ed0ec4fb2d4145dd132d8e592c934cc3b601ad2b852",
+  "blind_ref_sha256": "3679d8fb9e9bc91a0c7ba400577f310067a9c92553268eb708dca6a8e2d286b4",
+  "counts": {
+    "tasks": 10,
+    "unique_full_images": 80,
+    "hand_slots": 320,
+    "generated_face_slots": 160,
+    "total_all_inputs": 560,
+    "pilot16_all_inputs": 112,
+    "pilot16_full_inputs": 16,
+    "smoke3_all_inputs": 21,
+    "smoke3_full_inputs": 3,
+    "missing_src_face_slots": 32,
+    "available_src_face_slots": 128,
+    "hist_sdg_40_overlap_count": 8,
+    "roi_audit_flag_count": 85
+  },
+  "pillow_version": "11.3.0",
+  "jpeg_params": {
+    "format": "JPEG",
+    "quality": 95,
+    "subsampling": 0,
+    "optimize": false,
+    "progressive": false
+  },
+  "task_summaries": [
+    {
+      "task_id": "Task_001",
+      "stage": "rest64",
+      "source_split": "v2_core_5tasks",
+      "source_wh": [
+        736,
+        960
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_002",
+      "stage": "pilot16",
+      "source_split": "v2_core_5tasks",
+      "source_wh": [
+        1088,
+        1440
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_003",
+      "stage": "rest64",
+      "source_split": "v2_core_5tasks",
+      "source_wh": [
+        1088,
+        1440
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_004",
+      "stage": "rest64",
+      "source_split": "v2_core_5tasks",
+      "source_wh": [
+        1088,
+        1632
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_005",
+      "stage": "rest64",
+      "source_split": "v2_core_5tasks",
+      "source_wh": [
+        1088,
+        1440
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_006",
+      "stage": "rest64",
+      "source_split": "hard_sample_pool",
+      "source_wh": [
+        736,
+        1280
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_007",
+      "stage": "pilot16",
+      "source_split": "hard_sample_pool",
+      "source_wh": [
+        1088,
+        1440
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    },
+    {
+      "task_id": "Task_008",
+      "stage": "rest64",
+      "source_split": "hard_sample_pool",
+      "source_wh": [
+        736,
+        1280
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 16
+    },
+    {
+      "task_id": "Task_009",
+      "stage": "rest64",
+      "source_split": "hard_sample_pool",
+      "source_wh": [
+        736,
+        1280
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 8,
+      "missing_src_face_slots": 16
+    },
+    {
+      "task_id": "Task_010",
+      "stage": "rest64",
+      "source_split": "hard_sample_pool",
+      "source_wh": [
+        1088,
+        1440
+      ],
+      "n_candidates": 8,
+      "hist_sdg_overlap_count": 0,
+      "missing_src_face_slots": 0
+    }
+  ],
+  "hist_sdg_overlaps": [
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C01",
+      "full_sha256": "62dec7dfead1bff972a2bef70a84e997fffded66fffe0834d00e5fb6ede859fa"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C02",
+      "full_sha256": "4654fe8a3723e2473cfde4dae6505ce0f4bf3a8ed3468f63707846e124990391"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C03",
+      "full_sha256": "1dd23e0e81cfa2c83c37a93dad96d963853b6e472bd4dcba1a445efe8a2f5757"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C04",
+      "full_sha256": "14d7783f3e1024d649eb3eae97005d6c1c99bc91f9a9c0014375f53d6d864d7c"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C05",
+      "full_sha256": "dfd84dfddf4ed43f9becb61650b68d1c1c37f0fcfb48865865d98f54da00b5ff"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C06",
+      "full_sha256": "4c1ba1e3f4d4cf5f9d3cd5463b2234273ba1a672573ef724e9fc7734bd502f9f"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C07",
+      "full_sha256": "a9905fa4651de97ecd5bfa694e45cb6997ffa2fc88dda6cef07c081fbcdb5008"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C08",
+      "full_sha256": "fa977003f31e13b3daf88698163219a3d6f86256db9c001cb38ddad3ebf92a42"
+    }
+  ],
+  "missing_src_faces": [
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C01",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C01",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C02",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C02",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C03",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C03",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C04",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C04",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C05",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C05",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C06",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C06",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C07",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C07",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C08",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C08",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C01",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C01",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C02",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C02",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C03",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C03",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C04",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C04",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C05",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C05",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C06",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C06",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C07",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C07",
+      "region_id": "p2:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C08",
+      "region_id": "p1:src_face"
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C08",
+      "region_id": "p2:src_face"
+    }
+  ],
+  "roi_audit_flags": [
+    {
+      "task_id": "Task_001",
+      "candidate_id": "C08",
+      "region_id": "p2:face",
+      "crop_xyxy": [
+        399,
+        553,
+        446,
+        600
+      ],
+      "wh": [
+        47,
+        47
+      ],
+      "flags": [
+        "small_crop_lt_48px"
+      ]
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C04",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.416,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C04",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.6735,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C04",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.6159,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C05",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.5956,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C06",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.6681,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C07",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.586,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C01",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.856,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C02",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9206,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C03",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8132,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C04",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9795,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C05",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8985,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C07",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9287,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_003",
+      "candidate_id": "C08",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8609,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C01",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.4022,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C02",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.3674,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C03",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.4907,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C05",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.4218,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C06",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.3989,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C07",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.4491,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_004",
+      "candidate_id": "C08",
+      "region_id": "p1:left_hand__vs__p1:right_hand",
+      "overlap_iou": 0.452,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C01",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        477,
+        124,
+        601
+      ],
+      "wh": [
+        124,
+        124
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C02",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        458,
+        146,
+        604
+      ],
+      "wh": [
+        146,
+        146
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        470,
+        130,
+        600
+      ],
+      "wh": [
+        130,
+        130
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C04",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        466,
+        126,
+        592
+      ],
+      "wh": [
+        126,
+        126
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C05",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        465,
+        130,
+        595
+      ],
+      "wh": [
+        130,
+        130
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C06",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        463,
+        138,
+        601
+      ],
+      "wh": [
+        138,
+        138
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C07",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        468,
+        126,
+        594
+      ],
+      "wh": [
+        126,
+        126
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C08",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        0,
+        463,
+        126,
+        589
+      ],
+      "wh": [
+        126,
+        126
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        52,
+        0,
+        362,
+        310
+      ],
+      "wh": [
+        310,
+        310
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        702,
+        1096,
+        1046,
+        1440
+      ],
+      "wh": [
+        344,
+        344
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C02",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        62,
+        0,
+        372,
+        310
+      ],
+      "wh": [
+        310,
+        310
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C02",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        720,
+        1126,
+        1034,
+        1440
+      ],
+      "wh": [
+        314,
+        314
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        51,
+        0,
+        377,
+        326
+      ],
+      "wh": [
+        326,
+        326
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        714,
+        1118,
+        1036,
+        1440
+      ],
+      "wh": [
+        322,
+        322
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C04",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        40,
+        0,
+        382,
+        342
+      ],
+      "wh": [
+        342,
+        342
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C04",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        727,
+        1132,
+        1035,
+        1440
+      ],
+      "wh": [
+        308,
+        308
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        57,
+        0,
+        365,
+        308
+      ],
+      "wh": [
+        308,
+        308
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        726,
+        1128,
+        1038,
+        1440
+      ],
+      "wh": [
+        312,
+        312
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.4843,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        37,
+        0,
+        373,
+        336
+      ],
+      "wh": [
+        336,
+        336
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        718,
+        1128,
+        1030,
+        1440
+      ],
+      "wh": [
+        312,
+        312
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        45,
+        0,
+        391,
+        346
+      ],
+      "wh": [
+        346,
+        346
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        726,
+        1138,
+        1028,
+        1440
+      ],
+      "wh": [
+        302,
+        302
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region_id": "p1:right_hand",
+      "crop_xyxy": [
+        36,
+        0,
+        366,
+        330
+      ],
+      "wh": [
+        330,
+        330
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        723,
+        1122,
+        1041,
+        1440
+      ],
+      "wh": [
+        318,
+        318
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region_id": "p2:right_hand",
+      "crop_xyxy": [
+        186,
+        926,
+        700,
+        1440
+      ],
+      "wh": [
+        514,
+        514
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C01",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8833,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C02",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8533,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C03",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8997,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C04",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8541,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C05",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8992,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C06",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.862,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C07",
+      "region_id": "p2:left_hand",
+      "crop_xyxy": [
+        459,
+        352,
+        736,
+        787
+      ],
+      "wh": [
+        277,
+        435
+      ],
+      "flags": [
+        "touches_image_border"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C07",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.875,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_008",
+      "candidate_id": "C08",
+      "region_id": "p1:left_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8384,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C01",
+      "region_id": "p1:left_hand",
+      "crop_xyxy": [
+        358,
+        611,
+        471,
+        1033
+      ],
+      "wh": [
+        113,
+        422
+      ],
+      "flags": [
+        "elongated_aspect_3.73"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C01",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8715,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C01",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2769,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C02",
+      "region_id": "p1:left_hand",
+      "crop_xyxy": [
+        358,
+        611,
+        471,
+        1033
+      ],
+      "wh": [
+        113,
+        422
+      ],
+      "flags": [
+        "elongated_aspect_3.73"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C02",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.874,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C02",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2761,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C03",
+      "region_id": "p1:left_hand",
+      "crop_xyxy": [
+        358,
+        611,
+        471,
+        1033
+      ],
+      "wh": [
+        113,
+        422
+      ],
+      "flags": [
+        "elongated_aspect_3.73"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C03",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9174,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C03",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2744,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C04",
+      "region_id": "p1:left_hand",
+      "crop_xyxy": [
+        358,
+        611,
+        471,
+        1033
+      ],
+      "wh": [
+        113,
+        422
+      ],
+      "flags": [
+        "elongated_aspect_3.73"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C04",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8828,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C04",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2682,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C05",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.8875,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C05",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2695,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C06",
+      "region_id": "p1:left_hand",
+      "crop_xyxy": [
+        358,
+        611,
+        471,
+        1033
+      ],
+      "wh": [
+        113,
+        422
+      ],
+      "flags": [
+        "elongated_aspect_3.73"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C06",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9093,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C06",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2738,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C07",
+      "region_id": "p1:left_hand",
+      "crop_xyxy": [
+        358,
+        611,
+        471,
+        1033
+      ],
+      "wh": [
+        113,
+        422
+      ],
+      "flags": [
+        "elongated_aspect_3.73"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C07",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9093,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C07",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2756,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C08",
+      "region_id": "p1:right_hand__vs__p2:right_hand",
+      "overlap_iou": 0.9174,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_009",
+      "candidate_id": "C08",
+      "region_id": "p1:face__vs__p2:face",
+      "overlap_iou": 0.2707,
+      "flags": [
+        "high_face_overlap_iou_ge_0.25"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C01",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.4248,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C02",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.5713,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C03",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.3864,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C04",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.4275,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C05",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.3663,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C06",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.4624,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    },
+    {
+      "task_id": "Task_010",
+      "candidate_id": "C07",
+      "region_id": "p1:right_hand__vs__p2:left_hand",
+      "overlap_iou": 0.3919,
+      "flags": [
+        "high_hand_overlap_iou_ge_0.35"
+      ]
+    }
+  ],
+  "blind_face_sheets": [
+    {
+      "sheet": "faces_sheet_01.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_01.png",
+      "sha256": "aa4a5f574d1cb7d6efc45dacaed5dc95596dfdc15e751cf6bb67796159835435",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F001",
+          "anon_id": "INP_0001"
+        },
+        {
+          "sheet_label": "F002",
+          "anon_id": "INP_0007"
+        },
+        {
+          "sheet_label": "F003",
+          "anon_id": "INP_0009"
+        },
+        {
+          "sheet_label": "F004",
+          "anon_id": "INP_0011"
+        },
+        {
+          "sheet_label": "F005",
+          "anon_id": "INP_0016"
+        },
+        {
+          "sheet_label": "F006",
+          "anon_id": "INP_0017"
+        },
+        {
+          "sheet_label": "F007",
+          "anon_id": "INP_0023"
+        },
+        {
+          "sheet_label": "F008",
+          "anon_id": "INP_0025"
+        },
+        {
+          "sheet_label": "F009",
+          "anon_id": "INP_0031"
+        },
+        {
+          "sheet_label": "F010",
+          "anon_id": "INP_0032"
+        },
+        {
+          "sheet_label": "F011",
+          "anon_id": "INP_0038"
+        },
+        {
+          "sheet_label": "F012",
+          "anon_id": "INP_0039"
+        },
+        {
+          "sheet_label": "F013",
+          "anon_id": "INP_0040"
+        },
+        {
+          "sheet_label": "F014",
+          "anon_id": "INP_0044"
+        },
+        {
+          "sheet_label": "F015",
+          "anon_id": "INP_0049"
+        },
+        {
+          "sheet_label": "F016",
+          "anon_id": "INP_0057"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_02.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_02.png",
+      "sha256": "01268412fb8ee6d0bb8f51c25b53b1ab9c169382e0bbffcc6dba8f5d13811446",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F017",
+          "anon_id": "INP_0058"
+        },
+        {
+          "sheet_label": "F018",
+          "anon_id": "INP_0061"
+        },
+        {
+          "sheet_label": "F019",
+          "anon_id": "INP_0062"
+        },
+        {
+          "sheet_label": "F020",
+          "anon_id": "INP_0071"
+        },
+        {
+          "sheet_label": "F021",
+          "anon_id": "INP_0077"
+        },
+        {
+          "sheet_label": "F022",
+          "anon_id": "INP_0078"
+        },
+        {
+          "sheet_label": "F023",
+          "anon_id": "INP_0079"
+        },
+        {
+          "sheet_label": "F024",
+          "anon_id": "INP_0081"
+        },
+        {
+          "sheet_label": "F025",
+          "anon_id": "INP_0085"
+        },
+        {
+          "sheet_label": "F026",
+          "anon_id": "INP_0090"
+        },
+        {
+          "sheet_label": "F027",
+          "anon_id": "INP_0091"
+        },
+        {
+          "sheet_label": "F028",
+          "anon_id": "INP_0092"
+        },
+        {
+          "sheet_label": "F029",
+          "anon_id": "INP_0095"
+        },
+        {
+          "sheet_label": "F030",
+          "anon_id": "INP_0099"
+        },
+        {
+          "sheet_label": "F031",
+          "anon_id": "INP_0115"
+        },
+        {
+          "sheet_label": "F032",
+          "anon_id": "INP_0116"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_03.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_03.png",
+      "sha256": "5627a3ab622aa2fbb3b53b993fc82cab63f6ea96b185c733e4b92b10f507a21d",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F033",
+          "anon_id": "INP_0118"
+        },
+        {
+          "sheet_label": "F034",
+          "anon_id": "INP_0120"
+        },
+        {
+          "sheet_label": "F035",
+          "anon_id": "INP_0122"
+        },
+        {
+          "sheet_label": "F036",
+          "anon_id": "INP_0133"
+        },
+        {
+          "sheet_label": "F037",
+          "anon_id": "INP_0136"
+        },
+        {
+          "sheet_label": "F038",
+          "anon_id": "INP_0137"
+        },
+        {
+          "sheet_label": "F039",
+          "anon_id": "INP_0139"
+        },
+        {
+          "sheet_label": "F040",
+          "anon_id": "INP_0142"
+        },
+        {
+          "sheet_label": "F041",
+          "anon_id": "INP_0155"
+        },
+        {
+          "sheet_label": "F042",
+          "anon_id": "INP_0157"
+        },
+        {
+          "sheet_label": "F043",
+          "anon_id": "INP_0160"
+        },
+        {
+          "sheet_label": "F044",
+          "anon_id": "INP_0161"
+        },
+        {
+          "sheet_label": "F045",
+          "anon_id": "INP_0163"
+        },
+        {
+          "sheet_label": "F046",
+          "anon_id": "INP_0164"
+        },
+        {
+          "sheet_label": "F047",
+          "anon_id": "INP_0166"
+        },
+        {
+          "sheet_label": "F048",
+          "anon_id": "INP_0170"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_04.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_04.png",
+      "sha256": "7773d7922e847f3932dbc936dbc05569a76732b24a9264c3d76f59991e0317b6",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F049",
+          "anon_id": "INP_0176"
+        },
+        {
+          "sheet_label": "F050",
+          "anon_id": "INP_0179"
+        },
+        {
+          "sheet_label": "F051",
+          "anon_id": "INP_0181"
+        },
+        {
+          "sheet_label": "F052",
+          "anon_id": "INP_0185"
+        },
+        {
+          "sheet_label": "F053",
+          "anon_id": "INP_0186"
+        },
+        {
+          "sheet_label": "F054",
+          "anon_id": "INP_0187"
+        },
+        {
+          "sheet_label": "F055",
+          "anon_id": "INP_0188"
+        },
+        {
+          "sheet_label": "F056",
+          "anon_id": "INP_0189"
+        },
+        {
+          "sheet_label": "F057",
+          "anon_id": "INP_0191"
+        },
+        {
+          "sheet_label": "F058",
+          "anon_id": "INP_0193"
+        },
+        {
+          "sheet_label": "F059",
+          "anon_id": "INP_0196"
+        },
+        {
+          "sheet_label": "F060",
+          "anon_id": "INP_0199"
+        },
+        {
+          "sheet_label": "F061",
+          "anon_id": "INP_0203"
+        },
+        {
+          "sheet_label": "F062",
+          "anon_id": "INP_0210"
+        },
+        {
+          "sheet_label": "F063",
+          "anon_id": "INP_0213"
+        },
+        {
+          "sheet_label": "F064",
+          "anon_id": "INP_0214"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_05.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_05.png",
+      "sha256": "c1652b7e67fc955df0819ec76ccf33c5786dc02fce2c6c57d24817fe820c95b3",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F065",
+          "anon_id": "INP_0219"
+        },
+        {
+          "sheet_label": "F066",
+          "anon_id": "INP_0224"
+        },
+        {
+          "sheet_label": "F067",
+          "anon_id": "INP_0225"
+        },
+        {
+          "sheet_label": "F068",
+          "anon_id": "INP_0226"
+        },
+        {
+          "sheet_label": "F069",
+          "anon_id": "INP_0228"
+        },
+        {
+          "sheet_label": "F070",
+          "anon_id": "INP_0230"
+        },
+        {
+          "sheet_label": "F071",
+          "anon_id": "INP_0231"
+        },
+        {
+          "sheet_label": "F072",
+          "anon_id": "INP_0237"
+        },
+        {
+          "sheet_label": "F073",
+          "anon_id": "INP_0240"
+        },
+        {
+          "sheet_label": "F074",
+          "anon_id": "INP_0248"
+        },
+        {
+          "sheet_label": "F075",
+          "anon_id": "INP_0250"
+        },
+        {
+          "sheet_label": "F076",
+          "anon_id": "INP_0257"
+        },
+        {
+          "sheet_label": "F077",
+          "anon_id": "INP_0261"
+        },
+        {
+          "sheet_label": "F078",
+          "anon_id": "INP_0263"
+        },
+        {
+          "sheet_label": "F079",
+          "anon_id": "INP_0264"
+        },
+        {
+          "sheet_label": "F080",
+          "anon_id": "INP_0266"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_06.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_06.png",
+      "sha256": "e3832b1ebfb39e00eb74aca67058324c80496dcde1e9fd3a62f66aa5315aba94",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F081",
+          "anon_id": "INP_0278"
+        },
+        {
+          "sheet_label": "F082",
+          "anon_id": "INP_0279"
+        },
+        {
+          "sheet_label": "F083",
+          "anon_id": "INP_0281"
+        },
+        {
+          "sheet_label": "F084",
+          "anon_id": "INP_0294"
+        },
+        {
+          "sheet_label": "F085",
+          "anon_id": "INP_0296"
+        },
+        {
+          "sheet_label": "F086",
+          "anon_id": "INP_0299"
+        },
+        {
+          "sheet_label": "F087",
+          "anon_id": "INP_0302"
+        },
+        {
+          "sheet_label": "F088",
+          "anon_id": "INP_0303"
+        },
+        {
+          "sheet_label": "F089",
+          "anon_id": "INP_0304"
+        },
+        {
+          "sheet_label": "F090",
+          "anon_id": "INP_0306"
+        },
+        {
+          "sheet_label": "F091",
+          "anon_id": "INP_0313"
+        },
+        {
+          "sheet_label": "F092",
+          "anon_id": "INP_0315"
+        },
+        {
+          "sheet_label": "F093",
+          "anon_id": "INP_0318"
+        },
+        {
+          "sheet_label": "F094",
+          "anon_id": "INP_0322"
+        },
+        {
+          "sheet_label": "F095",
+          "anon_id": "INP_0328"
+        },
+        {
+          "sheet_label": "F096",
+          "anon_id": "INP_0337"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_07.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_07.png",
+      "sha256": "ab7273c3c64a09a6bb053f7abb3f6e700d34b096d129b562d22d7a105bd3b389",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F097",
+          "anon_id": "INP_0346"
+        },
+        {
+          "sheet_label": "F098",
+          "anon_id": "INP_0347"
+        },
+        {
+          "sheet_label": "F099",
+          "anon_id": "INP_0348"
+        },
+        {
+          "sheet_label": "F100",
+          "anon_id": "INP_0349"
+        },
+        {
+          "sheet_label": "F101",
+          "anon_id": "INP_0350"
+        },
+        {
+          "sheet_label": "F102",
+          "anon_id": "INP_0351"
+        },
+        {
+          "sheet_label": "F103",
+          "anon_id": "INP_0358"
+        },
+        {
+          "sheet_label": "F104",
+          "anon_id": "INP_0359"
+        },
+        {
+          "sheet_label": "F105",
+          "anon_id": "INP_0361"
+        },
+        {
+          "sheet_label": "F106",
+          "anon_id": "INP_0370"
+        },
+        {
+          "sheet_label": "F107",
+          "anon_id": "INP_0373"
+        },
+        {
+          "sheet_label": "F108",
+          "anon_id": "INP_0375"
+        },
+        {
+          "sheet_label": "F109",
+          "anon_id": "INP_0376"
+        },
+        {
+          "sheet_label": "F110",
+          "anon_id": "INP_0387"
+        },
+        {
+          "sheet_label": "F111",
+          "anon_id": "INP_0389"
+        },
+        {
+          "sheet_label": "F112",
+          "anon_id": "INP_0398"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_08.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_08.png",
+      "sha256": "ee58b5c6ccff12ea080bec531f890dae78a0f656d58cb55fe28809628a25d8c7",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F113",
+          "anon_id": "INP_0400"
+        },
+        {
+          "sheet_label": "F114",
+          "anon_id": "INP_0407"
+        },
+        {
+          "sheet_label": "F115",
+          "anon_id": "INP_0410"
+        },
+        {
+          "sheet_label": "F116",
+          "anon_id": "INP_0412"
+        },
+        {
+          "sheet_label": "F117",
+          "anon_id": "INP_0413"
+        },
+        {
+          "sheet_label": "F118",
+          "anon_id": "INP_0414"
+        },
+        {
+          "sheet_label": "F119",
+          "anon_id": "INP_0419"
+        },
+        {
+          "sheet_label": "F120",
+          "anon_id": "INP_0424"
+        },
+        {
+          "sheet_label": "F121",
+          "anon_id": "INP_0425"
+        },
+        {
+          "sheet_label": "F122",
+          "anon_id": "INP_0432"
+        },
+        {
+          "sheet_label": "F123",
+          "anon_id": "INP_0433"
+        },
+        {
+          "sheet_label": "F124",
+          "anon_id": "INP_0435"
+        },
+        {
+          "sheet_label": "F125",
+          "anon_id": "INP_0438"
+        },
+        {
+          "sheet_label": "F126",
+          "anon_id": "INP_0440"
+        },
+        {
+          "sheet_label": "F127",
+          "anon_id": "INP_0441"
+        },
+        {
+          "sheet_label": "F128",
+          "anon_id": "INP_0445"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_09.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_09.png",
+      "sha256": "d9cd9f0924072bbed12df7e9abcaf1db5de926e123768540513fabb242843074",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F129",
+          "anon_id": "INP_0450"
+        },
+        {
+          "sheet_label": "F130",
+          "anon_id": "INP_0455"
+        },
+        {
+          "sheet_label": "F131",
+          "anon_id": "INP_0456"
+        },
+        {
+          "sheet_label": "F132",
+          "anon_id": "INP_0459"
+        },
+        {
+          "sheet_label": "F133",
+          "anon_id": "INP_0465"
+        },
+        {
+          "sheet_label": "F134",
+          "anon_id": "INP_0466"
+        },
+        {
+          "sheet_label": "F135",
+          "anon_id": "INP_0467"
+        },
+        {
+          "sheet_label": "F136",
+          "anon_id": "INP_0468"
+        },
+        {
+          "sheet_label": "F137",
+          "anon_id": "INP_0469"
+        },
+        {
+          "sheet_label": "F138",
+          "anon_id": "INP_0472"
+        },
+        {
+          "sheet_label": "F139",
+          "anon_id": "INP_0475"
+        },
+        {
+          "sheet_label": "F140",
+          "anon_id": "INP_0476"
+        },
+        {
+          "sheet_label": "F141",
+          "anon_id": "INP_0477"
+        },
+        {
+          "sheet_label": "F142",
+          "anon_id": "INP_0478"
+        },
+        {
+          "sheet_label": "F143",
+          "anon_id": "INP_0481"
+        },
+        {
+          "sheet_label": "F144",
+          "anon_id": "INP_0485"
+        }
+      ]
+    },
+    {
+      "sheet": "faces_sheet_10.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/faces/faces_sheet_10.png",
+      "sha256": "38b3dc8bb1e4f07fa500f88bee7fb1c80dc1b630603a8e9386509f080a32d3c7",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "F145",
+          "anon_id": "INP_0491"
+        },
+        {
+          "sheet_label": "F146",
+          "anon_id": "INP_0492"
+        },
+        {
+          "sheet_label": "F147",
+          "anon_id": "INP_0502"
+        },
+        {
+          "sheet_label": "F148",
+          "anon_id": "INP_0506"
+        },
+        {
+          "sheet_label": "F149",
+          "anon_id": "INP_0512"
+        },
+        {
+          "sheet_label": "F150",
+          "anon_id": "INP_0517"
+        },
+        {
+          "sheet_label": "F151",
+          "anon_id": "INP_0523"
+        },
+        {
+          "sheet_label": "F152",
+          "anon_id": "INP_0524"
+        },
+        {
+          "sheet_label": "F153",
+          "anon_id": "INP_0526"
+        },
+        {
+          "sheet_label": "F154",
+          "anon_id": "INP_0530"
+        },
+        {
+          "sheet_label": "F155",
+          "anon_id": "INP_0531"
+        },
+        {
+          "sheet_label": "F156",
+          "anon_id": "INP_0535"
+        },
+        {
+          "sheet_label": "F157",
+          "anon_id": "INP_0539"
+        },
+        {
+          "sheet_label": "F158",
+          "anon_id": "INP_0543"
+        },
+        {
+          "sheet_label": "F159",
+          "anon_id": "INP_0547"
+        },
+        {
+          "sheet_label": "F160",
+          "anon_id": "INP_0552"
+        }
+      ]
+    }
+  ],
+  "blind_hand_sheets": [
+    {
+      "sheet": "hands_sheet_01.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_01.png",
+      "sha256": "e8ab721efaa7e8795c617f33066f769cbe922b11dbc067c75d9e432154925187",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H001",
+          "anon_id": "INP_0003"
+        },
+        {
+          "sheet_label": "H002",
+          "anon_id": "INP_0004"
+        },
+        {
+          "sheet_label": "H003",
+          "anon_id": "INP_0005"
+        },
+        {
+          "sheet_label": "H004",
+          "anon_id": "INP_0006"
+        },
+        {
+          "sheet_label": "H005",
+          "anon_id": "INP_0008"
+        },
+        {
+          "sheet_label": "H006",
+          "anon_id": "INP_0012"
+        },
+        {
+          "sheet_label": "H007",
+          "anon_id": "INP_0013"
+        },
+        {
+          "sheet_label": "H008",
+          "anon_id": "INP_0014"
+        },
+        {
+          "sheet_label": "H009",
+          "anon_id": "INP_0015"
+        },
+        {
+          "sheet_label": "H010",
+          "anon_id": "INP_0018"
+        },
+        {
+          "sheet_label": "H011",
+          "anon_id": "INP_0019"
+        },
+        {
+          "sheet_label": "H012",
+          "anon_id": "INP_0020"
+        },
+        {
+          "sheet_label": "H013",
+          "anon_id": "INP_0021"
+        },
+        {
+          "sheet_label": "H014",
+          "anon_id": "INP_0024"
+        },
+        {
+          "sheet_label": "H015",
+          "anon_id": "INP_0026"
+        },
+        {
+          "sheet_label": "H016",
+          "anon_id": "INP_0027"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_02.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_02.png",
+      "sha256": "91299369fd97fef17d3f1928638ed3abacac036ce4935d946fb9f40ee9f801fa",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H017",
+          "anon_id": "INP_0028"
+        },
+        {
+          "sheet_label": "H018",
+          "anon_id": "INP_0029"
+        },
+        {
+          "sheet_label": "H019",
+          "anon_id": "INP_0030"
+        },
+        {
+          "sheet_label": "H020",
+          "anon_id": "INP_0033"
+        },
+        {
+          "sheet_label": "H021",
+          "anon_id": "INP_0034"
+        },
+        {
+          "sheet_label": "H022",
+          "anon_id": "INP_0035"
+        },
+        {
+          "sheet_label": "H023",
+          "anon_id": "INP_0036"
+        },
+        {
+          "sheet_label": "H024",
+          "anon_id": "INP_0037"
+        },
+        {
+          "sheet_label": "H025",
+          "anon_id": "INP_0041"
+        },
+        {
+          "sheet_label": "H026",
+          "anon_id": "INP_0042"
+        },
+        {
+          "sheet_label": "H027",
+          "anon_id": "INP_0043"
+        },
+        {
+          "sheet_label": "H028",
+          "anon_id": "INP_0045"
+        },
+        {
+          "sheet_label": "H029",
+          "anon_id": "INP_0046"
+        },
+        {
+          "sheet_label": "H030",
+          "anon_id": "INP_0047"
+        },
+        {
+          "sheet_label": "H031",
+          "anon_id": "INP_0050"
+        },
+        {
+          "sheet_label": "H032",
+          "anon_id": "INP_0051"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_03.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_03.png",
+      "sha256": "967eccb44ec5949a954de06192ef2673c0ded5087e9304159f61c26ebbeaeb13",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H033",
+          "anon_id": "INP_0052"
+        },
+        {
+          "sheet_label": "H034",
+          "anon_id": "INP_0053"
+        },
+        {
+          "sheet_label": "H035",
+          "anon_id": "INP_0054"
+        },
+        {
+          "sheet_label": "H036",
+          "anon_id": "INP_0055"
+        },
+        {
+          "sheet_label": "H037",
+          "anon_id": "INP_0056"
+        },
+        {
+          "sheet_label": "H038",
+          "anon_id": "INP_0059"
+        },
+        {
+          "sheet_label": "H039",
+          "anon_id": "INP_0060"
+        },
+        {
+          "sheet_label": "H040",
+          "anon_id": "INP_0063"
+        },
+        {
+          "sheet_label": "H041",
+          "anon_id": "INP_0064"
+        },
+        {
+          "sheet_label": "H042",
+          "anon_id": "INP_0065"
+        },
+        {
+          "sheet_label": "H043",
+          "anon_id": "INP_0066"
+        },
+        {
+          "sheet_label": "H044",
+          "anon_id": "INP_0067"
+        },
+        {
+          "sheet_label": "H045",
+          "anon_id": "INP_0068"
+        },
+        {
+          "sheet_label": "H046",
+          "anon_id": "INP_0069"
+        },
+        {
+          "sheet_label": "H047",
+          "anon_id": "INP_0073"
+        },
+        {
+          "sheet_label": "H048",
+          "anon_id": "INP_0074"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_04.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_04.png",
+      "sha256": "27e4dd24f0d84f0058182aad41d592a354695ac5df8ab6058802d2622cbcdec4",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H049",
+          "anon_id": "INP_0075"
+        },
+        {
+          "sheet_label": "H050",
+          "anon_id": "INP_0076"
+        },
+        {
+          "sheet_label": "H051",
+          "anon_id": "INP_0080"
+        },
+        {
+          "sheet_label": "H052",
+          "anon_id": "INP_0082"
+        },
+        {
+          "sheet_label": "H053",
+          "anon_id": "INP_0083"
+        },
+        {
+          "sheet_label": "H054",
+          "anon_id": "INP_0087"
+        },
+        {
+          "sheet_label": "H055",
+          "anon_id": "INP_0088"
+        },
+        {
+          "sheet_label": "H056",
+          "anon_id": "INP_0093"
+        },
+        {
+          "sheet_label": "H057",
+          "anon_id": "INP_0094"
+        },
+        {
+          "sheet_label": "H058",
+          "anon_id": "INP_0096"
+        },
+        {
+          "sheet_label": "H059",
+          "anon_id": "INP_0097"
+        },
+        {
+          "sheet_label": "H060",
+          "anon_id": "INP_0100"
+        },
+        {
+          "sheet_label": "H061",
+          "anon_id": "INP_0101"
+        },
+        {
+          "sheet_label": "H062",
+          "anon_id": "INP_0102"
+        },
+        {
+          "sheet_label": "H063",
+          "anon_id": "INP_0103"
+        },
+        {
+          "sheet_label": "H064",
+          "anon_id": "INP_0104"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_05.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_05.png",
+      "sha256": "2be43050af55fab7f6e5f3dc071fdfe2cc85e129134f51a203d60b1355ecc3ff",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H065",
+          "anon_id": "INP_0105"
+        },
+        {
+          "sheet_label": "H066",
+          "anon_id": "INP_0106"
+        },
+        {
+          "sheet_label": "H067",
+          "anon_id": "INP_0107"
+        },
+        {
+          "sheet_label": "H068",
+          "anon_id": "INP_0108"
+        },
+        {
+          "sheet_label": "H069",
+          "anon_id": "INP_0109"
+        },
+        {
+          "sheet_label": "H070",
+          "anon_id": "INP_0111"
+        },
+        {
+          "sheet_label": "H071",
+          "anon_id": "INP_0112"
+        },
+        {
+          "sheet_label": "H072",
+          "anon_id": "INP_0114"
+        },
+        {
+          "sheet_label": "H073",
+          "anon_id": "INP_0117"
+        },
+        {
+          "sheet_label": "H074",
+          "anon_id": "INP_0119"
+        },
+        {
+          "sheet_label": "H075",
+          "anon_id": "INP_0121"
+        },
+        {
+          "sheet_label": "H076",
+          "anon_id": "INP_0124"
+        },
+        {
+          "sheet_label": "H077",
+          "anon_id": "INP_0125"
+        },
+        {
+          "sheet_label": "H078",
+          "anon_id": "INP_0127"
+        },
+        {
+          "sheet_label": "H079",
+          "anon_id": "INP_0128"
+        },
+        {
+          "sheet_label": "H080",
+          "anon_id": "INP_0129"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_06.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_06.png",
+      "sha256": "d3c1cd557f3fba0b41e1218a29a9ea2268fb6289adad4f36b4e13536bdf4d7a3",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H081",
+          "anon_id": "INP_0130"
+        },
+        {
+          "sheet_label": "H082",
+          "anon_id": "INP_0131"
+        },
+        {
+          "sheet_label": "H083",
+          "anon_id": "INP_0134"
+        },
+        {
+          "sheet_label": "H084",
+          "anon_id": "INP_0135"
+        },
+        {
+          "sheet_label": "H085",
+          "anon_id": "INP_0138"
+        },
+        {
+          "sheet_label": "H086",
+          "anon_id": "INP_0140"
+        },
+        {
+          "sheet_label": "H087",
+          "anon_id": "INP_0141"
+        },
+        {
+          "sheet_label": "H088",
+          "anon_id": "INP_0143"
+        },
+        {
+          "sheet_label": "H089",
+          "anon_id": "INP_0144"
+        },
+        {
+          "sheet_label": "H090",
+          "anon_id": "INP_0145"
+        },
+        {
+          "sheet_label": "H091",
+          "anon_id": "INP_0146"
+        },
+        {
+          "sheet_label": "H092",
+          "anon_id": "INP_0147"
+        },
+        {
+          "sheet_label": "H093",
+          "anon_id": "INP_0148"
+        },
+        {
+          "sheet_label": "H094",
+          "anon_id": "INP_0149"
+        },
+        {
+          "sheet_label": "H095",
+          "anon_id": "INP_0150"
+        },
+        {
+          "sheet_label": "H096",
+          "anon_id": "INP_0151"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_07.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_07.png",
+      "sha256": "dbd189c61827391b08618e18bd7ff43d8af04cf23a1cdc1887fc994a102bdd5a",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H097",
+          "anon_id": "INP_0152"
+        },
+        {
+          "sheet_label": "H098",
+          "anon_id": "INP_0153"
+        },
+        {
+          "sheet_label": "H099",
+          "anon_id": "INP_0154"
+        },
+        {
+          "sheet_label": "H100",
+          "anon_id": "INP_0156"
+        },
+        {
+          "sheet_label": "H101",
+          "anon_id": "INP_0158"
+        },
+        {
+          "sheet_label": "H102",
+          "anon_id": "INP_0159"
+        },
+        {
+          "sheet_label": "H103",
+          "anon_id": "INP_0165"
+        },
+        {
+          "sheet_label": "H104",
+          "anon_id": "INP_0167"
+        },
+        {
+          "sheet_label": "H105",
+          "anon_id": "INP_0168"
+        },
+        {
+          "sheet_label": "H106",
+          "anon_id": "INP_0169"
+        },
+        {
+          "sheet_label": "H107",
+          "anon_id": "INP_0171"
+        },
+        {
+          "sheet_label": "H108",
+          "anon_id": "INP_0173"
+        },
+        {
+          "sheet_label": "H109",
+          "anon_id": "INP_0174"
+        },
+        {
+          "sheet_label": "H110",
+          "anon_id": "INP_0175"
+        },
+        {
+          "sheet_label": "H111",
+          "anon_id": "INP_0177"
+        },
+        {
+          "sheet_label": "H112",
+          "anon_id": "INP_0178"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_08.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_08.png",
+      "sha256": "1ebcb8fd2727fb57f88f21a6e6e65c7f6ab95cf41bf790b64b5f2e1f584142b8",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H113",
+          "anon_id": "INP_0180"
+        },
+        {
+          "sheet_label": "H114",
+          "anon_id": "INP_0182"
+        },
+        {
+          "sheet_label": "H115",
+          "anon_id": "INP_0184"
+        },
+        {
+          "sheet_label": "H116",
+          "anon_id": "INP_0192"
+        },
+        {
+          "sheet_label": "H117",
+          "anon_id": "INP_0194"
+        },
+        {
+          "sheet_label": "H118",
+          "anon_id": "INP_0197"
+        },
+        {
+          "sheet_label": "H119",
+          "anon_id": "INP_0198"
+        },
+        {
+          "sheet_label": "H120",
+          "anon_id": "INP_0200"
+        },
+        {
+          "sheet_label": "H121",
+          "anon_id": "INP_0202"
+        },
+        {
+          "sheet_label": "H122",
+          "anon_id": "INP_0204"
+        },
+        {
+          "sheet_label": "H123",
+          "anon_id": "INP_0205"
+        },
+        {
+          "sheet_label": "H124",
+          "anon_id": "INP_0207"
+        },
+        {
+          "sheet_label": "H125",
+          "anon_id": "INP_0208"
+        },
+        {
+          "sheet_label": "H126",
+          "anon_id": "INP_0209"
+        },
+        {
+          "sheet_label": "H127",
+          "anon_id": "INP_0211"
+        },
+        {
+          "sheet_label": "H128",
+          "anon_id": "INP_0212"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_09.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_09.png",
+      "sha256": "7b19c61da3e080d9c97c281d40067ef0f08b28c6751e4c521765e6f09e5ae5c6",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H129",
+          "anon_id": "INP_0216"
+        },
+        {
+          "sheet_label": "H130",
+          "anon_id": "INP_0218"
+        },
+        {
+          "sheet_label": "H131",
+          "anon_id": "INP_0220"
+        },
+        {
+          "sheet_label": "H132",
+          "anon_id": "INP_0221"
+        },
+        {
+          "sheet_label": "H133",
+          "anon_id": "INP_0227"
+        },
+        {
+          "sheet_label": "H134",
+          "anon_id": "INP_0229"
+        },
+        {
+          "sheet_label": "H135",
+          "anon_id": "INP_0232"
+        },
+        {
+          "sheet_label": "H136",
+          "anon_id": "INP_0234"
+        },
+        {
+          "sheet_label": "H137",
+          "anon_id": "INP_0235"
+        },
+        {
+          "sheet_label": "H138",
+          "anon_id": "INP_0236"
+        },
+        {
+          "sheet_label": "H139",
+          "anon_id": "INP_0238"
+        },
+        {
+          "sheet_label": "H140",
+          "anon_id": "INP_0239"
+        },
+        {
+          "sheet_label": "H141",
+          "anon_id": "INP_0241"
+        },
+        {
+          "sheet_label": "H142",
+          "anon_id": "INP_0242"
+        },
+        {
+          "sheet_label": "H143",
+          "anon_id": "INP_0243"
+        },
+        {
+          "sheet_label": "H144",
+          "anon_id": "INP_0244"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_10.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_10.png",
+      "sha256": "00909604be87a5233aa48e384bc04d833ca978dde945101e4d7780e8b40006d1",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H145",
+          "anon_id": "INP_0245"
+        },
+        {
+          "sheet_label": "H146",
+          "anon_id": "INP_0246"
+        },
+        {
+          "sheet_label": "H147",
+          "anon_id": "INP_0247"
+        },
+        {
+          "sheet_label": "H148",
+          "anon_id": "INP_0249"
+        },
+        {
+          "sheet_label": "H149",
+          "anon_id": "INP_0251"
+        },
+        {
+          "sheet_label": "H150",
+          "anon_id": "INP_0252"
+        },
+        {
+          "sheet_label": "H151",
+          "anon_id": "INP_0255"
+        },
+        {
+          "sheet_label": "H152",
+          "anon_id": "INP_0256"
+        },
+        {
+          "sheet_label": "H153",
+          "anon_id": "INP_0258"
+        },
+        {
+          "sheet_label": "H154",
+          "anon_id": "INP_0260"
+        },
+        {
+          "sheet_label": "H155",
+          "anon_id": "INP_0262"
+        },
+        {
+          "sheet_label": "H156",
+          "anon_id": "INP_0267"
+        },
+        {
+          "sheet_label": "H157",
+          "anon_id": "INP_0268"
+        },
+        {
+          "sheet_label": "H158",
+          "anon_id": "INP_0269"
+        },
+        {
+          "sheet_label": "H159",
+          "anon_id": "INP_0272"
+        },
+        {
+          "sheet_label": "H160",
+          "anon_id": "INP_0273"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_11.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_11.png",
+      "sha256": "ccdf1b7bac383aafef2dd0e35493058697cb159e0149a90201ce76a368b6d019",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H161",
+          "anon_id": "INP_0274"
+        },
+        {
+          "sheet_label": "H162",
+          "anon_id": "INP_0275"
+        },
+        {
+          "sheet_label": "H163",
+          "anon_id": "INP_0280"
+        },
+        {
+          "sheet_label": "H164",
+          "anon_id": "INP_0282"
+        },
+        {
+          "sheet_label": "H165",
+          "anon_id": "INP_0285"
+        },
+        {
+          "sheet_label": "H166",
+          "anon_id": "INP_0286"
+        },
+        {
+          "sheet_label": "H167",
+          "anon_id": "INP_0287"
+        },
+        {
+          "sheet_label": "H168",
+          "anon_id": "INP_0288"
+        },
+        {
+          "sheet_label": "H169",
+          "anon_id": "INP_0289"
+        },
+        {
+          "sheet_label": "H170",
+          "anon_id": "INP_0290"
+        },
+        {
+          "sheet_label": "H171",
+          "anon_id": "INP_0291"
+        },
+        {
+          "sheet_label": "H172",
+          "anon_id": "INP_0293"
+        },
+        {
+          "sheet_label": "H173",
+          "anon_id": "INP_0295"
+        },
+        {
+          "sheet_label": "H174",
+          "anon_id": "INP_0297"
+        },
+        {
+          "sheet_label": "H175",
+          "anon_id": "INP_0298"
+        },
+        {
+          "sheet_label": "H176",
+          "anon_id": "INP_0301"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_12.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_12.png",
+      "sha256": "659eadd462f325e85d8f12d1c9eeefa0eeb32ba28a7eda6ba9cf76322e194555",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H177",
+          "anon_id": "INP_0305"
+        },
+        {
+          "sheet_label": "H178",
+          "anon_id": "INP_0307"
+        },
+        {
+          "sheet_label": "H179",
+          "anon_id": "INP_0308"
+        },
+        {
+          "sheet_label": "H180",
+          "anon_id": "INP_0309"
+        },
+        {
+          "sheet_label": "H181",
+          "anon_id": "INP_0311"
+        },
+        {
+          "sheet_label": "H182",
+          "anon_id": "INP_0312"
+        },
+        {
+          "sheet_label": "H183",
+          "anon_id": "INP_0316"
+        },
+        {
+          "sheet_label": "H184",
+          "anon_id": "INP_0319"
+        },
+        {
+          "sheet_label": "H185",
+          "anon_id": "INP_0320"
+        },
+        {
+          "sheet_label": "H186",
+          "anon_id": "INP_0323"
+        },
+        {
+          "sheet_label": "H187",
+          "anon_id": "INP_0324"
+        },
+        {
+          "sheet_label": "H188",
+          "anon_id": "INP_0325"
+        },
+        {
+          "sheet_label": "H189",
+          "anon_id": "INP_0326"
+        },
+        {
+          "sheet_label": "H190",
+          "anon_id": "INP_0327"
+        },
+        {
+          "sheet_label": "H191",
+          "anon_id": "INP_0329"
+        },
+        {
+          "sheet_label": "H192",
+          "anon_id": "INP_0331"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_13.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_13.png",
+      "sha256": "e147a697884c869d51f4ef713fa570a2986887b3cfde8ebaa89761d512758e38",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H193",
+          "anon_id": "INP_0333"
+        },
+        {
+          "sheet_label": "H194",
+          "anon_id": "INP_0334"
+        },
+        {
+          "sheet_label": "H195",
+          "anon_id": "INP_0335"
+        },
+        {
+          "sheet_label": "H196",
+          "anon_id": "INP_0338"
+        },
+        {
+          "sheet_label": "H197",
+          "anon_id": "INP_0339"
+        },
+        {
+          "sheet_label": "H198",
+          "anon_id": "INP_0340"
+        },
+        {
+          "sheet_label": "H199",
+          "anon_id": "INP_0341"
+        },
+        {
+          "sheet_label": "H200",
+          "anon_id": "INP_0342"
+        },
+        {
+          "sheet_label": "H201",
+          "anon_id": "INP_0343"
+        },
+        {
+          "sheet_label": "H202",
+          "anon_id": "INP_0352"
+        },
+        {
+          "sheet_label": "H203",
+          "anon_id": "INP_0353"
+        },
+        {
+          "sheet_label": "H204",
+          "anon_id": "INP_0354"
+        },
+        {
+          "sheet_label": "H205",
+          "anon_id": "INP_0355"
+        },
+        {
+          "sheet_label": "H206",
+          "anon_id": "INP_0357"
+        },
+        {
+          "sheet_label": "H207",
+          "anon_id": "INP_0360"
+        },
+        {
+          "sheet_label": "H208",
+          "anon_id": "INP_0364"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_14.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_14.png",
+      "sha256": "8db4796e2daf86336b8a82efac2795d18d35f7115e3fa917942ce01faabd0c6d",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H209",
+          "anon_id": "INP_0366"
+        },
+        {
+          "sheet_label": "H210",
+          "anon_id": "INP_0367"
+        },
+        {
+          "sheet_label": "H211",
+          "anon_id": "INP_0369"
+        },
+        {
+          "sheet_label": "H212",
+          "anon_id": "INP_0371"
+        },
+        {
+          "sheet_label": "H213",
+          "anon_id": "INP_0372"
+        },
+        {
+          "sheet_label": "H214",
+          "anon_id": "INP_0377"
+        },
+        {
+          "sheet_label": "H215",
+          "anon_id": "INP_0378"
+        },
+        {
+          "sheet_label": "H216",
+          "anon_id": "INP_0379"
+        },
+        {
+          "sheet_label": "H217",
+          "anon_id": "INP_0380"
+        },
+        {
+          "sheet_label": "H218",
+          "anon_id": "INP_0381"
+        },
+        {
+          "sheet_label": "H219",
+          "anon_id": "INP_0382"
+        },
+        {
+          "sheet_label": "H220",
+          "anon_id": "INP_0383"
+        },
+        {
+          "sheet_label": "H221",
+          "anon_id": "INP_0384"
+        },
+        {
+          "sheet_label": "H222",
+          "anon_id": "INP_0385"
+        },
+        {
+          "sheet_label": "H223",
+          "anon_id": "INP_0386"
+        },
+        {
+          "sheet_label": "H224",
+          "anon_id": "INP_0390"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_15.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_15.png",
+      "sha256": "d89075efcf88fdd9e92cc8f81b40eea2ccdb9a13a3d4a063ed796f8f74c785e5",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H225",
+          "anon_id": "INP_0391"
+        },
+        {
+          "sheet_label": "H226",
+          "anon_id": "INP_0392"
+        },
+        {
+          "sheet_label": "H227",
+          "anon_id": "INP_0394"
+        },
+        {
+          "sheet_label": "H228",
+          "anon_id": "INP_0395"
+        },
+        {
+          "sheet_label": "H229",
+          "anon_id": "INP_0397"
+        },
+        {
+          "sheet_label": "H230",
+          "anon_id": "INP_0399"
+        },
+        {
+          "sheet_label": "H231",
+          "anon_id": "INP_0401"
+        },
+        {
+          "sheet_label": "H232",
+          "anon_id": "INP_0403"
+        },
+        {
+          "sheet_label": "H233",
+          "anon_id": "INP_0404"
+        },
+        {
+          "sheet_label": "H234",
+          "anon_id": "INP_0405"
+        },
+        {
+          "sheet_label": "H235",
+          "anon_id": "INP_0406"
+        },
+        {
+          "sheet_label": "H236",
+          "anon_id": "INP_0408"
+        },
+        {
+          "sheet_label": "H237",
+          "anon_id": "INP_0409"
+        },
+        {
+          "sheet_label": "H238",
+          "anon_id": "INP_0411"
+        },
+        {
+          "sheet_label": "H239",
+          "anon_id": "INP_0415"
+        },
+        {
+          "sheet_label": "H240",
+          "anon_id": "INP_0416"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_16.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_16.png",
+      "sha256": "2e12184c904e40d8acff1a252e580ae273c6f648b4b898e023903f3a06d633cf",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H241",
+          "anon_id": "INP_0417"
+        },
+        {
+          "sheet_label": "H242",
+          "anon_id": "INP_0418"
+        },
+        {
+          "sheet_label": "H243",
+          "anon_id": "INP_0420"
+        },
+        {
+          "sheet_label": "H244",
+          "anon_id": "INP_0421"
+        },
+        {
+          "sheet_label": "H245",
+          "anon_id": "INP_0422"
+        },
+        {
+          "sheet_label": "H246",
+          "anon_id": "INP_0423"
+        },
+        {
+          "sheet_label": "H247",
+          "anon_id": "INP_0426"
+        },
+        {
+          "sheet_label": "H248",
+          "anon_id": "INP_0427"
+        },
+        {
+          "sheet_label": "H249",
+          "anon_id": "INP_0428"
+        },
+        {
+          "sheet_label": "H250",
+          "anon_id": "INP_0429"
+        },
+        {
+          "sheet_label": "H251",
+          "anon_id": "INP_0430"
+        },
+        {
+          "sheet_label": "H252",
+          "anon_id": "INP_0436"
+        },
+        {
+          "sheet_label": "H253",
+          "anon_id": "INP_0437"
+        },
+        {
+          "sheet_label": "H254",
+          "anon_id": "INP_0443"
+        },
+        {
+          "sheet_label": "H255",
+          "anon_id": "INP_0444"
+        },
+        {
+          "sheet_label": "H256",
+          "anon_id": "INP_0446"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_17.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_17.png",
+      "sha256": "a6a86fe2fd66da66cfd3e9bcb091371859b53905e04f1cccc4f2d2fa6ccf336d",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H257",
+          "anon_id": "INP_0447"
+        },
+        {
+          "sheet_label": "H258",
+          "anon_id": "INP_0448"
+        },
+        {
+          "sheet_label": "H259",
+          "anon_id": "INP_0449"
+        },
+        {
+          "sheet_label": "H260",
+          "anon_id": "INP_0451"
+        },
+        {
+          "sheet_label": "H261",
+          "anon_id": "INP_0452"
+        },
+        {
+          "sheet_label": "H262",
+          "anon_id": "INP_0454"
+        },
+        {
+          "sheet_label": "H263",
+          "anon_id": "INP_0457"
+        },
+        {
+          "sheet_label": "H264",
+          "anon_id": "INP_0461"
+        },
+        {
+          "sheet_label": "H265",
+          "anon_id": "INP_0462"
+        },
+        {
+          "sheet_label": "H266",
+          "anon_id": "INP_0463"
+        },
+        {
+          "sheet_label": "H267",
+          "anon_id": "INP_0464"
+        },
+        {
+          "sheet_label": "H268",
+          "anon_id": "INP_0470"
+        },
+        {
+          "sheet_label": "H269",
+          "anon_id": "INP_0471"
+        },
+        {
+          "sheet_label": "H270",
+          "anon_id": "INP_0473"
+        },
+        {
+          "sheet_label": "H271",
+          "anon_id": "INP_0479"
+        },
+        {
+          "sheet_label": "H272",
+          "anon_id": "INP_0480"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_18.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_18.png",
+      "sha256": "2d11842c6bd497d800b090c7e7fd3dfa16d1b9b23d7ca95fc8a0f28d1b0390f8",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H273",
+          "anon_id": "INP_0482"
+        },
+        {
+          "sheet_label": "H274",
+          "anon_id": "INP_0483"
+        },
+        {
+          "sheet_label": "H275",
+          "anon_id": "INP_0484"
+        },
+        {
+          "sheet_label": "H276",
+          "anon_id": "INP_0486"
+        },
+        {
+          "sheet_label": "H277",
+          "anon_id": "INP_0487"
+        },
+        {
+          "sheet_label": "H278",
+          "anon_id": "INP_0489"
+        },
+        {
+          "sheet_label": "H279",
+          "anon_id": "INP_0490"
+        },
+        {
+          "sheet_label": "H280",
+          "anon_id": "INP_0493"
+        },
+        {
+          "sheet_label": "H281",
+          "anon_id": "INP_0494"
+        },
+        {
+          "sheet_label": "H282",
+          "anon_id": "INP_0495"
+        },
+        {
+          "sheet_label": "H283",
+          "anon_id": "INP_0496"
+        },
+        {
+          "sheet_label": "H284",
+          "anon_id": "INP_0498"
+        },
+        {
+          "sheet_label": "H285",
+          "anon_id": "INP_0499"
+        },
+        {
+          "sheet_label": "H286",
+          "anon_id": "INP_0500"
+        },
+        {
+          "sheet_label": "H287",
+          "anon_id": "INP_0501"
+        },
+        {
+          "sheet_label": "H288",
+          "anon_id": "INP_0504"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_19.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_19.png",
+      "sha256": "e4188fca4a3108c6ffc870f5c44ec4641719ac358978b734781f35d181e01d45",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H289",
+          "anon_id": "INP_0505"
+        },
+        {
+          "sheet_label": "H290",
+          "anon_id": "INP_0507"
+        },
+        {
+          "sheet_label": "H291",
+          "anon_id": "INP_0508"
+        },
+        {
+          "sheet_label": "H292",
+          "anon_id": "INP_0509"
+        },
+        {
+          "sheet_label": "H293",
+          "anon_id": "INP_0510"
+        },
+        {
+          "sheet_label": "H294",
+          "anon_id": "INP_0511"
+        },
+        {
+          "sheet_label": "H295",
+          "anon_id": "INP_0513"
+        },
+        {
+          "sheet_label": "H296",
+          "anon_id": "INP_0514"
+        },
+        {
+          "sheet_label": "H297",
+          "anon_id": "INP_0515"
+        },
+        {
+          "sheet_label": "H298",
+          "anon_id": "INP_0516"
+        },
+        {
+          "sheet_label": "H299",
+          "anon_id": "INP_0519"
+        },
+        {
+          "sheet_label": "H300",
+          "anon_id": "INP_0525"
+        },
+        {
+          "sheet_label": "H301",
+          "anon_id": "INP_0528"
+        },
+        {
+          "sheet_label": "H302",
+          "anon_id": "INP_0533"
+        },
+        {
+          "sheet_label": "H303",
+          "anon_id": "INP_0534"
+        },
+        {
+          "sheet_label": "H304",
+          "anon_id": "INP_0536"
+        }
+      ]
+    },
+    {
+      "sheet": "hands_sheet_20.png",
+      "path": "/data/shangguanrz/pic-edit-experiments/RL/双人手脸畸形检测与身份保持离线对照-20261225/data/blind_sheets/hands/hands_sheet_20.png",
+      "sha256": "ceb06ebd31be1ccd197dace2b570cd3e9e9b397280f6aea74429ce303bebfac4",
+      "count": 16,
+      "items": [
+        {
+          "sheet_label": "H305",
+          "anon_id": "INP_0537"
+        },
+        {
+          "sheet_label": "H306",
+          "anon_id": "INP_0538"
+        },
+        {
+          "sheet_label": "H307",
+          "anon_id": "INP_0541"
+        },
+        {
+          "sheet_label": "H308",
+          "anon_id": "INP_0542"
+        },
+        {
+          "sheet_label": "H309",
+          "anon_id": "INP_0544"
+        },
+        {
+          "sheet_label": "H310",
+          "anon_id": "INP_0545"
+        },
+        {
+          "sheet_label": "H311",
+          "anon_id": "INP_0546"
+        },
+        {
+          "sheet_label": "H312",
+          "anon_id": "INP_0548"
+        },
+        {
+          "sheet_label": "H313",
+          "anon_id": "INP_0549"
+        },
+        {
+          "sheet_label": "H314",
+          "anon_id": "INP_0550"
+        },
+        {
+          "sheet_label": "H315",
+          "anon_id": "INP_0554"
+        },
+        {
+          "sheet_label": "H316",
+          "anon_id": "INP_0555"
+        },
+        {
+          "sheet_label": "H317",
+          "anon_id": "INP_0556"
+        },
+        {
+          "sheet_label": "H318",
+          "anon_id": "INP_0557"
+        },
+        {
+          "sheet_label": "H319",
+          "anon_id": "INP_0558"
+        },
+        {
+          "sheet_label": "H320",
+          "anon_id": "INP_0560"
+        }
+      ]
+    }
+  ]
+}
