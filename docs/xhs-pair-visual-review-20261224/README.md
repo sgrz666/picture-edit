@@ -38,7 +38,10 @@
    - **四大正式训练库同步**：
      - `xiaohongshu(two)`（未锁定）：先同步清理 9 对 `author8_video_sft` + 1 对 `picv12`（`6,491 -> 6,481`），后经全量复扫再清理 24 对 `author1_video_sft`/`author2_video_sft` 坏对至 **`6,457` 对**（`frames 7,144`、`geo 5,998`、`ok=True`，全部目录已 MD5 备份至 `todelete/` 后删除）。
      - `xiaohognshu(two-rl)`（未锁定）：先清理 4 对 `picv12`（`14,707 -> 14,703`），再清理 24 对 `author1_video_sft`/`author2_video_sft` 坏对至 **`14,679` 对**（`frames 10,717`、`geo 13,021`、`ok=True`）；`pending/` 全部清零（`pending/历史配对待核_20261224` `3 -> 0`，`pending/作者复核_20261224` `70 -> 0` 归入 `excluded/` 计 113 对）。
-     - `xiaohongshu(single-rl)` 与 `xiaohongshu(single-sft)`（**因 `single.lock` 仍由 `PID 3495859` `03_refine.py` 持有而安全等待中**）：锁释放后将依次执行 `sync_xhs_review_20261224.py --apply`（`single-rl`: `-5` bad + `+141` `single-v1`；`single-sft`: `-105` bad）与 `sync_single_extra_20261224.py --apply`（移除 5 对 `author3_video_sft` 坏对并将 `pending/作者复核_20261224` 114 对坏对归入 `excluded/`）。
+     - `xiaohongshu(single-rl)` 与 `xiaohongshu(single-sft)`（**2026-12-25 07:38 `PID 3495859` 释放 `single.lock` 并发布 4,781 帧单人几何后已完成终版同步与验收**）：
+       - `xiaohongshu(single-rl)`：`14,406 → 14,542 →` **`14,537` 对**（`-5` 漏删坏对 + `+141` `single-v1` 转正 `-5` `author3_video_sft` 坏对；`frames 11,478`、`geo 14,292`；`pending/作者复核_20261224` `114 → 0` 归入 `excluded/` 计 497 对；`ok=True`）。
+       - `xiaohongshu(single-sft)`：`9,328 → 9,223 →` **`9,218` 对**（`-105` 漏同步坏对 `-5` `author3_video_sft` 坏对；`frames 8,503`、`geo 9,160`；与 `single-rl/sft.jsonl` 精确一致 `9,218 == 9,218`；`ok=True`）。
+       - 全四库终版对账：`miss_f=0 / dangling=0 / bad_geo=0 / miss_rgb=0`，双侧 SFT/RL 子集完全对齐（`single 9,218 == 9,218`，`two 6,457 == 6,457`），全部 9 份 12-23/24 判定表共 15,647 行实现 `review = 0`。
 5. **全量复扫补漏与未配对原图挖掘目检（2026-12-24 19:15 ~ 22:25）**：
    - **源目录补清**：将 `pending_history` 231 对确认坏对对应的全部 **249 个源 pair 目录**（跨 14 份源 manifest）备份至 `todelete/visual_review_20261224_pending_history/` 并逐文件 MD5 校验删除（`0` mismatch），14 份 manifest 留 `.bak_20261224_source_cleanup` 同步更新（报告 `pending_history_source_cleanup_20261224.json`）。
    - **`author/3.小野一舟/one` 视频对补审**：全仓零历史目检记录的 5 SFT + 3 RL（5 对去重）经高清 A|B 逐对复核 **5/5 判 `bad`**（全部含大号中文字幕/花字贴纸），8 个源目录已备份删除（`0` mismatch），已纳入待锁释放后的单人库过滤脚本。
