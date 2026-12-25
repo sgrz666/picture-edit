@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import random
 import re
 import subprocess
 import sys
@@ -33,6 +34,7 @@ DEFAULT_DEDUP_SUBDIRS = [
     "downloads",
     "oneman",
     "two-man-data",
+    "免登录下载",
 ]
 
 
@@ -196,7 +198,10 @@ def main():
     ap.add_argument("keywords", nargs="+", help="单人搜索关键词列表")
     ap.add_argument("--out-dir", required=True, help="本轮输出目录")
     ap.add_argument("--limit", type=int, default=100, help="每个关键词请求上限")
-    ap.add_argument("--sleep", type=float, default=22.0, help="关键词之间停顿秒数（建议 >=20s）")
+    ap.add_argument("--sleep", type=float, default=25.0, help="关键词之间最小停顿秒数（建议 >=22s）")
+    ap.add_argument("--jitter", type=float, default=5.0, help="关键词之间额外随机抖动秒数 [0, jitter]")
+    ap.add_argument("--target-new", type=int, default=0, help="累计净新增达到该数量即提前收工（0=搜完全部词）")
+    ap.add_argument("--resume", action="store_true", help="若 qXX.json 已存在则直接复用，跳过重复搜索")
     ap.add_argument("--xhs-base", default=str(DEFAULT_XHS_BASE), help="历史采集根目录")
     ap.add_argument("--extra-dedup-roots", nargs="*", default=[], help="额外去重目录")
     args = ap.parse_args()
@@ -221,17 +226,32 @@ def main():
     t_start = time.time()
 
     for idx, kw in enumerate(args.keywords):
-        print(f"[search {idx + 1}/{len(args.keywords)}] keyword={kw!r}", flush=True)
-        rows, info = search_one_keyword(kw, args.limit, rt_cfg)
-        if rows is None:
-            kw_reports.append(info)
-            stop_reason = f"keyword_{idx + 1}_{info['reason']}"
-            print(f"[stop] keyword={kw!r} failed: {info}", flush=True)
-            break
+        q_file = raw_dir / f"q{idx + 1:02d}.json"
+        if args.resume and q_file.is_file():
+            rows = json.loads(q_file.read_text(encoding="utf-8"))
+            info = {
+                "keyword": kw,
+                "ok": True,
+                "rc": 0,
+                "returned": len(rows),
+                "elapsed_sec": 0.0,
+                "resumed": True,
+            }
+            src_ts = q_file.stat().st_mtime
+        else:
+            print(f"[search {idx + 1}/{len(args.keywords)}] keyword={kw!r}", flush=True)
+            rows, info = search_one_keyword(kw, args.limit, rt_cfg)
+            if rows is None:
+                kw_reports.append(info)
+                stop_reason = f"keyword_{idx + 1}_{info['reason']}"
+                print(f"[stop] keyword={kw!r} failed: {info}", flush=True)
+                break
+            raw_dir.mkdir(parents=True, exist_ok=True)
+            q_file.write_text(
+                json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            src_ts = time.time()
 
-        (raw_dir / f"q{idx + 1:02d}.json").write_text(
-            json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
         valid_token = 0
         dup_in_batch = 0
         dup_existing = 0
@@ -258,6 +278,7 @@ def main():
                 "route": route,
                 "url": r.get("url"),
                 "normalized_url": normalized,
+                "searched_ts": round(src_ts, 2),
             }
             added += 1
 
@@ -268,13 +289,19 @@ def main():
             new_added=added,
         )
         kw_reports.append(info)
+        tag = "resumed" if info.get("resumed") else f"{info['elapsed_sec']}s"
         print(
             f"[search {idx + 1}/{len(args.keywords)}] returned={info['returned']} "
-            f"valid_token={valid_token} dup_existing={dup_existing} new={added} ({info['elapsed_sec']}s)",
+            f"valid_token={valid_token} dup_existing={dup_existing} new={added} "
+            f"total_new={len(merged)} ({tag})",
             flush=True,
         )
-        if idx < len(args.keywords) - 1 and args.sleep > 0:
-            time.sleep(args.sleep)
+        if args.target_new > 0 and len(merged) >= args.target_new:
+            print(f"[target] reached {len(merged)} >= {args.target_new}, stopping search early", flush=True)
+            break
+        if not info.get("resumed") and idx < len(args.keywords) - 1 and args.sleep > 0:
+            delay = args.sleep + (random.uniform(0.0, args.jitter) if args.jitter > 0 else 0.0)
+            time.sleep(delay)
 
     candidates = list(merged.values())
     (priv_dir / "candidates_raw.json").write_text(

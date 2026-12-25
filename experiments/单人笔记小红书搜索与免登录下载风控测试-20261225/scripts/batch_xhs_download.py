@@ -97,6 +97,7 @@ def load_approved_queue(candidates_raw_path: Path, approved_ids_path: Path, limi
                 "route": link[1],
                 "url": it.get("url"),
                 "normalized_url": link[2],
+                "searched_ts": it.get("searched_ts"),
             }
         )
     if limit > 0:
@@ -417,6 +418,8 @@ async def run_batch(args, queue):
                             c for c in (stats.get("cdn_http_codes") or []) if c != 200
                         ],
                     }
+                    if item.get("searched_ts"):
+                        record_row["token_age_sec"] = round(time.time() - float(item["searched_ts"]), 1)
                     if "redirect" in stats:
                         record_row["redirect"] = stats["redirect"]
                     if "redirect_path" in stats:
