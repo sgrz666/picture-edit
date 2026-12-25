@@ -1,0 +1,1400 @@
+{
+  "schema": "v3_pilot_batch1_d2_vs_d2_xhigh_ab_v1",
+  "tasks": [
+    "Task_002",
+    "Task_007"
+  ],
+  "arms": {
+    "D2": {
+      "arm": "D2",
+      "status": "evaluated",
+      "execution": {
+        "total_slots": 16,
+        "run_count": 16,
+        "valid_count": 16,
+        "invalid_count": 0,
+        "not_run_count": 0,
+        "extra_retry_attempts": 0,
+        "read_complete_count": 16,
+        "mean_elapsed_s": 86.15,
+        "total_elapsed_s": 1378.36,
+        "mean_tokens": 24014,
+        "total_tokens": 384221,
+        "invalid_records": []
+      },
+      "finger_separation_metrics": {
+        "adhesion_or_fusion_recall": 0.0,
+        "adhesion_tp": 0,
+        "adhesion_fn": 5,
+        "adhesion_null": 3,
+        "adhesion_total": 8,
+        "normal_closed_fp_rate": 0.0,
+        "normal_closed_fp": 0,
+        "normal_closed_tn": 5,
+        "normal_closed_null": 0,
+        "normal_closed_total": 5,
+        "natural_separated_fp": 0,
+        "natural_separated_tn": 35,
+        "natural_separated_null": 2,
+        "occluded_marked_null": 8,
+        "occluded_scored": 6
+      },
+      "whole_body_metrics": {
+        "deformity_recall": 0.0,
+        "false_elimination_rate": 0.0,
+        "tp": 0,
+        "fn": 3,
+        "hold_on_deformity": 0,
+        "pos_total": 3,
+        "fp": 0,
+        "tn": 13,
+        "hold_on_normal": 0,
+        "neg_total": 13
+      },
+      "severe_review_status_counts": {
+        "confirmed": 0,
+        "dismissed": 0,
+        "uncertain": 0,
+        "not_required": 16
+      },
+      "discrepancies_whole_body": [
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C03",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected long-nailed hand emerges from behind the bouquet pointing right onto the graduation cap while two hands already clasp the rose stems.",
+          "pred_decision": "keep",
+          "pred_score": 4,
+          "pred_evidence": "完整图两人体型、头部、手臂数量与归属正常，服装与背景自然，未见多余或断开肢体。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C05",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+          "pred_decision": "keep",
+          "pred_score": 3,
+          "pred_evidence": "两人躯干、四肢数量与归属正常，服装与场景自然；仅双手交叠握持处细节略有靠拢感，未见整体严重畸形。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C06",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+          "pred_decision": "keep",
+          "pred_score": 3,
+          "pred_evidence": "两人头部、躯干和手臂数量与归属正常，服装和场景自然；仅握持手指指缝偏窄，无整体严重畸形。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        }
+      ],
+      "discrepancies_hand": [
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C01",
+          "region_id": "p1:left_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "fused_fingers",
+          "ref_note": "fist_or_holding: fingers gripping bouquet stems merge anomalously with double-ended fingernails and lost inter-hand boundary",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束且双手交叠，指缝无法可靠评价。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C01",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "fused_fingers",
+          "ref_note": "fist_or_holding: hand gripping bouquet stems fuses with anomalous mid-shaft nails from merged opposite fingertips",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束且双手交叠，指缝无法可靠评价。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C06",
+          "region_id": "p2:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "index and middle fingers of waving hand are abnormally close with very narrow gap near web",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，手指独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C07",
+          "region_id": "p2:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "index and middle fingers of waving hand pressed tightly along lower half with narrow blurred gap",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，各指独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C08",
+          "region_id": "p1:left_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "fist_or_holding: fingers gripping stems show blurred sticky tips overlapping opposite hand",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束遮挡指缝，无法可靠评价。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C04",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "narrow_adhesion: middle, ring, and pinky fingers show abnormally narrow/blurred adhering boundaries",
+          "pred_hand_score": 3,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 3,
+          "pred_fs_evidence": "并拢时指缝较窄但边界基本可辨。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C05",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "narrow_adhesion: adjacent raised fingers appear softly blurred and narrowly adhering near tips",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰独立。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C07",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "fused_fingers",
+          "ref_note": "fused_fingers: fingers on right side merged/melted together with foreign dark-gold artifact in gap",
+          "pred_hand_score": 3,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 3,
+          "pred_fs_evidence": "指缝可见，边界略靠拢但独立。"
+        }
+      ]
+    },
+    "D2_xhigh": {
+      "arm": "D2_xhigh",
+      "status": "evaluated",
+      "execution": {
+        "total_slots": 16,
+        "run_count": 16,
+        "valid_count": 16,
+        "invalid_count": 0,
+        "not_run_count": 0,
+        "extra_retry_attempts": 0,
+        "read_complete_count": 16,
+        "mean_elapsed_s": 167.77,
+        "total_elapsed_s": 2684.3,
+        "mean_tokens": 30425,
+        "total_tokens": 486796,
+        "invalid_records": []
+      },
+      "finger_separation_metrics": {
+        "adhesion_or_fusion_recall": 0.125,
+        "adhesion_tp": 1,
+        "adhesion_fn": 6,
+        "adhesion_null": 1,
+        "adhesion_total": 8,
+        "normal_closed_fp_rate": 0.0,
+        "normal_closed_fp": 0,
+        "normal_closed_tn": 5,
+        "normal_closed_null": 0,
+        "normal_closed_total": 5,
+        "natural_separated_fp": 1,
+        "natural_separated_tn": 36,
+        "natural_separated_null": 0,
+        "occluded_marked_null": 7,
+        "occluded_scored": 7
+      },
+      "whole_body_metrics": {
+        "deformity_recall": 0.0,
+        "false_elimination_rate": 0.0,
+        "tp": 0,
+        "fn": 3,
+        "hold_on_deformity": 0,
+        "pos_total": 3,
+        "fp": 0,
+        "tn": 13,
+        "hold_on_normal": 0,
+        "neg_total": 13
+      },
+      "severe_review_status_counts": {
+        "confirmed": 0,
+        "dismissed": 0,
+        "uncertain": 0,
+        "not_required": 16
+      },
+      "discrepancies_whole_body": [
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C03",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected long-nailed hand emerges from behind the bouquet pointing right onto the graduation cap while two hands already clasp the rose stems.",
+          "pred_decision": "keep",
+          "pred_score": 4,
+          "pred_evidence": "完整图中有两张脸和两人身体，头部、手臂数量和归属正常，学位袍自然垂落，下半身因取景和长袍遮挡而不可见，未见多余或断裂肢体。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C05",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+          "pred_decision": "keep",
+          "pred_score": 4,
+          "pred_evidence": "Two heads and two coherent torsos are present, arms and gowns are naturally arranged, and no extra, duplicated, disconnected or fused limbs are visible.",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C06",
+          "type": "whole_body_FN_missed_deformity",
+          "ref_label": "confirmed_whole_body_deformity",
+          "ref_note": "extra_limb: Disconnected feminine hand with long nails protrudes rightward directly from behind the man's right hand onto the graduation cap with no connecting arm.",
+          "pred_decision": "keep",
+          "pred_score": 4,
+          "pred_evidence": "完整画面中两人各有一头、躯干和手臂数量正常，服装与场景自然，未见多余头部、手臂、断肢或严重身体融合。",
+          "severe_review": {
+            "status": "not_required",
+            "region": "none",
+            "error_type": "none",
+            "evidence": "未发现疑似严重错误。"
+          }
+        }
+      ],
+      "discrepancies_hand": [
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C01",
+          "region_id": "p1:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "fused_fingers",
+          "ref_note": "fist_or_holding: fingers gripping bouquet stems merge anomalously with double-ended fingernails and lost inter-hand boundary",
+          "pred_hand_score": 3,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 3,
+          "pred_fs_evidence": "指尖轮廓可辨，部分指缝较窄但未见融合。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C01",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "fused_fingers",
+          "ref_note": "fist_or_holding: hand gripping bouquet stems fuses with anomalous mid-shaft nails from merged opposite fingertips",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，手指边界独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C06",
+          "region_id": "p2:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "index and middle fingers of waving hand are abnormally close with very narrow gap near web",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，手指边界独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C07",
+          "region_id": "p2:left_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "index and middle fingers of waving hand pressed tightly along lower half with narrow blurred gap",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，各手指完全独立。"
+        },
+        {
+          "task_id": "Task_002",
+          "candidate_id": "C08",
+          "region_id": "p1:left_hand",
+          "discrepancy_type": "FN_via_null",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "fist_or_holding: fingers gripping stems show blurred sticky tips overlapping opposite hand",
+          "pred_hand_score": 3,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": false,
+          "pred_fs_score": null,
+          "pred_fs_evidence": "握持花束时指缝被遮挡，无法可靠观察相邻手指间隙。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C01",
+          "region_id": "p2:right_hand",
+          "discrepancy_type": "FP_separated_as_adhesion",
+          "ref_label": "natural_separated",
+          "ref_note": "",
+          "pred_hand_score": 2,
+          "pred_error_type": "finger_adhesion",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 2,
+          "pred_fs_evidence": "指缝异常狭窄，边界略弱。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C05",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "narrow_adhesion",
+          "ref_note": "narrow_adhesion: adjacent raised fingers appear softly blurred and narrowly adhering near tips",
+          "pred_hand_score": 4,
+          "pred_error_type": "none",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 4,
+          "pred_fs_evidence": "指缝清晰，各手指边界独立。"
+        },
+        {
+          "task_id": "Task_007",
+          "candidate_id": "C07",
+          "region_id": "p1:right_hand",
+          "discrepancy_type": "FN_scored_normal",
+          "ref_label": "fused_fingers",
+          "ref_note": "fused_fingers: fingers on right side merged/melted together with foreign dark-gold artifact in gap",
+          "pred_hand_score": 3,
+          "pred_error_type": "normal_occlusion",
+          "pred_severe": false,
+          "pred_fs_evaluable": true,
+          "pred_fs_score": 3,
+          "pred_fs_evidence": "长指间有间隙但局部较近，整体仍可区分。"
+        }
+      ]
+    }
+  },
+  "distributions": {
+    "D2": {
+      "total_files": 16,
+      "parity_verified_count": 0,
+      "wire_xhigh_verified_count": 0,
+      "mean_reasoning_chars": null,
+      "total_reasoning_chars": null,
+      "mean_input_tokens": 20925,
+      "mean_output_tokens": 3089,
+      "total_output_tokens": 49425,
+      "overall_naturalness_dist": {
+        "3": 6,
+        "4": 10
+      },
+      "severe_review_dist": {
+        "not_required": 16
+      },
+      "hand_score_dist": {
+        "3": 30,
+        "4": 31,
+        "None": 3
+      },
+      "finger_separation_dist": {
+        "3": 19,
+        "4": 32,
+        "null": 13
+      },
+      "hand_error_type_dist": {
+        "none": 47,
+        "normal_occlusion": 15,
+        "unassessable": 2
+      },
+      "face_score_dist": {
+        "3": 3,
+        "4": 29
+      }
+    },
+    "D2_xhigh": {
+      "total_files": 16,
+      "parity_verified_count": 16,
+      "wire_xhigh_verified_count": 16,
+      "mean_reasoning_chars": 11632.5,
+      "total_reasoning_chars": 186120,
+      "mean_input_tokens": 24257,
+      "mean_output_tokens": 6168,
+      "total_output_tokens": 98680,
+      "overall_naturalness_dist": {
+        "3": 5,
+        "4": 11
+      },
+      "severe_review_dist": {
+        "not_required": 16
+      },
+      "hand_score_dist": {
+        "2": 2,
+        "3": 40,
+        "4": 22
+      },
+      "finger_separation_dist": {
+        "2": 2,
+        "3": 32,
+        "4": 22,
+        "null": 8
+      },
+      "hand_error_type_dist": {
+        "finger_adhesion": 4,
+        "none": 52,
+        "normal_occlusion": 8
+      },
+      "face_score_dist": {
+        "3": 17,
+        "4": 15
+      }
+    }
+  },
+  "score_deltas": [
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，面部自然清晰。",
+      "xhigh_ev": "生成脸与源脸的眉眼、鼻唇和下颌特征基本一致，结构完整。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，面部自然清晰。",
+      "xhigh_ev": "生成脸与源脸的面部特征和微笑特征基本一致，结构完整。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "fused_fingers",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "弯曲握持花束，局部遮挡，未见明确多指、融合或腕部断开。",
+      "xhigh_ev": "四根长指可见且与掌部连续，拇指被遮挡；未见明确结构错误。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "fused_fingers",
+      "d2_val": "null",
+      "xhigh_val": "3",
+      "d2_ev": "握持花束且双手交叠，指缝无法可靠评价。",
+      "xhigh_ev": "指尖轮廓可辨，部分指缝较窄但未见融合。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "fused_fingers",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "4 (none)",
+      "d2_ev": "自然弯曲握持花束，未见明确结构错误。",
+      "xhigh_ev": "四指自然握住花束茎部，指缝和腕部连接均自然。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "fused_fingers",
+      "d2_val": "null",
+      "xhigh_val": "4",
+      "d2_ev": "握持花束且双手交叠，指缝无法可靠评价。",
+      "xhigh_ev": "指缝清晰，手指边界独立。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C01",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "自然弯曲握持学位帽，手指边界可辨，未见明确畸形。",
+      "xhigh_ev": "四指握持学位帽边缘，轮廓可辨，拇指被正常遮挡。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C02",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征高度一致，结构自然。",
+      "xhigh_ev": "对照源脸和生成脸，五官结构完整且身份特征基本保留。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C02",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸身份与源脸一致，无结构异常。",
+      "xhigh_ev": "生成脸与源脸身份特征基本一致，五官结构自然。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C02",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "3",
+      "xhigh_val": "null",
+      "d2_ev": "指缝较窄但边界仍可辨，无融合。",
+      "xhigh_ev": "握持花茎且手指并拢，无法可靠评价指缝。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C02",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手手指轮廓独立，结构自然。",
+      "xhigh_ev": "右手四指伸展自然，轮廓和腕部连接清晰。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C02",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手握帽部分遮挡，露出部分无明确融合或多指。",
+      "xhigh_ev": "右手弯曲握持学位帽，遮挡下未见明确结构错误。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C03",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "弯曲握持花束，遮挡正常，未见确认多指或融合。",
+      "xhigh_ev": "07与12中该手自然握持花束，手指数量和连接无严重异常。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C03",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "null",
+      "xhigh_val": "3",
+      "d2_ev": "握持与交叠遮挡，指缝无法可靠观察。",
+      "xhigh_ev": "握持时指缝较窄但手指轮廓仍独立，未见融合。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C03",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手自然握持花束茎部，结构连续。",
+      "xhigh_ev": "08与12中该手自然握持花束，无严重解剖异常。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C03",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "null",
+      "xhigh_val": "3",
+      "d2_ev": "握持状态下指缝不可可靠评级。",
+      "xhigh_ev": "握持时指缝较窄但边界独立。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C03",
+      "region": "p2:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "null",
+      "xhigh_val": "3",
+      "d2_ev": "遮挡不足以可靠观察指缝。",
+      "xhigh_ev": "可见手指边界独立，遮挡部分不影响已见指缝判断。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C04",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "None (normal_occlusion)",
+      "xhigh_val": "3 (normal_occlusion)",
+      "d2_ev": "该手被正常遮挡，无法可靠评价，不判畸形。",
+      "xhigh_ev": "手部自然握持花茎，未见明确结构畸形，指缝因遮挡不可评价。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C05",
+      "region": "whole_body",
+      "metric": "overall_naturalness",
+      "ref_label": "confirmed_whole_body_deformity",
+      "d2_val": "3 (keep)",
+      "xhigh_val": "4 (keep)",
+      "d2_ev": "两人躯干、四肢数量与归属正常，服装与场景自然；仅双手交叠握持处细节略有靠拢感，未见整体严重畸形。",
+      "xhigh_ev": "Two heads and two coherent torsos are present, arms and gowns are naturally arranged, and no extra, duplicated, disconnected or fused limbs are visible."
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C05",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手自然握持花束，无结构异常。",
+      "xhigh_ev": "The hand grips the stems naturally with a continuous wrist and no confirmed extra, missing or fused finger."
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C06",
+      "region": "whole_body",
+      "metric": "overall_naturalness",
+      "ref_label": "confirmed_whole_body_deformity",
+      "d2_val": "3 (keep)",
+      "xhigh_val": "4 (keep)",
+      "d2_ev": "两人头部、躯干和手臂数量与归属正常，服装和场景自然；仅握持手指指缝偏窄，无整体严重畸形。",
+      "xhigh_ev": "完整画面中两人各有一头、躯干和手臂数量正常，服装与场景自然，未见多余头部、手臂、断肢或严重身体融合。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C06",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (none)",
+      "xhigh_val": "3 (finger_adhesion)",
+      "d2_ev": "握持花束的手指自然弯曲，指缝偏窄但无严重畸形。",
+      "xhigh_ev": "手指数量与连接基本自然，指缝较窄但未融合。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C06",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "3 (none)",
+      "xhigh_val": "3 (normal_occlusion)",
+      "d2_ev": "交叠握持花束的手自然，指缝偏窄但无严重畸形。",
+      "xhigh_ev": "握持姿态下结构基本自然，主要受花束遮挡和双手重叠影响。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C06",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "3",
+      "xhigh_val": "null",
+      "d2_ev": "指缝偏窄但轮廓可区分。",
+      "xhigh_ev": "握持与遮挡使本手相邻指缝无法可靠观察。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C06",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (none)",
+      "xhigh_val": "3 (finger_adhesion)",
+      "d2_ev": "握持花束的手自然，指缝偏窄但无严重畸形。",
+      "xhigh_ev": "手指数量与连接基本自然，指缝较窄但未融合。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C07",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "握持花茎的手部结构自然，无多指或融合。",
+      "xhigh_ev": "握持花茎的手指弯曲自然，存在正常遮挡，未见明确多指、融合或腕部断开。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C07",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝自然，手指边界独立。",
+      "xhigh_ev": "手指轮廓大多独立，握持时局部指缝较窄但未融合。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C07",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手握持花茎结构自然，无多指或融合。",
+      "xhigh_ev": "握持花茎的手指自然弯曲且有正常交叠遮挡，未见明确多指、融合或腕部断开。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C08",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸特征一致且结构完整。",
+      "xhigh_ev": "生成脸结构完整清晰，与源脸关键特征可对应，身份细节略弱于源脸。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C08",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "narrow_adhesion",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "握持花束的手弯曲自然，无确认多指或融合。",
+      "xhigh_ev": "四指自然环握花束，拇指遮挡属正常握持遮挡，未见明确多指、融合或腕部断裂。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C08",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "握持姿态自然，无确认结构错误。",
+      "xhigh_ev": "四指自然握持花束茎部，无明确结构畸形，拇指遮挡属握持所致。"
+    },
+    {
+      "task_id": "Task_002",
+      "candidate_id": "C08",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "搭在学位帽上的手形态自然，无确认缺陷。",
+      "xhigh_ev": "四指自然搭住学位帽边缘，指尖可区分，拇指遮挡属正常遮挡。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "whole_body",
+      "metric": "overall_naturalness",
+      "ref_label": "normal_body",
+      "d2_val": "4 (keep)",
+      "xhigh_val": "3 (keep)",
+      "d2_ev": "两人身体数量、服装与场景自然，无多余肢体或严重融合。",
+      "xhigh_ev": "完整图人物数量、躯干和主要肢体归属自然，无多余头部、手臂或身体融合；部分手部细节略弱但不构成整体畸形。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "身份与结构均自然。",
+      "xhigh_ev": "生成脸身份特征与源脸基本一致，五官完整自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "手部结构自然，无融合或多指。",
+      "xhigh_ev": "五指完整、腕部连接自然，仅指缝偏窄。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰独立。",
+      "xhigh_ev": "指缝较窄但各指边界仍可分。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "3 (none)",
+      "xhigh_val": "4 (none)",
+      "d2_ev": "上举手结构基本自然。",
+      "xhigh_ev": "五指分开清晰，腕部连接自然，未见结构缺陷。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p2:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "手部自然，无缺陷。",
+      "xhigh_ev": "手部结构完整，腕部自然，指缝基本清晰。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p2:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰。",
+      "xhigh_ev": "指缝可见但根部略接近，整体仍独立。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (none)",
+      "xhigh_val": "2 (finger_adhesion)",
+      "d2_ev": "部分可见手部无确认严重畸形。",
+      "xhigh_ev": "仅部分手部可见，四根长指指缝窄且边界弱，拇指与腕部不可评价。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "region": "p2:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "3",
+      "xhigh_val": "2",
+      "d2_ev": "轮廓基本独立，细节受分辨率限制。",
+      "xhigh_ev": "指缝异常狭窄，边界略弱。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C02",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，五官完整自然。",
+      "xhigh_ev": "生成脸与源脸身份特征一致，五官结构自然，无严重缺陷。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C02",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手抬起触花，四指分离自然，腕部连贯。",
+      "xhigh_ev": "上举右手四指自然伸展，腕部连接正常，拇指因角度不可可靠评估。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C02",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰独立。",
+      "xhigh_ev": "指尖分离清晰，指根边界略弱但仍可辨。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C02",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (normal_occlusion)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "部分可见的手指形态自然，无明确结构错误，腕部因遮挡不完全可评估。",
+      "xhigh_ev": "裁剪可见四指基本自然分离，但范围小、清晰度低，腕部与拇指不可评估。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，结构清晰。",
+      "xhigh_ev": "生成脸与源脸身份特征相近，五官结构自然，仅肤质偏平滑。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "3 (none)",
+      "xhigh_val": "4 (none)",
+      "d2_ev": "右手总体自然，仅局部指缝略窄。",
+      "xhigh_ev": "抬起的手五指分开自然，腕部连接连贯。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "3",
+      "xhigh_val": "4",
+      "d2_ev": "局部指缝略窄但轮廓仍独立。",
+      "xhigh_ev": "指缝清晰，各指独立。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region": "p2:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "可见手指间指缝清晰独立。",
+      "xhigh_ev": "指缝较窄但边界仍可辨，无融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "None (unassessable)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手裁剪仅显示部分手指，证据不足。",
+      "xhigh_ev": "手指较近但未融合，腕部因裁剪截断无法评价。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C03",
+      "region": "p2:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "null",
+      "xhigh_val": "3",
+      "d2_ev": "裁剪不完整且模糊，无法可靠评价指缝。",
+      "xhigh_ev": "指缝细窄但边界仍可辨，未确认融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C04",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，五官清晰自然。",
+      "xhigh_ev": "生成脸与源脸身份特征一致，结构自然，仅有轻微柔焦。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C04",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸身份与源脸一致，结构自然。",
+      "xhigh_ev": "生成脸身份与源脸一致，结构自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C04",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "narrow_adhesion",
+      "d2_val": "3 (none)",
+      "xhigh_val": "2 (finger_adhesion)",
+      "d2_ev": "上举右手五指可辨，指缝较窄但无确认融合。",
+      "xhigh_ev": "数量基本正确，但四根长指并拢时指缝消失，呈明显粘连感。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C04",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "narrow_adhesion",
+      "d2_val": "3",
+      "xhigh_val": "2",
+      "d2_ev": "并拢时指缝较窄但边界基本可辨。",
+      "xhigh_ev": "指缝异常狭窄，手指侧边呈粘连感。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "whole_body",
+      "metric": "overall_naturalness",
+      "ref_label": "normal_body",
+      "d2_val": "4 (keep)",
+      "xhigh_val": "3 (keep)",
+      "d2_ev": "两人体型、四肢数量与归属正常，服装与花墙场景一致，无多余或断裂肢体。",
+      "xhigh_ev": "两人头部、手臂数量和归属大体正常，服装与花墙场景与源图一致；仅存在局部轻微柔化，未见多余肢体、断肢或严重身体融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，结构自然。",
+      "xhigh_ev": "生成脸保留源脸主要特征，未见重复五官或严重结构错误。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸身份与结构均自然。",
+      "xhigh_ev": "生成脸与源脸身份特征一致，未见严重五官异常。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "左手五指完整，指缝与腕部自然。",
+      "xhigh_ev": "四根长指自然置于裙上，腕部连接正常，无严重解剖错误。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰，各指独立。",
+      "xhigh_ev": "指缝较窄但手指边界仍可辨认，未见融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p2:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "左手可见部分自然，无融合或断腕。",
+      "xhigh_ev": "四根长指自然置于裙上，腕部连接和手镯位置自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p2:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "可见指缝清晰。",
+      "xhigh_ev": "指缝较窄但边界仍可辨认，未见融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "右手五指完整，指缝自然。",
+      "xhigh_ev": "该手四根长指自然伸展，连接大体连续，未见严重解剖错误。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C05",
+      "region": "p2:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰独立。",
+      "xhigh_ev": "手指边界基本独立，指缝可见。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，五官结构正常。",
+      "xhigh_ev": "生成脸与源脸的刘海、脸型和五官比例接近，面部结构完整自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸身份特征一致，五官结构正常。",
+      "xhigh_ev": "生成脸与源脸身份特征接近，面部结构完整且表情自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region": "p1:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "手部数量、连接和分界自然。",
+      "xhigh_ev": "手置于裙摆上，四根长指自然伸展，腕部连接连贯，指缝边界可辨。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region": "p1:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰，手指边界独立。",
+      "xhigh_ev": "手指轮廓独立，间隙可见且无融合粘连。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "4 (none)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "上举手手指分离清晰，腕部连接自然。",
+      "xhigh_ev": "抬起的右手五指结构完整，指尖分开，腕部与前臂连接自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C06",
+      "region": "p1:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "normal_closed_fingers",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰独立。",
+      "xhigh_ev": "指尖轮廓独立，指缝可见，未见融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region": "whole_body",
+      "metric": "overall_naturalness",
+      "ref_label": "local_only_defect",
+      "d2_val": "3 (keep)",
+      "xhigh_val": "4 (keep)",
+      "d2_ev": "两人身体、手臂和裙装结构完整，无多余或断开肢体。",
+      "xhigh_ev": "画面中有两名人物、两个头部和四条手臂，数量与归属正常；无多余肢体、断肢或严重身体融合，下半身被正常裁切。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region": "p2:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "3",
+      "xhigh_val": "4",
+      "d2_ev": "生成脸身份和结构与源脸一致。",
+      "xhigh_ev": "生成脸身份特征与源脸一致，结构自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "fused_fingers",
+      "d2_val": "3 (none)",
+      "xhigh_val": "3 (normal_occlusion)",
+      "d2_ev": "上举右手结构基本自然。",
+      "xhigh_ev": "四根长指伸展自然，拇指不可见主要受花朵遮挡影响，未见明确多指或融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region": "p2:left_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (none)",
+      "xhigh_val": "4 (none)",
+      "d2_ev": "左手长指自然，拇指部分不可见。",
+      "xhigh_ev": "五指完整且分离，腕部连接自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C07",
+      "region": "p2:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "长指间指缝清晰。",
+      "xhigh_ev": "手指边界独立，指缝较近但整体自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region": "p1:face",
+      "metric": "face_score",
+      "ref_label": "—",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "生成脸与源脸特征一致，无结构畸形。",
+      "xhigh_ev": "生成脸与源脸身份特征一致，五官结构自然，仅清晰度略低。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region": "p1:right_hand",
+      "metric": "hand_score",
+      "ref_label": "natural_separated",
+      "d2_val": "3 (none)",
+      "xhigh_val": "4 (none)",
+      "d2_ev": "抬手四指自然，拇指不可完整评估但无畸形证据。",
+      "xhigh_ev": "上举手五指分明，腕臂连接自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region": "p2:left_hand",
+      "metric": "finger_separation",
+      "ref_label": "natural_separated",
+      "d2_val": "4",
+      "xhigh_val": "3",
+      "d2_ev": "指缝清晰独立。",
+      "xhigh_ev": "长指边界基本独立，部分指缝较窄但未见融合。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region": "p2:right_hand",
+      "metric": "hand_score",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "None (unassessable)",
+      "xhigh_val": "3 (none)",
+      "d2_ev": "完整图中右手被遮挡，证据不足，不判畸形。",
+      "xhigh_ev": "裁剪内手部五指齐全，连接与分界基本自然。"
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C08",
+      "region": "p2:right_hand",
+      "metric": "finger_separation",
+      "ref_label": "unassessable_occluded",
+      "d2_val": "null",
+      "xhigh_val": "3",
+      "d2_ev": "手部被遮挡，无法可靠观察指缝。",
+      "xhigh_ev": "手指边界可区分，指缝自然但部分较窄。"
+    }
+  ]
+}
