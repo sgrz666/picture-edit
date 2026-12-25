@@ -1,0 +1,59 @@
+{
+  "experiment": "单人笔记小红书搜索与免登录下载风控测试-20261225",
+  "date_utc": "2026-12-25",
+  "remote_root": "/data/shangguanrz/pic-edit-experiments/one/单人笔记小红书搜索与免登录下载风控测试-20261225",
+  "search": {
+    "keywords_requested": 6,
+    "keywords_completed": 6,
+    "sleep_sec": 22.0,
+    "limit_per_keyword": 100,
+    "dedup_existing_note_ids": 8014,
+    "total_raw_returned": 301,
+    "total_valid_token": 301,
+    "total_new_unique": 245,
+    "stop_reason": null,
+    "elapsed_sec": 141.1
+  },
+  "pre_screen": {
+    "total_candidates": 245,
+    "approved": 154,
+    "dropped": 91,
+    "drop_rate_pct": 37.1,
+    "drop_reasons": {
+      "ai_generated_or_prompt": 29,
+      "tutorial_params_collage_or_compilation": 27,
+      "non_portrait_scenery_art_or_ambiguous": 17,
+      "commercial_ad_or_recruitment": 10,
+      "video_noface_minor_or_non_target": 8
+    }
+  },
+  "download": {
+    "downloader": "XHS-Downloader 2.9 (in-process ASGI, cookie-free, folder_mode=True)",
+    "avg_delay_sec": 6.0,
+    "extra_gap_sec": 0.0,
+    "extra_jitter_sec": 0.0,
+    "max_consec_fail": 3,
+    "queued_approved_notes": 154,
+    "verified_photo_notes": 149,
+    "complete_album_notes": 149,
+    "total_images_verified": 1302,
+    "disk_jpeg_files": 1302,
+    "disk_note_dirs": 149,
+    "total_bytes": 1514436246,
+    "video_skipped": 2,
+    "isolated_404": 3,
+    "other_failed": 0,
+    "risk_control_hits": 0,
+    "stop_reason": "completed_all",
+    "elapsed_sec_total": 1413.78,
+    "avg_sec_per_note": 9.18,
+    "per_keyword": [
+      {"keyword": "公园人像写真", "raw": 52, "new": 29, "approved": 20, "verified": 19, "images": 167, "video_skipped": 0, "isolated_404": 1},
+      {"keyword": "校园单人写真", "raw": 45, "new": 38, "approved": 30, "verified": 29, "images": 202, "video_skipped": 0, "isolated_404": 1},
+      {"keyword": "新中式单人写真", "raw": 53, "new": 50, "approved": 25, "verified": 23, "images": 176, "video_skipped": 2, "isolated_404": 0},
+      {"keyword": "美术馆人像写真", "raw": 54, "new": 53, "approved": 38, "verified": 37, "images": 402, "video_skipped": 0, "isolated_404": 1},
+      {"keyword": "日落人像写真", "raw": 52, "new": 41, "approved": 13, "verified": 13, "images": 91, "video_skipped": 0, "isolated_404": 0},
+      {"keyword": "单人全身照姿势", "raw": 45, "new": 34, "approved": 28, "verified": 28, "images": 264, "video_skipped": 0, "isolated_404": 0}
+    ]
+  }
+}
