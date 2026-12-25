@@ -1,0 +1,97 @@
+{
+ "status": "complete",
+ "visual_review": "not_run",
+ "training_approved": false,
+ "total_images": 2136,
+ "second_round": 906,
+ "second_round_notes": 168,
+ "disposition": {
+  "no_qualifying_pair": 416,
+  "person_count": 91,
+  "face_count": 181,
+  "paired": 187,
+  "small_or_ui": 19,
+  "duplicate": 11,
+  "no_head": 1
+ },
+ "paired_notes": 45,
+ "unique_candidates": 343,
+ "tiers": {
+  "sft": {
+   "candidates": 71,
+   "already_in_dataset": 0,
+   "cross_round": 0,
+   "manifest_sha": "18bd56a8611c422a4b80729c1b1cb7562dc3b0325ca26c6dbe9413aca2d21fa5"
+  },
+  "rl": {
+   "candidates": 343,
+   "already_in_dataset": 0,
+   "cross_round": 2,
+   "manifest_sha": "ce9696862b961fb893752d4f733e9a3383b74c46ba5513b95da8eba47eefd1be"
+  }
+ },
+ "input_sha": "9445add255d7d829ddb6ee3209823d033274e71ec17ac1cd79581385641e7b5c",
+ "cache": {
+  "input_sha": "9445add255d7d829ddb6ee3209823d033274e71ec17ac1cd79581385641e7b5c",
+  "pose_backend": "sdpose",
+  "model_sha": "5ec24c2e61aa34079911e5398b182cb24cca025fa927ef3bf92b9dd22a9cc373",
+  "old_review_sha": "b443c72ab8391be1825b6c1fd4dee996d5e367ef2e553a2620ae32f356521c53",
+  "script_sha": "04eba1dbd5479e0fde20230f58e7ab521893b8b885ca23da8732993995841ffc",
+  "calibration": {
+   "reference": 186,
+   "comparable": 102,
+   "pass_pose": 90,
+   "median_shift": -0.03915471168202697,
+   "median_abs_shift": 0.04925885892442358
+  },
+  "all": {
+   "ok": 1368,
+   "person_count": 254,
+   "face_count": 468,
+   "small_or_ui": 28,
+   "duplicate": 17,
+   "no_head": 1
+  },
+  "new": {
+   "ok": 603,
+   "person_count": 91,
+   "face_count": 181,
+   "small_or_ui": 19,
+   "duplicate": 11,
+   "no_head": 1
+  },
+  "new_notes": 168,
+  "gates": {
+   "combinations": 518819,
+   "shape": 205525,
+   "identity_pose": 470
+  },
+  "sft": {
+   "pairs": 71,
+   "cross_round": 0,
+   "new_images": 76
+  },
+  "rl": {
+   "pairs": 343,
+   "cross_round": 2,
+   "new_images": 187
+  },
+  "v12_rl_thresholds": {
+   "pairs": 355,
+   "cross_round": 4,
+   "new_images": 192
+  }
+ },
+ "dataset_manifests": {
+  "xiaohongshu(two)": [
+   "faef740afba43db37a30d9be027c7f73666d989e4179dd594c01ebc8fb2fad9d",
+   "d34141e511b01fe09cc141c9ac4ca5bf1a464d6aaf31d6076564255238381cdc"
+  ],
+  "xiaohognshu(two-rl)": [
+   "0eee2e7566394852f126d3ee9ebb3f85a11498948f477790d3ce35cc65fc544e",
+   "1be2ef7f4dfb4d2d6309c6873b123c03ac52ab964cfc02e2f33047b84193c7b6"
+  ]
+ },
+ "script_sha": "901b2ed3de14342fe52bc98a482d0ec881683ca62b60048abfbbef9623250645",
+ "round2_image_manifest_sha": "752a242e568f1ee5baf51cbe6cc74db3e40a5b80ac3d582222737bd4dc387345"
+}
