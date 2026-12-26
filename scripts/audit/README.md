@@ -12,6 +12,7 @@
 
 | 文件 | 一句话职责 |
 |---|---|
+| [`audit_hand_quality_judges.py`](audit_hand_quality_judges.py) | 读取 V3 指缝盲标与评测汇总。加 `--sg` 核对两轮共同的 160 个手位并比较分项判断，详见[单手质量评测调研](../../docs/生成手部质量与畸形评测调研_20261226.md) |
 | [`audit_hand_generation_evidence.py`](audit_hand_generation_evidence.py) | 复算双人指缝盲标与修复结果。加 `--sg` 只读核对服务器工作台、U125 分支消融与 FoundHand 57 对留出汇总，详见[手部生成调研](../../docs/手部生成与畸形控制调研_20261226.md) |
 | `audit_qwen21_weight_compatibility.py` | CPU-only 权重溯源、语义映射与内存内模块审计；从不构造 Qwen 基模型或保存 adapter 张量，源 checkpoint 只读 |
 | `inventory_qwen21_full_weights.py` | CPU-only 逐张量溯源「保留的 V6/Qwen 初始模型」，描述初始化来源而非声称已训练 |
