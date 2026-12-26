@@ -1,0 +1,1345 @@
+{
+  "sample_anon_id": "S0869",
+  "arms": {
+    "A": {
+      "record": {
+        "run_id": "pilot_02_S0869_A",
+        "execution_seq": 2,
+        "anon_id": "S0869",
+        "question_id": "q1",
+        "arm": "A",
+        "arm_label": "A_只看整图",
+        "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+        "model": "gemini-helium-high",
+        "cli_version": "1.6.4",
+        "cli_sha256": "a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018",
+        "config_sha256": "c2cad5b5086c92827a7f371b80402177e3a39a6af56364794378643e7edd566e",
+        "prompt_sha256": "cd69cc651f20a237828b341b7eccb3f31e080aaab6a8c8b74aa92537dcdb4840",
+        "expected_fixed_windows": null,
+        "read_events": [
+          {
+            "step_index": 3,
+            "tool_name": "read_file",
+            "request_event_index": 4,
+            "done_event_index": 5,
+            "file_rel": "img_b22c79c8d1_full.png",
+            "role": "full",
+            "window_id": null,
+            "state": "DONE",
+            "duration_seconds": 0.3615407,
+            "error": false,
+            "intervening_agent_step_index": null
+          }
+        ],
+        "observed_windows": [],
+        "sequential_verified": true,
+        "final_answer": "no",
+        "chosen_reason": "The horse, fence wires, shadows, and field look naturally coherent with no clearly dominant visible generation artifact.",
+        "option_analysis": {
+          "yes": "Rejected because minor wire spacing variations or an occluded leg appear plausible rather than clearly dominant artifacts.",
+          "no": "Selected because equine anatomy, continuous wires, curved shadow physics, and textures look more authentic than defective."
+        },
+        "is_valid": true,
+        "failure_reason": null,
+        "parse_error": null,
+        "duration_seconds": 45.1545837,
+        "wall_seconds": 51.048,
+        "usage": {
+          "input_tokens": 29540,
+          "output_tokens": 6541,
+          "thinking_tokens": 6367,
+          "cache_read_tokens": 24116,
+          "total_tokens": 36081
+        },
+        "event_log_relpath": "logs/events/pilot_02_S0869_A.jsonl",
+        "timestamp_utc": "2026-12-26T05:22:04.124760+00:00"
+      },
+      "desensitized_events": [
+        {
+          "event_index": 0,
+          "event": "init",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "init": {
+            "model": "gemini-helium-high",
+            "cwd": "<ISOLATED_WORKSPACE>",
+            "permission_mode": "request-review",
+            "tools_count": 60
+          }
+        },
+        {
+          "event_index": 1,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 0,
+          "step_type": "user_input",
+          "state": "DONE"
+        },
+        {
+          "event_index": 2,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 1,
+          "step_type": "system_message",
+          "state": "DONE",
+          "duration_seconds": 0
+        },
+        {
+          "event_index": 3,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 2,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 3.5634067,
+          "usage": {
+            "input_tokens": 26165,
+            "output_tokens": 205,
+            "thinking_tokens": 133,
+            "cache_read_tokens": 0,
+            "total_tokens": 26370
+          }
+        },
+        {
+          "event_index": 4,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 3,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_b22c79c8d1_full.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 5,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 3,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.3615407,
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_b22c79c8d1_full.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 6,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 1
+        },
+        {
+          "event_index": 7,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 8,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 9,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 10,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 11
+        },
+        {
+          "event_index": 11,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 12,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 13,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 14,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 15,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 16,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 36
+        },
+        {
+          "event_index": 17,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 18,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 19,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 20,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 21,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 22,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 23,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 24,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 25,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 26,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 27,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 28,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 29,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 30,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 7
+        },
+        {
+          "event_index": 31,
+          "event": "step_update",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 37.8219578,
+          "usage": {
+            "input_tokens": 3375,
+            "output_tokens": 6336,
+            "thinking_tokens": 6234,
+            "cache_read_tokens": 24116,
+            "total_tokens": 9711
+          },
+          "text_delta_len": 1
+        },
+        {
+          "event_index": 32,
+          "event": "result",
+          "session_sha256": "cebc6833995ddbdc2e2835e57fda4ac45045af0acb3efa2af961f127267f6653",
+          "result": {
+            "status": "SUCCESS",
+            "duration_seconds": 45.1545837,
+            "num_turns": 1,
+            "denied_actions": null,
+            "usage": {
+              "input_tokens": 29540,
+              "output_tokens": 6541,
+              "thinking_tokens": 6367,
+              "cache_read_tokens": 24116,
+              "total_tokens": 36081
+            },
+            "response_len": 464
+          }
+        }
+      ]
+    },
+    "B": {
+      "record": {
+        "run_id": "pilot_01_S0869_B",
+        "execution_seq": 1,
+        "anon_id": "S0869",
+        "question_id": "q1",
+        "arm": "B",
+        "arm_label": "B_固定选区",
+        "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+        "model": "gemini-helium-high",
+        "cli_version": "1.6.4",
+        "cli_sha256": "a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018",
+        "config_sha256": "c2cad5b5086c92827a7f371b80402177e3a39a6af56364794378643e7edd566e",
+        "prompt_sha256": "69f893f88b04b41d4658600c48ea478110f262b3fcc3f1f7703707f52a7ed339",
+        "expected_fixed_windows": [
+          2,
+          5
+        ],
+        "read_events": [
+          {
+            "step_index": 3,
+            "tool_name": "read_file",
+            "request_event_index": 4,
+            "done_event_index": 5,
+            "file_rel": "img_5a3aa9ce83_full.png",
+            "role": "full",
+            "window_id": null,
+            "state": "DONE",
+            "duration_seconds": 0.1959408,
+            "error": false,
+            "intervening_agent_step_index": null
+          },
+          {
+            "step_index": 5,
+            "tool_name": "read_file",
+            "request_event_index": 7,
+            "done_event_index": 8,
+            "file_rel": "img_5a3aa9ce83_w2.png",
+            "role": "window",
+            "window_id": 2,
+            "state": "DONE",
+            "duration_seconds": 0.0679682,
+            "error": false,
+            "intervening_agent_step_index": 4
+          },
+          {
+            "step_index": 7,
+            "tool_name": "read_file",
+            "request_event_index": 10,
+            "done_event_index": 11,
+            "file_rel": "img_5a3aa9ce83_w5.png",
+            "role": "window",
+            "window_id": 5,
+            "state": "DONE",
+            "duration_seconds": 0.0588475,
+            "error": false,
+            "intervening_agent_step_index": 6
+          }
+        ],
+        "observed_windows": [
+          2,
+          5
+        ],
+        "sequential_verified": true,
+        "final_answer": "no",
+        "chosen_reason": "The photo shows natural horse anatomy, textures, and continuous wires without any clearly dominant generation artifacts.",
+        "option_analysis": {
+          "yes": "Not selected because minor ear asymmetry, tear stains, and wire shadows are natural rather than dominant artifacts.",
+          "no": "Selected because realistic textures, veins, continuous wires, and coherent lighting outweigh any minor or debatable imperfections."
+        },
+        "is_valid": true,
+        "failure_reason": null,
+        "parse_error": null,
+        "duration_seconds": 37.0257662,
+        "wall_seconds": 43.318,
+        "usage": {
+          "input_tokens": 35280,
+          "output_tokens": 5463,
+          "thinking_tokens": 5158,
+          "cache_read_tokens": 79413,
+          "total_tokens": 40743
+        },
+        "event_log_relpath": "logs/events/pilot_01_S0869_B.jsonl",
+        "timestamp_utc": "2026-12-26T05:21:13.044685+00:00"
+      },
+      "desensitized_events": [
+        {
+          "event_index": 0,
+          "event": "init",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "init": {
+            "model": "gemini-helium-high",
+            "cwd": "<ISOLATED_WORKSPACE>",
+            "permission_mode": "request-review",
+            "tools_count": 60
+          }
+        },
+        {
+          "event_index": 1,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 0,
+          "step_type": "user_input",
+          "state": "DONE"
+        },
+        {
+          "event_index": 2,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 1,
+          "step_type": "system_message",
+          "state": "DONE",
+          "duration_seconds": 0
+        },
+        {
+          "event_index": 3,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 2,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 2.7215926,
+          "usage": {
+            "input_tokens": 26693,
+            "output_tokens": 210,
+            "thinking_tokens": 143,
+            "cache_read_tokens": 0,
+            "total_tokens": 26903
+          }
+        },
+        {
+          "event_index": 4,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 3,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_5a3aa9ce83_full.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 5,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 3,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.1959408,
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_5a3aa9ce83_full.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 6,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 2.8624649,
+          "usage": {
+            "input_tokens": 2584,
+            "output_tokens": 164,
+            "thinking_tokens": 96,
+            "cache_read_tokens": 25440,
+            "total_tokens": 2748
+          }
+        },
+        {
+          "event_index": 7,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 5,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_5a3aa9ce83_w2.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 8,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 5,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.0679682,
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_5a3aa9ce83_w2.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 9,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 6,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 2.5374146,
+          "usage": {
+            "input_tokens": 2650,
+            "output_tokens": 156,
+            "thinking_tokens": 88,
+            "cache_read_tokens": 26686,
+            "total_tokens": 2806
+          }
+        },
+        {
+          "event_index": 10,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 7,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_5a3aa9ce83_w5.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 11,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 7,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.0588475,
+          "tool_name": "read_file",
+          "parameters": {
+            "ImageOptions": {
+              "MediaResolution": "high"
+            },
+            "Path": "<WORKSPACE>/img_5a3aa9ce83_w5.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 12,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 13,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 14,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 36
+        },
+        {
+          "event_index": 15,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 16,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 17,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 18,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 36
+        },
+        {
+          "event_index": 19,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 20,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 48
+        },
+        {
+          "event_index": 21,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 22,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 23,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 24,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 25,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 26,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 27,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 28,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 29,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 30,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 31,
+          "event": "step_update",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 24.7840264,
+          "usage": {
+            "input_tokens": 3353,
+            "output_tokens": 4933,
+            "thinking_tokens": 4831,
+            "cache_read_tokens": 27287,
+            "total_tokens": 8286
+          },
+          "text_delta_len": 57
+        },
+        {
+          "event_index": 32,
+          "event": "result",
+          "session_sha256": "800d03f9f3e49e5157853d7e0a9f0373fa2a3a00a4d71d68f67d7bcb09da972f",
+          "result": {
+            "status": "SUCCESS",
+            "duration_seconds": 37.0257662,
+            "num_turns": 1,
+            "denied_actions": null,
+            "usage": {
+              "input_tokens": 35280,
+              "output_tokens": 5463,
+              "thinking_tokens": 5158,
+              "cache_read_tokens": 79413,
+              "total_tokens": 40743
+            },
+            "response_len": 465
+          }
+        }
+      ]
+    },
+    "C": {
+      "record": {
+        "run_id": "pilot_03_S0869_C",
+        "execution_seq": 3,
+        "anon_id": "S0869",
+        "question_id": "q1",
+        "arm": "C",
+        "arm_label": "C_自主选区",
+        "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+        "model": "gemini-helium-high",
+        "cli_version": "1.6.4",
+        "cli_sha256": "a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018",
+        "config_sha256": "c2cad5b5086c92827a7f371b80402177e3a39a6af56364794378643e7edd566e",
+        "prompt_sha256": "1a877e2c65b76914673a9a0a0656d8162cb8c80a64e64af9fa9ded4383067a52",
+        "expected_fixed_windows": null,
+        "read_events": [
+          {
+            "step_index": 3,
+            "tool_name": "read_file",
+            "request_event_index": 4,
+            "done_event_index": 5,
+            "file_rel": "img_656d64f315_full.png",
+            "role": "full",
+            "window_id": null,
+            "state": "DONE",
+            "duration_seconds": 0.1667102,
+            "error": false,
+            "intervening_agent_step_index": null
+          },
+          {
+            "step_index": 5,
+            "tool_name": "read_file",
+            "request_event_index": 7,
+            "done_event_index": 8,
+            "file_rel": "img_656d64f315_w6.png",
+            "role": "window",
+            "window_id": 6,
+            "state": "DONE",
+            "duration_seconds": 0.0725008,
+            "error": false,
+            "intervening_agent_step_index": 4
+          },
+          {
+            "step_index": 7,
+            "tool_name": "read_file",
+            "request_event_index": 10,
+            "done_event_index": 11,
+            "file_rel": "img_656d64f315_w9.png",
+            "role": "window",
+            "window_id": 9,
+            "state": "DONE",
+            "duration_seconds": 0.0677642,
+            "error": false,
+            "intervening_agent_step_index": 6
+          }
+        ],
+        "observed_windows": [
+          6,
+          9
+        ],
+        "sequential_verified": true,
+        "final_answer": "no",
+        "chosen_reason": "The scene reads as a coherent real photograph with consistent anatomy, wires, shadows, and no dominant artifact.",
+        "option_analysis": {
+          "yes": "Rejected because natural foreshortening, hidden leg, and slight HDR toning are not clearly dominant generation artifacts.",
+          "no": "Selected because accurate wire shadows, realistic anatomy, coat details, and vegetation far outweigh any minor visual quirks."
+        },
+        "is_valid": true,
+        "failure_reason": null,
+        "parse_error": null,
+        "duration_seconds": 27.5438775,
+        "wall_seconds": 33.206,
+        "usage": {
+          "input_tokens": 36433,
+          "output_tokens": 3804,
+          "thinking_tokens": 3516,
+          "cache_read_tokens": 83022,
+          "total_tokens": 40237
+        },
+        "event_log_relpath": "logs/events/pilot_03_S0869_C.jsonl",
+        "timestamp_utc": "2026-12-26T05:22:37.485757+00:00"
+      },
+      "desensitized_events": [
+        {
+          "event_index": 0,
+          "event": "init",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "init": {
+            "model": "gemini-helium-high",
+            "cwd": "<ISOLATED_WORKSPACE>",
+            "permission_mode": "request-review",
+            "tools_count": 60
+          }
+        },
+        {
+          "event_index": 1,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 0,
+          "step_type": "user_input",
+          "state": "DONE"
+        },
+        {
+          "event_index": 2,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 1,
+          "step_type": "system_message",
+          "state": "DONE",
+          "duration_seconds": 0.0005415
+        },
+        {
+          "event_index": 3,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 2,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 2.2429832,
+          "usage": {
+            "input_tokens": 27305,
+            "output_tokens": 148,
+            "thinking_tokens": 88,
+            "cache_read_tokens": 0,
+            "total_tokens": 27453
+          }
+        },
+        {
+          "event_index": 4,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 3,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "Path": "<WORKSPACE>/img_656d64f315_full.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 5,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 3,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.1667102,
+          "tool_name": "read_file",
+          "parameters": {
+            "Path": "<WORKSPACE>/img_656d64f315_full.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 6,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 4,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 7.1794746,
+          "usage": {
+            "input_tokens": 3129,
+            "output_tokens": 1332,
+            "thinking_tokens": 1271,
+            "cache_read_tokens": 25445,
+            "total_tokens": 4461
+          }
+        },
+        {
+          "event_index": 7,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 5,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "Path": "<WORKSPACE>/img_656d64f315_w6.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 8,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 5,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.0725008,
+          "tool_name": "read_file",
+          "parameters": {
+            "Path": "<WORKSPACE>/img_656d64f315_w6.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 9,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 6,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 3.4916773,
+          "usage": {
+            "input_tokens": 2482,
+            "output_tokens": 320,
+            "thinking_tokens": 259,
+            "cache_read_tokens": 28572,
+            "total_tokens": 2802
+          }
+        },
+        {
+          "event_index": 10,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 7,
+          "step_type": "tool",
+          "state": "ACTIVE",
+          "tool_name": "read_file",
+          "parameters": {
+            "Path": "<WORKSPACE>/img_656d64f315_w9.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 11,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 7,
+          "step_type": "tool",
+          "state": "DONE",
+          "duration_seconds": 0.0677642,
+          "tool_name": "read_file",
+          "parameters": {
+            "Path": "<WORKSPACE>/img_656d64f315_w9.png"
+          },
+          "error": false
+        },
+        {
+          "event_index": 12,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 22
+        },
+        {
+          "event_index": 13,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 14,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 15,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 16,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 17,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 18,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 19,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 20,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 36
+        },
+        {
+          "event_index": 21,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 22,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 23,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 24,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 25,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 26,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 27,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 28,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 29,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 30,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 31,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 24
+        },
+        {
+          "event_index": 32,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 12
+        },
+        {
+          "event_index": 33,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "ACTIVE",
+          "text_delta_len": 15
+        },
+        {
+          "event_index": 34,
+          "event": "step_update",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "step_index": 8,
+          "step_type": "agent_response",
+          "state": "DONE",
+          "duration_seconds": 10.8527356,
+          "usage": {
+            "input_tokens": 3517,
+            "output_tokens": 2004,
+            "thinking_tokens": 1898,
+            "cache_read_tokens": 29005,
+            "total_tokens": 5521
+          },
+          "text_delta_len": 1
+        },
+        {
+          "event_index": 35,
+          "event": "result",
+          "session_sha256": "04bcdf5821ebfb49ce109d5b9f7f7eeed7b592faff05f27bea54453bb1c37c7c",
+          "result": {
+            "status": "SUCCESS",
+            "duration_seconds": 27.5438775,
+            "num_turns": 1,
+            "denied_actions": null,
+            "usage": {
+              "input_tokens": 36433,
+              "output_tokens": 3804,
+              "thinking_tokens": 3516,
+              "cache_read_tokens": 83022,
+              "total_tokens": 40237
+            },
+            "response_len": 458
+          }
+        }
+      ]
+    }
+  }
+}

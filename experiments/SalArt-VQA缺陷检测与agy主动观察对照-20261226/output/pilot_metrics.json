@@ -1,0 +1,1174 @@
+{
+  "alignment_check": {
+    "A": {
+      "expected": 16,
+      "actual": 16,
+      "missing": [],
+      "extra": []
+    },
+    "B": {
+      "expected": 16,
+      "actual": 16,
+      "missing": [],
+      "extra": []
+    },
+    "C": {
+      "expected": 16,
+      "actual": 16,
+      "missing": [],
+      "extra": []
+    }
+  },
+  "session_independence": {
+    "total_records": 48,
+    "sessions_recorded": 48,
+    "unique_sessions": 48,
+    "all_unique": true
+  },
+  "arm_metrics": {
+    "A": {
+      "arm_label": "A_只看整图",
+      "total": 16,
+      "artifact_total": 8,
+      "artifact_correct": 6,
+      "artifact_invalid": 0,
+      "artifact_recall": 0.75,
+      "real_total": 8,
+      "real_correct": 8,
+      "real_explicit_yes_fp": 0,
+      "real_invalid": 0,
+      "real_correct_rate": 1.0,
+      "real_false_positive_rate": 0.0,
+      "balanced_accuracy": 0.875,
+      "overall_accuracy": 0.875,
+      "invalid_count": 0,
+      "invalid_rate": 0.0,
+      "latency_seconds": {
+        "n": 16,
+        "mean": 30.594,
+        "median": 24.625,
+        "p95": 66.864,
+        "min": 10.882,
+        "max": 69.809
+      },
+      "usage_tokens": {
+        "input_tokens": {
+          "n": 16,
+          "sum": 275351,
+          "mean": 17209.44,
+          "median": 17171.0,
+          "p95": 29530.25
+        },
+        "output_tokens": {
+          "n": 16,
+          "sum": 71155,
+          "mean": 4447.19,
+          "median": 2357.5,
+          "p95": 12972.0
+        },
+        "thinking_tokens": {
+          "n": 16,
+          "sum": 68408,
+          "mean": 4275.5,
+          "median": 2184.5,
+          "p95": 12800.75
+        },
+        "cache_read_tokens": {
+          "n": 16,
+          "sum": 582881,
+          "mean": 36430.06,
+          "median": 36476.5,
+          "p95": 48849.0
+        },
+        "total_tokens": {
+          "n": 16,
+          "sum": 346506,
+          "mean": 21656.62,
+          "median": 20677.0,
+          "p95": 41210.5
+        }
+      }
+    },
+    "B": {
+      "arm_label": "B_固定选区",
+      "total": 16,
+      "artifact_total": 8,
+      "artifact_correct": 7,
+      "artifact_invalid": 0,
+      "artifact_recall": 0.875,
+      "real_total": 8,
+      "real_correct": 8,
+      "real_explicit_yes_fp": 0,
+      "real_invalid": 0,
+      "real_correct_rate": 1.0,
+      "real_false_positive_rate": 0.0,
+      "balanced_accuracy": 0.9375,
+      "overall_accuracy": 0.9375,
+      "invalid_count": 0,
+      "invalid_rate": 0.0,
+      "latency_seconds": {
+        "n": 16,
+        "mean": 34.199,
+        "median": 23.031,
+        "p95": 75.497,
+        "min": 16.913,
+        "max": 77.696
+      },
+      "usage_tokens": {
+        "input_tokens": {
+          "n": 16,
+          "sum": 401255,
+          "mean": 25078.44,
+          "median": 23680.5,
+          "p95": 41693.25
+        },
+        "output_tokens": {
+          "n": 16,
+          "sum": 72999,
+          "mean": 4562.44,
+          "median": 2472.5,
+          "p95": 13057.75
+        },
+        "thinking_tokens": {
+          "n": 16,
+          "sum": 68318,
+          "mean": 4269.88,
+          "median": 2176.5,
+          "p95": 12774.5
+        },
+        "cache_read_tokens": {
+          "n": 16,
+          "sum": 1433247,
+          "mean": 89577.94,
+          "median": 91099.0,
+          "p95": 103105.5
+        },
+        "total_tokens": {
+          "n": 16,
+          "sum": 474254,
+          "mean": 29640.88,
+          "median": 31535.0,
+          "p95": 51494.0
+        }
+      }
+    },
+    "C": {
+      "arm_label": "C_自主选区",
+      "total": 16,
+      "artifact_total": 8,
+      "artifact_correct": 7,
+      "artifact_invalid": 0,
+      "artifact_recall": 0.875,
+      "real_total": 8,
+      "real_correct": 7,
+      "real_explicit_yes_fp": 1,
+      "real_invalid": 0,
+      "real_correct_rate": 0.875,
+      "real_false_positive_rate": 0.125,
+      "balanced_accuracy": 0.875,
+      "overall_accuracy": 0.875,
+      "invalid_count": 0,
+      "invalid_rate": 0.0,
+      "latency_seconds": {
+        "n": 16,
+        "mean": 31.014,
+        "median": 28.938,
+        "p95": 54.202,
+        "min": 16.589,
+        "max": 87.312
+      },
+      "usage_tokens": {
+        "input_tokens": {
+          "n": 16,
+          "sum": 493962,
+          "mean": 30872.62,
+          "median": 36697.5,
+          "p95": 37334.0
+        },
+        "output_tokens": {
+          "n": 16,
+          "sum": 62925,
+          "mean": 3932.81,
+          "median": 3354.0,
+          "p95": 8561.0
+        },
+        "thinking_tokens": {
+          "n": 16,
+          "sum": 58312,
+          "mean": 3644.5,
+          "median": 3069.0,
+          "p95": 8283.5
+        },
+        "cache_read_tokens": {
+          "n": 16,
+          "sum": 1399186,
+          "mean": 87449.12,
+          "median": 82032.0,
+          "p95": 105506.25
+        },
+        "total_tokens": {
+          "n": 16,
+          "sum": 556887,
+          "mean": 34805.44,
+          "median": 39604.5,
+          "p95": 45451.5
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "n_resamples": 10000,
+    "seed": 20261226,
+    "n_pos": 8,
+    "n_neg": 8,
+    "contrasts": {
+      "C_minus_A": {
+        "balanced_accuracy": {
+          "point_diff": 0.0,
+          "ci95_low": -0.125,
+          "ci95_high": 0.1875,
+          "ci95_excludes_zero_positive": false
+        },
+        "artifact_recall": {
+          "point_diff": 0.125,
+          "ci95_low": 0.0,
+          "ci95_high": 0.375,
+          "ci95_excludes_zero_positive": false
+        },
+        "real_false_positive_rate": {
+          "point_diff": 0.125,
+          "ci95_low": 0.0,
+          "ci95_high": 0.375,
+          "ci95_excludes_zero_positive": false
+        }
+      },
+      "C_minus_B": {
+        "balanced_accuracy": {
+          "point_diff": -0.0625,
+          "ci95_low": -0.1875,
+          "ci95_high": 0.0,
+          "ci95_excludes_zero_positive": false
+        },
+        "artifact_recall": {
+          "point_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "ci95_excludes_zero_positive": false
+        },
+        "real_false_positive_rate": {
+          "point_diff": 0.125,
+          "ci95_low": 0.0,
+          "ci95_high": 0.375,
+          "ci95_excludes_zero_positive": false
+        }
+      },
+      "B_minus_A": {
+        "balanced_accuracy": {
+          "point_diff": 0.0625,
+          "ci95_low": 0.0,
+          "ci95_high": 0.1875,
+          "ci95_excludes_zero_positive": false
+        },
+        "artifact_recall": {
+          "point_diff": 0.125,
+          "ci95_low": 0.0,
+          "ci95_high": 0.375,
+          "ci95_excludes_zero_positive": false
+        },
+        "real_false_positive_rate": {
+          "point_diff": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "ci95_excludes_zero_positive": false
+        }
+      }
+    },
+    "gatekeeping": {
+      "C_minus_A_lower_gt_0": false,
+      "C_minus_B_confirmed_after_gate": false
+    }
+  },
+  "flips": {
+    "A_wrong_C_right_count": 1,
+    "A_wrong_C_right": [
+      {
+        "anon_id": "S0442",
+        "image_role": "artifact",
+        "artifact_type": "anatomy_anomaly",
+        "gold_q1": "yes",
+        "a_pred": "no",
+        "c_pred": "yes",
+        "c_observed_windows": [
+          6,
+          7
+        ],
+        "b_correct": true,
+        "b_observed_windows": [
+          3,
+          7
+        ]
+      }
+    ],
+    "A_right_C_wrong_count": 1,
+    "A_right_C_wrong": [
+      {
+        "anon_id": "S0381",
+        "image_role": "clean_reference",
+        "artifact_type": "NA",
+        "gold_q1": "no",
+        "a_pred": "no",
+        "c_pred": "yes",
+        "c_observed_windows": [
+          9,
+          7
+        ],
+        "b_correct": true,
+        "b_observed_windows": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  "error_cases_count": 3,
+  "error_cases": [
+    {
+      "anon_id": "S0448",
+      "image_role": "artifact",
+      "artifact_type": "anatomy_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 31.3980181,
+          "chosen_reason": "No outweighs yes because the cat, screen mesh, and surroundings appear coherent without any dominant obvious artifact."
+        },
+        "B": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            3,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 39.8816368,
+          "chosen_reason": "Cat anatomy, fur, whiskers, and screen door look coherent, with no obvious dominant artifact present."
+        },
+        "C": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            1,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 33.830382,
+          "chosen_reason": "The cat, paws, eyes, mesh, and door frame appear natural, with no clearly dominant artifact."
+        }
+      }
+    },
+    {
+      "anon_id": "S0381",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 69.8091953,
+          "chosen_reason": "Natural fur, stripes, lighting, and grass suggest a real photograph, making no clearly superior to yes."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            9
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 77.6957167,
+          "chosen_reason": "The scene looks like a real wildlife photograph with no dominant, unmistakable generation artifact outweighing minor ambiguities."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            9,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 87.3124133,
+          "chosen_reason": "The adult zebra clearly displays five legs, with its middle hind leg splitting into two lower shafts."
+        }
+      }
+    },
+    {
+      "anon_id": "S0442",
+      "image_role": "artifact",
+      "artifact_type": "anatomy_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 32.8904426,
+          "chosen_reason": "The cow, truck, and landscape appear coherent; only minor blurred text and logos exist, lacking a dominant artifact."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            3,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 23.7973671,
+          "chosen_reason": "The foreground cow clearly has five legs, making a dominant artifact far more accurate than saying none exists."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            6,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 30.33123,
+          "chosen_reason": "The cow unmistakably has five legs, making a clearly dominant generation artifact far more accurate than no."
+        }
+      }
+    }
+  ],
+  "per_image": [
+    {
+      "anon_id": "S0869",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 45.1545837,
+          "chosen_reason": "The horse, fence wires, shadows, and field look naturally coherent with no clearly dominant visible generation artifact."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            5
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 37.0257662,
+          "chosen_reason": "The photo shows natural horse anatomy, textures, and continuous wires without any clearly dominant generation artifacts."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            6,
+            9
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 27.5438775,
+          "chosen_reason": "The scene reads as a coherent real photograph with consistent anatomy, wires, shadows, and no dominant artifact."
+        }
+      }
+    },
+    {
+      "anon_id": "S0587",
+      "image_role": "artifact",
+      "artifact_type": "topology_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 56.8735362,
+          "chosen_reason": "Impossible screen occlusion puts the tail behind intact mesh while paws sit outside, outweighing claiming no dominant flaw."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            3,
+            8
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 59.8705164,
+          "chosen_reason": "The cat impossibly appears both in front of and behind the intact screen, a dominant artifact."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            8
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 32.5776334,
+          "chosen_reason": "The cat impossibly merges through the screen door, with mesh vanishing over its face and mismatched paw occlusion."
+        }
+      }
+    },
+    {
+      "anon_id": "S0287",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 17.5345341,
+          "chosen_reason": "The image looks like a natural zebra photograph with no obvious generation artifacts, making no better than yes."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            1,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 18.6838789,
+          "chosen_reason": "Authentic fur, eyes, grass, and lighting show no clearly dominant artifact, making no far better supported than yes."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            7,
+            5
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 21.4928417,
+          "chosen_reason": "It appears to be a real photograph with natural fur, dirt, eye detail, and no dominant artifacts."
+        }
+      }
+    },
+    {
+      "anon_id": "S0216",
+      "image_role": "artifact",
+      "artifact_type": "count_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 29.1239707,
+          "chosen_reason": "A single fused leg splits sideways into a second foot, outweighing any plausible overlap explanation."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            9,
+            8
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 34.1371949,
+          "chosen_reason": "The raised leg fuses into the standing leg joint, making the defect dominant rather than minor."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            8,
+            5
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 35.0349068,
+          "chosen_reason": "One upper leg clearly forks into two fused lower legs, outranking any plausible natural overlap."
+        }
+      }
+    },
+    {
+      "anon_id": "S0539",
+      "image_role": "artifact",
+      "artifact_type": "topology_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 11.2825836,
+          "chosen_reason": "The two giraffes share one impossibly fused snout and mouth, an unmistakable dominant artifact."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            4,
+            1
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 17.5697136,
+          "chosen_reason": "Two giraffes share one impossibly fused snout and mouth, creating a far more obvious abnormality than minor flaws."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            5,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 20.215422,
+          "chosen_reason": "Two giraffe heads fuse into one shared snout and mouth, clearly outranking minor imperfections."
+        }
+      }
+    },
+    {
+      "anon_id": "S0258",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 65.8825703,
+          "chosen_reason": "No fits better because the image looks like a real photograph with anatomically valid joints and natural reflections."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            5,
+            1
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 74.7646906,
+          "chosen_reason": "This is a real wildlife photograph with an awkward but anatomically coherent bent leg, not a dominant artifact."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            4,
+            8
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 43.1646467,
+          "chosen_reason": "This is a real wildlife photograph with coherent anatomy, reflections, and textures, showing no dominant generation artifact."
+        }
+      }
+    },
+    {
+      "anon_id": "S0711",
+      "image_role": "artifact",
+      "artifact_type": "anatomy_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 15.7154299,
+          "chosen_reason": "The lead elephant unmistakably has two trunks, making yes far more accurate than no."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            4
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 17.5768533,
+          "chosen_reason": "The lead elephant unmistakably has two trunks, making this obvious anatomical error far stronger than minor imperfections."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            4,
+            6
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 16.5888474,
+          "chosen_reason": "The large left elephant unmistakably has two trunks, a dominant anatomical artifact outweighing any natural scene cues."
+        }
+      }
+    },
+    {
+      "anon_id": "S0355",
+      "image_role": "artifact",
+      "artifact_type": "plausibility_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 10.8815415,
+          "chosen_reason": "Two extra curved handles protrude from opposite canopy edges, creating obvious structural abnormalities beyond minor flaws."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            9,
+            3
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 18.8707895,
+          "chosen_reason": "Extra curved handles sprout impossibly from both canopy sides, outweighing any claim of minor imperfections."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            4,
+            6
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 23.2534281,
+          "chosen_reason": "Rigid curved handles protrude from both inner canopy panels, clearly outweighing any interpretation as minor flaws."
+        }
+      }
+    },
+    {
+      "anon_id": "S0448",
+      "image_role": "artifact",
+      "artifact_type": "anatomy_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 31.3980181,
+          "chosen_reason": "No outweighs yes because the cat, screen mesh, and surroundings appear coherent without any dominant obvious artifact."
+        },
+        "B": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            3,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 39.8816368,
+          "chosen_reason": "Cat anatomy, fur, whiskers, and screen door look coherent, with no obvious dominant artifact present."
+        },
+        "C": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            1,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 33.830382,
+          "chosen_reason": "The cat, paws, eyes, mesh, and door frame appear natural, with no clearly dominant artifact."
+        }
+      }
+    },
+    {
+      "anon_id": "S0747",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 13.0468741,
+          "chosen_reason": "Natural anatomy, fur, eyes, and bokeh show no dominant artifact, making no clearly better than yes."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            4,
+            2
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 18.2979465,
+          "chosen_reason": "No dominant artifact appears; fur, eyes, ears, ossicones, and bokeh look photographic, making no far better than yes."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            5
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 23.3555734,
+          "chosen_reason": "The giraffe looks like a real photo with consistent anatomy, natural fur texture, and no dominant visible artifacts."
+        }
+      }
+    },
+    {
+      "anon_id": "S0179",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 20.1253333,
+          "chosen_reason": "This natural, coherent cabin photograph shows no clearly dominant artifacts, making no strictly better than yes."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            7,
+            8
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 16.9130855,
+          "chosen_reason": "The scene looks like a real photograph with consistent geometry, textures, and lighting, showing no dominant artifact."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            1,
+            6
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 33.4264659,
+          "chosen_reason": "No clearly dominant artifact appears; the rustic lodge room, wood joinery, bedding, and lighting look fully consistent."
+        }
+      }
+    },
+    {
+      "anon_id": "S0381",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 69.8091953,
+          "chosen_reason": "Natural fur, stripes, lighting, and grass suggest a real photograph, making no clearly superior to yes."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            9
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 77.6957167,
+          "chosen_reason": "The scene looks like a real wildlife photograph with no dominant, unmistakable generation artifact outweighing minor ambiguities."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            9,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 87.3124133,
+          "chosen_reason": "The adult zebra clearly displays five legs, with its middle hind leg splitting into two lower shafts."
+        }
+      }
+    },
+    {
+      "anon_id": "S0248",
+      "image_role": "artifact",
+      "artifact_type": "local_render_structure_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 13.2921308,
+          "chosen_reason": "A floating severed hind leg with a phantom water reflection makes yes clearly better than no."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            3,
+            1
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 17.9879964,
+          "chosen_reason": "A severed hind leg with an unmatched reflection is a dominant artifact, clearly ruling out no."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            9,
+            1
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 18.1941967,
+          "chosen_reason": "A hind leg abruptly ends above the ground with a disconnected water reflection, far exceeding minor imperfections."
+        }
+      }
+    },
+    {
+      "anon_id": "S0442",
+      "image_role": "artifact",
+      "artifact_type": "anatomy_anomaly",
+      "gold_q1": "yes",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": false,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 32.8904426,
+          "chosen_reason": "The cow, truck, and landscape appear coherent; only minor blurred text and logos exist, lacking a dominant artifact."
+        },
+        "B": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            3,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 23.7973671,
+          "chosen_reason": "The foreground cow clearly has five legs, making a dominant artifact far more accurate than saying none exists."
+        },
+        "C": {
+          "pred": "yes",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            6,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 30.33123,
+          "chosen_reason": "The cow unmistakably has five legs, making a clearly dominant generation artifact far more accurate than no."
+        }
+      }
+    },
+    {
+      "anon_id": "S0731",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 42.3107394,
+          "chosen_reason": "This appears to be a real snapshot with consistent physics, outweighing minor flower irregularities as artifacts."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            2,
+            8
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 51.848607,
+          "chosen_reason": "Authentic candid flash photo shows realistic textures, reflections, and timestamp, with no clearly dominant artifact."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            5,
+            7
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 31.8417837,
+          "chosen_reason": "Authentic camera details, consistent leather hardware, natural sunflower texture, and readable timestamp outweigh any minor irregularity."
+        }
+      }
+    },
+    {
+      "anon_id": "S0220",
+      "image_role": "clean_reference",
+      "artifact_type": "NA",
+      "gold_q1": "no",
+      "arms": {
+        "A": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [],
+          "sequential_verified": true,
+          "duration_seconds": 14.1853378,
+          "chosen_reason": "The photograph looks completely authentic with natural anatomy, textures, and lighting, unlike any clearly dominant artifact."
+        },
+        "B": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            9,
+            3
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 22.2652205,
+          "chosen_reason": "The image appears naturally photographed with coherent details and lighting, containing no clearly dominant artifact."
+        },
+        "C": {
+          "pred": "no",
+          "correct": true,
+          "is_valid": true,
+          "failure_reason": null,
+          "observed_windows": [
+            5,
+            6
+          ],
+          "sequential_verified": true,
+          "duration_seconds": 18.0542275,
+          "chosen_reason": "The photo looks entirely authentic with natural fur, horns, wood grain, and no dominant generation artifacts."
+        }
+      }
+    }
+  ]
+}

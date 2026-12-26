@@ -1,0 +1,101 @@
+{
+  "dataset_repo": "salartvqa/SalArt-VQA",
+  "dataset_tag": "v1",
+  "frozen_revision": "f4e90e49f0ca033c5191c210735d8d3e53eed948",
+  "release_json_sha256": "9bae19747b08eab538d1df4c64b29d0a0fbfb08b7f9dfedf1371ff443491d648",
+  "checksums_sha256_file_sha256": "63ff7ac0c6c94afd6d9ad5444b89a0811d6f66ba41310bd73891c80419ac167f",
+  "shards": [
+    {
+      "path": "data/test-00000-of-00005.parquet",
+      "rows": 190,
+      "bytes": 223780140,
+      "sha256": "a63eb1ae02a7658caf613e57bd952d875198335147956e87313e16fd2d4fae47"
+    },
+    {
+      "path": "data/test-00001-of-00005.parquet",
+      "rows": 190,
+      "bytes": 449242926,
+      "sha256": "ccf1c34fc3c33ad6dec15cd789e62f279a86903d1e9dcbd41b23e449340c38c9"
+    },
+    {
+      "path": "data/test-00002-of-00005.parquet",
+      "rows": 190,
+      "bytes": 159804862,
+      "sha256": "1788f71864e5d0aac10492b49525e5c9654815604e4c9fcfa7d8478dca4ac2fc"
+    },
+    {
+      "path": "data/test-00003-of-00005.parquet",
+      "rows": 190,
+      "bytes": 167563376,
+      "sha256": "61f2fbeb582a81fbaf325099e47648f4d41459e696a2b4ad83c6bc04f5a8f219"
+    },
+    {
+      "path": "data/test-00004-of-00005.parquet",
+      "rows": 190,
+      "bytes": 141836227,
+      "sha256": "c8a136db0b8999ed001ecd174c91e630ed8fcadff63e0c174438461009644de6"
+    }
+  ],
+  "seed": 20261226,
+  "rows_total": 950,
+  "role_counts": {
+    "artifact": 475,
+    "paired_generated_counterpart": 119,
+    "clean_reference": 356
+  },
+  "unpaired_artifact_count": 356,
+  "paired_artifact_count": 119,
+  "q1_eligible_total": 831,
+  "paired_q4_pairs": 119,
+  "official_q1_system_prompt_sha256": "e2d85fb645ad696b6029c70e0bbb64729d057e4270200b785b99537e8e65f75e",
+  "official_q1_prompt_sha256": "3681cbd00624339d4cfca81a7632191cd7f980e12f3e6878857bbbb967f71b19",
+  "all_rows_digest_sha256": "9f085f81b7bbb72c70d22c315e6c6548f629045c2298bbceb6df0ad8fac1f52a",
+  "stratification_summary": {
+    "total_rows": 950,
+    "role_counts": {
+      "artifact": 475,
+      "paired_generated_counterpart": 119,
+      "clean_reference": 356
+    },
+    "unpaired_artifact_count": 356,
+    "paired_artifact_count": 119,
+    "clean_reference_count": 356,
+    "paired_generated_counterpart_count": 119,
+    "pilot": {
+      "positive_unpaired_artifact": 8,
+      "negative_clean_reference": 8,
+      "positive_by_artifact_type": {
+        "NA": 0,
+        "anatomy_anomaly": 3,
+        "count_anomaly": 1,
+        "local_render_structure_anomaly": 1,
+        "plausibility_anomaly": 1,
+        "topology_anomaly": 2
+      }
+    },
+    "formal_batch1": {
+      "positive_artifact": 50,
+      "negative_clean_reference": 50,
+      "positive_by_stratum": {
+        "paired=0|NA": 0,
+        "paired=0|anatomy_anomaly": 15,
+        "paired=0|count_anomaly": 4,
+        "paired=0|local_render_structure_anomaly": 3,
+        "paired=0|plausibility_anomaly": 4,
+        "paired=0|topology_anomaly": 11,
+        "paired=1|anatomy_anomaly": 0,
+        "paired=1|count_anomaly": 8,
+        "paired=1|local_render_structure_anomaly": 3,
+        "paired=1|topology_anomaly": 2
+      }
+    },
+    "formal_rest": {
+      "positive_artifact": 417,
+      "negative_clean_reference": 298
+    },
+    "paired_q4": {
+      "pairs": 119,
+      "rows": 238
+    }
+  }
+}
