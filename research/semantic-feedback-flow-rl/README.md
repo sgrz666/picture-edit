@@ -1,6 +1,6 @@
 # Semantic Feedback-guided Flow RL —— 研究内容与方案总览
 
-> 最后更新：2026-12-12。实机结果与复测命令见 [闭环记录](../../experiments/semantic-feedback-flow-rl/report/smoke_report.md)。
+> 2026-12-26 补充 [Qwen 图像编辑 DiffusionNFT 复现和后续对照](Qwen图像编辑DiffusionNFT复现.md)。下文保留 12 月 12 日的研究方案，早期实机结果与复测命令见 [闭环记录](../../experiments/semantic-feedback-flow-rl/report/smoke_report.md)。
 
 ## 1. 研究目的
 

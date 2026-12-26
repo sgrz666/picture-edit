@@ -71,6 +71,12 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 在 `build-real-catalog` 的选择文件或条件组指定 `person_mapping`。双人交换位置写 `[["p1","p2"],["p2","p1"]]`，每对依次为源图编号和目标槽位，必须完整一一对应。两张图分别按人体框横向中心排序。未指定时沿用左右顺序，不根据自由文本猜测身份。指定后统一补充到任务指令、所有提示词和评分规则。身份参考按目标槽位重排，SDPose 匹配、区域蒙版与肢体左右仍用目标槽位。分组的源图和目标前景文件按各自哈希与画布尺寸校验，已尝试但未通过的分割不参与背景奖励，无分割记录时沿用人体框。
 
+## 整图 DiffusionNFT 对照
+
+[`edit_nft.py`](edit_nft.py) 单独实现 Qwen-Image-2.1 编辑条件下的整图更新。每组先用旧策略采样 40 步 ODE，收到整批按 seed 绑定的奖励后，按条件减均值、按全批标准差归一化，再分批反向传播。累计完所有条件、候选和加噪位置，才执行一次 Adam 更新。该接口不改动历史 A–E 五组，也没有默认外部评分器。
+
+在仓库根目录运行 `python scripts/audit/audit_qwen21_edit_nft.py` 可用合成张量核对 80×48 的整批与分批梯度。实际调用需要自备已校验的 LoRA 管线、按组评分函数和新校准的逐位置速度偏移上限。参数来源、调用示例和下一轮实验见[整图 DiffusionNFT 复现记录](../../../research/semantic-feedback-flow-rl/Qwen图像编辑DiffusionNFT复现.md)。
+
 ## 空间 RL
 
 使用一份或多份已校验的合成目录清单，指定其中的条件组。每个候选的 Replay 只使用原始条件和当前 cohort 的旧策略版本。
