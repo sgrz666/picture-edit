@@ -1,0 +1,3548 @@
+{
+  "cohorts": {
+    "beach": {
+      "n_images": 14,
+      "rois_planned": 50,
+      "rois_ok": 50,
+      "rois_depth_failed": 0,
+      "rois_face_protected": 0,
+      "rois_skipped_sdpose": 6,
+      "coverage_of_planned": 1.0,
+      "mean_seconds_per_hand_3arms": 23.7585,
+      "mean_seconds_per_hand_1arm_est": 7.919,
+      "max_peak_vram_mb": 9604.0,
+      "outside_mask_changed_pixels_total": 0,
+      "tags_count": {
+        "near_face": 26,
+        "hands_overlap": 41
+      },
+      "appearance_by_arm": {
+        "040": {
+          "mean_skin_delta_e_vs_base": 9.8221,
+          "mean_ring_delta_e_increase": 2.5501,
+          "mean_seam_grad_ratio": 1.1541,
+          "n_rois": 50
+        },
+        "055": {
+          "mean_skin_delta_e_vs_base": 8.2821,
+          "mean_ring_delta_e_increase": 0.7361,
+          "mean_seam_grad_ratio": 1.0946,
+          "n_rois": 50
+        },
+        "075": {
+          "mean_skin_delta_e_vs_base": 7.6661,
+          "mean_ring_delta_e_increase": -0.4271,
+          "mean_seam_grad_ratio": 1.0564,
+          "n_rois": 50
+        }
+      }
+    },
+    "v3": {
+      "n_images": 14,
+      "rois_planned": 16,
+      "rois_ok": 16,
+      "rois_depth_failed": 0,
+      "rois_face_protected": 0,
+      "rois_skipped_sdpose": 2,
+      "coverage_of_planned": 1.0,
+      "mean_seconds_per_hand_3arms": 22.3294,
+      "mean_seconds_per_hand_1arm_est": 7.443,
+      "max_peak_vram_mb": 9604.0,
+      "outside_mask_changed_pixels_total": 0,
+      "tags_count": {
+        "near_face": 10,
+        "hands_overlap": 4
+      },
+      "appearance_by_arm": {
+        "040": {
+          "mean_skin_delta_e_vs_base": 13.7533,
+          "mean_ring_delta_e_increase": -6.8957,
+          "mean_seam_grad_ratio": 1.0113,
+          "n_rois": 16
+        },
+        "055": {
+          "mean_skin_delta_e_vs_base": 12.8685,
+          "mean_ring_delta_e_increase": -7.8753,
+          "mean_seam_grad_ratio": 0.9993,
+          "n_rois": 16
+        },
+        "075": {
+          "mean_skin_delta_e_vs_base": 14.0516,
+          "mean_ring_delta_e_increase": -9.8075,
+          "mean_seam_grad_ratio": 0.956,
+          "n_rois": 16
+        }
+      }
+    }
+  },
+  "by_sample": {
+    "t01": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 32602,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 32549,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 32554,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            252,
+            577,
+            550,
+            875
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.254,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 4.0471,
+              "ring_delta_e_base": 13.4469,
+              "ring_delta_e_ref": 12.1082,
+              "ring_delta_e_increase": -1.3387,
+              "seam_grad_ratio": 0.9316
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.9281,
+              "ring_delta_e_base": 13.4469,
+              "ring_delta_e_ref": 13.0206,
+              "ring_delta_e_increase": -0.4264,
+              "seam_grad_ratio": 0.9373
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.0943,
+              "ring_delta_e_base": 13.4469,
+              "ring_delta_e_ref": 13.4765,
+              "ring_delta_e_increase": 0.0295,
+              "seam_grad_ratio": 0.9419
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            0,
+            639,
+            210,
+            849
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 22.015,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.6221,
+              "ring_delta_e_base": 29.6633,
+              "ring_delta_e_ref": 24.5965,
+              "ring_delta_e_increase": -5.0668,
+              "seam_grad_ratio": 0.9559
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.7202,
+              "ring_delta_e_base": 29.6633,
+              "ring_delta_e_ref": 22.2316,
+              "ring_delta_e_increase": -7.4317,
+              "seam_grad_ratio": 0.8595
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.2775,
+              "ring_delta_e_base": 29.6633,
+              "ring_delta_e_ref": 21.5504,
+              "ring_delta_e_increase": -8.1129,
+              "seam_grad_ratio": 0.8164
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            223,
+            470,
+            500,
+            747
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.539,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.2101,
+              "ring_delta_e_base": 10.6374,
+              "ring_delta_e_ref": 12.4896,
+              "ring_delta_e_increase": 1.8522,
+              "seam_grad_ratio": 0.9763
+            },
+            "055": {
+              "skin_delta_e_vs_base": 6.2131,
+              "ring_delta_e_base": 10.6374,
+              "ring_delta_e_ref": 13.5783,
+              "ring_delta_e_increase": 2.9409,
+              "seam_grad_ratio": 0.9716
+            },
+            "075": {
+              "skin_delta_e_vs_base": 9.9288,
+              "ring_delta_e_base": 10.6374,
+              "ring_delta_e_ref": 16.6468,
+              "ring_delta_e_increase": 6.0095,
+              "seam_grad_ratio": 0.9882
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            234,
+            367,
+            468,
+            601
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.825,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 8.8562,
+              "ring_delta_e_base": 10.0077,
+              "ring_delta_e_ref": 14.469,
+              "ring_delta_e_increase": 4.4614,
+              "seam_grad_ratio": 0.942
+            },
+            "055": {
+              "skin_delta_e_vs_base": 9.2387,
+              "ring_delta_e_base": 10.0077,
+              "ring_delta_e_ref": 14.7167,
+              "ring_delta_e_increase": 4.709,
+              "seam_grad_ratio": 0.9303
+            },
+            "075": {
+              "skin_delta_e_vs_base": 14.3314,
+              "ring_delta_e_base": 10.0077,
+              "ring_delta_e_ref": 19.5015,
+              "ring_delta_e_increase": 9.4938,
+              "seam_grad_ratio": 0.953
+            }
+          }
+        }
+      ]
+    },
+    "t02": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 9956,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 9921,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 9923,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            306,
+            543,
+            461,
+            698
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.368,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 3.6792,
+              "ring_delta_e_base": 26.9844,
+              "ring_delta_e_ref": 23.8176,
+              "ring_delta_e_increase": -3.1668,
+              "seam_grad_ratio": 1.0901
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.3054,
+              "ring_delta_e_base": 26.9844,
+              "ring_delta_e_ref": 23.458,
+              "ring_delta_e_increase": -3.5264,
+              "seam_grad_ratio": 1.1068
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.9027,
+              "ring_delta_e_base": 26.9844,
+              "ring_delta_e_ref": 22.3258,
+              "ring_delta_e_increase": -4.6586,
+              "seam_grad_ratio": 1.0957
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            2,
+            149,
+            195,
+            342
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 24.231,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.4411,
+              "ring_delta_e_base": 22.3689,
+              "ring_delta_e_ref": 26.7297,
+              "ring_delta_e_increase": 4.3608,
+              "seam_grad_ratio": 1.4044
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.7847,
+              "ring_delta_e_base": 22.3689,
+              "ring_delta_e_ref": 21.559,
+              "ring_delta_e_increase": -0.81,
+              "seam_grad_ratio": 1.2837
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.4258,
+              "ring_delta_e_base": 22.3689,
+              "ring_delta_e_ref": 20.8425,
+              "ring_delta_e_increase": -1.5265,
+              "seam_grad_ratio": 1.3184
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            432,
+            261,
+            576,
+            405
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 21.567,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.9485,
+              "ring_delta_e_base": 26.727,
+              "ring_delta_e_ref": 22.2369,
+              "ring_delta_e_increase": -4.4902,
+              "seam_grad_ratio": 0.802
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.4893,
+              "ring_delta_e_base": 26.727,
+              "ring_delta_e_ref": 22.5736,
+              "ring_delta_e_increase": -4.1534,
+              "seam_grad_ratio": 0.8078
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.3707,
+              "ring_delta_e_base": 26.727,
+              "ring_delta_e_ref": 21.4145,
+              "ring_delta_e_increase": -5.3125,
+              "seam_grad_ratio": 0.7683
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            332,
+            475,
+            476,
+            619
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 22.119,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 3.6792,
+              "ring_delta_e_base": 20.3842,
+              "ring_delta_e_ref": 16.8935,
+              "ring_delta_e_increase": -3.4907,
+              "seam_grad_ratio": 1.1194
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.3054,
+              "ring_delta_e_base": 20.3842,
+              "ring_delta_e_ref": 16.3826,
+              "ring_delta_e_increase": -4.0016,
+              "seam_grad_ratio": 1.1373
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.9027,
+              "ring_delta_e_base": 20.3842,
+              "ring_delta_e_ref": 15.0158,
+              "ring_delta_e_increase": -5.3684,
+              "seam_grad_ratio": 1.1264
+            }
+          }
+        }
+      ]
+    },
+    "t03": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 23334,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 23316,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 23295,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            170,
+            115,
+            403,
+            348
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.493,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 6.05,
+              "ring_delta_e_base": 36.5037,
+              "ring_delta_e_ref": 37.5603,
+              "ring_delta_e_increase": 1.0567,
+              "seam_grad_ratio": 0.9952
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.9138,
+              "ring_delta_e_base": 36.5037,
+              "ring_delta_e_ref": 37.159,
+              "ring_delta_e_increase": 0.6553,
+              "seam_grad_ratio": 0.9571
+            },
+            "075": {
+              "skin_delta_e_vs_base": 2.5566,
+              "ring_delta_e_base": 36.5037,
+              "ring_delta_e_ref": 36.1402,
+              "ring_delta_e_increase": -0.3634,
+              "seam_grad_ratio": 0.936
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            103,
+            108,
+            321,
+            326
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 25.03,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 6.05,
+              "ring_delta_e_base": 36.5037,
+              "ring_delta_e_ref": 37.5603,
+              "ring_delta_e_increase": 1.0567,
+              "seam_grad_ratio": 0.9952
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.9138,
+              "ring_delta_e_base": 36.5037,
+              "ring_delta_e_ref": 37.159,
+              "ring_delta_e_increase": 0.6553,
+              "seam_grad_ratio": 0.9571
+            },
+            "075": {
+              "skin_delta_e_vs_base": 2.5566,
+              "ring_delta_e_base": 36.5037,
+              "ring_delta_e_ref": 36.1402,
+              "ring_delta_e_increase": -0.3634,
+              "seam_grad_ratio": 0.936
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            293,
+            401,
+            549,
+            657
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 25.386,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.5669,
+              "ring_delta_e_base": 10.3031,
+              "ring_delta_e_ref": 11.9642,
+              "ring_delta_e_increase": 1.6611,
+              "seam_grad_ratio": 1.028
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.8588,
+              "ring_delta_e_base": 10.3031,
+              "ring_delta_e_ref": 11.6252,
+              "ring_delta_e_increase": 1.3221,
+              "seam_grad_ratio": 1.0094
+            },
+            "075": {
+              "skin_delta_e_vs_base": 4.5143,
+              "ring_delta_e_base": 10.3031,
+              "ring_delta_e_ref": 10.1788,
+              "ring_delta_e_increase": -0.1243,
+              "seam_grad_ratio": 1.0184
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            244,
+            427,
+            527,
+            710
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.838,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.5669,
+              "ring_delta_e_base": 10.3031,
+              "ring_delta_e_ref": 11.9642,
+              "ring_delta_e_increase": 1.6611,
+              "seam_grad_ratio": 1.028
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.8588,
+              "ring_delta_e_base": 10.3031,
+              "ring_delta_e_ref": 11.6252,
+              "ring_delta_e_increase": 1.3221,
+              "seam_grad_ratio": 1.0094
+            },
+            "075": {
+              "skin_delta_e_vs_base": 4.5143,
+              "ring_delta_e_base": 10.3031,
+              "ring_delta_e_ref": 10.1788,
+              "ring_delta_e_increase": -0.1243,
+              "seam_grad_ratio": 1.0184
+            }
+          }
+        }
+      ]
+    },
+    "t04": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 16119,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 16113,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 16131,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            196,
+            578,
+            446,
+            828
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.331,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.0287,
+              "ring_delta_e_base": 11.1596,
+              "ring_delta_e_ref": 9.3352,
+              "ring_delta_e_increase": -1.8244,
+              "seam_grad_ratio": 0.7518
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.7052,
+              "ring_delta_e_base": 11.1596,
+              "ring_delta_e_ref": 8.0905,
+              "ring_delta_e_increase": -3.069,
+              "seam_grad_ratio": 0.7769
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.3893,
+              "ring_delta_e_base": 11.1596,
+              "ring_delta_e_ref": 7.9273,
+              "ring_delta_e_increase": -3.2322,
+              "seam_grad_ratio": 0.7913
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            182,
+            510,
+            373,
+            701
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.769,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.0247,
+              "ring_delta_e_base": 12.0671,
+              "ring_delta_e_ref": 11.1138,
+              "ring_delta_e_increase": -0.9533,
+              "seam_grad_ratio": 0.7655
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.6904,
+              "ring_delta_e_base": 12.0671,
+              "ring_delta_e_ref": 9.8676,
+              "ring_delta_e_increase": -2.1995,
+              "seam_grad_ratio": 0.788
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.2104,
+              "ring_delta_e_base": 12.0671,
+              "ring_delta_e_ref": 10.3731,
+              "ring_delta_e_increase": -1.694,
+              "seam_grad_ratio": 0.7985
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            423,
+            644,
+            605,
+            826
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.85,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 4.811,
+              "ring_delta_e_base": 15.1705,
+              "ring_delta_e_ref": 17.7082,
+              "ring_delta_e_increase": 2.5377,
+              "seam_grad_ratio": 1.2473
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.9138,
+              "ring_delta_e_base": 15.1705,
+              "ring_delta_e_ref": 18.4006,
+              "ring_delta_e_increase": 3.23,
+              "seam_grad_ratio": 1.229
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.2906,
+              "ring_delta_e_base": 15.1705,
+              "ring_delta_e_ref": 18.6042,
+              "ring_delta_e_increase": 3.4337,
+              "seam_grad_ratio": 1.1821
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            193,
+            519,
+            371,
+            697
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.383,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.0247,
+              "ring_delta_e_base": 12.0671,
+              "ring_delta_e_ref": 11.1138,
+              "ring_delta_e_increase": -0.9533,
+              "seam_grad_ratio": 0.7714
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.6904,
+              "ring_delta_e_base": 12.0671,
+              "ring_delta_e_ref": 9.8676,
+              "ring_delta_e_increase": -2.1995,
+              "seam_grad_ratio": 0.7947
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.2104,
+              "ring_delta_e_base": 12.0671,
+              "ring_delta_e_ref": 10.3731,
+              "ring_delta_e_increase": -1.694,
+              "seam_grad_ratio": 0.8045
+            }
+          }
+        }
+      ]
+    },
+    "t05": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 15234,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 15187,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 15053,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            252,
+            576,
+            443,
+            767
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 22.929,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 54.9665,
+              "ring_delta_e_base": 3.9216,
+              "ring_delta_e_ref": 51.08,
+              "ring_delta_e_increase": 47.1585,
+              "seam_grad_ratio": 1.6923
+            },
+            "055": {
+              "skin_delta_e_vs_base": 46.424,
+              "ring_delta_e_base": 3.9216,
+              "ring_delta_e_ref": 42.5524,
+              "ring_delta_e_increase": 38.6308,
+              "seam_grad_ratio": 1.7773
+            },
+            "075": {
+              "skin_delta_e_vs_base": 20.8084,
+              "ring_delta_e_base": 3.9216,
+              "ring_delta_e_ref": 16.8924,
+              "ring_delta_e_increase": 12.9708,
+              "seam_grad_ratio": 0.9842
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            0,
+            557,
+            286,
+            843
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.944,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 4.5143,
+              "ring_delta_e_base": 20.3818,
+              "ring_delta_e_ref": 16.4131,
+              "ring_delta_e_increase": -3.9687,
+              "seam_grad_ratio": 0.9604
+            },
+            "055": {
+              "skin_delta_e_vs_base": 3.8022,
+              "ring_delta_e_base": 20.3818,
+              "ring_delta_e_ref": 16.7722,
+              "ring_delta_e_increase": -3.6096,
+              "seam_grad_ratio": 0.9746
+            },
+            "075": {
+              "skin_delta_e_vs_base": 4.4281,
+              "ring_delta_e_base": 20.3818,
+              "ring_delta_e_ref": 16.2104,
+              "ring_delta_e_increase": -4.1714,
+              "seam_grad_ratio": 0.9858
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            460,
+            637,
+            630,
+            807
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 24.549,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.3786,
+              "ring_delta_e_base": 24.0682,
+              "ring_delta_e_ref": 18.3005,
+              "ring_delta_e_increase": -5.7676,
+              "seam_grad_ratio": 1.124
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.9281,
+              "ring_delta_e_base": 24.0682,
+              "ring_delta_e_ref": 19.3721,
+              "ring_delta_e_increase": -4.696,
+              "seam_grad_ratio": 1.1372
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.8431,
+              "ring_delta_e_base": 24.0682,
+              "ring_delta_e_ref": 18.8754,
+              "ring_delta_e_increase": -5.1928,
+              "seam_grad_ratio": 1.1147
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            96,
+            264,
+            240,
+            408
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 24.22,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 13.8735,
+              "ring_delta_e_base": 15.0535,
+              "ring_delta_e_ref": 21.9712,
+              "ring_delta_e_increase": 6.9176,
+              "seam_grad_ratio": 1.4535
+            },
+            "055": {
+              "skin_delta_e_vs_base": 21.0208,
+              "ring_delta_e_base": 15.0535,
+              "ring_delta_e_ref": 28.6724,
+              "ring_delta_e_increase": 13.6189,
+              "seam_grad_ratio": 1.4784
+            },
+            "075": {
+              "skin_delta_e_vs_base": 18.3143,
+              "ring_delta_e_base": 15.0535,
+              "ring_delta_e_ref": 27.2333,
+              "ring_delta_e_increase": 12.1798,
+              "seam_grad_ratio": 1.3648
+            }
+          }
+        }
+      ]
+    },
+    "t06": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [
+        "det1_L"
+      ],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 15785,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 15773,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 15750,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            0,
+            442,
+            296,
+            738
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.657,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 2.0381,
+              "ring_delta_e_base": 11.4287,
+              "ring_delta_e_ref": 12.734,
+              "ring_delta_e_increase": 1.3053,
+              "seam_grad_ratio": 1.0261
+            },
+            "055": {
+              "skin_delta_e_vs_base": 3.3964,
+              "ring_delta_e_base": 11.4287,
+              "ring_delta_e_ref": 12.8781,
+              "ring_delta_e_increase": 1.4494,
+              "seam_grad_ratio": 0.9718
+            },
+            "075": {
+              "skin_delta_e_vs_base": 6.3358,
+              "ring_delta_e_base": 11.4287,
+              "ring_delta_e_ref": 14.9045,
+              "ring_delta_e_increase": 3.4758,
+              "seam_grad_ratio": 0.9365
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            210,
+            488,
+            388,
+            666
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.732,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 1.1765,
+              "ring_delta_e_base": 17.3066,
+              "ring_delta_e_ref": 17.8447,
+              "ring_delta_e_increase": 0.5381,
+              "seam_grad_ratio": 1.5831
+            },
+            "055": {
+              "skin_delta_e_vs_base": 4.5396,
+              "ring_delta_e_base": 17.3066,
+              "ring_delta_e_ref": 18.4502,
+              "ring_delta_e_increase": 1.1436,
+              "seam_grad_ratio": 1.4505
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.0317,
+              "ring_delta_e_base": 17.3066,
+              "ring_delta_e_ref": 19.5015,
+              "ring_delta_e_increase": 2.1949,
+              "seam_grad_ratio": 1.358
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            0,
+            214,
+            262,
+            476
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 25.06,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 52.2295,
+              "ring_delta_e_base": 27.205,
+              "ring_delta_e_ref": 60.1173,
+              "ring_delta_e_increase": 32.9124,
+              "seam_grad_ratio": 2.2377
+            },
+            "055": {
+              "skin_delta_e_vs_base": 33.6173,
+              "ring_delta_e_base": 27.205,
+              "ring_delta_e_ref": 48.7423,
+              "ring_delta_e_increase": 21.5373,
+              "seam_grad_ratio": 1.94
+            },
+            "075": {
+              "skin_delta_e_vs_base": 26.7647,
+              "ring_delta_e_base": 27.205,
+              "ring_delta_e_ref": 42.6247,
+              "ring_delta_e_increase": 15.4197,
+              "seam_grad_ratio": 1.7525
+            }
+          }
+        }
+      ]
+    },
+    "t07": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 28309,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 28283,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 28315,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            184,
+            234,
+            475,
+            525
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.394,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 4.0471,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 13.958,
+              "ring_delta_e_increase": 0.7731,
+              "seam_grad_ratio": 0.9601
+            },
+            "055": {
+              "skin_delta_e_vs_base": 3.246,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 11.9642,
+              "ring_delta_e_increase": -1.2207,
+              "seam_grad_ratio": 0.9032
+            },
+            "075": {
+              "skin_delta_e_vs_base": 2.7314,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 11.6252,
+              "ring_delta_e_increase": -1.5597,
+              "seam_grad_ratio": 0.9009
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            79,
+            189,
+            423,
+            533
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.862,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 4.0471,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 13.958,
+              "ring_delta_e_increase": 0.7731,
+              "seam_grad_ratio": 0.9601
+            },
+            "055": {
+              "skin_delta_e_vs_base": 3.246,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 11.9642,
+              "ring_delta_e_increase": -1.2207,
+              "seam_grad_ratio": 0.9032
+            },
+            "075": {
+              "skin_delta_e_vs_base": 2.7314,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 11.6252,
+              "ring_delta_e_increase": -1.5597,
+              "seam_grad_ratio": 0.9009
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            211,
+            164,
+            669,
+            622
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.486,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.9992,
+              "ring_delta_e_base": 18.2875,
+              "ring_delta_e_ref": 19.7583,
+              "ring_delta_e_increase": 1.4708,
+              "seam_grad_ratio": 1.1982
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.6902,
+              "ring_delta_e_base": 18.2875,
+              "ring_delta_e_ref": 18.3978,
+              "ring_delta_e_increase": 0.1103,
+              "seam_grad_ratio": 1.1353
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.526,
+              "ring_delta_e_base": 18.2875,
+              "ring_delta_e_ref": 16.2963,
+              "ring_delta_e_increase": -1.9912,
+              "seam_grad_ratio": 0.9896
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            121,
+            185,
+            472,
+            536
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.414,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 4.0471,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 13.958,
+              "ring_delta_e_increase": 0.7731,
+              "seam_grad_ratio": 0.9601
+            },
+            "055": {
+              "skin_delta_e_vs_base": 3.246,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 11.9642,
+              "ring_delta_e_increase": -1.2207,
+              "seam_grad_ratio": 0.9032
+            },
+            "075": {
+              "skin_delta_e_vs_base": 2.7314,
+              "ring_delta_e_base": 13.1849,
+              "ring_delta_e_ref": 11.6252,
+              "ring_delta_e_increase": -1.5597,
+              "seam_grad_ratio": 0.9009
+            }
+          }
+        }
+      ]
+    },
+    "t08": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 67385,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 67415,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 67887,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            114,
+            86,
+            553,
+            525
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 27.588,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 8.5335,
+              "ring_delta_e_base": 16.2006,
+              "ring_delta_e_ref": 17.9197,
+              "ring_delta_e_increase": 1.7191,
+              "seam_grad_ratio": 1.1573
+            },
+            "055": {
+              "skin_delta_e_vs_base": 6.2131,
+              "ring_delta_e_base": 16.2006,
+              "ring_delta_e_ref": 16.2332,
+              "ring_delta_e_increase": 0.0326,
+              "seam_grad_ratio": 1.131
+            },
+            "075": {
+              "skin_delta_e_vs_base": 4.5143,
+              "ring_delta_e_base": 16.2006,
+              "ring_delta_e_ref": 14.9379,
+              "ring_delta_e_increase": -1.2627,
+              "seam_grad_ratio": 1.1783
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            0,
+            48,
+            334,
+            382
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 25.676,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 11.8494,
+              "ring_delta_e_base": 18.6008,
+              "ring_delta_e_ref": 24.2972,
+              "ring_delta_e_increase": 5.6964,
+              "seam_grad_ratio": 1.2783
+            },
+            "055": {
+              "skin_delta_e_vs_base": 8.2958,
+              "ring_delta_e_base": 18.6008,
+              "ring_delta_e_ref": 21.605,
+              "ring_delta_e_increase": 3.0042,
+              "seam_grad_ratio": 1.2406
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.9667,
+              "ring_delta_e_base": 18.6008,
+              "ring_delta_e_ref": 20.2378,
+              "ring_delta_e_increase": 1.637,
+              "seam_grad_ratio": 1.2798
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            188,
+            238,
+            669,
+            719
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 25.145,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.4763,
+              "ring_delta_e_base": 12.8602,
+              "ring_delta_e_ref": 12.9371,
+              "ring_delta_e_increase": 0.077,
+              "seam_grad_ratio": 1.2404
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.0377,
+              "ring_delta_e_base": 12.8602,
+              "ring_delta_e_ref": 11.1351,
+              "ring_delta_e_increase": -1.7251,
+              "seam_grad_ratio": 1.2571
+            },
+            "075": {
+              "skin_delta_e_vs_base": 4.5316,
+              "ring_delta_e_base": 12.8602,
+              "ring_delta_e_ref": 10.0189,
+              "ring_delta_e_increase": -2.8413,
+              "seam_grad_ratio": 1.2709
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            174,
+            512,
+            443,
+            781
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.994,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 6.2136,
+              "ring_delta_e_base": 14.2279,
+              "ring_delta_e_ref": 14.0928,
+              "ring_delta_e_increase": -0.135,
+              "seam_grad_ratio": 1.2301
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.9992,
+              "ring_delta_e_base": 14.2279,
+              "ring_delta_e_ref": 10.8838,
+              "ring_delta_e_increase": -3.3441,
+              "seam_grad_ratio": 1.2207
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.9281,
+              "ring_delta_e_base": 14.2279,
+              "ring_delta_e_ref": 9.7387,
+              "ring_delta_e_increase": -4.4892,
+              "seam_grad_ratio": 1.1692
+            }
+          }
+        }
+      ]
+    },
+    "t09": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 21886,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 21617,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 21537,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            133,
+            615,
+            336,
+            818
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.068,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 6.2014,
+              "ring_delta_e_base": 29.8454,
+              "ring_delta_e_ref": 26.0629,
+              "ring_delta_e_increase": -3.7825,
+              "seam_grad_ratio": 1.1388
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.1407,
+              "ring_delta_e_base": 29.8454,
+              "ring_delta_e_ref": 23.6609,
+              "ring_delta_e_increase": -6.1845,
+              "seam_grad_ratio": 0.9809
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.5742,
+              "ring_delta_e_base": 29.8454,
+              "ring_delta_e_ref": 21.689,
+              "ring_delta_e_increase": -8.1564,
+              "seam_grad_ratio": 0.9614
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            124,
+            0,
+            409,
+            285
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.565,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.6904,
+              "ring_delta_e_base": 36.2427,
+              "ring_delta_e_ref": 32.9973,
+              "ring_delta_e_increase": -3.2455,
+              "seam_grad_ratio": 1.3992
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.4274,
+              "ring_delta_e_base": 36.2427,
+              "ring_delta_e_ref": 33.1718,
+              "ring_delta_e_increase": -3.0709,
+              "seam_grad_ratio": 1.0216
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.3707,
+              "ring_delta_e_base": 36.2427,
+              "ring_delta_e_ref": 31.6725,
+              "ring_delta_e_increase": -4.5703,
+              "seam_grad_ratio": 0.8244
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            312,
+            40,
+            535,
+            263
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.394,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 8.4256,
+              "ring_delta_e_base": 35.4844,
+              "ring_delta_e_ref": 32.0018,
+              "ring_delta_e_increase": -3.4826,
+              "seam_grad_ratio": 1.271
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.6157,
+              "ring_delta_e_base": 35.4844,
+              "ring_delta_e_ref": 31.4774,
+              "ring_delta_e_increase": -4.007,
+              "seam_grad_ratio": 1.0641
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.1365,
+              "ring_delta_e_base": 35.4844,
+              "ring_delta_e_ref": 30.5689,
+              "ring_delta_e_increase": -4.9156,
+              "seam_grad_ratio": 0.8616
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            297,
+            605,
+            500,
+            808
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 24.3,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 3.6683,
+              "ring_delta_e_base": 17.6722,
+              "ring_delta_e_ref": 20.2835,
+              "ring_delta_e_increase": 2.6112,
+              "seam_grad_ratio": 0.8632
+            },
+            "055": {
+              "skin_delta_e_vs_base": 2.5566,
+              "ring_delta_e_base": 17.6722,
+              "ring_delta_e_ref": 19.2686,
+              "ring_delta_e_increase": 1.5964,
+              "seam_grad_ratio": 0.814
+            },
+            "075": {
+              "skin_delta_e_vs_base": 0.7843,
+              "ring_delta_e_base": 17.6722,
+              "ring_delta_e_ref": 18.3049,
+              "ring_delta_e_increase": 0.6326,
+              "seam_grad_ratio": 0.7731
+            }
+          }
+        }
+      ]
+    },
+    "t10": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 12853,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 12873,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 12876,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            248,
+            406,
+            409,
+            567
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 27.585,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 10.659,
+              "ring_delta_e_base": 15.5931,
+              "ring_delta_e_ref": 5.7774,
+              "ring_delta_e_increase": -9.8157,
+              "seam_grad_ratio": 1.201
+            },
+            "055": {
+              "skin_delta_e_vs_base": 9.4257,
+              "ring_delta_e_base": 15.5931,
+              "ring_delta_e_ref": 6.4448,
+              "ring_delta_e_increase": -9.1483,
+              "seam_grad_ratio": 1.0993
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.864,
+              "ring_delta_e_base": 15.5931,
+              "ring_delta_e_ref": 8.2134,
+              "ring_delta_e_increase": -7.3797,
+              "seam_grad_ratio": 1.0724
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            0,
+            277,
+            165,
+            442
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 25.111,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 14.24,
+              "ring_delta_e_base": 30.3876,
+              "ring_delta_e_ref": 39.9989,
+              "ring_delta_e_increase": 9.6113,
+              "seam_grad_ratio": 1.599
+            },
+            "055": {
+              "skin_delta_e_vs_base": 11.9753,
+              "ring_delta_e_base": 30.3876,
+              "ring_delta_e_ref": 36.9003,
+              "ring_delta_e_increase": 6.5127,
+              "seam_grad_ratio": 1.4704
+            },
+            "075": {
+              "skin_delta_e_vs_base": 11.0258,
+              "ring_delta_e_base": 30.3876,
+              "ring_delta_e_ref": 35.6558,
+              "ring_delta_e_increase": 5.2682,
+              "seam_grad_ratio": 1.3528
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            435,
+            478,
+            582,
+            625
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 25.14,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 3.53,
+              "ring_delta_e_base": 16.1245,
+              "ring_delta_e_ref": 14.299,
+              "ring_delta_e_increase": -1.8255,
+              "seam_grad_ratio": 1.3297
+            },
+            "055": {
+              "skin_delta_e_vs_base": 2.974,
+              "ring_delta_e_base": 16.1245,
+              "ring_delta_e_ref": 15.1276,
+              "ring_delta_e_increase": -0.9969,
+              "seam_grad_ratio": 1.2841
+            },
+            "075": {
+              "skin_delta_e_vs_base": 3.5406,
+              "ring_delta_e_base": 16.1245,
+              "ring_delta_e_ref": 15.2491,
+              "ring_delta_e_increase": -0.8754,
+              "seam_grad_ratio": 1.2715
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            175,
+            305,
+            358,
+            488
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.69,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 10.023,
+              "ring_delta_e_base": 13.8146,
+              "ring_delta_e_ref": 3.932,
+              "ring_delta_e_increase": -9.8826,
+              "seam_grad_ratio": 1.2177
+            },
+            "055": {
+              "skin_delta_e_vs_base": 9.5151,
+              "ring_delta_e_base": 13.8146,
+              "ring_delta_e_ref": 4.5404,
+              "ring_delta_e_increase": -9.2742,
+              "seam_grad_ratio": 1.1317
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.0285,
+              "ring_delta_e_base": 13.8146,
+              "ring_delta_e_ref": 6.7197,
+              "ring_delta_e_increase": -7.0949,
+              "seam_grad_ratio": 1.1164
+            }
+          }
+        }
+      ]
+    },
+    "t11": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [
+        "det1_L"
+      ],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 12113,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 12135,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 12116,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            262,
+            368,
+            412,
+            518
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.077,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 10.4459,
+              "ring_delta_e_base": 16.3654,
+              "ring_delta_e_ref": 13.7308,
+              "ring_delta_e_increase": -2.6346,
+              "seam_grad_ratio": 1.0397
+            },
+            "055": {
+              "skin_delta_e_vs_base": 9.4535,
+              "ring_delta_e_base": 16.3654,
+              "ring_delta_e_ref": 10.0307,
+              "ring_delta_e_increase": -6.3347,
+              "seam_grad_ratio": 0.991
+            },
+            "075": {
+              "skin_delta_e_vs_base": 12.5107,
+              "ring_delta_e_base": 16.3654,
+              "ring_delta_e_ref": 8.553,
+              "ring_delta_e_increase": -7.8124,
+              "seam_grad_ratio": 0.9378
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            26,
+            596,
+            249,
+            819
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 24.915,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.5669,
+              "ring_delta_e_base": 23.4189,
+              "ring_delta_e_ref": 18.5342,
+              "ring_delta_e_increase": -4.8847,
+              "seam_grad_ratio": 0.7534
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.9696,
+              "ring_delta_e_base": 23.4189,
+              "ring_delta_e_ref": 16.1176,
+              "ring_delta_e_increase": -7.3012,
+              "seam_grad_ratio": 0.7055
+            },
+            "075": {
+              "skin_delta_e_vs_base": 9.9054,
+              "ring_delta_e_base": 23.4189,
+              "ring_delta_e_ref": 14.5374,
+              "ring_delta_e_increase": -8.8815,
+              "seam_grad_ratio": 0.6725
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            286,
+            446,
+            484,
+            644
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.378,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.9152,
+              "ring_delta_e_base": 14.5468,
+              "ring_delta_e_ref": 11.4287,
+              "ring_delta_e_increase": -3.1181,
+              "seam_grad_ratio": 1.0025
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.3707,
+              "ring_delta_e_base": 14.5468,
+              "ring_delta_e_ref": 10.1753,
+              "ring_delta_e_increase": -4.3715,
+              "seam_grad_ratio": 0.9854
+            },
+            "075": {
+              "skin_delta_e_vs_base": 6.7707,
+              "ring_delta_e_base": 14.5468,
+              "ring_delta_e_ref": 9.2943,
+              "ring_delta_e_increase": -5.2525,
+              "seam_grad_ratio": 0.954
+            }
+          }
+        }
+      ]
+    },
+    "t12": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 9607,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 9643,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 9682,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            259,
+            369,
+            410,
+            520
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.306,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.19,
+              "ring_delta_e_base": 8.5707,
+              "ring_delta_e_ref": 17.7434,
+              "ring_delta_e_increase": 9.1727,
+              "seam_grad_ratio": 1.2315
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.903,
+              "ring_delta_e_base": 8.5707,
+              "ring_delta_e_ref": 16.4568,
+              "ring_delta_e_increase": 7.8861,
+              "seam_grad_ratio": 1.2572
+            },
+            "075": {
+              "skin_delta_e_vs_base": 6.1202,
+              "ring_delta_e_base": 8.5707,
+              "ring_delta_e_ref": 14.6228,
+              "ring_delta_e_increase": 6.0521,
+              "seam_grad_ratio": 1.2471
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            204,
+            218,
+            375,
+            389
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.973,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 6.451,
+              "ring_delta_e_base": 14.5091,
+              "ring_delta_e_ref": 9.1557,
+              "ring_delta_e_increase": -5.3534,
+              "seam_grad_ratio": 1.4967
+            },
+            "055": {
+              "skin_delta_e_vs_base": 3.7926,
+              "ring_delta_e_base": 14.5091,
+              "ring_delta_e_ref": 11.1555,
+              "ring_delta_e_increase": -3.3537,
+              "seam_grad_ratio": 1.219
+            },
+            "075": {
+              "skin_delta_e_vs_base": 4.2877,
+              "ring_delta_e_base": 14.5091,
+              "ring_delta_e_ref": 11.595,
+              "ring_delta_e_increase": -2.9141,
+              "seam_grad_ratio": 1.1509
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            376,
+            298,
+            526,
+            448
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.326,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.8984,
+              "ring_delta_e_base": 5.9284,
+              "ring_delta_e_ref": 12.8297,
+              "ring_delta_e_increase": 6.9014,
+              "seam_grad_ratio": 1.0898
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.3064,
+              "ring_delta_e_base": 5.9284,
+              "ring_delta_e_ref": 12.3127,
+              "ring_delta_e_increase": 6.3843,
+              "seam_grad_ratio": 1.083
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.3994,
+              "ring_delta_e_base": 5.9284,
+              "ring_delta_e_ref": 10.2951,
+              "ring_delta_e_increase": 4.3668,
+              "seam_grad_ratio": 1.0451
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            309,
+            390,
+            453,
+            534
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 21.011,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.864,
+              "ring_delta_e_base": 10.8238,
+              "ring_delta_e_ref": 18.37,
+              "ring_delta_e_increase": 7.5462,
+              "seam_grad_ratio": 1.1293
+            },
+            "055": {
+              "skin_delta_e_vs_base": 6.2324,
+              "ring_delta_e_base": 10.8238,
+              "ring_delta_e_ref": 16.5063,
+              "ring_delta_e_increase": 5.6825,
+              "seam_grad_ratio": 1.159
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.791,
+              "ring_delta_e_base": 10.8238,
+              "ring_delta_e_ref": 15.9638,
+              "ring_delta_e_increase": 5.14,
+              "seam_grad_ratio": 1.1794
+            }
+          }
+        }
+      ]
+    },
+    "t13": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 28734,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 28549,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 28568,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": null,
+          "box": [
+            251,
+            305,
+            614,
+            668
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 23.106,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 25.1379,
+              "ring_delta_e_base": 10.3734,
+              "ring_delta_e_ref": 30.8229,
+              "ring_delta_e_increase": 20.4495,
+              "seam_grad_ratio": 1.5354
+            },
+            "055": {
+              "skin_delta_e_vs_base": 13.1329,
+              "ring_delta_e_base": 10.3734,
+              "ring_delta_e_ref": 19.2284,
+              "ring_delta_e_increase": 8.855,
+              "seam_grad_ratio": 1.3041
+            },
+            "075": {
+              "skin_delta_e_vs_base": 9.4647,
+              "ring_delta_e_base": 10.3734,
+              "ring_delta_e_ref": 16.1984,
+              "ring_delta_e_increase": 5.825,
+              "seam_grad_ratio": 1.3574
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": null,
+          "box": [
+            50,
+            576,
+            229,
+            755
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 22.502,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 10.245,
+              "ring_delta_e_base": 24.4814,
+              "ring_delta_e_ref": 15.5717,
+              "ring_delta_e_increase": -8.9097,
+              "seam_grad_ratio": 0.7242
+            },
+            "055": {
+              "skin_delta_e_vs_base": 14.2586,
+              "ring_delta_e_base": 24.4814,
+              "ring_delta_e_ref": 12.8231,
+              "ring_delta_e_increase": -11.6583,
+              "seam_grad_ratio": 0.7263
+            },
+            "075": {
+              "skin_delta_e_vs_base": 18.5396,
+              "ring_delta_e_base": 24.4814,
+              "ring_delta_e_ref": 10.4215,
+              "ring_delta_e_increase": -14.0599,
+              "seam_grad_ratio": 0.8124
+            }
+          }
+        },
+        {
+          "id": "det1_L",
+          "target": null,
+          "box": [
+            337,
+            272,
+            669,
+            604
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 14.278,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 25.1379,
+              "ring_delta_e_base": 11.2624,
+              "ring_delta_e_ref": 30.17,
+              "ring_delta_e_increase": 18.9076,
+              "seam_grad_ratio": 1.5339
+            },
+            "055": {
+              "skin_delta_e_vs_base": 13.1329,
+              "ring_delta_e_base": 11.2624,
+              "ring_delta_e_ref": 18.8816,
+              "ring_delta_e_increase": 7.6192,
+              "seam_grad_ratio": 1.3033
+            },
+            "075": {
+              "skin_delta_e_vs_base": 9.4647,
+              "ring_delta_e_base": 11.2624,
+              "ring_delta_e_ref": 16.0461,
+              "ring_delta_e_increase": 4.7837,
+              "seam_grad_ratio": 1.3565
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": null,
+          "box": [
+            286,
+            432,
+            463,
+            609
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 14.552,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 26.8207,
+              "ring_delta_e_base": 7.864,
+              "ring_delta_e_ref": 29.4966,
+              "ring_delta_e_increase": 21.6327,
+              "seam_grad_ratio": 1.2853
+            },
+            "055": {
+              "skin_delta_e_vs_base": 13.6921,
+              "ring_delta_e_base": 7.864,
+              "ring_delta_e_ref": 16.3253,
+              "ring_delta_e_increase": 8.4613,
+              "seam_grad_ratio": 1.1491
+            },
+            "075": {
+              "skin_delta_e_vs_base": 14.0633,
+              "ring_delta_e_base": 7.864,
+              "ring_delta_e_ref": 16.7117,
+              "ring_delta_e_increase": 8.8477,
+              "seam_grad_ratio": 1.2929
+            }
+          }
+        }
+      ]
+    },
+    "t14": {
+      "cohort": "beach",
+      "image_wh": [
+        669,
+        896
+      ],
+      "skipped": [
+        "det0_L",
+        "det0_R",
+        "det1_L",
+        "det1_R"
+      ],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 0,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 0,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 0,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": []
+    },
+    "Task_001_C02": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        960
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 1273,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 1279,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 1281,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": "p1:left_hand",
+          "box": [
+            287,
+            516,
+            431,
+            660
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 25.474,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 14.7786,
+              "ring_delta_e_base": 17.9057,
+              "ring_delta_e_ref": 28.9926,
+              "ring_delta_e_increase": 11.0868,
+              "seam_grad_ratio": 1.1089
+            },
+            "055": {
+              "skin_delta_e_vs_base": 12.0977,
+              "ring_delta_e_base": 17.9057,
+              "ring_delta_e_ref": 27.218,
+              "ring_delta_e_increase": 9.3123,
+              "seam_grad_ratio": 0.9575
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.5792,
+              "ring_delta_e_base": 17.9057,
+              "ring_delta_e_ref": 22.2621,
+              "ring_delta_e_increase": 4.3564,
+              "seam_grad_ratio": 0.8724
+            }
+          }
+        }
+      ]
+    },
+    "Task_001_C03": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        960
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 1237,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 1233,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 1233,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det1_L",
+          "target": "p2:left_hand",
+          "box": [
+            440,
+            572,
+            584,
+            716
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 25.25,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.0317,
+              "ring_delta_e_base": 15.9733,
+              "ring_delta_e_ref": 17.6024,
+              "ring_delta_e_increase": 1.6291,
+              "seam_grad_ratio": 1.1304
+            },
+            "055": {
+              "skin_delta_e_vs_base": 6.2131,
+              "ring_delta_e_base": 15.9733,
+              "ring_delta_e_ref": 17.0407,
+              "ring_delta_e_increase": 1.0674,
+              "seam_grad_ratio": 1.0936
+            },
+            "075": {
+              "skin_delta_e_vs_base": 5.8431,
+              "ring_delta_e_base": 15.9733,
+              "ring_delta_e_ref": 14.3393,
+              "ring_delta_e_increase": -1.634,
+              "seam_grad_ratio": 1.0179
+            }
+          }
+        }
+      ]
+    },
+    "Task_001_C04": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        960
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 948,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 931,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 923,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det1_L",
+          "target": "p2:left_hand",
+          "box": [
+            438,
+            568,
+            582,
+            712
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 24.744,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 6.9548,
+              "ring_delta_e_base": 18.3576,
+              "ring_delta_e_ref": 17.0109,
+              "ring_delta_e_increase": -1.3467,
+              "seam_grad_ratio": 0.8435
+            },
+            "055": {
+              "skin_delta_e_vs_base": 9.3268,
+              "ring_delta_e_base": 18.3576,
+              "ring_delta_e_ref": 11.916,
+              "ring_delta_e_increase": -6.4416,
+              "seam_grad_ratio": 0.7823
+            },
+            "075": {
+              "skin_delta_e_vs_base": 9.6093,
+              "ring_delta_e_base": 18.3576,
+              "ring_delta_e_ref": 11.3727,
+              "ring_delta_e_increase": -6.9849,
+              "seam_grad_ratio": 0.739
+            }
+          }
+        }
+      ]
+    },
+    "Task_001_C06": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        960
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 2517,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 2479,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 2464,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": "p1:left_hand",
+          "box": [
+            286,
+            517,
+            430,
+            661
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 24.696,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.9934,
+              "ring_delta_e_base": 17.2191,
+              "ring_delta_e_ref": 15.7283,
+              "ring_delta_e_increase": -1.4908,
+              "seam_grad_ratio": 1.0498
+            },
+            "055": {
+              "skin_delta_e_vs_base": 8.582,
+              "ring_delta_e_base": 17.2191,
+              "ring_delta_e_ref": 13.0059,
+              "ring_delta_e_increase": -4.2132,
+              "seam_grad_ratio": 0.9393
+            },
+            "075": {
+              "skin_delta_e_vs_base": 11.5374,
+              "ring_delta_e_base": 17.2191,
+              "ring_delta_e_ref": 10.2282,
+              "ring_delta_e_increase": -6.9909,
+              "seam_grad_ratio": 0.8682
+            }
+          }
+        },
+        {
+          "id": "det1_R",
+          "target": "p2:right_hand",
+          "box": [
+            268,
+            561,
+            412,
+            705
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face",
+            "hands_overlap"
+          ],
+          "seconds": 20.051,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.9934,
+              "ring_delta_e_base": 17.2191,
+              "ring_delta_e_ref": 15.7283,
+              "ring_delta_e_increase": -1.4908,
+              "seam_grad_ratio": 1.0498
+            },
+            "055": {
+              "skin_delta_e_vs_base": 8.582,
+              "ring_delta_e_base": 17.2191,
+              "ring_delta_e_ref": 13.0059,
+              "ring_delta_e_increase": -4.2132,
+              "seam_grad_ratio": 0.9393
+            },
+            "075": {
+              "skin_delta_e_vs_base": 11.5374,
+              "ring_delta_e_base": 17.2191,
+              "ring_delta_e_ref": 10.2282,
+              "ring_delta_e_increase": -6.9909,
+              "seam_grad_ratio": 0.8682
+            }
+          }
+        }
+      ]
+    },
+    "Task_002_C01": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 29441,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 29267,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 29431,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": "p1:left_hand",
+          "box": [
+            322,
+            933,
+            529,
+            1140
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 23.34,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 21.4709,
+              "ring_delta_e_base": 62.8375,
+              "ring_delta_e_ref": 41.3761,
+              "ring_delta_e_increase": -21.4614,
+              "seam_grad_ratio": 1.0778
+            },
+            "055": {
+              "skin_delta_e_vs_base": 19.6142,
+              "ring_delta_e_base": 62.8375,
+              "ring_delta_e_ref": 43.5176,
+              "ring_delta_e_increase": -19.3199,
+              "seam_grad_ratio": 1.1086
+            },
+            "075": {
+              "skin_delta_e_vs_base": 22.2033,
+              "ring_delta_e_base": 62.8375,
+              "ring_delta_e_ref": 40.7054,
+              "ring_delta_e_increase": -22.1321,
+              "seam_grad_ratio": 1.0083
+            }
+          }
+        },
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            78,
+            747,
+            684,
+            1353
+          ],
+          "status": "ok",
+          "tags": [
+            "hands_overlap"
+          ],
+          "seconds": 22.246,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 18.5854,
+              "ring_delta_e_base": 63.6514,
+              "ring_delta_e_ref": 45.1769,
+              "ring_delta_e_increase": -18.4745,
+              "seam_grad_ratio": 1.0708
+            },
+            "055": {
+              "skin_delta_e_vs_base": 18.3775,
+              "ring_delta_e_base": 63.6514,
+              "ring_delta_e_ref": 45.5819,
+              "ring_delta_e_increase": -18.0695,
+              "seam_grad_ratio": 1.1223
+            },
+            "075": {
+              "skin_delta_e_vs_base": 21.2603,
+              "ring_delta_e_base": 63.6514,
+              "ring_delta_e_ref": 42.4602,
+              "ring_delta_e_increase": -21.1912,
+              "seam_grad_ratio": 1.04
+            }
+          }
+        }
+      ]
+    },
+    "Task_002_C07": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 30778,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 30839,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 30876,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det1_L",
+          "target": "p2:left_hand",
+          "box": [
+            491,
+            361,
+            994,
+            864
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 22.881,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 7.3787,
+              "ring_delta_e_base": 21.3651,
+              "ring_delta_e_ref": 17.2474,
+              "ring_delta_e_increase": -4.1177,
+              "seam_grad_ratio": 0.937
+            },
+            "055": {
+              "skin_delta_e_vs_base": 7.508,
+              "ring_delta_e_base": 21.3651,
+              "ring_delta_e_ref": 18.077,
+              "ring_delta_e_increase": -3.2881,
+              "seam_grad_ratio": 0.9475
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.3333,
+              "ring_delta_e_base": 21.3651,
+              "ring_delta_e_ref": 18.0132,
+              "ring_delta_e_increase": -3.3519,
+              "seam_grad_ratio": 0.9575
+            }
+          }
+        }
+      ]
+    },
+    "Task_002_C08": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 13209,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 13136,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 13171,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": "p1:left_hand",
+          "box": [
+            281,
+            896,
+            565,
+            1180
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 22.749,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 37.0791,
+              "ring_delta_e_base": 58.2648,
+              "ring_delta_e_ref": 23.7327,
+              "ring_delta_e_increase": -34.5321,
+              "seam_grad_ratio": 1.1414
+            },
+            "055": {
+              "skin_delta_e_vs_base": 44.7628,
+              "ring_delta_e_base": 58.2648,
+              "ring_delta_e_ref": 16.3832,
+              "ring_delta_e_increase": -41.8817,
+              "seam_grad_ratio": 1.1359
+            },
+            "075": {
+              "skin_delta_e_vs_base": 53.0415,
+              "ring_delta_e_base": 58.2648,
+              "ring_delta_e_ref": 10.1221,
+              "ring_delta_e_increase": -48.1427,
+              "seam_grad_ratio": 1.155
+            }
+          }
+        }
+      ]
+    },
+    "Task_006_C03": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        1280
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 4582,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 4587,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 4584,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            0,
+            435,
+            201,
+            636
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 22.109,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 11.0716,
+              "ring_delta_e_base": 16.2822,
+              "ring_delta_e_ref": 15.1784,
+              "ring_delta_e_increase": -1.1038,
+              "seam_grad_ratio": 1.0824
+            },
+            "055": {
+              "skin_delta_e_vs_base": 8.8042,
+              "ring_delta_e_base": 16.2822,
+              "ring_delta_e_ref": 12.3505,
+              "ring_delta_e_increase": -3.9317,
+              "seam_grad_ratio": 1.0811
+            },
+            "075": {
+              "skin_delta_e_vs_base": 7.0811,
+              "ring_delta_e_base": 16.2822,
+              "ring_delta_e_ref": 11.269,
+              "ring_delta_e_increase": -5.0132,
+              "seam_grad_ratio": 1.0479
+            }
+          }
+        }
+      ]
+    },
+    "Task_006_C05": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        1280
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 3891,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 3838,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 3826,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            0,
+            427,
+            208,
+            635
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 21.556,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 13.346,
+              "ring_delta_e_base": 16.0427,
+              "ring_delta_e_ref": 23.075,
+              "ring_delta_e_increase": 7.0323,
+              "seam_grad_ratio": 1.059
+            },
+            "055": {
+              "skin_delta_e_vs_base": 10.7699,
+              "ring_delta_e_base": 16.0427,
+              "ring_delta_e_ref": 22.3916,
+              "ring_delta_e_increase": 6.3489,
+              "seam_grad_ratio": 1.1024
+            },
+            "075": {
+              "skin_delta_e_vs_base": 14.5642,
+              "ring_delta_e_base": 16.0427,
+              "ring_delta_e_ref": 23.4618,
+              "ring_delta_e_increase": 7.4191,
+              "seam_grad_ratio": 0.9519
+            }
+          }
+        }
+      ]
+    },
+    "Task_006_C07": {
+      "cohort": "v3",
+      "image_wh": [
+        736,
+        1280
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 3017,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 2999,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 3053,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            0,
+            431,
+            201,
+            632
+          ],
+          "status": "ok",
+          "tags": [],
+          "seconds": 20.32,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 5.6669,
+              "ring_delta_e_base": 13.6731,
+              "ring_delta_e_ref": 8.3986,
+              "ring_delta_e_increase": -5.2746,
+              "seam_grad_ratio": 0.9647
+            },
+            "055": {
+              "skin_delta_e_vs_base": 5.185,
+              "ring_delta_e_base": 13.6731,
+              "ring_delta_e_ref": 8.5168,
+              "ring_delta_e_increase": -5.1564,
+              "seam_grad_ratio": 1.0489
+            },
+            "075": {
+              "skin_delta_e_vs_base": 6.8638,
+              "ring_delta_e_base": 13.6731,
+              "ring_delta_e_ref": 7.1144,
+              "ring_delta_e_increase": -6.5587,
+              "seam_grad_ratio": 0.9533
+            }
+          }
+        }
+      ]
+    },
+    "Task_007_C04": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [
+        "det1_R"
+      ],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 22602,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 22630,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 22712,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            0,
+            0,
+            547,
+            547
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 20.188,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 14.6402,
+              "ring_delta_e_base": 56.2352,
+              "ring_delta_e_ref": 50.453,
+              "ring_delta_e_increase": -5.7822,
+              "seam_grad_ratio": 0.9005
+            },
+            "055": {
+              "skin_delta_e_vs_base": 8.3931,
+              "ring_delta_e_base": 56.2352,
+              "ring_delta_e_ref": 52.2512,
+              "ring_delta_e_increase": -3.984,
+              "seam_grad_ratio": 0.9198
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.99,
+              "ring_delta_e_base": 56.2352,
+              "ring_delta_e_ref": 49.937,
+              "ring_delta_e_increase": -6.2982,
+              "seam_grad_ratio": 0.985
+            }
+          }
+        }
+      ]
+    },
+    "Task_007_C05": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 14163,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 14106,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 14161,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            0,
+            0,
+            488,
+            488
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 21.06,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 9.7136,
+              "ring_delta_e_base": 66.9774,
+              "ring_delta_e_ref": 59.5586,
+              "ring_delta_e_increase": -7.4188,
+              "seam_grad_ratio": 0.8619
+            },
+            "055": {
+              "skin_delta_e_vs_base": 9.7136,
+              "ring_delta_e_base": 66.9774,
+              "ring_delta_e_ref": 59.5586,
+              "ring_delta_e_increase": -7.4188,
+              "seam_grad_ratio": 0.8784
+            },
+            "075": {
+              "skin_delta_e_vs_base": 8.6275,
+              "ring_delta_e_base": 66.9774,
+              "ring_delta_e_ref": 58.8,
+              "ring_delta_e_increase": -8.1774,
+              "seam_grad_ratio": 0.8992
+            }
+          }
+        }
+      ]
+    },
+    "Task_007_C07": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [
+        "det1_R"
+      ],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 23129,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 23091,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 23066,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_R",
+          "target": "p1:right_hand",
+          "box": [
+            0,
+            0,
+            553,
+            553
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 20.223,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 15.0356,
+              "ring_delta_e_base": 57.2479,
+              "ring_delta_e_ref": 44.0316,
+              "ring_delta_e_increase": -13.2163,
+              "seam_grad_ratio": 0.9699
+            },
+            "055": {
+              "skin_delta_e_vs_base": 10.6823,
+              "ring_delta_e_base": 57.2479,
+              "ring_delta_e_ref": 47.4247,
+              "ring_delta_e_increase": -9.8232,
+              "seam_grad_ratio": 1.0103
+            },
+            "075": {
+              "skin_delta_e_vs_base": 10.0788,
+              "ring_delta_e_base": 57.2479,
+              "ring_delta_e_ref": 47.3163,
+              "ring_delta_e_increase": -9.9316,
+              "seam_grad_ratio": 1.0328
+            }
+          }
+        }
+      ]
+    },
+    "Task_010_C07": {
+      "cohort": "v3",
+      "image_wh": [
+        1088,
+        1440
+      ],
+      "skipped": [],
+      "unmatched": [],
+      "arm_checks": {
+        "040": {
+          "changed_pixels": 7310,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "055": {
+          "changed_pixels": 7316,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        },
+        "075": {
+          "changed_pixels": 7313,
+          "outside_mask_changed_pixels": 0,
+          "recorded_outside": 0,
+          "recorded_face_protected": 0
+        }
+      },
+      "rois": [
+        {
+          "id": "det0_L",
+          "target": "p1:left_hand",
+          "box": [
+            367,
+            412,
+            621,
+            666
+          ],
+          "status": "ok",
+          "tags": [
+            "near_face"
+          ],
+          "seconds": 20.383,
+          "peak_vram_mb": 9604.0,
+          "appearance": {
+            "040": {
+              "skin_delta_e_vs_base": 17.3128,
+              "ring_delta_e_base": 38.022,
+              "ring_delta_e_ref": 23.6519,
+              "ring_delta_e_increase": -14.3701,
+              "seam_grad_ratio": 0.9324
+            },
+            "055": {
+              "skin_delta_e_vs_base": 17.2839,
+              "ring_delta_e_base": 38.022,
+              "ring_delta_e_ref": 23.0307,
+              "ring_delta_e_increase": -14.9913,
+              "seam_grad_ratio": 0.9215
+            },
+            "075": {
+              "skin_delta_e_vs_base": 17.6754,
+              "ring_delta_e_base": 38.022,
+              "ring_delta_e_ref": 22.7248,
+              "ring_delta_e_increase": -15.2972,
+              "seam_grad_ratio": 0.8989
+            }
+          }
+        }
+      ]
+    }
+  },
+  "overall": {
+    "n_images": 28,
+    "rois_planned": 66,
+    "rois_ok": 66,
+    "coverage_of_planned": 1.0,
+    "mean_seconds_per_hand_3arms": 23.412,
+    "mean_seconds_per_hand_1arm_est": 7.804,
+    "max_peak_vram_mb": 9604.0,
+    "outside_mask_changed_pixels_total": 0
+  }
+}
