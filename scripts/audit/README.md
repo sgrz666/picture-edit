@@ -12,6 +12,7 @@
 
 | 文件 | 一句话职责 |
 |---|---|
+| [`audit_hand_generation_evidence.py`](audit_hand_generation_evidence.py) | 复算双人指缝盲标与修复结果。加 `--sg` 只读核对服务器工作台、U125 分支消融与 FoundHand 57 对留出汇总，详见[手部生成调研](../../docs/手部生成与畸形控制调研_20261226.md) |
 | `audit_qwen21_weight_compatibility.py` | CPU-only 权重溯源、语义映射与内存内模块审计；从不构造 Qwen 基模型或保存 adapter 张量，源 checkpoint 只读 |
 | `inventory_qwen21_full_weights.py` | CPU-only 逐张量溯源「保留的 V6/Qwen 初始模型」，描述初始化来源而非声称已训练 |
 | `check_qwen21_full_preservation.py` | 对未改动的 V6 拷贝及其遗留架构测试做 CPU 验收，仅在生产实验验收目录下写生成副本 |
