@@ -22,15 +22,22 @@ OUTPUT = ROOT / "output"
 LOG = OUTPUT / "events.jsonl"
 STOP = ROOT / "PAUSE"
 GAP, EXTRA, GROUP, REST = 50, 20, 20, 900
+COMMAND_TIMEOUT = 300
+RETRY_DELAYS = (60, 120)
 BLOCKS = ("SECURITY_BLOCK", "PLATFORM_BLOCKED", "NEED_LOGIN", "AUTH_REQUIRED",
           "RATE_LIMITED", "CAPTCHA", "LOGIN_REQUIRED", "BROWSER_CONNECT", "NEED_SETUP",
           "300013", "300017", "300031", "安全限制", "访问异常", "访问频繁", "验证过于频繁",
-          "请完成验证", "验证码", "滑块验证", "website-login/error")
+          "请完成验证", "验证码", "滑块验证", "website-login", "访问链接异常", "操作频繁",
+          "TOO MANY REQUESTS", "RISK_CONTROL", "SECURITY CHECK", "登录失效", "请先登录")
 # 通过 stdin 传入完整链接，避免签名出现在操作系统的命令行参数中。
 BRIDGE = ROOT / "scripts/opencli.mjs"
 
 
 class Halt(Exception):
+    pass
+
+
+class NetworkTimeout(Exception):
     pass
 
 
@@ -84,21 +91,46 @@ def resume_due(completed):
     return last["next_at"]
 
 
-def parse_result(p):
-    raw = p.stderr + "\n" + p.stdout
+def check_restriction(raw):
     for code in BLOCKS:
         if code.lower() in raw.lower():
             raise Halt(code)
-    if re.search(r"(?:HTTP|status(?: code)?)\D{0,8}(?:403|429|461|471)\b", raw, re.I):
+    if re.search(r'(?:HTTP(?:/[\d.]+)?|status(?:[ _]?code)?)\D{0,8}(?:401|403|429|461|471)\b', raw, re.I):
         raise Halt("http_restricted")
+
+
+def timeout_kind(raw):
+    if re.search(r"\b(?:ETIMEDOUT|ESOCKETTIMEDOUT|ERR_TIMED_OUT|UND_ERR_(?:CONNECT|HEADERS|BODY)_TIMEOUT)\b", raw, re.I):
+        return "network_timeout"
+    if re.search(r"\b(?:TIMEOUT|TimeoutError|timed out)\b|请求超时|连接超时|下载超时", raw):
+        return "command_timeout"
+    if re.search(r"\b(?:connect|socket|network|request|read|fetch|download) timeout\b", raw, re.I):
+        return "network_timeout"
+    return None
+
+
+def parse_result(p):
+    raw = p.stderr + "\n" + p.stdout
+    check_restriction(raw)
+    try:
+        rows = json.loads(p.stdout)
+    except json.JSONDecodeError:
+        rows = None
+    if rows is not None:
+        # 也检查 JSON 内转义的中文和 HTTP 状态码。
+        check_restriction(json.dumps(rows, ensure_ascii=False))
     if p.returncode:
         if "unknown command" in raw or "unknown option" in raw:
             raise Halt("cli_argument_error")
+        if kind := timeout_kind(raw):
+            raise NetworkTimeout(kind)
         raise Halt("empty_result" if "EMPTY_RESULT" in raw else "opencli_error")
-    rows = json.loads(p.stdout)
     if not isinstance(rows, list) or not rows:
         raise Halt("empty_result")
-    if any(r.get("status") != "success" for r in rows):
+    failures = [r for r in rows if r.get("status") != "success"]
+    if failures:
+        if all(timeout_kind(str(r)) or "This operation was aborted" in str(r) for r in failures):
+            raise NetworkTimeout("media_timeout")
         raise Halt("incomplete_download")
     return rows
 
@@ -134,18 +166,18 @@ def event(phase, **fields):
     row = dict(time=datetime.now().astimezone().isoformat(timespec="seconds"),
                timestamp=time.time(), phase=phase, **fields)
     line = json.dumps(row, ensure_ascii=False)
-    with LOG.open("a") as stream:
+    with LOG.open("a", encoding="utf-8") as stream:
         print(line, file=stream, flush=True)
         os.fsync(stream.fileno())
-    print(json.dumps({k:v for k,v in row.items() if k not in ("files","nid")}, ensure_ascii=False))
+    print(json.dumps({k:v for k,v in row.items() if k not in ("files","nid")}))
 
 
 def history():
-    return [json.loads(s) for s in LOG.read_text().splitlines()] if LOG.exists() else []
+    return [json.loads(s) for s in LOG.read_text(encoding="utf-8").splitlines()] if LOG.exists() else []
 
 
 def can_continue(mode, events, confirmed):
-    if events and events[-1]["phase"] in ("attempt", "stopped") and not confirmed:
+    if events and events[-1]["phase"] in ("attempt", "stopped", "retry") and not confirmed:
         raise Halt("requires_recovery_confirmation")
     if mode == "run" and not any(e["phase"] == "pilot_complete" for e in events):
         raise Halt("pilot_required")
@@ -161,6 +193,49 @@ def sleep_until(when):
         time.sleep(min(5, remaining))
 
 
+def fetch_note(old, env, seq, nid, url):
+    for number in range(1, len(RETRY_DELAYS) + 2):
+        sleep_until(0)
+        dest = OUTPUT/f"{seq:03d}_{time.time_ns()}"
+        dest.mkdir()
+        fields = dict(seq=seq, attempt=dest.name, number=number)
+        event("attempt", nid=nid, timeout_sec=COMMAND_TIMEOUT, **fields)
+        start = time.monotonic()
+        rc = None
+        try:
+            try:
+                p = subprocess.run([old.NODE, str(BRIDGE), old.OPENCLI_JS, str(dest)],
+                                   env=env, input=url, text=True, capture_output=True,
+                                   timeout=COMMAND_TIMEOUT + 60)
+            except subprocess.TimeoutExpired as exc:
+                for stream in (exc.stdout, exc.stderr):
+                    text = stream.decode(errors="replace") if isinstance(stream, bytes) else stream
+                    check_restriction(text or "")
+                raise NetworkTimeout("process_timeout") from None
+            rc = p.returncode
+            return dest, verify(dest, nid, parse_result(p))
+        except (NetworkTimeout, Halt) as exc:
+            details = dict(**fields, reason=str(exc), exit_code=rc,
+                           elapsed_sec=round(time.monotonic()-start, 2),
+                           files_on_disk=sum(f.is_file() for f in dest.glob("*/*")))
+            if isinstance(exc, Halt):
+                event("failed", **details)
+                raise
+            if number > len(RETRY_DELAYS):
+                event("deferred", nid=nid, **details)
+                return None
+            wait = RETRY_DELAYS[number-1]
+            event("retry", wait_sec=wait, **details)
+            sleep_until(time.time() + wait)
+
+
+def outstanding(pending, completed):
+    done = {(e["seq"], e["nid"]) for e in completed}
+    if len(done) != len(completed) or not done.issubset({(n,i) for n,i,_ in pending}):
+        raise Halt("checkpoint_mismatch")
+    return [item for item in pending if item[:2] not in done]
+
+
 def run(args):
     import fcntl
     lock = (OUTPUT/"run.lock").open("a")
@@ -168,8 +243,7 @@ def run(args):
     pending = queue(ORIGINAL)
     events = history()
     completed = [e for e in events if e["phase"] == "accepted"]
-    if [(e["seq"], e["nid"]) for e in completed] != [(n,i) for n,i,_ in pending[:len(completed)]]:
-        raise Halt("checkpoint_mismatch")
+    todo = outstanding(pending, completed)
     for e in completed:
         folder = OUTPUT/e["attempt"]/e["nid"]
         for f in e["files"]:
@@ -177,40 +251,47 @@ def run(args):
             with file.open("rb") as stream:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != f["sha256"]:
                     raise Halt("existing_file_changed")
-    todo = pending[len(completed):]
     print(json.dumps(dict(remaining=len(todo), done=len(completed), next=todo[0][0] if todo else None,
-                          gap=[GAP,GAP+EXTRA], group=GROUP, rest=REST)))
+                          gap=[GAP,GAP+EXTRA], group=GROUP, rest=REST,
+                          timeout_sec=COMMAND_TIMEOUT, retry_delays=RETRY_DELAYS)))
     if args.mode == "plan" or not todo:
         return
     can_continue(args.mode, events, args.confirm_recovery)
     sys.path.insert(0, str(X/"scripts"))
     import crawl_xhs as old
     env = old.opencli_env()
+    env["OPENCLI_BROWSER_COMMAND_TIMEOUT"] = str(COMMAND_TIMEOUT)
     doctor = subprocess.run([old.NODE, old.OPENCLI_JS, "doctor"], env=env, capture_output=True,
                             text=True, timeout=60)
     output = doctor.stdout + doctor.stderr
     if doctor.returncode or env["OPENCLI_PROFILE"] not in output or "[OK] Extension: connected" not in output:
         raise Halt("browser_unavailable")
     due = resume_due(completed)
+    deferred = []
     for offset, (seq,nid,url) in enumerate(todo,1):
         if args.mode == "pilot" and offset > 2:
             break
         sleep_until(due)
-        dest = OUTPUT/f"{seq:03d}_{time.time_ns()}"
-        dest.mkdir()
-        event("attempt", seq=seq, nid=nid, attempt=dest.name)
-        p = subprocess.run([old.NODE, str(BRIDGE), old.OPENCLI_JS, str(dest)],
-                           env=env, input=url, text=True, capture_output=True, timeout=900)
-        result = verify(dest, nid, parse_result(p))
+        fetched = fetch_note(old, env, seq, nid, url)
         n = len(completed) + offset
         due = time.time() + delay(n)
+        if fetched is None:
+            if args.mode == "pilot":
+                raise Halt("pilot_timeout")
+            deferred.append(seq)
+            continue
+        dest, result = fetched
         event("accepted", seq=seq, nid=nid, attempt=dest.name, next_at=due, **result)
-    event("complete" if args.mode == "run" or len(todo)<=2 else "pilot_complete")
+    if deferred:
+        event("incomplete", pending=deferred)
+    else:
+        event("complete" if args.mode == "run" or len(todo)<=2 else "pilot_complete")
 
 
 def status():
     events = history()
     done = [r for r in events if r["phase"] == "accepted"]
+    deferred = {e["seq"] for e in events if e["phase"] == "deferred"} - {e["seq"] for e in done}
     import fcntl
     with (OUTPUT/"run.lock").open("a") as lock:
         try:
@@ -219,9 +300,12 @@ def status():
         except BlockingIOError:
             running = True
     next_time = None
-    if running and done and events[-1]["phase"] != "attempt":
+    if running and events and events[-1]["phase"] == "retry":
+        last = events[-1]
+        next_time = datetime.fromtimestamp(last["timestamp"]+last["wait_sec"]).astimezone().isoformat(timespec="seconds")
+    elif running and done and events[-1]["phase"] not in ("attempt", "failed", "deferred"):
         next_time = datetime.fromtimestamp(resume_due(done)).astimezone().isoformat(timespec="seconds")
-    print(json.dumps(dict(running=running, next_time=next_time,
+    print(json.dumps(dict(running=running, next_time=next_time, deferred=sorted(deferred),
                           last={k:v for k,v in events[-1].items() if k not in ("files","nid")} if events else None,
                           counts=dict(Counter(e["status"] for e in done)),
                           images=sum(e["accepted_images"] for e in done), remaining=410-len(done))))
