@@ -91,9 +91,10 @@ def _reference_inventory(reference, live: dict) -> dict | None:
     return bound
 
 
-def _optimizer_groups(optimizer, live: dict) -> list[list[str]]:
-    if not isinstance(optimizer, torch.optim.AdamW):
-        raise ValueError("Checkpoint optimizer must be AdamW")
+def _optimizer_groups(optimizer, live: dict, *, kind="AdamW") -> list[list[str]]:
+    if not ((kind == "AdamW" and isinstance(optimizer, torch.optim.AdamW))
+            or (kind == "Adam" and type(optimizer) is torch.optim.Adam)):
+        raise ValueError("Checkpoint optimizer must match " + kind)
     names = {id(parameter): name for name, parameter in live.items()}
     groups, seen = [], set()
     for group in optimizer.param_groups:
@@ -190,7 +191,11 @@ def save_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLC
     assert_no_secrets(metadata, context="semantic RL checkpoint")
     live, export_keys = _lora_inventory(transformer, cfg.lora.adapter_name)
     ref = _reference_inventory(reference, live)
-    groups = _optimizer_groups(optimizer, live)
+    # Preserve historical AdamW markers verbatim. Only signed EditNFT uses Adam.
+    kind = "AdamW"
+    if type(optimizer) is torch.optim.Adam and _is_sha256(extra.get("edit_nft_signature")):
+        kind = metadata["optimizer_kind"] = "Adam"
+    groups = _optimizer_groups(optimizer, live, kind=kind)
     optimizer_state = optimizer.state_dict()
     _verify_optimizer_state(optimizer_state, groups, live)
 
@@ -296,7 +301,7 @@ def load_checkpoint(directory: Path, transformer, optimizer, *, cfg: SemanticRLC
 
     groups = record["optimizer_groups"]
     _verify_optimizer_state(training["optimizer"], groups, live)
-    if optimizer is not None and _optimizer_groups(optimizer, live) != groups:
+    if optimizer is not None and _optimizer_groups(optimizer, live, kind=record.get("optimizer_kind", "AdamW")) != groups:
         raise ValueError("Optimizer parameter groups or order differ from the checkpoint")
     _verify_rng(training["rng"], resume=optimizer is not None)
 

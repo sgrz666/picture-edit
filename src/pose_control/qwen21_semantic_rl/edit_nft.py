@@ -1,4 +1,4 @@
-"""Opt-in whole-image DiffusionNFT for Qwen-Image-2.1 edit conditions.
+"""Opt-in global, spatial, or joint DiffusionNFT for Qwen-Image-2.1 edit conditions.
 
 Budget: Qwen-Image-2.1 §5.2. Objective and defaults: NVlabs/DiffusionNFT
 cbb14f84, scripts/train_nft_sd3.py and config/{base,nft}.py. Neither the
@@ -8,20 +8,41 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
+import json
 import math
 from numbers import Real
+from pathlib import Path
 
 import torch
 
 from src.data.canvas_contract import CanvasSpec, native_pad
 from src.pose_control.rl_schedule import DENOISING_STEPS
 
+from .checkpoint import COMMIT_FILENAME, load_checkpoint as _load_ckpt, save_checkpoint as _save_ckpt
 from .conditioning import Condition, predict_velocity
 from .config import sha256_json
+from .face_hand_credit import kind as region_kind
+from .gradient_audit import GradientAudit
 from .lora import lora_parameters_digest, verify_freeze_integrity
 from .nft_policy import PolicyState
+from .nft_regions import (
+    JointScores,
+    PreparedRegions,
+    RegionScores,
+    normalize_severe_candidates,
+    prepare_regions,
+    truncate_severe_advantages,
+)
+from .nft_schedule import (
+    old_decay,
+    positions_from_generator,
+    stage_global_multiplier,
+    stage_slot_multipliers,
+    validate_schedule,
+    validate_stage_weighting,
+)
 from .sampler import Rollout, sample_candidate
-from .spatial_nft import weighted_mean
+from .spatial_nft import spatial_nft_loss, weighted_mean
 
 
 @dataclass(frozen=True)
@@ -38,6 +59,21 @@ class EditRecipe:
     clip: float = 5.
     reference_weight: float = 1e-4
     max_grad: float = 1.
+    objective: str = "global"
+    time_sampling: str = "uniform"
+    old_interval: int = 1
+    old_schedule: str = "linear"
+    arm: str = "D"
+    global_share: float = 0.
+    stage_weighting: str = "uniform"
+    anomaly_guard: bool = False
+
+    @classmethod
+    def pilot(cls, objective: str, **overrides):
+        """Common, budget-matched short run. Keep the published global defaults separate."""
+        kwargs = dict(prompts=8, candidates=8, times=4, clip=1., time_sampling="stratified",
+                      global_share=.35 if objective == "joint" else 0.)
+        return cls(objective=objective, **{**kwargs, **overrides})
 
     def __post_init__(self):
         counts = self.updates, self.prompts, self.candidates, self.steps, self.times
@@ -48,6 +84,25 @@ class EditRecipe:
         if (not all(math.isfinite(x) and x > 0 for x in positive)
                 or not math.isfinite(self.reference_weight) or self.reference_weight < 0):
             raise ValueError("Invalid DiffusionNFT coefficients")
+        validate_schedule(self.steps, self.times, self.time_sampling, self.old_interval, self.old_schedule)
+        validate_stage_weighting(self.stage_weighting)
+        if type(self.anomaly_guard) is not bool:
+            raise ValueError("anomaly_guard must be boolean")
+        if self.objective not in ("global", "spatial", "joint"):
+            raise ValueError("Unknown NFT objective")
+        if self.objective != "global" and self.time_sampling != "stratified":
+            raise ValueError("Spatial credit requires stratified interior noise positions")
+        if self.objective == "global" and self.stage_weighting != "uniform":
+            raise ValueError("Stage regional weighting requires spatial or joint NFT objective")
+        if self.objective == "global" and self.anomaly_guard:
+            raise ValueError("Anomaly guard requires spatial or joint scores with severe_candidates")
+        if self.arm not in ("B", "C", "D", "E") or (self.objective != "spatial" and self.arm != "D"):
+            raise ValueError("Use B/C/D/E only for spatial ablations")
+        if self.objective != "global" and (self.arm == "E") != (self.reference_weight == 0):
+            raise ValueError("Only spatial arm E disables reference protection")
+        if (self.objective == "joint" and not 0 < self.global_share < 1
+                or self.objective != "joint" and self.global_share != 0):
+            raise ValueError("A nonzero global share below one is exclusive to joint training")
 
 
 def advantages(rewards: torch.Tensor) -> torch.Tensor:
@@ -118,7 +173,97 @@ def _check_schedule(row: Rollout, steps: int):
         raise ValueError("Expected clean ODE endpoints and matching Qwen timesteps/sigmas")
 
 
-Score = Callable[[Condition, CanvasSpec, tuple[Rollout, ...]], Mapping[int, float]]
+Score = Callable[[Condition, CanvasSpec, tuple[Rollout, ...]], Mapping[int, float] | RegionScores | JointScores]
+
+
+def _candidate_loss(v, old, ref, x, clean, t, advantage, valid, cfg, local,
+                    *, sigmas=None, region_ids=None, return_terms=False):
+    if local is None:
+        loss = edit_loss(v, old, ref, x, clean, t, advantage, valid, cfg)
+        if not return_terms:
+            return loss
+        policy = edit_loss(v, old, ref, x, clean, t, advantage, valid,
+                           replace(cfg, objective="global", reference_weight=0., global_share=0.))
+        penalty = weighted_mean((v.float() - ref.detach().float()).square().mean(-1),
+                                valid.detach().to(v.device, torch.float32)).mean()
+        return loss, {"global": policy, "reference": cfg.reference_weight * penalty, "slots": None}
+    masks, advantages_local, weights, reserved = local
+    slot_mult = (
+        stage_slot_multipliers(t, region_ids, cfg.stage_weighting, sigmas=sigmas)
+        if cfg.stage_weighting != "uniform" and region_ids is not None
+        else None
+    )
+    terms = spatial_nft_loss(v, old, ref, x, clean, t, masks, advantages_local, weights,
+                             valid, beta=cfg.beta, clip=cfg.clip, preserve=cfg.reference_weight,
+                             slot_multipliers=slot_mult)
+    if cfg.objective == "spatial":
+        if not return_terms:
+            return terms["loss"]
+        return terms["loss"], {
+            "slots": terms["slots"],
+            "weights": weights,
+            "global": None,
+            "reference": cfg.reference_weight * terms["preserve"],
+        }
+    # Do not broadcast a scalar over face/hand, disputed overlap, or protected tokens.
+    # The spatial term already accounts for the reference penalty exactly once.
+    outside = valid * ~reserved
+    slot_scale = 1.0 - cfg.global_share
+    local_term = slot_scale * terms["slots"].sum(-1).mean()
+    ref_term = cfg.reference_weight * terms["preserve"]
+    loss = local_term + ref_term
+    global_term = None
+    if outside.any():
+        g_mult = stage_global_multiplier(t, cfg.stage_weighting, sigmas=sigmas) if cfg.stage_weighting != "uniform" else 1.0
+        residual = edit_loss(v, old, ref, x, clean, t, advantage, outside,
+                             replace(cfg, objective="global", reference_weight=0., global_share=0.,
+                                     stage_weighting="uniform", anomaly_guard=False))
+        global_term = (cfg.global_share * g_mult) * residual
+        loss = loss + global_term
+    if not return_terms:
+        return loss
+    return loss, {
+        "slots": slot_scale * terms["slots"],
+        "weights": weights,
+        "global": global_term,
+        "reference": ref_term,
+    }
+
+
+def _reward_stats(rewards: torch.Tensor) -> dict:
+    r = rewards.detach().double()
+    within_stds = r.std(dim=1, correction=0).tolist()
+    return {
+        "prompts": int(r.size(0)),
+        "candidates_per_prompt": int(r.size(1)),
+        "mean": float(r.mean().item()),
+        "std": float(r.std(correction=0).item()),
+        "min": float(r.min().item()),
+        "max": float(r.max().item()),
+        "within_prompt_stds": within_stds,
+        "zero_variance_prompts": int(sum(1 for s in within_stds if s == 0.0)),
+        "low_variance_prompts": int(sum(1 for s in within_stds if s < 0.05)),
+    }
+
+
+def _merge_severe(a: Mapping[int, tuple[str, ...]] | None,
+                  b: Mapping[int, tuple[str, ...]] | None,
+                  seeds: tuple[int, ...]) -> dict[int, tuple[str, ...]]:
+    first = normalize_severe_candidates(a, seeds)
+    second = normalize_severe_candidates(b, seeds)
+    merged = dict(first)
+    for seed, reasons in second.items():
+        if seed in merged:
+            merged[seed] = tuple(dict.fromkeys((*merged[seed], *reasons)))
+        else:
+            merged[seed] = reasons
+    return merged
+
+
+def _region_receipt(regions: PreparedRegions):
+    return dict(regions.diagnostics, region_ids=list(regions.region_ids),
+                advantages=regions.advantages.tolist(), weights=regions.weights.tolist(),
+                reserved_tokens=regions.reserved.sum(1).tolist())
 
 
 class EditNFT:
@@ -147,9 +292,53 @@ class EditNFT:
         self.initial_lora = lora_parameters_digest(model)
         self.signature = self._signature()
 
-    def _signature(self):
-        return sha256_json(dict(algorithm="edit_nft_v1", config=asdict(self.recipe), base=self.base,
-                                parent=self.initial_lora, reward=self.protocol, limits=self.velocity_limits))
+    def _signature(self, *, parent: str | None = None):
+        return sha256_json(dict(algorithm="edit_nft_v2", config=asdict(self.recipe), base=self.base,
+                                parent=parent or self.initial_lora, reward=self.protocol,
+                                limits=self.velocity_limits))
+
+    def save_checkpoint(self, directory: Path | str, *, cfg, policy_version: str,
+                        extra: dict | None = None) -> dict:
+        """Persist LoRA weights, Adam state, Old/Reference snapshots, RNG, and EditNFT signature."""
+        model = self.pipe.transformer
+        verify_freeze_integrity(model, expected_lora_count=len(self.state.parameters))
+        if self.signature != self._signature():
+            raise ValueError("EditNFT recipe, thresholds or active parameters changed")
+        payload_extra = {
+            **(extra or {}),
+            "parent": self.initial_lora,
+            "edit_nft_signature": self.signature,
+            "edit_nft_recipe": asdict(self.recipe),
+        }
+        return _save_ckpt(
+            Path(directory), model, self.optimizer, cfg=cfg, step=self.state.updates,
+            base_sha256=self.base, policy_version=policy_version,
+            reference=self.state.reference, extra=payload_extra, policy_state=self.state,
+        )
+
+    def load_checkpoint(self, directory: Path | str, *, cfg) -> dict:
+        """Verify and restore full EditNFT training state without breaking parent signature."""
+        directory = Path(directory)
+        try:
+            preview = json.loads((directory / COMMIT_FILENAME).read_bytes())
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ValueError("EditNFT checkpoint requires a readable .commit.json record") from exc
+        parent = preview.get("parent")
+        extra = preview.get("extra") if isinstance(preview, dict) else None
+        saved_sig = extra.get("edit_nft_signature") if isinstance(extra, dict) else None
+        if not isinstance(parent, str) or saved_sig != self._signature(parent=parent):
+            raise ValueError("Checkpoint EditNFT signature or recipe differs from trainer")
+        record = _load_ckpt(
+            directory, self.pipe.transformer, self.optimizer, cfg=cfg, base_sha256=self.base,
+            reference=self.state.reference, policy_state=self.state,
+        )
+        with torch.no_grad(), self.state.reference.use():
+            restored_parent = lora_parameters_digest(self.pipe.transformer)
+        if restored_parent != parent:
+            raise ValueError("Restored frozen reference digest differs from checkpoint parent")
+        self.initial_lora = parent
+        self.signature = self._signature()
+        return record
 
     @torch.no_grad()
     def _collect(self, tasks, score, seed):
@@ -157,7 +346,7 @@ class EditNFT:
         groups, rewards, seen = [], [], set()
         with state.old.use():
             version = sha256_json({"base": self.base, "old": lora_parameters_digest(self.pipe.transformer),
-                                   "step": state.updates})
+                                   "step": state.updates - state.updates % cfg.old_interval})
             for i, (condition, canvas) in enumerate(tasks):
                 if i >= cfg.prompts or condition.condition_sha256 in seen or condition.base_sha256 != self.base:
                     raise ValueError("Unexpected, repeated or foreign edit condition")
@@ -179,29 +368,53 @@ class EditNFT:
                 values = score(cond, canvas, rows)
                 if versions != [(r.final_latent._version, sha256_json(r.schedule)) for r in rows]:
                     raise ValueError("Scoring modified a rollout")
-                if (not isinstance(values, Mapping) or set(values) != {r.seed for r in rows}
-                        or any(type(k) is not int for k in values)
-                        or any(isinstance(v, bool) or not isinstance(v, Real) or not math.isfinite(v)
-                               for v in values.values())):
-                    raise ValueError("Expected exactly one finite scalar score per candidate seed")
-                rewards.append([float(values[r.seed]) for r in rows])
-                groups.append((_move(cond, "cpu"), canvas, rows))
+                seeds = tuple(r.seed for r in rows)
+                regions = None
+                severe_map: dict[int, tuple[str, ...]] = {}
+                if cfg.objective != "global":
+                    if cfg.objective == "joint" and not isinstance(values, JointScores):
+                        raise ValueError("Joint training requires both score channels in one call")
+                    local = values.regions if cfg.objective == "joint" else values
+                    severe_map = _merge_severe(
+                        values.severe_candidates if cfg.objective == "joint" else None,
+                        local.severe_candidates if isinstance(local, RegionScores) else None,
+                        seeds,
+                    )
+                    regions = prepare_regions(
+                        local, seeds, canvas.token_valid_coverage().flatten(), cfg.arm,
+                        anomaly_guard=cfg.anomaly_guard, severe_override=severe_map,
+                    )
+                    if cfg.objective == "joint":
+                        values = values.global_scores
+                if cfg.objective != "spatial":
+                    if (not isinstance(values, Mapping) or set(values) != set(seeds)
+                            or any(type(k) is not int for k in values)
+                            or any(isinstance(v, bool) or not isinstance(v, Real) or not math.isfinite(v)
+                                   for v in values.values())):
+                        raise ValueError("Expected exactly one finite scalar score per candidate seed")
+                    rewards.append([float(values[s]) for s in seeds])
+                groups.append((_move(cond, "cpu"), canvas, rows, regions, severe_map))
         if len(groups) != cfg.prompts:
             raise ValueError("Incomplete prompt batch")
-        return version, groups, torch.tensor(rewards, dtype=torch.float64)
+        return version, groups, torch.tensor(rewards, dtype=torch.float64) if rewards else None
 
-    def _backward(self, cond, valid, row, advantage, divisor):
+    def _backward(self, cond, valid, row, advantage, divisor, local,
+                  *, region_ids=None, grad_audit=None, group_members=None):
         cfg, model = self.recipe, self.pipe.transformer
         # Independent noise from the rollout. A permutation samples positions without replacement.
         noise_seed = int(sha256_json(["edit_nft_noise_v1", row.seed])[:15], 16)
         generator = torch.Generator().manual_seed(noise_seed)
-        indices = torch.randperm(cfg.steps, generator=generator)[:cfg.times].tolist()
+        indices = positions_from_generator(cfg.steps, cfg.times, generator, cfg.time_sampling)
         clean = row.final_latent.to(self.device, torch.float32)
+        sigmas = row.schedule["sigmas"]
         # Stage one candidate at a time. Swap each LoRA once per candidate, not per time.
         inputs = []
         for i in indices:
             ts = row.schedule["timesteps"][i]
             t = ts / 1000.
+            if cfg.time_sampling == "stratified":
+                # Same seed + time index gives the same noise across time-budget ablations.
+                generator.manual_seed(int(sha256_json(["nft_time_v2", row.seed, i])[:15], 16))
             noise = torch.randn(clean.shape, generator=generator, dtype=torch.float32).to(self.device)
             x = (1-t) * clean + t * noise
             xt = x.to(cond.reference_latents.dtype)
@@ -216,7 +429,37 @@ class EditNFT:
         total = 0.
         for i, (xt, ts, x), old, ref in zip(indices, inputs, olds, refs, strict=True):
             v = predict_velocity(model, cond, xt, ts)
-            loss = edit_loss(v, old, ref, x, clean, ts / 1000., advantage, valid, cfg) / divisor
+            if grad_audit is not None:
+                raw_loss, terms = _candidate_loss(
+                    v, old, ref, x, clean, ts / 1000., advantage, valid, cfg, local,
+                    sigmas=sigmas, region_ids=region_ids, return_terms=True,
+                )
+                if terms["slots"] is not None and region_ids is not None:
+                    for name, slot_val, slot_w in zip(
+                        region_ids, terms["slots"].flatten(), terms["weights"].flatten(), strict=True,
+                    ):
+                        if region_kind(name) in ("face", "hand", "interaction"):
+                            part = name.split(":")[-1]
+                            if group_members is not None:
+                                group_members.setdefault(part, set()).add(name)
+                            if float(slot_w) > 0 and slot_val.requires_grad:
+                                grad_audit.add(name, slot_val / divisor)
+                            else:
+                                grad_audit.add_zero(name)
+                if terms["global"] is not None and terms["global"].requires_grad:
+                    grad_audit.add("global", terms["global"] / divisor)
+                elif cfg.objective in ("global", "joint"):
+                    grad_audit.add_zero("global")
+                if cfg.reference_weight > 0 and terms["reference"] is not None and terms["reference"].requires_grad:
+                    grad_audit.add("reference", terms["reference"] / divisor)
+                else:
+                    grad_audit.add_zero("reference")
+                loss = raw_loss / divisor
+            else:
+                loss = _candidate_loss(
+                    v, old, ref, x, clean, ts / 1000., advantage, valid, cfg, local,
+                    sigmas=sigmas, region_ids=region_ids,
+                ) / divisor
             loss.backward()
             total += loss.item()
             if i == indices[0]:
@@ -240,7 +483,8 @@ class EditNFT:
                                    limit=self.velocity_limits[indices[0]], condition=cond.condition_sha256))
         return {"accepted": all(c["velocity_mse"] <= c["limit"] for c in checks), "checks": checks}
 
-    def step(self, tasks: Iterable[tuple[Condition, CanvasSpec]], score: Score, *, seed: int):
+    def step(self, tasks: Iterable[tuple[Condition, CanvasSpec]], score: Score, *, seed: int,
+             audit_gradients: bool = False):
         """Collect one fresh batch, normalize once, accumulate gradients, propose one step."""
         cfg, state = self.recipe, self.state
         if state.updates >= cfg.updates or type(seed) is not int or not 0 <= seed < 2**62 - (
@@ -256,25 +500,57 @@ class EditNFT:
         self.optimizer.zero_grad(set_to_none=True)
         try:
             version, groups, rewards = self._collect(tasks, score, seed)
-            a = advantages(rewards)
+            a = advantages(rewards) if rewards is not None else None
+            anomaly_receipt = {"enabled": cfg.anomaly_guard, "flagged_candidates": 0,
+                               "truncated_candidates": 0, "suppressed_positive_mass": 0.0, "events": []}
+            if a is not None and cfg.anomaly_guard:
+                a, gated_info = truncate_severe_advantages(
+                    a, [g[4] for g in groups], [tuple(r.seed for r in g[2]) for g in groups],
+                )
+                anomaly_receipt = {"enabled": True, **gated_info}
             count = cfg.prompts * cfg.candidates * cfg.times
-            total, probes = 0., []
-            for (condition, canvas, rows), group_adv in zip(groups, a, strict=True):
+            grad_audit = GradientAudit(state.parameters) if audit_gradients else None
+            group_members: dict[str, set[str]] = {}
+            total, probes, regional = 0., [], []
+            for i, (condition, canvas, rows, regions, _) in enumerate(groups):
                 cond = _move(condition, self.device)
                 valid = canvas.token_valid_coverage().reshape(1, -1).to(self.device)
                 group = []
-                for row, adv in zip(rows, group_adv, strict=True):
-                    loss, probe = self._backward(cond, valid, row, adv.view(1), count)
+                if regions is not None:
+                    regional.append(dict(_region_receipt(regions), condition=cond.condition_sha256,
+                                         seeds=[r.seed for r in rows]))
+                for j, row in enumerate(rows):
+                    adv = a[i, j:j+1] if a is not None else None
+                    local = None
+                    if regions is not None:
+                        local = tuple(x[j:j+1].to(self.device) for x in (
+                            regions.masks, regions.advantages, regions.weights, regions.reserved))
+                    loss, probe = self._backward(
+                        cond, valid, row, adv, count, local,
+                        region_ids=regions.region_ids if regions is not None else None,
+                        grad_audit=grad_audit, group_members=group_members,
+                    )
                     total += loss
                     group.append(probe)
                 probes.append((condition, canvas, group))
+            gradients = None
+            if grad_audit is not None:
+                for part, members in sorted(group_members.items()):
+                    grad_audit.derive_group(f"group/{part}", sorted(members))
+                gradients = grad_audit.report()
             norm = float(torch.nn.utils.clip_grad_norm_(state.parameters, cfg.max_grad, error_if_nonfinite=True))
             if not norm > 0:
                 raise RuntimeError("No DiffusionNFT gradient")
-            result = state.propose(self.optimizer, lambda: self._audit(probes),
-                                   decay=min(.5, .001 * (state.updates + 1)))
+            decay = old_decay(state.updates + 1, cfg.old_interval, cfg.old_schedule)
+            result = state.propose(self.optimizer, lambda: self._audit(probes), decay=decay)
             return dict(result, step=state.updates, signature=self.signature, policy_version=version,
-                        seed=seed, scores=rewards.tolist(), advantages=a.tolist(), loss=total,
+                        seed=seed, scores=rewards.tolist() if rewards is not None else None,
+                        reward_stats=_reward_stats(rewards) if rewards is not None else None,
+                        advantages=a.tolist() if a is not None else None, loss=total,
+                        objective=cfg.objective, stage_weighting=cfg.stage_weighting,
+                        anomaly_guard=anomaly_receipt, regional=regional,
+                        gradients=gradients, score_groups=len(groups),
+                        old_refreshed=result["accepted"] and decay is not None,
                         gradient_norm=norm, backward_calls=count)
         finally:
             self.optimizer.zero_grad(set_to_none=True)

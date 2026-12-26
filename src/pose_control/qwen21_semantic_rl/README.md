@@ -71,11 +71,11 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 在 `build-real-catalog` 的选择文件或条件组指定 `person_mapping`。双人交换位置写 `[["p1","p2"],["p2","p1"]]`，每对依次为源图编号和目标槽位，必须完整一一对应。两张图分别按人体框横向中心排序。未指定时沿用左右顺序，不根据自由文本猜测身份。指定后统一补充到任务指令、所有提示词和评分规则。身份参考按目标槽位重排，SDPose 匹配、区域蒙版与肢体左右仍用目标槽位。分组的源图和目标前景文件按各自哈希与画布尺寸校验，已尝试但未通过的分割不参与背景奖励，无分割记录时沿用人体框。
 
-## 整图 DiffusionNFT 对照
+## DiffusionNFT 与 Spatial NFT 对照
 
-[`edit_nft.py`](edit_nft.py) 单独实现 Qwen-Image-2.1 编辑条件下的整图更新。每组先用旧策略采样 40 步 ODE，收到整批按 seed 绑定的奖励后，按条件减均值、按全批标准差归一化，再分批反向传播。累计完所有条件、候选和加噪位置，才执行一次 Adam 更新。该接口不改动历史 A–E 五组，也没有默认外部评分器。
+[`edit_nft.py`](edit_nft.py) 支持 Qwen-Image-2.1 编辑条件下的 `global`、`spatial`、`joint`（Global + Spatial）三类 DiffusionNFT 更新，并配套 [`nft_schedule.py`](nft_schedule.py)（均匀/分层时间采样、线性与 `verl` 延迟 EMA Old 调度、噪声阶段区域权重）、[`nft_regions.py`](nft_regions.py)（逐人逐脸逐手独立优势、重叠冲突消歧、保护区隔离、覆盖率/无效/低方差诊断与严重错误正优势截断）、[`nft_ablation.py`](nft_ablation.py)（第一阶段六组 A–F 单变量消融清单校验）以及完整 Adam/Old/Reference/RNG 断点恢复（`save_checkpoint`/`load_checkpoint`）与零侵入 LoRA 梯度审计（`audit_gradients=True`）。该接口不改动历史 A–E 五组，也没有默认外部评分器。
 
-在仓库根目录运行 `python scripts/audit/audit_qwen21_edit_nft.py` 可用合成张量核对 80×48 的整批与分批梯度。实际调用需要自备已校验的 LoRA 管线、按组评分函数和新校准的逐位置速度偏移上限。参数来源、调用示例和下一轮实验见[整图 DiffusionNFT 复现记录](../../../research/semantic-feedback-flow-rl/Qwen图像编辑DiffusionNFT复现.md)。
+在仓库根目录运行 `python scripts/audit/audit_qwen21_edit_nft.py` 可核对 `80×48×39` 整图及 `8×8×4` 空间/联合/分阶段梯度累积一致性；`python scripts/audit/audit_spatial_nft_times.py` 支持对历史 Rollout Bank 做只读时间采样与阶段权重梯度消融；`python scripts/audit/audit_nft_reward_calibration.py` 校验严重错误正优势截断与新增奖励离线门禁；`scripts/audit/verify_nft_7b_gates56.py` 用于 `sg` 上真实 7B 模型单组与多 Prompt 验收。详情见[整图 DiffusionNFT 复现记录](../../../research/semantic-feedback-flow-rl/Qwen图像编辑DiffusionNFT复现.md)与[训练优化验收报告](../../../research/semantic-feedback-flow-rl/DiffusionNFT与SpatialNFT训练优化验收报告_20261226.md)。
 
 ## 空间 RL
 

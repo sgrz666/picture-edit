@@ -12,7 +12,7 @@ def weighted_mean(values, mask):
 
 
 def spatial_nft_loss(current, old, reference, noisy, clean, t, masks, advantages, weights, valid,
-                     *, beta=1., clip=1., preserve=1e-4):
+                     *, beta=1., clip=1., preserve=1e-4, slot_multipliers=None):
     """One noise time per example. Weights already include group/owner/slot balancing.
 
     The per-example denominator follows NVlabs DiffusionNFT (train_nft_sd3.py,
@@ -56,7 +56,16 @@ def spatial_nft_loss(current, old, reference, noisy, clean, t, masks, advantages
 
     positive, negative = error(1), error(-1)
     reward = .5 * (1. + (advantages / clip).clamp(-1., 1.))
-    contributions = weights * (clip / beta) * (reward * positive + (1. - reward) * negative)
+    if slot_multipliers is not None:
+        mult = torch.as_tensor(slot_multipliers, device=current.device, dtype=torch.float32).detach()
+        if mult.ndim == 1:
+            mult = mult.unsqueeze(0).expand_as(weights)
+        if mult.shape != weights.shape or not mult.isfinite().all() or (mult <= 0).any():
+            raise ValueError("Invalid spatial NFT slot multipliers")
+        effective_weights = weights * mult
+    else:
+        effective_weights = weights
+    contributions = effective_weights * (clip / beta) * (reward * positive + (1. - reward) * negative)
     ref_error = (current.float() - reference.detach().float()).square().mean(-1)
     protection = weighted_mean(ref_error, outside).mean()
     loss = contributions.sum(-1).mean() + preserve * protection

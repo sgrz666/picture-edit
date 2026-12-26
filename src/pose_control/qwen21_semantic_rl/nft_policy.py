@@ -44,7 +44,8 @@ class PolicyState:
 
     @torch.no_grad()
     def propose(self, optimizer, audit, *, decay):
-        if not math.isfinite(decay) or not 0 <= decay < 1:
+        """Advance the accepted step counter even when the Old refresh is deferred (None)."""
+        if decay is not None and (not math.isfinite(decay) or not 0 <= decay < 1):
             raise ValueError("Invalid old-policy decay")
         params = self.parameters
         if [id(p) for row in optimizer.param_groups for p in row["params"]] != [id(p) for p in params]:
@@ -70,10 +71,11 @@ class PolicyState:
                               for s,p in zip(saved,params,strict=True))
             if not 0 < delta < math.inf:
                 raise RuntimeError("No finite LoRA update")
-            new_old = tuple(w.float().lerp(p.detach().cpu().float(),1-decay).to(w.dtype)
-                            for w,p in zip(self.old.weights,params,strict=True))
-            self.old.weights = new_old
-            self.old.versions = tuple(w._version for w in new_old)
+            if decay is not None:
+                new_old = tuple(w.float().lerp(p.detach().cpu().float(),1-decay).to(w.dtype)
+                                for w,p in zip(self.old.weights,params,strict=True))
+                self.old.weights = new_old
+                self.old.versions = tuple(w._version for w in new_old)
             self.updates += 1
             accepted = True
             return dict(report,delta_l2=math.sqrt(delta),old_decay=decay)
