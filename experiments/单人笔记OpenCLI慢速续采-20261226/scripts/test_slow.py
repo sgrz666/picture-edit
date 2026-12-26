@@ -26,11 +26,19 @@ class TestSlow(unittest.TestCase):
 
     def test_wait(self):
         for n in (1, 2, 19, 20, 21, 40, 410):
-            minimum = 990 if n % 20 == 0 else 90
+            minimum = 950 if n % 20 == 0 else 50
             with patch.object(slow.random, "uniform", return_value=0):
                 self.assertEqual(slow.delay(n), minimum)
-            with patch.object(slow.random, "uniform", return_value=30):
-                self.assertEqual(slow.delay(n), minimum + 30)
+            with patch.object(slow.random, "uniform", return_value=20) as uniform:
+                self.assertEqual(slow.delay(n), minimum + 20)
+                uniform.assert_called_once_with(0, 20)
+
+    def test_resume_due(self):
+        self.assertEqual(slow.resume_due([]), 0)
+        for n, rest in ((1, 0), (20, 900)):
+            for seconds, expected in ((90, 50), (105, 60), (120, 70), (58, 58)):
+                last = dict(timestamp=1000, next_at=1000 + rest + seconds)
+                self.assertEqual(slow.resume_due([last] * n), 1000 + rest + expected)
 
     def test_security_blocks_before_success(self):
         for warning in ("300013", "SECURITY_BLOCK", "HTTP 429", "请完成验证", "CAPTCHA",

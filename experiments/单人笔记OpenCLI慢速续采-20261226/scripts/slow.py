@@ -21,7 +21,7 @@ ORIGINAL = X / "免登录下载/单人/单人-20261225-压测500"
 OUTPUT = ROOT / "output"
 LOG = OUTPUT / "events.jsonl"
 STOP = ROOT / "PAUSE"
-GAP, EXTRA, GROUP, REST = 90, 30, 20, 900
+GAP, EXTRA, GROUP, REST = 50, 20, 20, 900
 BLOCKS = ("SECURITY_BLOCK", "PLATFORM_BLOCKED", "NEED_LOGIN", "AUTH_REQUIRED",
           "RATE_LIMITED", "CAPTCHA", "LOGIN_REQUIRED", "BROWSER_CONNECT", "NEED_SETUP",
           "300013", "300017", "300031", "安全限制", "访问异常", "访问频繁", "验证过于频繁",
@@ -70,6 +70,18 @@ def queue(root):
 
 def delay(n):
     return GAP + random.uniform(0, EXTRA) + (REST if n % GROUP == 0 else 0)
+
+
+def resume_due(completed):
+    if not completed:
+        return 0
+    last = completed[-1]
+    rest = REST if len(completed) % GROUP == 0 else 0
+    wait = last["next_at"] - last["timestamp"] - rest
+    # 迁移旧版 90–120 秒的等待，保留随机分位、已等待时间和整组休息。
+    if 89.9 <= wait <= 120:
+        return last["timestamp"] + rest + GAP + max(0, wait - 90) * EXTRA / 30
+    return last["next_at"]
 
 
 def parse_result(p):
@@ -179,7 +191,7 @@ def run(args):
     output = doctor.stdout + doctor.stderr
     if doctor.returncode or env["OPENCLI_PROFILE"] not in output or "[OK] Extension: connected" not in output:
         raise Halt("browser_unavailable")
-    due = completed[-1]["next_at"] if completed else 0
+    due = resume_due(completed)
     for offset, (seq,nid,url) in enumerate(todo,1):
         if args.mode == "pilot" and offset > 2:
             break
@@ -208,7 +220,7 @@ def status():
             running = True
     next_time = None
     if running and done and events[-1]["phase"] != "attempt":
-        next_time = datetime.fromtimestamp(done[-1]["next_at"]).astimezone().isoformat(timespec="seconds")
+        next_time = datetime.fromtimestamp(resume_due(done)).astimezone().isoformat(timespec="seconds")
     print(json.dumps(dict(running=running, next_time=next_time,
                           last={k:v for k,v in events[-1].items() if k not in ("files","nid")} if events else None,
                           counts=dict(Counter(e["status"] for e in done)),
