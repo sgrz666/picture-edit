@@ -1,0 +1,79 @@
+{
+  "dataset_repo": "salartvqa/SalArt-VQA",
+  "dataset_tag": "v1",
+  "frozen_revision": "f4e90e49f0ca033c5191c210735d8d3e53eed948",
+  "shards": [
+    {
+      "path": "data/test-00000-of-00005.parquet",
+      "rows": 190,
+      "bytes": 223780140,
+      "sha256": "a63eb1ae02a7658caf613e57bd952d875198335147956e87313e16fd2d4fae47",
+      "verified": true
+    },
+    {
+      "path": "data/test-00001-of-00005.parquet",
+      "rows": 190,
+      "bytes": 449242926,
+      "sha256": "ccf1c34fc3c33ad6dec15cd789e62f279a86903d1e9dcbd41b23e449340c38c9",
+      "verified": true
+    },
+    {
+      "path": "data/test-00002-of-00005.parquet",
+      "rows": 190,
+      "bytes": 159804862,
+      "sha256": "1788f71864e5d0aac10492b49525e5c9654815604e4c9fcfa7d8478dca4ac2fc",
+      "verified": true
+    },
+    {
+      "path": "data/test-00003-of-00005.parquet",
+      "rows": 190,
+      "bytes": 167563376,
+      "sha256": "61f2fbeb582a81fbaf325099e47648f4d41459e696a2b4ad83c6bc04f5a8f219",
+      "verified": true
+    },
+    {
+      "path": "data/test-00004-of-00005.parquet",
+      "rows": 190,
+      "bytes": 141836227,
+      "sha256": "c8a136db0b8999ed001ecd174c91e630ed8fcadff63e0c174438461009644de6",
+      "verified": true
+    }
+  ],
+  "rows_total": 950,
+  "null_q1_generated_counterparts": 119,
+  "q1_eligible_rows": 831,
+  "artifacts_with_differing_q234_answers": 13,
+  "valid_question_slots_per_arm": 3681,
+  "valid_question_slots_two_arms": 7362,
+  "split_verification": {
+    "stage2_100_sha256": "ea13bc021d523a09f3be9addc2c7e24edb7d82698b4febcdb73e63e2d61f919e",
+    "expected_sha256_matched": true,
+    "duplicate_image_shas_count": 3,
+    "duplicate_linked_rows_held_in_rest": [
+      "S0056",
+      "S0117",
+      "S0268",
+      "S0546",
+      "S0742",
+      "S0798",
+      "S0882",
+      "S0888",
+      "S0893",
+      "S0929"
+    ],
+    "stage2_counts": {
+      "unpaired_artifact": 30,
+      "paired_artifact": 20,
+      "paired_generated_counterpart": 20,
+      "clean_reference": 30,
+      "total": 100,
+      "pairs": 20
+    },
+    "stage3_rest_counts": {
+      "artifact": 417,
+      "clean_reference": 318,
+      "paired_generated_counterpart": 99,
+      "total": 834
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "run_signature": "ac4_stage1_pilot_20261226",
+  "stage": "stage1_pilot_16_q234_supplement",
+  "seed": 20261226,
+  "dataset_repo": "salartvqa/SalArt-VQA",
+  "frozen_revision": "f4e90e49f0ca033c5191c210735d8d3e53eed948",
+  "model": "gemini-helium-high",
+  "reasoning_tier": "high",
+  "cloud_backend_internal_version": "not_exposed_by_agy_cli",
+  "cli_version": "1.6.4",
+  "cli_sha256": "a96005a611213c9136a0d54c3b842076c2ee93ee7fd40455e24bd84da1203018",
+  "prompt_template_sha256": {
+    "q1": {
+      "A": "b823f898b6cb5110e262f40cf70647271a55ef47ddc63d46693f86fa961bfca9",
+      "C": "872a82ed9158c04867b68ec2486167277d08599af55eb3098ed5c449aa9db5a1"
+    },
+    "q2": {
+      "A": "c76e40973daa88e2d166ca83a57014ef54cf8367239c79d53d5a1bf1cfc5dcf6",
+      "C": "2d5e796d3f05160752e6b28e68edc249bf1936aa06b50d3715c8757f448c322a"
+    },
+    "q3": {
+      "A": "f9f3e3887a09ecfef6c80a9c2ec62230a257d468eb5c77b4f7b06df479281528",
+      "C": "044a6c97ccf7f466ea4b3b430538feea808515dc3a36e70a70bf762791a77b92"
+    },
+    "q4": {
+      "A": "c7ba22f55334bb5999a73c0581f78d978b7e8b8fe624b9f6a31f00b2403f6c03",
+      "C": "69941cc12d592187834bd7a440c3f24cbac930a43f61528dda7b2d84b3fd283a"
+    }
+  },
+  "code_sha256": {
+    "ac4_common.py": "ccde529f25ce9cab5285ab0b0e68f5d7259dda8d930f13730dfc6c06a177c197",
+    "ac4_prepare.py": "f36234191a9ecfc6d07c3df95a64546eaf0923f5b645a9d85946dedda5314358",
+    "ac4_prompts.py": "199638218d2a49ea740269488e472a226334e88cab857b590daa47e4f44a0ea3",
+    "ac4_report.py": "2d04ea32c12b268c0287b960b9bef50e2b1905d0222a2350fa0e27df8ced917d",
+    "ac4_runner.py": "9fca0416d81c84b433de3e0e8f4313ff70a9210595201ec967731e55975070d7",
+    "ac4_scoring.py": "2b5709d8d01a1d4090de6297acec5083fba7415ed871f74b4445919e8248ea33",
+    "ac4_validator.py": "90f9f0a5d5f709c3546a4ecbfd097a00c13a79c8dc361f1ce98d79a75a8cc62b"
+  },
+  "timeout_seconds": 300,
+  "cli_flags": [
+    "--model",
+    "gemini-helium-high",
+    "--output-format",
+    "stream-json",
+    "--disable-slash-commands",
+    "--sandbox",
+    "--settings",
+    "<per_task_settings.json>",
+    "--print-timeout",
+    "300s"
+  ],
+  "config_sha256": "458251f4ff0ad53a6371e6cad20f657cdd5152295c42d113f97e56d87c62201c",
+  "batch_started_utc": "2026-12-26T08:46:34.862799+00:00",
+  "usage_snapshots": [
+    {
+      "phase": "before_batch",
+      "captured_at_utc": "2026-12-26T08:46:34.862755+00:00",
+      "returncode": 0,
+      "parsed_rows": [
+        [
+          "Gemini Models",
+          "Weekly Limit Remaining",
+          "52%",
+          "2026-12-31T03:08:30Z"
+        ],
+        [
+          "Gemini Models",
+          "Five Hour Limit Remaining",
+          "81%",
+          "2026-12-26T12:46:11Z"
+        ],
+        [
+          "Claude and GPT models",
+          "Weekly Limit Remaining",
+          "100%"
+        ],
+        [
+          "Claude and GPT models",
+          "Five Hour Limit Remaining",
+          "100%"
+        ]
+      ],
+      "raw_stdout": "Gemini Models\tWeekly Limit Remaining\t52%\t2026-12-31T03:08:30Z\nGemini Models\tFive Hour Limit Remaining\t81%\t2026-12-26T12:46:11Z\nClaude and GPT models\tWeekly Limit Remaining\t100%\t\nClaude and GPT models\tFive Hour Limit Remaining\t100%"
+    },
+    {
+      "phase": "after_batch",
+      "captured_at_utc": "2026-12-26T10:09:30.270496+00:00",
+      "returncode": 0,
+      "parsed_rows": [
+        [
+          "Gemini Models",
+          "Weekly Limit Remaining",
+          "41%",
+          "2026-12-31T03:08:30Z"
+        ],
+        [
+          "Gemini Models",
+          "Five Hour Limit Remaining",
+          "40%",
+          "2026-12-26T12:46:11Z"
+        ],
+        [
+          "Claude and GPT models",
+          "Weekly Limit Remaining",
+          "100%"
+        ],
+        [
+          "Claude and GPT models",
+          "Five Hour Limit Remaining",
+          "100%"
+        ]
+      ],
+      "raw_stdout": "Gemini Models\tWeekly Limit Remaining\t41%\t2026-12-31T03:08:30Z\nGemini Models\tFive Hour Limit Remaining\t40%\t2026-12-26T12:46:11Z\nClaude and GPT models\tWeekly Limit Remaining\t100%\t\nClaude and GPT models\tFive Hour Limit Remaining\t100%"
+    }
+  ],
+  "status": "COMPLETED",
+  "pause_reason": null,
+  "reused_q1_count": 32,
+  "new_tasks_total": 96,
+  "new_tasks_completed": 96,
+  "interrupted_count": 0,
+  "last_invocation_wall_seconds": 4975.408,
+  "batch_finished_utc": "2026-12-26T10:09:30.270596+00:00"
+}
