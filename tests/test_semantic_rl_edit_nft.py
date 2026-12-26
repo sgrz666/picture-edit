@@ -473,8 +473,12 @@ def test_phase1_six_arm_ablation_matrix_single_variable_contract():
         "D_vs_E": ["anomaly_guard"],
         "D_vs_F": ["stage_weighting"],
     }
-    # Corrupting a second variable in E must fail single-variable validation.
+    # Corrupting a second variable in E without rehashing fails SHA256; rehashing still fails single-variable check.
     matrix["arms"]["E"]["recipe"]["beta"] = 0.5
+    with pytest.raises(ValueError, match="SHA256 mismatch"):
+        validate_ablation_matrix(matrix)
+    from src.pose_control.qwen21_semantic_rl.nft_ablation import canonical_matrix_digest
+    matrix["matrix_sha256"] = canonical_matrix_digest(matrix)
     with pytest.raises(ValueError, match="Controlled pair D_vs_E"):
         validate_ablation_matrix(matrix)
 

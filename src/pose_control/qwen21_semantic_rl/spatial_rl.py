@@ -128,124 +128,47 @@ def judge_block_reason(critiques, policy):
     return None
 
 
-def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
-                prompt_bank=None, schedule_index=0, candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
-                target_canvas: CanvasSpec | None = None, source_canvas: CanvasSpec | None = None, group_judge=None,
-                frozen_group=None):
-    """Sample, judge and credit one rollout group.
+def score_generated_group(
+    cfg,
+    group,
+    root,
+    directory,
+    *,
+    condition,
+    conditions=None,
+    assignments=None,
+    source,
+    pose,
+    anchors,
+    target,
+    support,
+    rubric,
+    pairs,
+    hw,
+    policy,
+    sde_steps,
+    seed,
+    provenance,
+    images,
+    assets,
+    detections,
+    rollouts,
+    client,
+    bank,
+    candidate_prefix: str = "",
+    sink: dict | None = None,
+    source_canvas: CanvasSpec | None = None,
+    group_judge=None,
+    frozen_group=None,
+    budget_before=None,
+):
+    """Score already-generated rollout candidates without sampling or mutating latents.
 
-    ``candidate_prefix`` prefixes reported candidate IDs, ``foreground`` supplies segmented
-    Source A support, ``target_canvas`` places the content of a padded output canvas, and
-    ``sink`` receives the intermediate objects for a loop runner.
+    Shared by `_make_group` (Flow-SDE / Spatial GRPO) and `GeminiNFTGroupScorer`
+    (DiffusionNFT / Spatial NFT / Joint NFT).
     """
-    if cfg.prompt_exploration.enabled != (prompt_bank is not None):
-        raise ValueError("Missing or unexpected Prompt Bank")
-    if prompt_bank is not None:
-        from .prompt_exploration.bank import encode_group, validate
-        validate(prompt_bank, group, cfg.prompt_exploration.evidence_mode, root=root)
-    hw = tuple(group["hw"])
-    if group.get("canvas"):
-        from .catalog import load_source_canvas, load_target_canvas
-        target_canvas = target_canvas or load_target_canvas(group)
-        source_canvas = source_canvas or load_source_canvas(group)
-    source = _asset(root, group["source"], "source", content_class(group))
-    pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
-    pairs = correspondence(group)
-    if foreground is None and group.get("foreground"):
-        from .catalog import group_foreground
-        foreground = group_foreground(root, group)
-    anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
-    target = build_reward_target(
-        _read_image(source), group["target_people"], bank, hw=hw, foreground=foreground, target_canvas=target_canvas,
-        source_canvas=source_canvas, person_mapping=pairs,
-    )
-    support = None if target.background is None else target.background.support
-    budget_before = client.ledger.summary() if client.ledger is not None else None
     separated = cfg.region.credit_protocol != "legacy"
     group_mode = cfg.judge.evaluation_mode == "group_workspace"
-    rubric = generate_rubric(
-        client, source, pose, task_prompt(group), anchors,
-        dynamic=(False if group_mode else cfg.enable_dynamic_rubric),
-        prompt_version=separated_version(cfg.judge) if separated else PROMPT_VERSION,
-    )
-    def encode(text):
-        if cfg.rl.two_image_prompt and two_image_prompt(text) != text:
-            raise ValueError("Rebuild stale four-image prompt bank before encoding")
-        value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
-                                 target_hw=hw, base_sha256=base_sha)
-        if [r[2] for r in value.references] != [source.sha256, pose.sha256]:
-            raise ValueError("Rollout condition differs from the locked study assets")
-        return value
-
-    directory.mkdir(parents=True, exist_ok=False)
-    conditions = assignments = None
-    provenance = {"schema": "semantic_rl_credit_v1"}
-    if cfg.rl.two_image_prompt:
-        provenance["effective_prompt_sha256"] = sha256_bytes(task_prompt(group).encode())
-    if prompt_bank is None:
-        if frozen_group is None:
-            condition = encode(task_prompt(group))
-        else:
-            if pipe is not None or not group_mode or cfg.enable_spatial_rl or sink is not None:
-                raise ValueError("Saved candidates are for isolated group scoring only")
-            condition = frozen_group.condition
-        provenance["condition_sha256"] = condition.condition_sha256
-    else:
-        conditions, assignments = encode_group(prompt_bank, cfg.prompt_exploration.mode, schedule_index,
-                                                seed, encode, policy)
-        _write_json(directory / "prompt_bank.json", prompt_bank)
-        _write_json(directory / "prompt_assignments.json", assignments)
-        provenance = dict(schema="semantic_rl_credit_v2", prompt_bank_sha256=prompt_bank["sha256"],
-                          assignments_sha256=sha256_json(assignments), schedule_index=schedule_index)
-
-    provenance.update(person_mapping=pairs, region_order="target_left_to_right",
-                      foreground_method="segmented_source_a_support" if foreground is not None else "conservative_person_boxes")
-    images, assets, detections, rollouts = [], [], [], []
-    if cfg.rl.sde_window:
-        from .sampler import intervention_step, prepare_schedule
-        scheduler, _ = prepare_schedule(pipe, (hw[0] // 16) * (hw[1] // 16), cfg.rl.steps,
-                                        next(pipe.transformer.parameters()).device)
-        sigmas = scheduler.sigmas.detach().cpu().tolist()
-        # Offset groups but rotate each condition once per batch even with three groups.
-        rotation = number if sink is not None else sum(divmod(number, cfg.rl.groups_per_update))
-        sde_steps = intervention_step(cfg.rl.sde_window, sigmas, rotation)
-        provenance["sde_intervention"] = {"window": cfg.rl.sde_window, "sigmas": sigmas,
-                                          "group_index": number, "rotation": rotation}
-    else:
-        sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
-    if not sde_steps and not cfg.judge.group_reward.face_hand:
-        raise ValueError("Spatial RL needs a stochastic step")
-    if frozen_group is not None:
-        if tuple(sde_steps) != tuple(frozen_group.sde_steps):
-            raise ValueError("Frozen schedule differs")
-        for i, (asset, record) in enumerate(zip(frozen_group.assets, frozen_group.rollouts, strict=True)):
-            frozen_group.copy_candidate(i, directory)
-            image = _read_image(asset)
-            images.append(image)
-            assets.append(asset)
-            detections.append(bank.pose.detect(image))
-            rollouts.append(record)
-    for index in range(cfg.rl.group_size if frozen_group is None else 0):
-        if conditions is not None:
-            condition = conditions[index]
-        rollout = sample_candidate(
-            pipe, condition, seed=seed + index, steps=cfg.rl.steps, policy_version=policy,
-            sde_steps=sde_steps, noise_level=cfg.rl.noise_level,
-            save_all_step_latents=cfg.rl.save_all_step_latents,
-        )
-        if cfg.rl.sde_window and (rollout.schedule["sigmas"] != sigmas or len(rollout.replay) != 1
-                                  or rollout.replay[0].step_index != sde_steps[0]):
-            raise RuntimeError("Intervention schedule or transition budget changed")
-        image = decode_latent(pipe, rollout.final_latent, hw).convert("RGB")
-        candidate_dir = directory / f"{index:04d}"
-        record = save_rollout(candidate_dir, image, rollout, condition, target_canvas=target_canvas,
-                              **({"prompt_binding": assignments[index]} if assignments else {}))
-        asset = rollout_canvas_asset(record)
-        assets.append(ImageAsset("generated", candidate_dir / asset["path"], source.upload_class, asset["sha256"]))
-        images.append(image)
-        detections.append(bank.pose.detect(image))
-        rollouts.append(rollout)
-
     matched = [match_candidate(group["target_people"], d["people"], anchors, hw=hw, cfg=cfg.region)
                for d in detections]
     group_eval = None
@@ -449,8 +372,6 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         blocked = torch.tensor([severe_regions(c.data, credits[0].region_ids) for c in critiques], dtype=torch.bool)
         if cfg.region.visibility_policy == "review":
             severe = blocked & scores.isfinite() & (masks.sum(-1) > 0)
-            # Build this before the variance filter: all candidates may share the same defect.
-            # Also shield localized severe body / extra-hand defect tokens even when their regional mask is inactive.
             extra_protected = torch.stack([
                 severe_protection_tokens(anchors, matched[i], c.data, hw=hw, cfg=cfg.region)
                 for i, c in enumerate(critiques)
@@ -483,7 +404,6 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
         suppressed = blocked & (advantage > 0)
         advantage = advantage.masked_fill(suppressed, 0.)
         stats["suppressed"] = suppressed.tolist()
-        # Body controls participate in statistics only; no person-wide positive credit.
         stats["credit_protocol"] = cfg.region.credit_protocol
     if cfg.rl.category_weights is not None:
         from .category_credit import activate_cost, coverage
@@ -568,7 +488,10 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     if sink is not None:
         sink.update(judge_block=blocked_reason, rubric=rubric, condition=condition, source=source, pose=pose, anchors=anchors, images=images,
                     assets=assets, detections=detections, references=references, credits=credits, critiques=critiques,
-                    repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage)
+                    repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage,
+                    group_workspace=group_workspace, group_eval=group_eval, ordered_cids=ordered_cids,
+                    details=details, anatomy=anatomy, severe=severe, protected=protected, masks=masks,
+                    region_ids=tuple(credits[0].region_ids), global_rewards=global_rewards)
     if frozen_group is not None:
         return global_rewards
     batch = SpatialBatch(conditions[0] if conditions else condition, rollouts, masks, advantage,
@@ -578,7 +501,6 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
     if cfg.rl.endpoint_weight:
         anatomy["endpoint_misses"] = endpoint_misses(details, ordered_cids)
     if cfg.rl.gradient_diagnostics:
-        # Probe each complete nonconstant global reward on its own, independent of GDPO mixing.
         for key, weight in cfg.rl.global_weights.items():
             values = [r.get(key) for r in global_rewards]
             if weight > 0 and all(v is not None for v in values):
@@ -586,6 +508,136 @@ def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, po
                 if status["active_regions"][0]:
                     batch.reward_probes[key] = probe[:, 0]
     return batch, global_rewards
+
+
+def _make_group(pipe, cfg, group, root, directory, *, client, bank, base_sha, policy, number, seed,
+                prompt_bank=None, schedule_index=0, candidate_prefix: str = "", foreground: dict | None = None, sink: dict | None = None,
+                target_canvas: CanvasSpec | None = None, source_canvas: CanvasSpec | None = None, group_judge=None,
+                frozen_group=None):
+    """Sample, judge and credit one rollout group.
+
+    ``candidate_prefix`` prefixes reported candidate IDs, ``foreground`` supplies segmented
+    Source A support, ``target_canvas`` places the content of a padded output canvas, and
+    ``sink`` receives the intermediate objects for a loop runner.
+    """
+    if cfg.prompt_exploration.enabled != (prompt_bank is not None):
+        raise ValueError("Missing or unexpected Prompt Bank")
+    if prompt_bank is not None:
+        from .prompt_exploration.bank import encode_group, validate
+        validate(prompt_bank, group, cfg.prompt_exploration.evidence_mode, root=root)
+    hw = tuple(group["hw"])
+    if group.get("canvas"):
+        from .catalog import load_source_canvas, load_target_canvas
+        target_canvas = target_canvas or load_target_canvas(group)
+        source_canvas = source_canvas or load_source_canvas(group)
+    source = _asset(root, group["source"], "source", content_class(group))
+    pose = _asset(root, group["pose"], "pose guide", POSE_UPLOAD_CLASS)
+    pairs = correspondence(group)
+    if foreground is None and group.get("foreground"):
+        from .catalog import group_foreground
+        foreground = group_foreground(root, group)
+    anchors = build_anchors(group["target_people"], hw=hw, cfg=cfg.region)
+    target = build_reward_target(
+        _read_image(source), group["target_people"], bank, hw=hw, foreground=foreground, target_canvas=target_canvas,
+        source_canvas=source_canvas, person_mapping=pairs,
+    )
+    support = None if target.background is None else target.background.support
+    budget_before = client.ledger.summary() if client.ledger is not None else None
+    separated = cfg.region.credit_protocol != "legacy"
+    group_mode = cfg.judge.evaluation_mode == "group_workspace"
+    rubric = generate_rubric(
+        client, source, pose, task_prompt(group), anchors,
+        dynamic=(False if group_mode else cfg.enable_dynamic_rubric),
+        prompt_version=separated_version(cfg.judge) if separated else PROMPT_VERSION,
+    )
+    def encode(text):
+        if cfg.rl.two_image_prompt and two_image_prompt(text) != text:
+            raise ValueError("Rebuild stale four-image prompt bank before encoding")
+        value = encode_condition(pipe, text, {"source": source.path, "pose": pose.path},
+                                 target_hw=hw, base_sha256=base_sha)
+        if [r[2] for r in value.references] != [source.sha256, pose.sha256]:
+            raise ValueError("Rollout condition differs from the locked study assets")
+        return value
+
+    directory.mkdir(parents=True, exist_ok=False)
+    conditions = assignments = None
+    provenance = {"schema": "semantic_rl_credit_v1"}
+    if cfg.rl.two_image_prompt:
+        provenance["effective_prompt_sha256"] = sha256_bytes(task_prompt(group).encode())
+    if prompt_bank is None:
+        if frozen_group is None:
+            condition = encode(task_prompt(group))
+        else:
+            if pipe is not None or not group_mode or cfg.enable_spatial_rl or sink is not None:
+                raise ValueError("Saved candidates are for isolated group scoring only")
+            condition = frozen_group.condition
+        provenance["condition_sha256"] = condition.condition_sha256
+    else:
+        conditions, assignments = encode_group(prompt_bank, cfg.prompt_exploration.mode, schedule_index,
+                                                seed, encode, policy)
+        _write_json(directory / "prompt_bank.json", prompt_bank)
+        _write_json(directory / "prompt_assignments.json", assignments)
+        provenance = dict(schema="semantic_rl_credit_v2", prompt_bank_sha256=prompt_bank["sha256"],
+                          assignments_sha256=sha256_json(assignments), schedule_index=schedule_index)
+
+    provenance.update(person_mapping=pairs, region_order="target_left_to_right",
+                      foreground_method="segmented_source_a_support" if foreground is not None else "conservative_person_boxes")
+    images, assets, detections, rollouts = [], [], [], []
+    if cfg.rl.sde_window:
+        from .sampler import intervention_step, prepare_schedule
+        scheduler, _ = prepare_schedule(pipe, (hw[0] // 16) * (hw[1] // 16), cfg.rl.steps,
+                                        next(pipe.transformer.parameters()).device)
+        sigmas = scheduler.sigmas.detach().cpu().tolist()
+        # Offset groups but rotate each condition once per batch even with three groups.
+        rotation = number if sink is not None else sum(divmod(number, cfg.rl.groups_per_update))
+        sde_steps = intervention_step(cfg.rl.sde_window, sigmas, rotation)
+        provenance["sde_intervention"] = {"window": cfg.rl.sde_window, "sigmas": sigmas,
+                                          "group_index": number, "rotation": rotation}
+    else:
+        sde_steps = choose_sde_steps(cfg.rl.sde_steps, cfg.rl.sde_mode, number)
+    if not sde_steps and not cfg.judge.group_reward.face_hand:
+        raise ValueError("Spatial RL needs a stochastic step")
+    if frozen_group is not None:
+        if tuple(sde_steps) != tuple(frozen_group.sde_steps):
+            raise ValueError("Frozen schedule differs")
+        for i, (asset, record) in enumerate(zip(frozen_group.assets, frozen_group.rollouts, strict=True)):
+            frozen_group.copy_candidate(i, directory)
+            image = _read_image(asset)
+            images.append(image)
+            assets.append(asset)
+            detections.append(bank.pose.detect(image))
+            rollouts.append(record)
+    for index in range(cfg.rl.group_size if frozen_group is None else 0):
+        if conditions is not None:
+            condition = conditions[index]
+        rollout = sample_candidate(
+            pipe, condition, seed=seed + index, steps=cfg.rl.steps, policy_version=policy,
+            sde_steps=sde_steps, noise_level=cfg.rl.noise_level,
+            save_all_step_latents=cfg.rl.save_all_step_latents,
+        )
+        if cfg.rl.sde_window and (rollout.schedule["sigmas"] != sigmas or len(rollout.replay) != 1
+                                  or rollout.replay[0].step_index != sde_steps[0]):
+            raise RuntimeError("Intervention schedule or transition budget changed")
+        image = decode_latent(pipe, rollout.final_latent, hw).convert("RGB")
+        candidate_dir = directory / f"{index:04d}"
+        record = save_rollout(candidate_dir, image, rollout, condition, target_canvas=target_canvas,
+                              **({"prompt_binding": assignments[index]} if assignments else {}))
+        asset = rollout_canvas_asset(record)
+        assets.append(ImageAsset("generated", candidate_dir / asset["path"], source.upload_class, asset["sha256"]))
+        images.append(image)
+        detections.append(bank.pose.detect(image))
+        rollouts.append(rollout)
+
+    return score_generated_group(
+        cfg, group, root, directory,
+        condition=condition, conditions=conditions, assignments=assignments,
+        source=source, pose=pose, anchors=anchors, target=target, support=support,
+        rubric=rubric, pairs=pairs, hw=hw, policy=policy, sde_steps=sde_steps, seed=seed,
+        provenance=provenance, images=images, assets=assets, detections=detections, rollouts=rollouts,
+        client=client, bank=bank, candidate_prefix=candidate_prefix, sink=sink,
+        source_canvas=source_canvas, group_judge=group_judge, frozen_group=frozen_group,
+        budget_before=budget_before,
+    )
 
 
 _REPEAT_PARTS = ("left_hand", "right_hand", "face", "interaction")

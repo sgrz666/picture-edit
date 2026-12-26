@@ -479,9 +479,22 @@ class EditNFT:
                 mse = weighted_mean(err, valid).item()
                 if not math.isfinite(mse):
                     raise FloatingPointError("Nonfinite proposed policy")
-                checks.append(dict(seed=seed, indices=indices, velocity_mse=mse,
-                                   limit=self.velocity_limits[indices[0]], condition=cond.condition_sha256))
-        return {"accepted": all(c["velocity_mse"] <= c["limit"] for c in checks), "checks": checks}
+                checks.append(dict(
+                    seed=seed,
+                    audited_position=indices[0],
+                    indices=list(indices),
+                    velocity_mse=mse,
+                    limit=self.velocity_limits[indices[0]],
+                    passed=mse <= self.velocity_limits[indices[0]],
+                    condition=cond.condition_sha256,
+                ))
+        return {
+            "accepted": all(c["passed"] for c in checks),
+            "audit_positions_per_candidate": 1,
+            "sampled_positions_per_candidate": self.recipe.times,
+            "audit_coverage_rate": 1.0 / self.recipe.times,
+            "checks": checks,
+        }
 
     def step(self, tasks: Iterable[tuple[Condition, CanvasSpec]], score: Score, *, seed: int,
              audit_gradients: bool = False):
