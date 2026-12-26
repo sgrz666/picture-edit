@@ -1,0 +1,26 @@
+{
+  "schema": "handcraft_node1_input_manifest_v1",
+  "v3_blind_reference_path": "/data/shangguanrz/pic-edit-experiments/RL/双人纯视觉质量评分与指缝奖励V3离线实验-20261224/data/v3_blind_visual_reference.json",
+  "v3_blind_reference_sha256": "3679d8fb9e9bc91a0c7ba400577f310067a9c92553268eb708dca6a8e2d286b4",
+  "v3_index_sha256": "9ad5d93e0bc7829e6ac32ed0ec4fb2d4145dd132d8e592c934cc3b601ad2b852",
+  "v3_private_mapping_sha256": "64384d426767ca8dbc62643ff32ab6f639804500659f052feed7a4cb44a7afb8",
+  "counts": {
+    "tasks_with_explicit_person_mapping": 0,
+    "review_target_gt_b_available": 8,
+    "review_target_skeleton_available": 10,
+    "full_png_verified": 80,
+    "v2_roi_manifest": 160,
+    "rollout_roi_boards": 91,
+    "rollout_roi_boxes_1000": 69,
+    "hand_png_box_pixel_slot_verified": 320
+  },
+  "v3_hand_labels": {
+    "natural_separated": 108,
+    "narrow_adhesion": 18,
+    "fused_fingers": 4,
+    "unassessable_occluded": 126,
+    "normal_closed_fingers": 64
+  },
+  "person_mapping_scope": "Checked archived p1/p2 and left/right slot bindings; no independent person or pose reassignment.",
+  "review_only_assets_are_detector_inputs": false
+}

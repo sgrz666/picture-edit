@@ -1,0 +1,188 @@
+{
+  "schema": "handcraft_node1_model_lock_v1",
+  "revision": "2d8a52f1745632336be363ec39d4b1f823a7a7ae",
+  "weight_path": "/data/shangguanrz/pic-edit-models/手脸异常评测/HandCraft/2d8a52f1745632336be363ec39d4b1f823a7a7ae/yolo.pt",
+  "weight_sha256": "8fa7a64d136d9b9356a72ed2238fa4744833cb1dc6078fc395e39c2d664372e2",
+  "weight_bytes": 136682110,
+  "official_sources": {
+    "checkpoint": "https://huggingface.co/spaces/zhenyueqin/handcraft/blob/2d8a52f1745632336be363ec39d4b1f823a7a7ae/model/yolo.pt",
+    "detector": "https://huggingface.co/spaces/zhenyueqin/handcraft/blob/2d8a52f1745632336be363ec39d4b1f823a7a7ae/component/bbox.py",
+    "app_input": "https://huggingface.co/spaces/zhenyueqin/handcraft/blob/2d8a52f1745632336be363ec39d4b1f823a7a7ae/app.py",
+    "requirements": "https://huggingface.co/spaces/zhenyueqin/handcraft/blob/2d8a52f1745632336be363ec39d4b1f823a7a7ae/requirements.txt"
+  },
+  "runtime": {
+    "torch": "2.0.1+cpu",
+    "torchvision": "0.15.2+cpu",
+    "opencv": "4.8.0",
+    "ultralytics": "8.0.180",
+    "numpy": "1.26.1",
+    "pillow": "10.1.0",
+    "python": "3.11.18",
+    "device": "cpu",
+    "fp16": false,
+    "torch_threads": 4,
+    "virtualenv_prefix": "/data/shangguanrz/pic-edit-models/手脸异常评测/HandCraft/2d8a52f1745632336be363ec39d4b1f823a7a7ae/venv",
+    "package_lock_sha256": "08c4d9db94723b8f5bb93b4c86b1104f63897d2f2db2890f0038d8c4bc9cddcd"
+  },
+  "checkpoint_class_names": {
+    "0": "standard hand",
+    "1": "non-standard hand"
+  },
+  "official_detector_class_semantics": {
+    "0": "normal",
+    "1": "malformed"
+  },
+  "default_effective_args": {
+    "imgsz": 640,
+    "iou": 0.7,
+    "max_det": 300,
+    "agnostic_nms": false,
+    "classes": null,
+    "augment": false,
+    "half": false,
+    "conf": 0.25,
+    "rect": false
+  },
+  "low_confidence_effective_args": {
+    "imgsz": 640,
+    "iou": 0.7,
+    "max_det": 300,
+    "agnostic_nms": false,
+    "classes": null,
+    "augment": false,
+    "half": false,
+    "conf": 0.01,
+    "rect": false
+  },
+  "preprocess": {
+    "official": "Gradio RGB ndarray passed unchanged into YOLO.predict; Ultralytics reverses ndarray channels.",
+    "diagnostic": "BGR ndarray reversed to RGB by Ultralytics; evaluated for color-order sensitivity only.",
+    "letterbox": "Ultralytics LetterBox, auto stride padding for batch size 1, uint8 scaled by 1/255.",
+    "inference_imgsz": [
+      640,
+      640
+    ],
+    "stride": 32
+  },
+  "input_manifest_sha256": "55f4d82b62354c1e908e32cb8b46a6ccd1af2696d28155108c4e2ec89189cb7a",
+  "inference_calls": 18,
+  "unique_inputs": 6,
+  "nms_coordinate_checks": 36,
+  "max_letterbox_inverse_error_px": 4.57763671875e-05,
+  "counts_by_variant_and_class": {
+    "official_default_rgb": {
+      "normal": 5,
+      "malformed": 0
+    },
+    "low_threshold_rgb": {
+      "normal": 11,
+      "malformed": 1
+    },
+    "low_threshold_bgr": {
+      "normal": 18,
+      "malformed": 1
+    }
+  },
+  "default_vs_low_conf_filter": [
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "group": "A",
+      "exact_agreement": true,
+      "official_count": 0,
+      "offline_filtered_count": 0
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "group": "B",
+      "exact_agreement": true,
+      "official_count": 1,
+      "offline_filtered_count": 1
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "group": "C",
+      "exact_agreement": true,
+      "official_count": 1,
+      "offline_filtered_count": 1
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "group": "A",
+      "exact_agreement": true,
+      "official_count": 1,
+      "offline_filtered_count": 1
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "group": "B",
+      "exact_agreement": true,
+      "official_count": 1,
+      "offline_filtered_count": 1
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "group": "C",
+      "exact_agreement": true,
+      "official_count": 1,
+      "offline_filtered_count": 1
+    }
+  ],
+  "ndarray_color_order_comparison": [
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "group": "A",
+      "exact_agreement": false,
+      "official_rgb_ndarray_count": 0,
+      "bgr_ndarray_count": 4
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "group": "B",
+      "exact_agreement": false,
+      "official_rgb_ndarray_count": 4,
+      "bgr_ndarray_count": 8
+    },
+    {
+      "task_id": "Task_006",
+      "candidate_id": "C03",
+      "group": "C",
+      "exact_agreement": false,
+      "official_rgb_ndarray_count": 4,
+      "bgr_ndarray_count": 2
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "group": "A",
+      "exact_agreement": false,
+      "official_rgb_ndarray_count": 1,
+      "bgr_ndarray_count": 2
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "group": "B",
+      "exact_agreement": false,
+      "official_rgb_ndarray_count": 2,
+      "bgr_ndarray_count": 2
+    },
+    {
+      "task_id": "Task_007",
+      "candidate_id": "C01",
+      "group": "C",
+      "exact_agreement": false,
+      "official_rgb_ndarray_count": 1,
+      "bgr_ndarray_count": 1
+    }
+  ],
+  "frame_identity_matching": "None; the smoke check preserves every detection independently of intended hand slot.",
+  "formal_evaluation_rule_status": "pending_review"
+}
