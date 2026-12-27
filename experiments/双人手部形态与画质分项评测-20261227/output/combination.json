@@ -1,0 +1,122 @@
+{
+  "pilot": {
+    "any": {
+      "positive": [
+        2,
+        8
+      ],
+      "negative": [
+        18,
+        42
+      ],
+      "unknown": [
+        1,
+        14
+      ]
+    },
+    "all": {
+      "positive": [
+        1,
+        8
+      ],
+      "negative": [
+        1,
+        42
+      ],
+      "unknown": [
+        0,
+        14
+      ]
+    }
+  },
+  "all": {
+    "any": {
+      "positive": [
+        3,
+        22
+      ],
+      "negative": [
+        44,
+        172
+      ],
+      "unknown": [
+        11,
+        126
+      ]
+    },
+    "all": {
+      "positive": [
+        1,
+        22
+      ],
+      "negative": [
+        4,
+        172
+      ],
+      "unknown": [
+        0,
+        126
+      ]
+    }
+  },
+  "rest": {
+    "any": {
+      "positive": [
+        1,
+        14
+      ],
+      "negative": [
+        26,
+        130
+      ],
+      "unknown": [
+        10,
+        112
+      ]
+    },
+    "all": {
+      "positive": [
+        0,
+        14
+      ],
+      "negative": [
+        3,
+        130
+      ],
+      "unknown": [
+        0,
+        112
+      ]
+    }
+  },
+  "strict": {
+    "any": {
+      "positive": [
+        1,
+        9
+      ],
+      "negative": [
+        22,
+        111
+      ],
+      "unknown": [
+        10,
+        104
+      ]
+    },
+    "all": {
+      "positive": [
+        0,
+        9
+      ],
+      "negative": [
+        3,
+        111
+      ],
+      "unknown": [
+        0,
+        104
+      ]
+    }
+  }
+}

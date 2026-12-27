@@ -1,0 +1,75 @@
+{
+  "handcraft": {
+    "deployment": "../HandCraft双人生成图与单手裁图畸形检测对照-20261226/data/model.lock.json",
+    "deployment_commit": "077ac122",
+    "sha256": "8fa7a64d136d9b9356a72ed2238fa4744833cb1dc6078fc395e39c2d664372e2",
+    "env": "/data/shangguanrz/pic-edit-models/手脸异常评测/HandCraft/2d8a52f1745632336be363ec39d4b1f823a7a7ae/venv/bin/python",
+    "device": "cpu",
+    "dtype": "fp32",
+    "workers": {
+      "pilot": 2,
+      "rest": 4
+    },
+    "threads": 4,
+    "ultralytics": "8.0.180",
+    "torch": "2.0.1+cpu",
+    "input": "RGB ndarray primary, BGR ndarray control",
+    "imgsz": 640,
+    "conf": 0.01,
+    "iou": 0.7,
+    "class_names": [
+      "standard hand",
+      "non-standard hand"
+    ]
+  },
+  "vbench": {
+    "code": "https://raw.githubusercontent.com/Vchitect/VBench/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/VBench-2.0/vbench2/third_party/ViTDetector/models/vision_transformer.py",
+    "sha256": "4975482aa96912f4e62794145fcd34145dd162bb5545a35abcef79690072a1a8",
+    "input": "V3 hand crops, cv BGR and RGB control, Resize(256 bicubic) then CenterCrop(224), ImageNet normalization",
+    "abnormal_index": 0,
+    "batch": 16
+  },
+  "count": {
+    "gate": "maxvit_small_tf_224",
+    "square": "pad to long dimension with RGB [124,116,104] before gate only",
+    "dataset": "RealHand",
+    "positive_index": 1,
+    "ckpt_yaml": "yolov12x.yaml",
+    "saved_by": "8.3.179",
+    "class0": "fingertip",
+    "imgsz": 640,
+    "conf": 0.25,
+    "iou": 0.1,
+    "gate_batch": 16
+  },
+  "gpu": {
+    "env": "/home/shangguanrz/miniconda3/envs/deepgen/bin/python",
+    "cuda_visible_devices": "2",
+    "model": "RTX 6000D",
+    "torch": "2.8.0+cu128",
+    "torchvision": "0.23.0",
+    "timm": "1.0.29",
+    "ultralytics": "8.4.159",
+    "pillow": "11.3.0",
+    "numpy": "2.1.2",
+    "scipy": "1.16.2",
+    "sentencepiece": "0.2.1",
+    "accelerate": "1.10.1",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "0.34.4"
+  },
+  "deqa": {
+    "transformers": "4.36.2",
+    "tokenizers": "0.15.2",
+    "icecream": "2.1.4",
+    "device": "cuda",
+    "dtype": "fp16",
+    "attn": "eager",
+    "batch": 8
+  },
+  "old_gemini": {
+    "mode": "archived C1 only, no external requests",
+    "c1_sha256": "cc16c8d70ad8026d06daadc8b295f4a5cf22ff4a9c898ff31f5366b9e3cd8b98",
+    "v2_reference_sha256": "29619c3c00785741acbf871eca1065f50cb05a1bae3104b58889192a9fbc3bd5"
+  }
+}

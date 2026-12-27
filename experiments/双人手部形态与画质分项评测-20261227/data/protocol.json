@@ -1,0 +1,67 @@
+{
+  "version": "20261227.1",
+  "pilot": [
+    "Task_002",
+    "Task_007"
+  ],
+  "rest_exclude": [
+    "Task_009"
+  ],
+  "manifest": "55f4d82b62354c1e908e32cb8b46a6ccd1af2696d28155108c4e2ec89189cb7a",
+  "pilot_sha256": "418e218dfc2acb86b50d8037bc34f3456ec7f474dd378cd9bd242db83e64ae1f",
+  "rest_sha256": "ea17e411f81936a1cd535e2633fb484ee072d0685ed2564048b7918753d307d6",
+  "views": {
+    "A": "整图",
+    "B": "原单手裁片",
+    "C": "1.5 倍上下文，向外取整并截边"
+  },
+  "primary": "space",
+  "control": "bgr",
+  "floor": 0.01,
+  "default_hc": 0.25,
+  "default_vb": 0.3232,
+  "default_count_ready": 0.5,
+  "comparison": ">",
+  "thresholds": [
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.3232,
+    0.35,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    1
+  ],
+  "match": {
+    "center_inside_roi": true,
+    "min_iou": 0.1,
+    "ambiguous_delta": 0.05,
+    "duplicate_iou": 0.65,
+    "rule": "检测框按置信度降序。中心在原手框内，按 IoU 最大唯一归属。次名也满足条件且差值小于 0.05 时剔除。与已收框 IoU≥0.65 或同手重复不递补到邻手。B/C 仅计目标手。保留全部原始框。"
+  },
+  "labels": {
+    "positive": [
+      "fused_fingers",
+      "narrow_adhesion"
+    ],
+    "negative": [
+      "natural_separated",
+      "normal_closed_fingers"
+    ],
+    "unknown": "unassessable_occluded"
+  },
+  "calibration": "先导候选阈值中 FPR≤5% 时最大召回，同召回选更少误报，再选离发布默认值最近者。全量及留出固定复用。0.01 及以上保留低分框用于探索。正例缺框计漏报，负例缺框不算正确检出。",
+  "count": "只对 MaxViT≥0.5 的原始裁图跑指尖 YOLO。没有五指完整可见真值，不用数量诊断畸形。",
+  "deqa": "原裁图无参考画质评分，仅探索与历史 C1 的 texture 子项秩相关。",
+  "privacy": "仅复用旧 Gemini 记录。所有推理本地离线。"
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双人生成图 · 单手质量复核</title>
+<style>
+:root{--ink:#122433;--light:#587082;--page:#f1f4f6;--line:#d9e2e8;--teal:#006f69;--ok:#087955;--red:#b43339;--amber:#956104}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0} h1{font-size:24px;letter-spacing:.3px}h2{font-size:19px}h3{font-size:15px}
+header{background:#12283a;color:#fff;padding:20px max(3%,calc((100% - 1600px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header small{color:#99ded3;letter-spacing:1.6px}header p{color:#c3d1d9}
+main{width:94%;max-width:1600px;margin:auto;padding-bottom:60px}section{margin-top:18px;background:white;border:1px solid var(--line);border-radius:12px;padding:18px}button,select,input{font:inherit;accent-color:var(--teal);cursor:pointer;color:inherit}button,select,input[type=number]{background:white;border:1px solid #becdd6;border-radius:6px;padding:7px 10px;max-width:100%}button:hover,select:hover,button:focus-visible{border-color:var(--teal);color:var(--teal)}button[aria-pressed=true],button.selected{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.45;cursor:default}label{display:inline-flex;align-items:center;gap:6px}button small{color:inherit}
+.muted,small{color:var(--light)}.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px}.push{margin-left:auto}
+.tools{padding:13px 0;border-bottom:1px solid var(--line);margin-bottom:12px}.cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}th,td{padding:8px 7px;white-space:nowrap;border-bottom:1px solid #e8eef1}th{font-weight:500;color:var(--light)}th:first-child,td:first-child{text-align:left}td button{padding:3px 8px;border-color:transparent;background:transparent;font-weight:600}tr.active{background:#e6f6f3}
+em{font-style:normal;color:var(--teal);font-weight:600}.stat{background:#f1f6f8;padding:12px;border-radius:7px}.stat b{font-size:17px}.stat p{font-size:13px;color:var(--light)}.stat svg{width:100%;display:block}.note{background:#eef7f6;border-left:3px solid var(--teal);padding:10px 14px;margin:12px 0 0;font-size:13px}
+#detail{scroll-margin-top:8px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+figure{margin:0;min-width:0}figcaption{font-size:13px;margin-bottom:6px;color:#334857;display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}figure button{padding:0;display:flex;background:#e8eef2;align-items:center;justify-content:center;width:100%;overflow:hidden;border:1px solid #e0e7ec;cursor:zoom-in}figure canvas{display:block;width:100%;height:100%;object-fit:contain}figure button,.missing{aspect-ratio:4/5}.missing{display:grid;place-content:center;text-align:center;background:#f3f6f7;color:var(--light);padding:12px}
+.hrow{margin-top:12px;border-top:1px solid var(--line);padding-top:15px}.hrow .grid button{aspect-ratio:1}.hrow .grid{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(210px,1.4fr)}
+.hrow.selected{border-top:3px solid var(--teal);background:#f4fbfa;padding:12px;border-radius:5px}
+.tag{padding:3px 7px;border-radius:5px;background:#e9eff3;color:#375064;font-size:13px;font-weight:600}.red{color:var(--red);background:#fceceb}.green{color:var(--ok);background:#e4f6ed}.amber{color:var(--amber);background:#fff1d6}
+.summary{font-size:13px;line-height:1.75;overflow-wrap:anywhere}.summary strong{font-size:16px}.boxnotes{font-size:13px;color:#41596a;margin-top:8px}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--teal)}details p{margin:7px 0}.filter{background:#f3f7f8;border-radius:7px;margin:12px 0;padding:10px}#pages{display:flex;gap:5px;flex-wrap:wrap}#pages button{font-size:12px;padding:4px 8px}
+dialog{background:#0b1925;border:0;border-radius:12px;color:white;padding:12px;width:fit-content;max-width:98vw;max-height:98vh}dialog::backdrop{background:#081421db}dialog button{background:#12283a;color:white}#zoom{max-width:93vw;max-height:83vh;overflow:auto;display:flex;margin-top:10px}#zoom canvas{max-height:80vh;max-width:90vw;object-fit:contain;margin:auto}#zoom.big canvas{max-height:none;max-width:none;flex-shrink:0}
+#facts{padding-top:8px;padding-bottom:6px}#facts span{color:var(--light)}#facts b{font-size:16px;color:var(--ink)}.wide{padding:10px 0}.tight{font-size:12px}.error{color:var(--red);font-weight:bold}
+@media(max-width:1180px){.cols{grid-template-columns:minmax(0,1fr)}.stat{display:grid;grid-template-columns:280px 1fr;align-items:center;gap:16px}.hrow .grid{grid-template-columns:repeat(5,minmax(0,1fr))}.summary{grid-column:1/-1}.push{margin-left:0}}
+@media(max-width:750px){header{display:block}h1{font-size:20px}section{padding:10px}.stat{display:block}.stat svg{max-width:300px}.grid,.hrow .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools{gap:7px}.grid figure:nth-child(5){grid-column:1/-1}.grid figure:nth-child(5) button{max-height:380px}#slider{width:120px}input[type=number]{width:76px}body{font-size:13px}#case{max-width:100%}main{width:96%}}
+</style>
+<header><div><small>QWEN · V3　/　离线复核</small><h1>双人生成图的手部质量</h1></div><p>80 张生成图　320 个历史手位<br>仅检测 · 原像素 · 无修复</p></header>
+<main>
+<section id="findings">
+<h2>默认阈值下，整图找出 2 个指缝异常，两种裁图都没有命中</h2>
+<p class="wide">80 张图共 320 个手位。HandCraft 整图漏掉的 20 个阳性中，17 个没有匹配框，3 个被判正常。VBench 原裁也只命中 2 个，并对 38 个指缝正常手位告警。两者都漏掉了 4 个明显融合。</p>
+<div class="line"><small>查看典型例子</small>
+<button data-jump="Task_007/C04">整图命中 · 007 / 04</button>
+<button data-jump="Task_002/C01">明显融合漏报 · 002 / 01</button>
+<button data-jump="Task_005/C05">并指告警 · 005 / 05</button>
+<button data-jump="Task_002/C02">缺指和指缝标注不同 · 002 / 02</button></div>
+</section>
+<section>
+<div class="line"><h2>指缝异常检出情况</h2><select id="split" aria-label="样本范围"><option value="rest">留出 64 图</option><option value="all" selected>全部 80 图</option><option value="strict">剔除先导和历史重叠 56 图</option><option value="pilot">先导 16 图</option></select><select id="color" aria-label="通道顺序"><option value="space">作者演示通道</option><option value="bgr">换通道对照</option></select>
+<button class="push" id="csv">导出当前手位 CSV</button></div>
+<div class="line" id="facts"></div>
+<div class="line tools"><label>阈值<select id="mode"><option value="default">发布默认</option><option value="pilot">先导锁定</option><option value="manual">手动统一</option></select></label>
+<input aria-label="调整阈值" type="range" id="slider" min=".01" max="1" step=".0001" value=".25"><input aria-label="统一阈值" type="number" id="threshold" min=".01" max="1" step=".0001" value=".25" style="width:100px">
+<span class="muted tight">严格大于阈值才告警。调整滑杆会切到手动模式。</span></div>
+<div class="cols"><div class="scroll"><table id="metrics"></table></div><div class="stat"><div><div class="line"><b id="curveTitle"></b><button id="kind" class="push">PR</button></div><div id="chart"></div></div><div id="rank"></div></div></div>
+<div class="note" id="explain"></div>
+<details><summary>逐项查看漏检与条件误报率</summary><div class="scroll"><table id="missing"></table></div></details>
+<details><summary>判定规则、历史记录和局限</summary>
+<p>阳性包括窄缝粘连和明显融合。阴性包括自然分离和正常并指。不可判只报报警数，不加入召回、正常告警率或精确率。这里的“误报”只相对旧指缝标签，可能存在其他真实问题。没有逐手的全解剖金标准。</p>
+<p>HandCraft 框置信度从 0.01 起保存。中心在历史手框内，IoU ≥ 0.10 时取最高重叠，前两名差小于 0.05 列存疑。同手重复框或与已收框重叠达到 0.65 的框不重复计分。先按置信度确定归属再扫阈值。裁片中另一只手的框不计为目标。手位沿用历史编号，不保证不同编号一定对应不同的物理手。</p>
+<p>缺框的阳性仍算漏报，缺框的阴性计入阴性分母，单列缺框数。条件误报率只使用已检出的阴性。PR 和 ROC 给未命中异常类别的手位赋排序分 0，同分合并，曲线末端包含这个零分组。曲线上限仅供探索，不是留出集部署结果。</p>
+<p>默认通道按作者入口，HandCraft 传 RGB 数组，VBench 传视频解码惯用的 BGR 数组。对照时分别交换。VBench 只评裁片，无手框。阈值之间无概率可比性。先导只使用任务 002 与 007，选在正常告警率不超过 5% 时召回最高的阈值，同召回优先少误报，再靠近默认值。56 图另去掉任务 009。</p>
+<p>CountHallu 门限 0.5，仅对放行裁片做指尖检测。握拳、遮挡、多手同框均可能使指尖数偏离 5，计数不判畸形。DeQA 只测画质。历史 Gemini C1 见过其他上下文，按 SHA 核对，只覆盖前 5 组，无新外部调用。缺失字段不补零。</p>
+</details></section>
+<section id="detail">
+<div class="line"><h2>逐图复核</h2><span id="pos" class="muted"></span><div class="push line"><button id="prev">← 上一张</button><select id="case" aria-label="候选图"></select><button id="next">下一张 →</button></div></div>
+<div class="filter line"><select id="arm" aria-label="选择评测方法"></select><select id="status" aria-label="结果筛选"><option value="">全部结果</option><option value="FN">漏报 FN</option><option value="FP">误报 FP</option><option value="TP">命中 TP</option><option value="TN">检出正常 TN</option><option value="miss">缺框</option><option value="unknown">不可判告警</option><option value="uncertain">有存疑或框外预测</option><option value="severe">V2 严重畸形</option><option value="crowd">历史框高度重叠</option><option value="count">已数指尖</option></select><select id="label" aria-label="盲标类型"></select><select id="sort" aria-label="排序"><option value="task">按任务编号</option><option value="high">按告警分降序</option><option value="low">按告警分升序</option><option value="quality">按画质分升序</option></select><label><input id="boxes" type="checkbox" checked>显示框</label><label><input id="faint" type="checkbox">含低分框</label><label><input id="roi" type="checkbox">历史手框</label></div>
+<div id="pages"></div><div id="picture"></div>
+</section><section id="history"></section>
+</main>
+<dialog id="modal"><div class="line"><strong id="caption"></strong><button id="actual" class="push">放大两倍</button><button id="close">关闭 ×</button></div><div id="zoom"></div></dialog>
+<script>
+const frames=__FRAMES__,locked=__FROZEN__,stats=__SUMMARY__;
+__JS__
+</script></html>

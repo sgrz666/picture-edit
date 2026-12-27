@@ -1,0 +1,106 @@
+{
+  "VBenchHand": {
+    "repo": "Vchitect/VBench-2.0_models",
+    "revision": "ebdeff2bd48e113f76db9ad1d5b59c8df3456d8e",
+    "files": {
+      "Human_Anatomy/anomaly_detector/hand.pth": [
+        346836124,
+        "b13d4522f4b5441925e4e25983013c5a9a8643ff99753732c8a64f1917b6d6a8"
+      ]
+    }
+  },
+  "CountHalluQ": {
+    "repo": "ShyFoo/CountHallu-quality_cls_model-RealHand",
+    "revision": "c4f438079fe5f514d84b769b41ad2fd2013f5925",
+    "files": {
+      "model.pth": [
+        273110219,
+        "42dbdb2baff463d82eabd2728b1a6b5a147642d76d8bd14f0b755fb52e031225"
+      ]
+    }
+  },
+  "CountHalluY": {
+    "repo": "ShyFoo/CountHallu-counting_model-RealHand",
+    "revision": "7b7ecaca083dba2b32f7bfeb679c9412d05330a5",
+    "files": {
+      "model.pt": [
+        119082241,
+        "8a10818f0179c5fb3957d4487b769b91f1564100427ba4c274603ebdab7912b0"
+      ]
+    }
+  },
+  "DeQA": {
+    "repo": "zhiyuanyou/DeQA-Score-Mix3",
+    "revision": "246e219b7e3bc9b5dff5269c1a8564087aefca3f",
+    "files": {
+      "__init__.py": [
+        286,
+        "da03eac4e5a9dbebf58dff22ebc37106bcf01d99"
+      ],
+      "config.json": [
+        6055,
+        "cdd113b5b48caacb7ee24ef8a5ec885f6cb76431"
+      ],
+      "configuration_mplug_owl2.py": [
+        15505,
+        "076d06c91b958def3b9cf47bf253af7534a08674"
+      ],
+      "generation_config.json": [
+        176,
+        "262c86419a53feb78b2920a0a900bb064bdee6a8"
+      ],
+      "model-00001-of-00004.safetensors": [
+        4981079736,
+        "a79c8ee81bf946e4ff4926822da7ac36bb4dd90e5d8342421dd223c2fa2cfc01"
+      ],
+      "model-00002-of-00004.safetensors": [
+        4920263064,
+        "aa7422e2825d8648bae9be207c97cc1c7e72282378a5490d5e324f95cc9c7195"
+      ],
+      "model-00003-of-00004.safetensors": [
+        4989501960,
+        "f698911c85de353d45d55b766efd959fc1f789e76ad53babf17f6aeb2620cd86"
+      ],
+      "model-00004-of-00004.safetensors": [
+        1518368296,
+        "ccd6ebcc856289a3981400fa05ad7ec0a0666d3fb2abb630ec45c5989e10f7ec"
+      ],
+      "model.safetensors.index.json": [
+        88449,
+        "6b8649152158ed1e29f8b1d9fa25d88389a2a9f9"
+      ],
+      "modeling_attn_mask_utils.py": [
+        10121,
+        "c2583a2dd5a09b1119c849ca00f954198d078799"
+      ],
+      "modeling_llama2.py": [
+        37054,
+        "2e6572f132830f05c77034041de2503cd52927c9"
+      ],
+      "modeling_mplug_owl2_huggingface.py": [
+        19710,
+        "a695a79c51218d7f1cc61c1c141c909aca9455f6"
+      ],
+      "preprocessor_config.json": [
+        316,
+        "89a5d584adf23a4d5f188a98977cd293b363afc4"
+      ],
+      "special_tokens_map.json": [
+        438,
+        "14761dcf1466dc232bd41de9c21d4c617b15755e"
+      ],
+      "tokenizer.model": [
+        499723,
+        "22bccbcb41ec929cf0c9dbe8f41036db82e5e773"
+      ],
+      "tokenizer_config.json": [
+        749,
+        "740756b4bef305e27d0bb4d2e1a40dd8847797f7"
+      ],
+      "visual_encoder.py": [
+        38105,
+        "5bd346890a39a3ae6760291fd17741f91fac8cc1"
+      ]
+    }
+  }
+}
