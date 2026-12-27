@@ -1,0 +1,40 @@
+{
+  "group": "author8_video_rl_vpair_1410_6ac26964",
+  "frame": "6ac269640000000015008850_f00261",
+  "files": {
+    "source": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author8_video_rl_vpair_1410_6ac26964/source.png",
+    "pose": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author8_video_rl_vpair_1410_6ac26964/pose.png",
+    "target": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author8_video_rl_vpair_1410_6ac26964/target.png"
+  },
+  "hashes": {
+    "source": "8ba2312439c66f8e8441dab1b55b25986f5ac416222c5252c76986b4b3ae9177",
+    "pose": "3ee977539216e45fd677598b83fa37edac07dc66ed077e0c92edd20e5386c6d4",
+    "target": "ca6210e4c678c873a906191be54679aa6cd570a58d06049c296394ceafdd3481",
+    "depth": "c864082ba6e88d21b428c104221134b1794386feb53e3824d14c247821726426"
+  },
+  "reuse": true,
+  "rect": [
+    0,
+    0,
+    720,
+    1280
+  ],
+  "prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nUse <image2> only for pose. If it shows a colored skeleton, follow its joints. If it shows a grayscale depth map, brighter means closer and darker means farther. Follow the depicted pose for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left wears a dark zip-up jacket and moves with arms bent at the sides, their right hand partially visible near the hip with fingers loosely curled, while the left arm is swung forward mid-motion; the person on the right, in an olive-and-white layered top, has both hands raised in front of the chest in a blurred mid-dance gesture, fingers spread and motion-blurred, wrists angled inward. The two dancers' hands remain separate with no contact between them; the left person's hands stay below shoulder height near the torso, and the right person's hands hover at chest level in front of the body, partially occluded by the torso and the other arm. Both figures' hands show natural motion blur consistent with the dancing movement, with anatomically plausible finger articulation and no interpenetration between limbs or clothing. Reproduce the hand poses as dynamic mid-motion dance gestures with correct depth ordering: the left person's nearer hand in front of their own hip, the right person's hands layered one slightly ahead of the other in front of the chest.\nKeep the control map invisible. Render a single natural photograph.",
+  "split": "holdout",
+  "manifest": "410da4e6c3322f72149cda3de12efc108da9778bbcfc5d5b56e31f6604ecd9a4",
+  "depth_mm": [
+    2635,
+    3678
+  ],
+  "fg_frac": 0.111508,
+  "overlap": 0,
+  "max_diff_mm": 0,
+  "background_nonzero": 0,
+  "geometry_sha": {
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/sdpose_opt_pen/6ac269640000000015008850_f00261_opt.npz": "0d00ad4f024ce4cab51dad0b2c0d5cb42bccd329309a58175fbff2b62eb39d6a",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p0/6ac269640000000015008850_f00261_depth.png": "c42ee72010a2500af91a762904070a2fc23261b8940a1b24658a172925031471",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p1/6ac269640000000015008850_f00261_depth.png": "31f57dc5524b9802f02d297c254f9183e4779237fdb2a2cc2db027d857bf2a02",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/combined/6ac269640000000015008850_f00261_depth.png": "54fcddda8592d4d06d95335d42ed558034d4d93b02f53b1a16edb8a2320053dc",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/part/sdpose_opt_pen/owner/6ac269640000000015008850_f00261_owner.png": "da2028da4e8cb340fee30b92fd13eb00b331906ae5aac02d9acd2f0c852f8f17"
+  }
+}

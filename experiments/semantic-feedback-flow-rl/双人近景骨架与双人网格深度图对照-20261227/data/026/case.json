@@ -1,0 +1,40 @@
+{
+  "group": "author5_vpair_026_6516d307",
+  "frame": "6516d307000000001e02b456_f01543",
+  "files": {
+    "source": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author5_vpair_026_6516d307/source.png",
+    "pose": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author5_vpair_026_6516d307/pose.png",
+    "target": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author5_vpair_026_6516d307/target.png"
+  },
+  "hashes": {
+    "source": "d4ca341e77843831b2f08cfa107417cbd610140c89789525ccedb32ad3cadded",
+    "pose": "68556b28d13366d50ba93e232e320a468338c7d45388ea96b3d3f17da093fb3b",
+    "target": "e26e7796172848f7cedceedc9ab27de81da9e01a62dd2cc6676944ba92390208",
+    "depth": "d27e8a86c544606bba2d2bcd224deda74b01eb501b4025773ca1e798245bc476"
+  },
+  "reuse": false,
+  "rect": [
+    0,
+    0,
+    1280,
+    720
+  ],
+  "prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nUse <image2> only for pose. If it shows a colored skeleton, follow its joints. If it shows a grayscale depth map, brighter means closer and darker means farther. Follow the depicted pose for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises their right hand to the side of their head forming a V-sign gesture with thumb tucked in and index and middle fingers extended upward, while their left hand holds a small Chinese national flag on a stick at chest level; the person on the right mirrors this by raising their right hand beside their head in an identical V-sign gesture with index and middle fingers spread and thumb folded, and their left hand grips the pole of a small Chinese national flag held upright in front of the torso. Both raised hands sit at head height with palms facing inward toward the face, fingers fully visible against the bright sky background, and both lower hands grip the flag poles with thumbs wrapped over the sticks and remaining fingers curled around them, partially occluding the flag fabric behind. The two people stand side by side close together, shoulders nearly touching, with no hand contact between them; the left person's raised right hand appears slightly in front of their own hair braid, and the right person's raised right hand overlaps against their own cheek region without touching the face. Reproduce both V-sign hands with anatomically correct finger counts, natural wrist angles, and coherent depth ordering so each hand reads clearly separated from the head behind it, and keep the flag-holding hands firmly wrapped around the poles with plausible grip pressure.\nKeep the control map invisible. Render a single natural photograph.",
+  "split": "train",
+  "manifest": "a87e414ae497f8921cdd53537007720f1461f34767e00ff6a5845e83e766a056",
+  "depth_mm": [
+    1132,
+    1597
+  ],
+  "fg_frac": 0.276068,
+  "overlap": 8169,
+  "max_diff_mm": 1,
+  "background_nonzero": 0,
+  "geometry_sha": {
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/sdpose_opt_pen/6516d307000000001e02b456_f01543_opt.npz": "7307ad207d94047cea4f93e646f6a59e7597a3f5ed87dda3aa55c1009eb05e8a",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p0/6516d307000000001e02b456_f01543_depth.png": "cc68c9c794244b691a6a44f1db1a7e6779647ba7484c7604458594fd21b20c94",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p1/6516d307000000001e02b456_f01543_depth.png": "43fdada843cf270553ddc74f806336c256c021a970df4d1e4532e94f23e8301f",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/combined/6516d307000000001e02b456_f01543_depth.png": "e556d6ca0f82130e83bf9fddb841f7f40738dbe5ef70e042289b9f8486551b3d",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/part/sdpose_opt_pen/owner/6516d307000000001e02b456_f01543_owner.png": "c558684ed2cbbfba44fc866c8cbb39761c137ed2fd8538a2cdea8afd6eb09525"
+  }
+}

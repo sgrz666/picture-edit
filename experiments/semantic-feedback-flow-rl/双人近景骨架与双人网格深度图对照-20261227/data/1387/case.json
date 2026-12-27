@@ -1,0 +1,40 @@
+{
+  "group": "author3_video_rl_vpair_1387_693c0fc5",
+  "frame": "693c0fc5000000001e02c1d9_f00461",
+  "files": {
+    "source": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author3_video_rl_vpair_1387_693c0fc5/source.png",
+    "pose": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author3_video_rl_vpair_1387_693c0fc5/pose.png",
+    "target": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author3_video_rl_vpair_1387_693c0fc5/target.png"
+  },
+  "hashes": {
+    "source": "3d0959e1660f06354d5da12d0cec7ab31aec75dbf3126726ea5990d96156c693",
+    "pose": "d93323d7894e1e332af7920c05f4079bb733897238423496be6978e94ce2538a",
+    "target": "12e51dafbda02e29c7db17b3950374e0e0258162cc7537f408af78aca696565b",
+    "depth": "d9d23dccbf8601f18651d389694d04228a23bc3071ef80af9d8ddaf2fdd5c756"
+  },
+  "reuse": false,
+  "rect": [
+    0,
+    0,
+    720,
+    960
+  ],
+  "prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nUse <image2> only for pose. If it shows a colored skeleton, follow its joints. If it shows a grayscale depth map, brighter means closer and darker means farther. Follow the depicted pose for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left rests their right hand on their own hip with fingers spread naturally over the waistband of the jeans, while their left arm hangs down at the side with the wrist turned inward and a watch visible at the wrist; the person on the right raises their left hand beside their head in an open-palm waving gesture with fingers extended and slightly spread, palm facing outward, and their right arm hangs low between the two bodies, partially hidden behind the other person's torso. The raised waving hand sits clearly in front of the background sky and water, the hand at the hip shows complete finger articulation against the dark vest fabric, and the lowered hand between the pair is mostly occluded by the adjacent torso with only the wrist and part of the forearm visible. Keep every hand anatomically correct with five fingers each, natural knuckle curvature, and consistent depth ordering so the waving hand reads in front of the companion's shoulder line and the hip-resting hand presses visibly against the body with correct contact shadow.\nKeep the control map invisible. Render a single natural photograph.",
+  "split": "train",
+  "manifest": "dcd4ece424076db1a3e6204451f29ce4a148a6b1f527079ee29207c570ddbaa7",
+  "depth_mm": [
+    1504,
+    1888
+  ],
+  "fg_frac": 0.253277,
+  "overlap": 6945,
+  "max_diff_mm": 0,
+  "background_nonzero": 0,
+  "geometry_sha": {
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/sdpose_opt_pen/693c0fc5000000001e02c1d9_f00461_opt.npz": "e757378ca1db76d97dfb4409a03c5023bee46ce47272f881ea654b88d5bd9dfe",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p0/693c0fc5000000001e02c1d9_f00461_depth.png": "9b7771d8139d000188d54a3fad9bfd45c8ff2f748fde3ad81aa476fd77ed0e29",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p1/693c0fc5000000001e02c1d9_f00461_depth.png": "21e3694e0138657d8659390597aa5d468f7bf2f234435902e0e83cd31bfcde1c",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/combined/693c0fc5000000001e02c1d9_f00461_depth.png": "baab2542fc90741ecb444b3ea9799696977da27a421983ab142ff901e38fd606",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/part/sdpose_opt_pen/owner/693c0fc5000000001e02c1d9_f00461_owner.png": "a366fe8831efbaf11bb553992cbe552d026bbe49f00770f00ab0f78177e91483"
+  }
+}

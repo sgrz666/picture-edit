@@ -1,0 +1,40 @@
+{
+  "group": "author3_video_rl_vpair_1291_68fa2396",
+  "frame": "68fa2396000000000501074b_f00461",
+  "files": {
+    "source": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author3_video_rl_vpair_1291_68fa2396/source.png",
+    "pose": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author3_video_rl_vpair_1291_68fa2396/pose.png",
+    "target": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author3_video_rl_vpair_1291_68fa2396/target.png"
+  },
+  "hashes": {
+    "source": "21a0085615c262ccd34c3779ea623583a1f2417eb7c50d9d5cd1c11db5b0ebbe",
+    "pose": "dfc468c1267e4b68fb70b157a9995f13fb028a3889df9b9cec5a03538a35ec83",
+    "target": "9485395e7f680c220a87e1bf5bfb0622b17213a33a0e829dca11a2fe6283d401",
+    "depth": "981bef9366216d977f2d4b9c3fe5b7900513c911585fca69bfcb17d058f74729"
+  },
+  "reuse": true,
+  "rect": [
+    0,
+    0,
+    720,
+    960
+  ],
+  "prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nUse <image2> only for pose. If it shows a colored skeleton, follow its joints. If it shows a grayscale depth map, brighter means closer and darker means farther. Follow the depicted pose for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left raises their right arm high with an open palm and extended fingers pointing upward, while their left hand is held out at chest height in a flat horizontal gesture with fingers spread; the person on the right mirrors this by raising their left arm outward with an open waving hand and extending their right hand forward toward the other person's chest in a flat presenting gesture, palms facing each other across the small gap between them. Both hands show anatomically correct five-finger structure with natural finger curvature, visible knuckles, and consistent wrist angles aligned with each raised arm; the left person's raised right hand is fully visible against the sky background, the left person's horizontal left hand partially overlaps the right person's shoulder region, and the right person's extended right hand sits in front of the left person's torso with clear depth ordering. No fingers interlock or grip; all contact is a light open-palm gesture near each other's chest level, with palms oriented toward each other and thumbs angled inward, reproducing a playful mirrored two-person waving pose.\nKeep the control map invisible. Render a single natural photograph.",
+  "split": "holdout",
+  "manifest": "5d853eb2068dc88ba5cc8e8f490ac599a71c42b07c1815fe569be58c444bb916",
+  "depth_mm": [
+    2692,
+    3229
+  ],
+  "fg_frac": 0.109676,
+  "overlap": 94,
+  "max_diff_mm": 0,
+  "background_nonzero": 0,
+  "geometry_sha": {
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/sdpose_opt_pen/68fa2396000000000501074b_f00461_opt.npz": "85bc3821d65bbf9e157e409888c7ed5c4216339bffa9c6aa4c885c511852e835",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p0/68fa2396000000000501074b_f00461_depth.png": "11dfb20aefabcbd8d1f6c48db8ca5b035dcb8c3e09cb986db483a98ba407e183",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p1/68fa2396000000000501074b_f00461_depth.png": "ec584deaaa92042b4084434855f8f669ed8d0b6012494abb4a387d26d42f9c62",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/combined/68fa2396000000000501074b_f00461_depth.png": "617c6c47b06010964f5b82f613959a194112d93b0e332021b7c84edb82dcdb7e",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/part/sdpose_opt_pen/owner/68fa2396000000000501074b_f00461_owner.png": "9dde836061c226e22bb62e8733e8cd45082f8ce0cdb1fa15e555ce5e2eb0a116"
+  }
+}

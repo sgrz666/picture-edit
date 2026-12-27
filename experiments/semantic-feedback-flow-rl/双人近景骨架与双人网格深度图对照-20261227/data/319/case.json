@@ -1,0 +1,40 @@
+{
+  "group": "author8_video_rl_vpair_319_6867ddef",
+  "frame": "6867ddef000000000b01c7cc_f00309",
+  "files": {
+    "source": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author8_video_rl_vpair_319_6867ddef/source.png",
+    "pose": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author8_video_rl_vpair_319_6867ddef/pose.png",
+    "target": "/data/shangguanrz/pic-edit-experiments/RL/group-semantic-reward-rl/gpu1-forty-helium-r15-20261219T1030Z/conditions/author8_video_rl_vpair_319_6867ddef/target.png"
+  },
+  "hashes": {
+    "source": "fab5f79d73154bb6d36e381b0cee16a809ed605b5c1f5f1d72a58b6f212d73d0",
+    "pose": "5e91f8c27be7551fc295fcf09f1f89b07ed5745125db625cc4babd1fc199162b",
+    "target": "298bb910b0fa8735cd1932541f6765a9b5711037271f1b80563192d9fc927c45",
+    "depth": "48a1b9b67e196ce146c783b1629e6a8d9764f78cd5427946421c1d5843ee32b0"
+  },
+  "reuse": false,
+  "rect": [
+    0,
+    0,
+    720,
+    1280
+  ],
+  "prompt": "Move both people from <image1> into the poses shown in <image2>.\nShow exactly the same two people from <image1>, each appearing once, with no additional people.\nReplace their original poses completely. Reconstruct the background wherever their original bodies, arms, hands, legs and feet have moved away. Each person has one head, two arms and two legs.\nUse <image2> only for pose. If it shows a colored skeleton, follow its joints. If it shows a grayscale depth map, brighter means closer and darker means farther. Follow the depicted pose for every shoulder, elbow, wrist, hip, knee and ankle. Preserve each person's face, hair, clothing, accessories, camera viewpoint and scene.\nThe person on the left extends their right hand forward with the palm facing up and fingers gently curved in an open presenting gesture, while their other hand is raised near the chest with loosely curled fingers; the person on the right raises one hand beside the cake with fingers loosely gathered as if about to clap or gesture, and their other arm rests low at the side of the body. The left person's open palm sits below the flame level of the single lit candle, and the right person's raised hand is positioned just behind the strawberries on the cake's top edge, with no physical contact between either hand and the cake or the candle. Both hands show natural finger articulation with thumbs tucked inward, wrists angled toward each other across the table, and no fingers are occluded beyond mild overlap at the edges of the frame; keep the hand poses anatomically correct with coherent depth ordering so the left person's open palm reads in front of their torso and the right person's hand reads in front of their shoulder.\nKeep the control map invisible. Render a single natural photograph.",
+  "split": "holdout",
+  "manifest": "0087b28ffe85b75ffad57f106ccee5f25c2dfb8799434b451b716b9091b8598e",
+  "depth_mm": [
+    831,
+    1331
+  ],
+  "fg_frac": 0.484651,
+  "overlap": 21016,
+  "max_diff_mm": 0,
+  "background_nonzero": 0,
+  "geometry_sha": {
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/sdpose_opt_pen/6867ddef000000000b01c7cc_f00309_opt.npz": "39ae163771aa6a3657eb8a0bf519dddc62e1fc07ec95b7d354c73159d6a92707",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p0/6867ddef000000000b01c7cc_f00309_depth.png": "6641ad93d079b0487b2a6647dd47ec51043bda069f5983b2c285809648425656",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/p1/6867ddef000000000b01c7cc_f00309_depth.png": "6e1566b2f2174591871ffe3539787e5a1aa2a8b5f747d65a965f1107b78b2b85",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/depth/sdpose_opt_pen/combined/6867ddef000000000b01c7cc_f00309_depth.png": "77531a43f33ed3e171e7be00d6f3a73752ecb1abc18fdc71c45af123ae204a4d",
+    "/data/shangguanrz/datasets/xiaohognshu(two-rl)/geometry/part/sdpose_opt_pen/owner/6867ddef000000000b01c7cc_f00309_owner.png": "7b2c17f799b85acca4ed5d4c37258c283d274e0945bab0a6c0db4fa84d944882"
+  }
+}
