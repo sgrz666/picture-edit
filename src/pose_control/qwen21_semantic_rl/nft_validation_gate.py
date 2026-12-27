@@ -8,16 +8,16 @@ and persistent failure counting + approved vs last checkpoint separation across 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
 import json
 import math
+import statistics
 from pathlib import Path
 from typing import Any
 
 from .config import assert_no_secrets, sha256_json
 
 
-GATE_LOCK_SCHEMA = "nft_validation_gate_lock_v1"
+GATE_LOCK_SCHEMA = "nft_validation_gate_lock_v2"
 GATE_STATE_SCHEMA = "nft_validation_gate_state_v1"
 
 DEFAULT_METRIC_RULES_VAL20: dict[str, dict[str, Any]] = {
@@ -47,6 +47,8 @@ def build_validation_gate_lock(
     parent_lora_digest: str,
     validation_20_ids: Sequence[str],
     regression_4_ids: Sequence[str],
+    validation_manifest_shas: Sequence[str],
+    regression_manifest_shas: Sequence[str],
     excluded_test_ids: Sequence[str],
     eval_seed: int = 20261214,
     steps: int = 40,
@@ -60,8 +62,17 @@ def build_validation_gate_lock(
     val_list = list(validation_20_ids)
     reg_list = list(regression_4_ids)
     test_set = set(excluded_test_ids)
-    if not val_list or not reg_list:
-        raise ValueError("Validation and regression group ID lists must be nonempty")
+    if sft_baseline_sha256 == parent_lora_file_sha256:
+        raise ValueError("SFT baseline must be distinct from the RL parent")
+    if (len(val_list) != 20 or len(reg_list) != 4 or len(set(val_list + reg_list)) != 24
+            or len(validation_manifest_shas) != 20 or len(regression_manifest_shas) != 4):
+        raise ValueError("Pin 20 validation and four distinct regression pairs and their manifests")
+    if not evaluator_signature or evaluator_signature.get("pose_backend") != "sdpose":
+        raise ValueError("Pin the independent SDPose evaluator")
+    for value in (base_manifest_sha256, sft_baseline_sha256, parent_lora_file_sha256, parent_lora_digest,
+                  *validation_manifest_shas, *regression_manifest_shas):
+        if not isinstance(value, str) or len(value) != 64 or set(value) - set("0123456789abcdef"):
+            raise ValueError("Invalid validation SHA256")
     if (set(val_list) & test_set) or (set(reg_list) & test_set):
         raise ValueError("Independent test IDs cannot overlap with validation or regression sets")
     if steps != 40:
@@ -83,11 +94,13 @@ def build_validation_gate_lock(
         "max_consecutive_failures": max_consecutive_failures,
         "validation_20": {
             "group_ids": val_list,
+            "manifest_shas": list(validation_manifest_shas),
             "count": len(val_list),
             "rules": {k: dict(v) for k, v in (val_rules or DEFAULT_METRIC_RULES_VAL20).items()},
         },
         "regression_4": {
             "group_ids": reg_list,
+            "manifest_shas": list(regression_manifest_shas),
             "count": len(reg_list),
             "rules": {k: dict(v) for k, v in (reg_rules or DEFAULT_METRIC_RULES_REG4).items()},
         },
@@ -133,33 +146,48 @@ def evaluate_suite_gate(
         raise ValueError(f"Eval steps mismatch for {suite}: {eval_report.get('steps')} != {lock['steps']}")
     if eval_report.get("base_manifest_sha256") != lock["base_manifest_sha256"]:
         raise ValueError("Eval report base_manifest_sha256 mismatch")
-    if eval_report.get("evaluator_signature") is not None and eval_report["evaluator_signature"] != lock["evaluator_signature"]:
-        raise ValueError("Eval report evaluator_signature differs from locked evaluators")
+    # run_eval_arms writes the worker's measured identity in 'evaluator'.
+    if eval_report.get("evaluator") != lock["evaluator_signature"]:
+        raise ValueError("Actual evaluator differs from locked evaluators")
+    if [f.get("sha256") for f in eval_report.get("manifests", [])] != suite_lock["manifest_shas"]:
+        raise ValueError("Evaluation condition manifests changed")
+    policies = eval_report.get("policies", {})
+    if reference not in ("parent", "sft") or arm in ("parent", "sft"):
+        raise ValueError("Expected an independent candidate, parent and SFT")
+    for name, expected in (("parent", lock["parent_lora_file_sha256"]), ("sft", lock["sft_baseline_sha256"])):
+        if (policies.get(name, {}).get("lora") or {}).get("sha256") != expected:
+            raise ValueError(f"Evaluation {name} SHA differs from the lock")
+    candidate_sha = (policies.get(arm, {}).get("lora") or {}).get("sha256")
+    if not candidate_sha or candidate_sha in (lock["sft_baseline_sha256"], lock["parent_lora_file_sha256"]):
+        raise ValueError("Missing or misbound evaluation checkpoint")
 
     reported_groups = [g["group_id"] for g in eval_report.get("groups", [])]
     if reported_groups != suite_lock["group_ids"]:
         raise ValueError(f"Eval groups for {suite} differ from locked group list")
 
-    summary = eval_report.get("summary") or {}
-    arm_stats = summary.get(arm)
-    ref_stats = summary.get(reference)
-    diffs = summary.get(f"{arm}_minus_{reference}")
-    if not isinstance(arm_stats, Mapping) or not isinstance(ref_stats, Mapping) or not isinstance(diffs, Mapping):
-        raise ValueError(f"Eval summary missing arm={arm!r}, reference={reference!r}, or paired diff")
+    for group in eval_report["groups"]:
+        arms = group.get("arms", {})
+        trace = arms.get("parent", {}).get("fairness") or {}
+        schedule = trace.get("schedule") or {}
+        if (not trace.get("initial_noise_sha256") or not trace.get("condition_sha256")
+                or len(schedule.get("timesteps", [])) != 40 or schedule.get("sde_steps") != []
+                or any(arms.get(name, {}).get("fairness") != trace for name in ("sft", arm))):
+            raise ValueError("Different condition, initial noise or ODE schedule across evaluation arms")
 
     total_groups = suite_lock["count"]
     failures: list[str] = []
     metric_checks: dict[str, dict[str, Any]] = {}
     for metric, rule in suite_lock["rules"].items():
-        a_row = arm_stats.get(metric) or {}
-        r_row = ref_stats.get(metric) or {}
-        d_row = diffs.get(metric) or {}
-        a_mean = a_row.get("mean")
-        r_mean = r_row.get("mean")
-        d_mean = d_row.get("mean")
-        a_n = int(a_row.get("measured_groups", 0))
-        r_n = int(r_row.get("measured_groups", 0))
-        d_n = int(d_row.get("measured_groups", 0))
+        # Recompute both comparisons on paired samples rather than relying on rounded means.
+        pairs = [(g["arms"][arm]["metrics"][metric], g["arms"][reference]["metrics"][metric])
+                 for g in eval_report["groups"]]
+        candidate = [x for x, _ in pairs if x is not None]
+        baseline = [y for _, y in pairs if y is not None]
+        diff = [x - y for x, y in pairs if x is not None and y is not None]
+        a_n, r_n, d_n = len(candidate), len(baseline), len(diff)
+        a_mean = statistics.fmean(candidate) if candidate else None
+        r_mean = statistics.fmean(baseline) if baseline else None
+        d_mean = statistics.fmean(diff) if diff else None
         coverage = float(a_n / total_groups) if total_groups else 0.0
         ref_coverage = float(r_n / total_groups) if total_groups else 0.0
 
@@ -201,6 +229,7 @@ def evaluate_suite_gate(
         "suite": suite,
         "arm": arm,
         "reference": reference,
+        "candidate_sha256": candidate_sha,
         "lock_sha256": lock_sha,
         "total_groups": total_groups,
         "passed": not failures,
@@ -218,13 +247,22 @@ def evaluate_combined_gate(
     reference: str = "parent",
 ) -> dict[str, Any]:
     """Evaluate 20-pair validation and 4-pair historical regression separately, then combine verdict."""
-    val_res = evaluate_suite_gate(lock, eval_report=val_report, suite="validation_20", arm=arm, reference=reference)
-    reg_res = evaluate_suite_gate(lock, eval_report=reg_report, suite="regression_4", arm=arm, reference=reference)
+    if reference != "parent":
+        raise ValueError("Parent and SFT comparisons are both mandatory")
+    results = {}
+    failures = []
+    for name, report in (("validation_20", val_report), ("regression_4", reg_report)):
+        for ref in ("parent", "sft"):
+            result = evaluate_suite_gate(lock, eval_report=report, suite=name, arm=arm, reference=ref)
+            results[name if ref == "parent" else name + "_vs_sft"] = result
+            failures.extend(f"{name}:{ref}:{reason}" for reason in result["failures"])
+    candidates = {r["candidate_sha256"] for r in results.values()}
+    if len(candidates) != 1:
+        raise ValueError("Evaluation suites used different checkpoints")
     return {
-        "passed": bool(val_res["passed"] and reg_res["passed"]),
-        "validation_20": val_res,
-        "regression_4": reg_res,
-        "failures": [f"val20:{r}" for r in val_res["failures"]] + [f"reg4:{r}" for r in reg_res["failures"]],
+        **results, "passed": not failures, "failures": failures,
+        "candidate_sha256": candidates.pop(), "lock_sha256": lock["lock_sha256"],
+        "check_schedule": lock["check_schedule"],
     }
 
 
@@ -273,6 +311,11 @@ class GateStateTracker:
     ) -> dict[str, Any]:
         if self.state["stopped"]:
             raise RuntimeError(f"Training already stopped by validation gate: {self.state['stop_reason']}")
+        if (checkpoint.get("step") != step or not checkpoint.get("lora_file_sha256")
+                or gate_result.get("candidate_sha256") != checkpoint["lora_file_sha256"]
+                or gate_result.get("lock_sha256") != self.state["lock_sha256"]
+                or gate_result.get("check_schedule", [])[len(self.state["history"]):][:1] != [step]):
+            raise ValueError("Mismatched validation checkpoint, lock or schedule")
         ckpt_copy = dict(checkpoint)
         self.state["last_checkpoint"] = ckpt_copy
         passed = bool(gate_result["passed"])

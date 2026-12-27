@@ -12,14 +12,16 @@ Fixes and enforces:
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import closing
 from dataclasses import asdict, dataclass
 import json
 import math
 from pathlib import Path
+import sqlite3
 from typing import Any
 
 from .config import assert_no_secrets, sha256_json
-from .edit_nft import EditRecipe
+from .edit_nft import EditRecipe, rollout_version
 
 
 PHASE1_RECOMMENDED = {
@@ -146,6 +148,8 @@ def build_phase1_ablation_matrix(
     rank_advantage_weight: float = 0.0,
     global_formula_sha256: str | None = None,
     velocity_calibration_sha256: str | None = None,
+    velocity_calibration_by_arm: Mapping[str, str] | None = None,
+    validation_gate_sha256: str | None = None,
     kl_calibration_sha256: str | None = None,
     seed: int = 20261226,
     eval_seed: int = 20261214,
@@ -318,8 +322,14 @@ def build_phase1_ablation_matrix(
             recipe=EditRecipe.pilot("joint", global_share=global_share, stage_weighting="phase_credit", **common_nft),
         ),
     )
+    velocity_pins = dict(velocity_calibration_by_arm or {})
+    if velocity_pins:
+        if velocity_calibration_sha256 is not None and velocity_calibration_sha256 != sha256_json(velocity_pins):
+            raise ValueError("Velocity calibration set SHA256 mismatch")
+        velocity_calibration_sha256 = sha256_json(velocity_pins)
     matrix: dict[str, Any] = {
         "schema": FORMAL_SCHEMA,
+        "validation_gate_sha256": validation_gate_sha256,
         "run_mode": "formal_six_arm",
         "base_manifest_sha256": base_manifest_sha256,
         "parent_lora_sha256": parent_lora_sha256,
@@ -351,6 +361,7 @@ def build_phase1_ablation_matrix(
         },
         "calibration": {
             "velocity_calibration_sha256": velocity_calibration_sha256,
+            "velocity_calibration_by_arm": velocity_pins,
             "kl_calibration_sha256": kl_calibration_sha256,
         },
         "seed": seed,
@@ -543,6 +554,7 @@ def _verify_against_lock(
     is_single_group: bool = False,
 ) -> None:
     """Compare loaded manifest against an independently stored lock (defeats tamper+rehash)."""
+    _check_sha256(lock.get("matrix_sha256"), "independent lock matrix_sha256")
     lock_keys = (
         ("base_manifest_sha256", "parent_lora", "datasets", "scoring", "calibration", "seed", "eval_seed", "matrix_sha256")
         if is_single_group else
@@ -584,11 +596,37 @@ def validate_ablation_matrix(
             raise ValueError(f"Ablation matrix SHA256 mismatch: stored={matrix['matrix_sha256']}, computed={computed}")
         if expected_matrix_sha256 is not None and computed != expected_matrix_sha256:
             raise ValueError("Ablation matrix SHA256 differs from independently locked digest")
-    elif expected_matrix_sha256 is not None:
+    elif expected_matrix_sha256 is not None or schema == FORMAL_SCHEMA:
         raise ValueError("Missing matrix_sha256 on manifest when expected_matrix_sha256 is required")
 
     if expected_lock is not None:
         _verify_against_lock(matrix, expected_lock, is_single_group=False)
+    if require_formal_budget:
+        if expected_lock is None or schema != FORMAL_SCHEMA:
+            raise ValueError("Formal input verification requires a separate current-schema lock")
+        _check_sha256(matrix.get("validation_gate_sha256"), "validation_gate_sha256")
+        for section, fields in (
+            ("parent_lora", ("file_sha256", "tensor_digest", "commit_sha256")),
+            ("datasets", ("train_sha256", "validation_sha256", "regression_sha256",
+                          "test_sha256", "sample_order_sha256")),
+            ("scoring", ("cli_sha256", "global_formula_sha256")),
+            ("calibration", ("velocity_calibration_sha256", "kl_calibration_sha256")),
+        ):
+            for key in fields:
+                _check_sha256((matrix.get(section) or {}).get(key), f"{section}.{key}")
+        pins = matrix["calibration"].get("velocity_calibration_by_arm") or {}
+        if set(pins) != set("BCDEF") or len(set(pins.values())) != 5:
+            raise ValueError("Each NFT recipe requires a distinct velocity calibration")
+        for name, value in pins.items():
+            _check_sha256(value, f"Arm {name} velocity calibration")
+        if sha256_json(pins) != matrix["calibration"]["velocity_calibration_sha256"]:
+            raise ValueError("Velocity calibration set does not match the external pin")
+        scoring = matrix["scoring"]
+        if (scoring.get("protocol") != "group-face-hand-v1" or scoring.get("score_mode") != "expected"
+                or scoring.get("rank_advantage_weight") != 0 or not scoring.get("judge_model")
+                or not scoring.get("cli_version") or not matrix.get("reward_protocol")
+                or scoring.get("reward_protocol") != matrix["reward_protocol"]):
+            raise ValueError("Missing or inconsistent formal scoring protocol")
 
     arms = matrix.get("arms")
     if not isinstance(arms, Mapping) or tuple(arms.keys()) != ("A", "B", "C", "D", "E", "F"):
@@ -608,6 +646,13 @@ def validate_ablation_matrix(
     for aid, arm in arms.items():
         if arm.get("arm_id") != aid:
             raise ValueError(f"Arm key {aid!r} disagrees with arm_id {arm.get('arm_id')!r}")
+        if require_formal_budget:
+            for key in ("updates", "prompts", "candidates", "steps", "eval_steps", "resolution_policy"):
+                if arm.get(key) != PHASE1_RECOMMENDED[key]:
+                    raise ValueError(f"Incorrect formal {key} in arm {aid}")
+            if (arm.get("optimizer_steps_per_update") != 1
+                    or arm.get("candidate_time_pairs_per_update") != (64 if aid == "A" else 256)):
+                raise ValueError(f"Incorrect accumulation contract for arm {aid}")
         for k in shared_keys:
             if arm.get(k) != ref_arm.get(k):
                 raise ValueError(f"Arm {aid} differs from A on locked field {k}: {arm.get(k)} != {ref_arm.get(k)}")
@@ -617,7 +662,8 @@ def validate_ablation_matrix(
     if arm_a.get("algorithm") != "spatial_grpo" or arm_a.get("recipe") is not None:
         raise ValueError("Arm A must be spatial_grpo with recipe=None")
     if schema == FORMAL_SCHEMA:
-        if arm_a.get("sampler") != "sde" or not arm_a.get("sde_steps") or arm_a.get("calibration_kind") != "kl_by_step":
+        if (arm_a.get("sampler") != "sde" or arm_a.get("sde_steps") != [5, 9, 14]
+                or arm_a.get("calibration_kind") != "kl_by_step"):
             raise ValueError("Arm A must use SDE sampler with independent KL calibration")
 
     expected_nft_specs = {
@@ -641,6 +687,8 @@ def validate_ablation_matrix(
             raise ValueError(f"Arm {aid} recipe.anomaly_guard must be strict bool, got {recipe.get('anomaly_guard')!r}")
         _verify_outer_inner_consistency(arm, recipe)
         parsed = EditRecipe(**recipe)
+        if require_formal_budget and (parsed.time_sampling != "stratified" or parsed.times != 4):
+            raise ValueError("Formal NFT requires four stratified time positions")
         if parsed.objective != exp_obj:
             raise ValueError(f"Arm {aid} must have objective={exp_obj!r}, got {parsed.objective!r}")
         if parsed.anomaly_guard is not exp_guard:
@@ -710,10 +758,21 @@ def verify_runtime_binding(
     locked_cal = manifest.get("calibration") or {}
     cal_field = "kl_calibration_sha256" if arm.get("calibration_kind") == "kl_by_step" else "velocity_calibration_sha256"
     expected_cal = locked_cal.get(cal_field)
+    if manifest["schema"] == FORMAL_SCHEMA and arm_id != "A":
+        expected_cal = locked_cal.get("velocity_calibration_by_arm", {}).get(arm_id)
+    if not expected_cal:
+        raise ValueError(f"Missing calibration for arm {arm_id}")
     if expected_cal is not None and calibration_sha256 != expected_cal:
         raise ValueError(f"Runtime {cal_field} differs from locked manifest")
     if not old_policy_version or not isinstance(old_policy_version, str):
         raise ValueError("Nonempty old_policy_version required for rollout binding")
+    if locked_scoring.get("global_formula_sha256") != sha256_json(scoring_signature.get("global_weights")):
+        raise ValueError("Runtime global formula differs from locked weights")
+    if manifest.get("schema") == SINGLE_GROUP_SCHEMA:
+        if old_policy_version != rollout_version(loaded_base_sha, loaded_parent_tensor_digest, 0):
+            raise ValueError("Single-group rollout is not bound to the initial Old policy")
+        if locked_scoring["reward_protocol"] != scoring_signature.get("signature_sha256"):
+            raise ValueError("Runtime scorer signature differs from acceptance lock")
 
     return {
         "arm_id": arm_id,
@@ -728,33 +787,62 @@ def verify_runtime_binding(
     }
 
 
+class UnbilledGroupError(RuntimeError):
+    """Collection failed before submitting a judge request. A retry cannot duplicate a charge."""
+
+
 class BatchResumeLedger:
     """Persistent atomic ledger preventing duplicate billing or bank re-consumption on resume."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, scope: str = "single"):
         self.path = Path(path)
+        self._revision = None
         self.state = self._load() if self.path.is_file() else {
-            "schema": "nft_orchestrator_ledger_v1",
+            "schema": "nft_orchestrator_ledger_v2",
+            "scope": scope,
             "completed_updates": 0,
             "consumed_banks": {},  # bank_key -> update_index
             "billed_groups": {},   # group_key -> tokens
+            "banks": {},           # group_key -> immutable bank reference, never raw tensors
+            "batch": None,
+            "pending_request": None,
+            "applying": False,
+            "validations": {},
             "aborted_batches": [],
         }
+        if self.state.get("schema") != "nft_orchestrator_ledger_v2" or self.state.get("scope") != scope:
+            raise ValueError("Ledger schema, locked run or arm changed. Do not reuse this ledger")
 
     def _load(self) -> dict[str, Any]:
-        data = json.loads(self.path.read_text(encoding="utf-8"))
-        stored = data.pop("ledger_sha256", None)
-        if stored != sha256_json(data):
+        with closing(sqlite3.connect(self.path)) as db:
+            try:
+                saved = db.execute("SELECT payload, digest FROM ledger WHERE id = 1").fetchone()
+            except sqlite3.DatabaseError as exc:
+                raise ValueError("Invalid or legacy ledger. Use a dedicated SQLite ledger") from exc
+        if not saved:
+            raise ValueError("Missing persisted ledger record")
+        data = json.loads(saved[0])
+        self._revision = saved[1]
+        if self._revision != sha256_json(data):
             raise ValueError("Orchestrator ledger SHA256 mismatch")
         return data
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {**self.state, "ledger_sha256": sha256_json(self.state)}
-        assert_no_secrets(payload, context="nft_orchestrator_ledger")
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(self.path)
+        assert_no_secrets(self.state, context="nft_orchestrator_ledger")
+        payload = json.dumps(self.state, ensure_ascii=False, allow_nan=False)
+        digest = sha256_json(self.state)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY, payload TEXT, digest TEXT)")
+            if self._revision is None:
+                cur = db.execute("INSERT OR IGNORE INTO ledger VALUES (1, ?, ?)", (payload, digest))
+            else:
+                cur = db.execute("UPDATE ledger SET payload=?, digest=? WHERE id=1 AND digest=?",
+                                 (payload, digest, self._revision))
+            if cur.rowcount != 1:
+                raise RuntimeError("Ledger changed in a different process")
+        self._revision = digest
 
     def has_billed(self, group_key: str) -> bool:
         return group_key in self.state["billed_groups"]
@@ -762,10 +850,15 @@ class BatchResumeLedger:
     def is_bank_consumed(self, bank_key: str) -> bool:
         return bank_key in self.state["consumed_banks"]
 
-    def record_billed(self, group_key: str, tokens: int) -> None:
+    def record_billed(self, group_key: str, tokens: int, bank_key: str, payload: Any) -> None:
         if group_key in self.state["billed_groups"]:
             raise RuntimeError(f"Duplicate billing blocked for group {group_key!r}")
-        self.state["billed_groups"][group_key] = int(tokens)
+        if not isinstance(bank_key, str) or not bank_key or type(tokens) is not int or tokens < 0:
+            raise ValueError("Invalid bank ID or token count")
+        # Persist the debit and the reference in the same atomic write.
+        self.state["banks"][group_key] = {"key": bank_key, "payload": payload}
+        self.state["billed_groups"][group_key] = tokens
+        self.state["pending_request"] = None
         self.save()
 
     def record_update_commit(self, update_index: int, bank_keys: Sequence[str]) -> None:
@@ -775,6 +868,8 @@ class BatchResumeLedger:
         for bk in bank_keys:
             self.state["consumed_banks"][bk] = int(update_index)
         self.state["completed_updates"] = int(update_index)
+        self.state["batch"] = None
+        self.state["applying"] = False
         self.save()
 
     def record_abort(self, update_index: int, reason: str, partial_groups: int) -> None:
@@ -793,7 +888,7 @@ def execute_atomic_batch(
     ledger: BatchResumeLedger,
     collect_and_score_fn: Callable[[str], tuple[str, int, Any]],
     apply_update_fn: Callable[[list[Any]], dict[str, Any]],
-    cached_results: Mapping[str, tuple[str, Any]] | None = None,
+    policy_version: str | None = None,
 ) -> dict[str, Any]:
     """Collect all prompt groups atomically before applying ONE optimizer step.
 
@@ -803,27 +898,155 @@ def execute_atomic_batch(
     """
     collected: list[Any] = []
     bank_keys: list[str] = []
-    cache = dict(cached_results or {})
+    if (update_index != ledger.state["completed_updates"] + 1 or not prompt_ids
+            or len(set(prompt_ids)) != len(prompt_ids)):
+        raise ValueError("Expected the next update with distinct prompts")
+    if ledger.state["applying"]:
+        raise RuntimeError("Interrupted optimizer commit. Reconcile checkpoint before retrying")
+    if ledger.state["pending_request"] is not None:
+        raise RuntimeError(f"Unknown billing status for {ledger.state['pending_request']}. Reconcile before retrying")
+    batch = {"index": update_index, "prompts": list(prompt_ids), "policy": policy_version}
+    if ledger.state["batch"] is not None and ledger.state["batch"] != batch:
+        raise ValueError("Cannot change prompt order or Old policy while resuming a batch")
+    ledger.state["batch"] = batch
+    reused = 0
     for idx, pid in enumerate(prompt_ids):
         group_key = f"U{update_index:02d}:{pid}"
         try:
             if ledger.has_billed(group_key):
-                if group_key not in cache:
+                saved = ledger.state["banks"].get(group_key)
+                if not saved:
                     raise RuntimeError(f"Group {group_key} was previously billed but cached bank payload is missing")
-                bank_key, payload = cache[group_key]
+                bank_key, payload = saved["key"], saved["payload"]
+                reused += 1
             else:
-                bank_key, tokens, payload = collect_and_score_fn(pid)
-                ledger.record_billed(group_key, tokens)
+                ledger.state["pending_request"] = group_key
+                ledger.save()
+                try:
+                    bank_key, tokens, payload = collect_and_score_fn(pid)
+                except UnbilledGroupError:
+                    ledger.state["pending_request"] = None
+                    raise
+                ledger.record_billed(group_key, tokens, bank_key, payload)
+            if bank_key in bank_keys:
+                raise RuntimeError("Duplicate bank in prompt batch")
             if ledger.is_bank_consumed(bank_key):
                 raise RuntimeError(f"Bank {bank_key!r} was already consumed by a previous update")
             bank_keys.append(bank_key)
             collected.append(payload)
         except Exception as exc:
-            ledger.record_abort(update_index, str(exc), idx)
+            ledger.record_abort(update_index, type(exc).__name__, idx)
             raise
     if len(collected) != len(prompt_ids):
         raise RuntimeError("Incomplete prompt batch")
+    ledger.state["applying"] = True
+    ledger.save()
     receipt = apply_update_fn(collected)
-    if receipt.get("accepted"):
+    if receipt.get("accepted") is True:
         ledger.record_update_commit(update_index, bank_keys)
-    return receipt
+    else:
+        ledger.state["applying"] = False
+        ledger.record_abort(update_index, "update_rejected", len(collected))
+    return dict(receipt, reused_groups=reused, collected_groups=len(collected) - reused)
+
+
+def run_nft_batch(trainer, tasks, *, seed, signature, ledger, collect, purpose="training",
+                  audit_gradients=False):
+    """Score once per condition and restore committed ODE endpoints for one accumulated proposal."""
+    import torch
+    from .edit_nft import _move
+    from .lora import lora_parameters_digest
+    from .nft_scoring import restore_scored_group
+    from .sampler import sample_candidate
+
+    recipe = trainer.recipe
+    step = trainer.state.updates
+    if (step >= recipe.updates or signature["signature_sha256"] != trainer.protocol
+            or purpose not in ("training", "acceptance") or len(tasks) != recipe.prompts
+            or len({c.condition_sha256 for c, _ in tasks.values()}) != recipe.prompts):
+        raise ValueError("Incomplete or misbound NFT prompt batch")
+    for cond, canvas in tasks.values():
+        cond.verify_identity()
+        cond.verify_frozen()
+        if cond.base_sha256 != trainer.base or cond.target_hw != canvas.canvas_hw:
+            raise ValueError("Wrong condition base or target canvas")
+    with torch.no_grad(), trainer.state.old.use():
+        old = lora_parameters_digest(trainer.pipe.transformer)
+    policy = rollout_version(trainer.base, old, step - step % recipe.old_interval)
+    ids = list(tasks)
+    binding = sha256_json([trainer.signature, policy, seed, purpose,
+                           [c.condition_sha256 for c, _ in tasks.values()]])
+
+    @torch.no_grad()
+    def sample(pid):
+        cond, canvas = tasks[pid]
+        device_cond = _move(cond, trainer.device)
+        start = seed + (step * recipe.prompts + ids.index(pid)) * recipe.candidates
+        with trainer.state.old.use():
+            rows = tuple(sample_candidate(trainer.pipe, device_cond, seed=start+i, steps=recipe.steps,
+                                          policy_version=policy, sde_steps=()) for i in range(recipe.candidates))
+        ref, tokens = collect(pid, device_cond, canvas, rows)
+        return ref["sha256"], tokens, ref
+
+    def apply(refs):
+        if [r["group_id"] for r in refs] != ids:
+            raise ValueError("Bank order differs from the requested conditions")
+        batch = [restore_scored_group(ref, condition=tasks[pid][0], policy=policy, signature=signature,
+                                      recipe=recipe, purpose=purpose)
+                 for pid, ref in zip(ids, refs, strict=True)]
+        return trainer.step(list(tasks.values()), None, seed=seed, stored=batch, audit_gradients=audit_gradients)
+
+    return execute_atomic_batch(update_index=step+1, prompt_ids=ids, ledger=ledger, policy_version=binding,
+                                collect_and_score_fn=sample, apply_update_fn=apply)
+
+
+def resolve_arm(arm):
+    """Resolve the actual accumulated update, including on a no-IO dry run."""
+    from . import edit_nft, face_hand_train
+
+    if arm["algorithm"] == "spatial_grpo" and arm["arm_id"] == "A":
+        entry, recipe = face_hand_train.update_grpo_groups, None
+    elif arm["algorithm"] == "edit_nft" and arm["arm_id"] in ("B", "C", "D", "E", "F"):
+        entry, recipe = edit_nft.EditNFT.step, EditRecipe(**arm["recipe"])
+    else:
+        raise ValueError("Unrouted algorithm or arm")
+    if not callable(entry):
+        raise RuntimeError(f"Missing training entry for {arm['arm_id']}")
+    return entry, recipe
+
+
+def run_arm_schedule(arm, ledger, *, prompt_order, policy_for_step, collect, apply, validate):
+    """Run a single arm with injected services. Never advance past an outstanding validation."""
+    entry, recipe = resolve_arm(arm)
+    if len(prompt_order) != arm["updates"] or any(
+            len(set(row)) != arm["prompts"] or len(row) != arm["prompts"] for row in prompt_order):
+        raise ValueError("Prompt order differs from arm budget")
+    plan = sha256_json([arm, prompt_order])
+    if ledger.state.setdefault("plan", plan) != plan:
+        raise ValueError("Arm or prompt plan differs on resume")
+    checks = ledger.state["validations"]
+    counts = dict(applied_updates=0, reused_groups=0, collected_groups=0)
+    for step, prompts in enumerate(prompt_order, 1):
+        if ledger.state["completed_updates"] < step:
+            policy = policy_for_step(step)
+            receipt = execute_atomic_batch(
+                update_index=step, prompt_ids=prompts, ledger=ledger, policy_version=policy,
+                collect_and_score_fn=lambda pid: collect(pid, step, policy),
+                apply_update_fn=lambda batch: apply(entry, recipe, batch, step),
+            )
+            if receipt.get("accepted") is not True:
+                raise RuntimeError(f"Rejected update {step}, stopped before next batch")
+            counts["applied_updates"] += 1
+            for key in ("reused_groups", "collected_groups"):
+                counts[key] += receipt[key]
+        if step in (1, 5, 10):
+            if str(step) not in checks:
+                result = validate(step)
+                if result.get("step") != step or type(result.get("stopped")) is not bool:
+                    raise ValueError("Missing or misbound validation receipt")
+                checks[str(step)] = result
+                ledger.save()
+            if checks[str(step)]["stopped"]:
+                break
+    return dict(counts, validation_steps=list(map(int, checks)), completed_updates=ledger.state["completed_updates"],
+                entry=entry.__qualname__, objective=recipe.objective if recipe else "spatial_grpo")

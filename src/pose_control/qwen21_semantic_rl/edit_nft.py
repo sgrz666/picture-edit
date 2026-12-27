@@ -266,6 +266,14 @@ def _region_receipt(regions: PreparedRegions):
                 reserved_tokens=regions.reserved.sum(1).tolist())
 
 
+def current_version(base: str, digest: str, step: int) -> str:
+    return sha256_json({"base_manifest_sha256": base, "lora": digest, "step": step})
+
+
+def rollout_version(base: str, digest: str, step: int) -> str:
+    return sha256_json({"base": base, "old": digest, "step": step})
+
+
 class EditNFT:
     """Single-device reference implementation. No implicit judge, network, or disk writes.
 
@@ -290,10 +298,11 @@ class EditNFT:
         self.optimizer = torch.optim.Adam(self.state.parameters, lr=recipe.lr)
         self.device = self.state.parameters[0].device
         self.initial_lora = lora_parameters_digest(model)
+        self.last_rollout_version = None
         self.signature = self._signature()
 
     def _signature(self, *, parent: str | None = None):
-        return sha256_json(dict(algorithm="edit_nft_v2", config=asdict(self.recipe), base=self.base,
+        return sha256_json(dict(algorithm="edit_nft_v3", config=asdict(self.recipe), base=self.base,
                                 parent=parent or self.initial_lora, reward=self.protocol,
                                 limits=self.velocity_limits))
 
@@ -304,9 +313,12 @@ class EditNFT:
         verify_freeze_integrity(model, expected_lora_count=len(self.state.parameters))
         if self.signature != self._signature():
             raise ValueError("EditNFT recipe, thresholds or active parameters changed")
+        if policy_version != current_version(self.base, lora_parameters_digest(model), self.state.updates):
+            raise ValueError("Checkpoint policy must identify Current weights and accepted step")
         payload_extra = {
             **(extra or {}),
             "parent": self.initial_lora,
+            "rollout_policy_version": self.last_rollout_version,
             "edit_nft_signature": self.signature,
             "edit_nft_recipe": asdict(self.recipe),
         }
@@ -328,6 +340,8 @@ class EditNFT:
         saved_sig = extra.get("edit_nft_signature") if isinstance(extra, dict) else None
         if not isinstance(parent, str) or saved_sig != self._signature(parent=parent):
             raise ValueError("Checkpoint EditNFT signature or recipe differs from trainer")
+        if preview.get("policy_version") != current_version(self.base, preview.get("lora_digest"), preview.get("step")):
+            raise ValueError("Checkpoint Current version differs from saved LoRA and step")
         record = _load_ckpt(
             directory, self.pipe.transformer, self.optimizer, cfg=cfg, base_sha256=self.base,
             reference=self.state.reference, policy_state=self.state,
@@ -337,16 +351,19 @@ class EditNFT:
         if restored_parent != parent:
             raise ValueError("Restored frozen reference digest differs from checkpoint parent")
         self.initial_lora = parent
+        self.last_rollout_version = extra["rollout_policy_version"]
         self.signature = self._signature()
         return record
 
     @torch.no_grad()
-    def _collect(self, tasks, score, seed):
+    def _collect(self, tasks, score, seed, stored=None):
         cfg, state = self.recipe, self.state
+        if stored is not None and (len(stored) != cfg.prompts or score is not None):
+            raise ValueError("Restore exactly one complete batch without a live scorer")
         groups, rewards, seen = [], [], set()
         with state.old.use():
-            version = sha256_json({"base": self.base, "old": lora_parameters_digest(self.pipe.transformer),
-                                   "step": state.updates - state.updates % cfg.old_interval})
+            version = rollout_version(self.base, lora_parameters_digest(self.pipe.transformer),
+                                      state.updates - state.updates % cfg.old_interval)
             for i, (condition, canvas) in enumerate(tasks):
                 if i >= cfg.prompts or condition.condition_sha256 in seen or condition.base_sha256 != self.base:
                     raise ValueError("Unexpected, repeated or foreign edit condition")
@@ -356,18 +373,31 @@ class EditNFT:
                 seen.add(condition.condition_sha256)
                 cond = _move(condition, self.device)
                 first = seed + (state.updates * cfg.prompts + i) * cfg.candidates
-                rows = tuple(sample_candidate(self.pipe, cond, seed=first+j, steps=cfg.steps,
-                                              policy_version=version, sde_steps=())
-                             for j in range(cfg.candidates))
+                if stored is None:
+                    rows = tuple(sample_candidate(self.pipe, cond, seed=first+j, steps=cfg.steps,
+                                                  policy_version=version, sde_steps=())
+                                 for j in range(cfg.candidates))
+                else:
+                    rows, values = stored[i]
+                    if len(rows) != cfg.candidates:
+                        raise ValueError("Incomplete restored rollout")
+                    from .sampler import prepare_schedule
+                    scheduler, _ = prepare_schedule(self.pipe, canvas.token_count, cfg.steps, self.device, None)
+                    for row in rows:
+                        if (row.schedule["sigmas"] != scheduler.sigmas.tolist()
+                                or row.schedule["timesteps"] != scheduler.timesteps.tolist()
+                                or row.schedule.get("intervention")):
+                            raise ValueError("Restored ODE scheduler differs from the live scheduler")
                 for j, row in enumerate(rows):
                     _check_schedule(row, cfg.steps)
                     if (row.seed != first+j or row.condition_sha256 != cond.condition_sha256
                             or row.policy_version != version or not row.final_latent.isfinite().all()):
                         raise ValueError("Invalid or misbound ODE sample")
-                versions = [(r.final_latent._version, sha256_json(r.schedule)) for r in rows]
-                values = score(cond, canvas, rows)
-                if versions != [(r.final_latent._version, sha256_json(r.schedule)) for r in rows]:
-                    raise ValueError("Scoring modified a rollout")
+                if stored is None:
+                    versions = [(r.final_latent._version, sha256_json(r.schedule)) for r in rows]
+                    values = score(cond, canvas, rows)
+                    if versions != [(r.final_latent._version, sha256_json(r.schedule)) for r in rows]:
+                        raise ValueError("Scoring modified a rollout")
                 seeds = tuple(r.seed for r in rows)
                 regions = None
                 severe_map: dict[int, tuple[str, ...]] = {}
@@ -496,8 +526,8 @@ class EditNFT:
             "checks": checks,
         }
 
-    def step(self, tasks: Iterable[tuple[Condition, CanvasSpec]], score: Score, *, seed: int,
-             audit_gradients: bool = False):
+    def step(self, tasks: Iterable[tuple[Condition, CanvasSpec]], score: Score | None, *, seed: int,
+             audit_gradients: bool = False, stored=None):
         """Collect one fresh batch, normalize once, accumulate gradients, propose one step."""
         cfg, state = self.recipe, self.state
         if state.updates >= cfg.updates or type(seed) is not int or not 0 <= seed < 2**62 - (
@@ -512,7 +542,7 @@ class EditNFT:
             raise RuntimeError("Require deterministic eval mode with gradients enabled")
         self.optimizer.zero_grad(set_to_none=True)
         try:
-            version, groups, rewards = self._collect(tasks, score, seed)
+            version, groups, rewards = self._collect(tasks, score, seed, stored)
             a = advantages(rewards) if rewards is not None else None
             anomaly_receipt = {"enabled": cfg.anomaly_guard, "flagged_candidates": 0,
                                "truncated_candidates": 0, "suppressed_positive_mass": 0.0, "events": []}
@@ -556,7 +586,11 @@ class EditNFT:
                 raise RuntimeError("No DiffusionNFT gradient")
             decay = old_decay(state.updates + 1, cfg.old_interval, cfg.old_schedule)
             result = state.propose(self.optimizer, lambda: self._audit(probes), decay=decay)
-            return dict(result, step=state.updates, signature=self.signature, policy_version=version,
+            current = current_version(self.base, lora_parameters_digest(model), state.updates)
+            if result["accepted"]:
+                self.last_rollout_version = version
+            return dict(result, step=state.updates, signature=self.signature, policy_version=current,
+                        current_policy_version=current, rollout_policy_version=version,
                         seed=seed, scores=rewards.tolist() if rewards is not None else None,
                         reward_stats=_reward_stats(rewards) if rewards is not None else None,
                         advantages=a.tolist() if a is not None else None, loss=total,

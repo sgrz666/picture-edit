@@ -10,7 +10,6 @@ from dataclasses import asdict, replace
 import gc
 import hashlib
 import json
-import math
 from pathlib import Path
 import sys
 import time
@@ -21,16 +20,19 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.data.canvas_contract import native_pad
 from src.pose_control.qwen21_semantic_rl.config import load_config, sha256_bytes, sha256_json
-from src.pose_control.qwen21_semantic_rl.conditioning import encode_condition, predict_velocity
-from src.pose_control.qwen21_semantic_rl.edit_nft import EditNFT, EditRecipe, _move
+from src.pose_control.qwen21_semantic_rl.conditioning import encode_condition
+from src.pose_control.qwen21_semantic_rl.edit_nft import EditNFT, EditRecipe, _move, rollout_version
 from src.pose_control.qwen21_semantic_rl.lora import lora_parameters_digest
 from src.pose_control.qwen21_semantic_rl.nft_ablation import (
-    FORMAL_SCHEMA,
     SINGLE_GROUP_SCHEMA,
     BatchResumeLedger,
+    UnbilledGroupError,
     build_phase1_ablation_matrix,
     build_single_group_acceptance_manifest,
-    execute_atomic_batch,
+    canonical_matrix_digest,
+    resolve_arm,
+    run_arm_schedule,
+    run_nft_batch,
     validate_ablation_matrix,
     validate_single_group_acceptance_manifest,
     verify_runtime_binding,
@@ -38,13 +40,17 @@ from src.pose_control.qwen21_semantic_rl.nft_ablation import (
 from src.pose_control.qwen21_semantic_rl.nft_calibration import (
     build_velocity_calibration,
     load_and_verify_calibration,
+    measure_proposal,
+    MIN_TRAIN_GROUPS,
 )
 from src.pose_control.qwen21_semantic_rl.nft_scoring import (
-    GLOBAL_SCORE_WEIGHTS_DEFAULT,
     GeminiNFTGroupScorer,
     GroupBillingLedger,
     TaskScoringContext,
     replay_historical_bank,
+    scorer_signature,
+    restore_scored_group,
+    seal_scored_group,
 )
 from src.pose_control.qwen21_semantic_rl.nft_validation_gate import (
     GateStateTracker,
@@ -53,10 +59,12 @@ from src.pose_control.qwen21_semantic_rl.nft_validation_gate import (
 )
 from src.pose_control.qwen21_semantic_rl.runtime import load_pipeline
 from src.pose_control.qwen21_semantic_rl.sampler import sample_candidate
-from src.pose_control.qwen21_semantic_rl.spatial_nft import weighted_mean
+from src.pose_control.qwen21_semantic_rl.rollout_bank import verify as verify_bank, write as write_new
 
 
 DEFAULT_CONFIG_YAML = Path("configs/semantic_feedback_rl_face_hand.yaml")
+DEFAULT_LINEAGE = Path("configs/semantic_feedback_nft_lineage.json")
+AGY_SHA256 = "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78"
 
 
 def _file_sha256(path: Path) -> str:
@@ -96,8 +104,12 @@ def _build_default_preflight_matrix(cfg_path: Path) -> dict[str, Any]:
 
 def _load_manifest_and_lock(args) -> tuple[dict[str, Any], dict[str, Any] | None]:
     if args.manifest is not None:
+        if args.lock is None or args.manifest.samefile(args.lock):
+            raise ValueError("A supplied manifest needs an independent lock file")
         manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     else:
+        if args.lock is not None:
+            raise ValueError("A lock requires an explicit manifest")
         manifest = _build_default_preflight_matrix(args.config)
     lock = json.loads(Path(args.lock).read_text(encoding="utf-8")) if getattr(args, "lock", None) else None
     return manifest, lock
@@ -127,14 +139,15 @@ def cmd_preflight(args) -> dict[str, Any]:
         manifest,
         expected_lock=lock,
         expected_matrix_sha256=None if lock is None else lock.get("matrix_sha256"),
-        require_formal_budget=True,
+        require_formal_budget=lock is not None,
     )
     return {
         "mode": "preflight_readonly",
         "entry": "scripts/train/run_diffusion_nft.py",
         "schema": manifest["schema"],
         "matrix_sha256": manifest["matrix_sha256"],
-        "verified": True,
+        "verified": lock is not None,
+        "status": "LOCK_VERIFIED" if lock else "TEMPLATE_ONLY",
         "controlled_deltas": deltas,
         "effective_candidates_per_arm": manifest["effective_candidates_per_arm"],
         "total_effective_candidates": manifest["total_effective_candidates"],
@@ -168,7 +181,7 @@ def cmd_dry_run(args) -> dict[str, Any]:
         manifest,
         expected_lock=lock,
         expected_matrix_sha256=None if lock is None else lock.get("matrix_sha256"),
-        require_formal_budget=True,
+        require_formal_budget=lock is not None,
     )
     target_arms = [args.arm] if args.arm else list(manifest["arms"].keys())
     reports = {}
@@ -176,22 +189,15 @@ def cmd_dry_run(args) -> dict[str, Any]:
         if aid not in manifest["arms"]:
             raise ValueError(f"Unknown arm {aid!r}")
         arm = manifest["arms"][aid]
-        if arm["algorithm"] == "spatial_grpo":
-            routed_entry = "src.pose_control.qwen21_semantic_rl.face_hand_train:update (Spatial GRPO + SDE)"
-            recipe_check = "sde_kl_independent"
-            est_gpu_hours = round(arm["effective_candidates"] * 218.48 / 3600.0, 2)
-        elif arm["algorithm"] == "edit_nft":
-            parsed = EditRecipe(**arm["recipe"])
-            routed_entry = f"src.pose_control.qwen21_semantic_rl.edit_nft:EditNFT ({parsed.objective})"
-            recipe_check = asdict(parsed)
-            est_gpu_hours = round(arm["effective_candidates"] * 218.48 / 3600.0, 2)
-        else:
-            raise RuntimeError(f"Blocked: unrouted algorithm {arm['algorithm']!r} on arm {aid}")
+        entry, parsed = resolve_arm(arm)
+        routed_entry = f"{entry.__module__}:{entry.__qualname__}"
+        recipe_check = asdict(parsed) if parsed else "sde_kl_independent"
+        est_gpu_hours = round(arm["effective_candidates"] * 218.48 / 3600.0, 2)
         groups_per_arm = arm["updates"] * arm["prompts"]
         reports[aid] = {
             "arm_id": aid,
             "name": arm["name"],
-            "status": "READY_DRY_RUN",
+            "status": "LOCK_VERIFIED" if lock else "TEMPLATE_ONLY",
             "routed_entry": routed_entry,
             "sampler": arm["sampler"],
             "calibration_kind": arm["calibration_kind"],
@@ -221,7 +227,8 @@ def cmd_dry_run(args) -> dict[str, Any]:
         "matrix_sha256": manifest["matrix_sha256"],
         "controlled_deltas": deltas,
         "arms_checked": len(reports),
-        "all_arms_wired": len(reports) == len(target_arms),
+        "all_arms_wired": lock is not None and len(reports) == 6,
+        "live_training_enabled": False,
         "external_calls": 0,
         "real_rollouts": 0,
         "optimizer_updates": 0,
@@ -260,156 +267,104 @@ def _resolve_manifest_path(item: Any, pool_path: Path) -> Path:
     raise FileNotFoundError(f"Cannot locate condition manifest for group {gid!r}")
 
 
+def _load_training_condition(cfg, item, pipe, base_sha):
+    from src.pose_control.qwen21_semantic_rl.judge_study import load_study_manifest
+
+    path = Path(item["manifest"])
+    manifest = load_study_manifest(path, cfg, require_candidates=False)
+    if len(manifest["groups"]) != 1 or manifest["groups"][0]["group_id"] != item["id"]:
+        raise ValueError("Training group ID differs from the condition manifest")
+    group = dict(manifest["groups"][0], hw=manifest["hw"], canvas=manifest["canvas"])
+    target = manifest["canvas"]["target"]
+    canvas = native_pad(tuple(target["original_hw"]), center=tuple(target["offset_xy"]) != (0, 0))
+    if list(canvas.canvas_hw) != manifest["hw"] or list(canvas.offset_xy) != target["offset_xy"]:
+        raise ValueError("Training canvas differs from native padding")
+    refs = {name: path.parent / group[name]["path"] for name in ("source", "pose")}
+    cond = encode_condition(pipe, group["prompt"], refs, target_hw=canvas.canvas_hw, base_sha256=base_sha)
+    return group, _move(cond, "cpu"), canvas
+
+
 def cmd_calibrate_limits(args) -> dict[str, Any]:
-    """Training-side per-position velocity MSE calibration on real 7B Qwen-Image-2.1 (Task 3).
-
-    Strictly uses training-side pairs disjoint from validation, regression, and test splits,
-    and writes a signed `velocity_calibration.json` covering all 40 positions (0..39).
-    """
+    """Measure reversible proposals from independently pinned, training-only Gemini ODE banks."""
     cfg = load_config(args.config)
-    pool_path = Path(args.pool)
-    pool = json.loads(pool_path.read_text(encoding="utf-8"))
-    val_ids = [_item_id(item) for item in pool.get("validation", [])] + [_item_id(item) for item in pool.get("regression", [])]
-    test_ids = [_item_id(item) for item in pool.get("test", [])]
-    exclude_ids = set(val_ids) | set(test_ids) | set(args.exclude_pair_id or [])
-    train_items = [item for item in pool["train"] if _item_id(item) not in exclude_ids]
-    selected = train_items[: args.train_pairs]
-    if len(selected) < args.train_pairs:
-        raise ValueError(f"Requested {args.train_pairs} calibration training pairs, only {len(selected)} available")
-
-    out_path = Path(args.output)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    pool = json.loads(args.pool.read_bytes())
+    val_ids = [_item_id(item) for split in ("validation", "regression") for item in pool[split]]
+    test_ids = [_item_id(item) for item in pool["test"]]
+    excluded = set(val_ids + test_ids + list(args.exclude_pair_id or []))
+    train = {x["id"]: x for x in pool["train"] if x["id"] not in excluded}
+    if args.output.exists():
+        raise FileExistsError("Refusing to overwrite an existing calibration")
+    bank_data = args.bank_list.read_bytes()
+    if sha256_bytes(bank_data) != args.bank_list_sha256:
+        raise ValueError("Calibration bank list SHA256 differs from pin")
+    refs = json.loads(bank_data)
+    ids, shas = [ref["group_id"] for ref in refs], [ref["sha256"] for ref in refs]
+    if (len(ids) < MIN_TRAIN_GROUPS or len(ids) != len(set(ids)) or len(set(shas)) != len(ids)
+            or not set(ids).issubset(train)):
+        raise ValueError("Need at least four distinct training groups disjoint from all holdouts")
+    # Formal NFT arms calibrate with eight prompts per proposal. Acceptance uses one.
+    if args.arm:
+        arm = _build_default_preflight_matrix(args.config)["arms"][args.arm]
+        recipe = EditRecipe(**arm["recipe"])
+    else:
+        recipe = EditRecipe.pilot("joint", updates=1, prompts=1)
+    if len(ids) % recipe.prompts:
+        raise ValueError("Incomplete calibration batch for this recipe")
+    signature = scorer_signature(cfg, "joint", args.agy_version, args.agy_sha256)
+    lineage = _verify_lineage(cfg, args.lineage)
+    parent = lineage["parent"]
+    parent_digest = parent["checkpoint"]["lora_digest"]
+    policy = rollout_version(cfg.base_manifest_sha256, parent_digest, 0)
+    for ref in refs:
+        record = verify_bank(Path(ref["path"]), ref["sha256"])
+        binding = record["binding"]
+        if (binding.get("purpose") != "calibration" or binding["group_id"] != ref["group_id"]
+                or binding["scoring_sha256"] != signature["signature_sha256"] or binding["policy"] != policy):
+            raise ValueError("Calibration bank purpose, group, scorer or Old policy mismatch")
 
     pipe, base_sha, _, _ = load_pipeline(cfg, "cuda", train_lora=True)
     if cfg.rl.gradient_checkpointing:
         pipe.transformer.enable_gradient_checkpointing()
-    parent_digest = lora_parameters_digest(pipe.transformer)
-    parent_file_sha = _file_sha256(Path(cfg.lora.init_from))
-    params = [p for p in pipe.transformer.parameters() if p.requires_grad]
-    parent_weights = [p.detach().cpu().clone() for p in params]
-
-    encoded = []
-    for item in selected:
-        mpath = Path(item["manifest"])
-        mdir = mpath.parent
-        manifest = json.loads(mpath.read_text(encoding="utf-8"))
-        grp = manifest["groups"][0]
-        src_path = mdir / grp["source"]["path"]
-        pose_path = mdir / grp["pose"]["path"]
-        assert sha256_bytes(src_path.read_bytes()) == grp["source"]["sha256"]
-        assert sha256_bytes(pose_path.read_bytes()) == grp["pose"]["sha256"]
-        target_meta = manifest["canvas"]["target"]
-        canvas = native_pad(tuple(target_meta["original_hw"]), center=tuple(target_meta["offset_xy"]) != (0, 0))
-        cond = _move(
-            encode_condition(pipe, grp["prompt"], {"source": src_path, "pose": pose_path},
-                             target_hw=canvas.canvas_hw, base_sha256=base_sha),
-            "cpu",
-        )
-        encoded.append((item["id"], cond, canvas))
-
-    # Offload text_encoder and vae during DiT calibration steps.
+    if lora_parameters_digest(pipe.transformer) != parent_digest:
+        raise ValueError("Calibration parent tensor digest mismatch")
+    conditions = [_load_training_condition(cfg, train[gid], pipe, base_sha)[1:] for gid in ids]
+    if len({cond.condition_sha256 for cond, _ in conditions}) != len(ids):
+        raise ValueError("Repeated calibration condition")
     for attr in ("text_encoder", "vae"):
-        mod = getattr(pipe, attr, None)
-        if mod is not None:
-            mod.to("cpu")
+        if getattr(pipe, attr, None) is not None:
+            getattr(pipe, attr).to("cpu")
     gc.collect()
     torch.cuda.empty_cache()
+    measurements = {p: [] for p in range(40)}
+    for offset in range(0, len(refs), recipe.prompts):
+        groups = []
+        for idx in range(offset, offset + recipe.prompts):
+            cond, canvas = conditions[idx]
+            rows, scores = restore_scored_group(refs[idx], condition=cond, policy=policy,
+                                                 signature=signature, recipe=recipe, purpose="calibration")
+            groups.append((cond, canvas, rows, scores))
+        values = measure_proposal(pipe, recipe, base_sha, signature["signature_sha256"], groups)
+        for pos, samples in values.items():
+            measurements[pos].extend(samples)
 
-    recipe = EditRecipe.pilot(
-        "joint", updates=1, prompts=1, candidates=args.candidates_per_pair, times=4,
-        beta=1.0, clip=1.0, lr=1e-5, reference_weight=1e-4,
-        global_share=0.35, stage_weighting="uniform", anomaly_guard=False,
-    )
-    measurements: dict[int, list[float]] = {p: [] for p in range(40)}
-    from src.pose_control.qwen21_semantic_rl.nft_regions import JointScores, RegionScores
-    from src.pose_control.qwen21_semantic_rl.sampler import prepare_schedule
-
-    for pair_idx, (pair_id, cond_cpu, canvas) in enumerate(encoded):
-        with torch.no_grad():
-            for p, w in zip(params, parent_weights, strict=True):
-                p.copy_(w.to(p.device))
-        torch.cuda.empty_cache()
-        trainer = EditNFT(
-            pipe, recipe, base_sha256=base_sha,
-            reward_protocol="calibration-train-only-v1",
-            velocity_limits=[10.0] * 40,
-        )
-        captured_latents: list[torch.Tensor] = []
-
-        def _cal_scorer(cond, cv, rows):
-            seeds = tuple(r.seed for r in rows)
-            for r in rows:
-                captured_latents.append(r.final_latent.detach().cpu().clone())
-            t = cv.token_count
-            masks = torch.zeros(len(rows), 2, t, dtype=torch.float32)
-            masks[:, 0, : t // 6] = 1.0
-            masks[:, 1, t // 6 : t // 3] = 1.0
-            adv = torch.tensor(
-                [[0.75 if i % 2 == 0 else -0.75, -0.65 if i % 2 == 0 else 0.65] for i in range(len(rows))],
-                dtype=torch.float32,
-            )
-            g = {s: float(0.8 - 0.15 * i) for i, s in enumerate(seeds)}
-            return JointScores(global_scores=g, regions=RegionScores(seeds, ("p1:face", "p1:right_hand"), masks, adv))
-
-        receipt = trainer.step([(cond_cpu, canvas)], _cal_scorer, seed=20261226 + pair_idx * 1000)
-        assert receipt["accepted"], "Calibration probe step unexpectedly rejected"
-        after_weights = [p.detach().cpu().clone() for p in params]
-
-        device = next(pipe.transformer.parameters()).device
-        cond_gpu = _move(cond_cpu, device)
-        valid = canvas.token_valid_coverage().reshape(1, -1).to(device)
-        th, tw = cond_gpu.target_token_hw
-        scheduler, _ = prepare_schedule(pipe, th * tw, 40, device, None)
-        with torch.no_grad():
-            for cand_i, clean_cpu in enumerate(captured_latents):
-                clean = clean_cpu.to(device, torch.float32)
-                for pos in range(40):
-                    ts = float(scheduler.timesteps[pos].item())
-                    t = ts / 1000.0
-                    gen = torch.Generator(device="cpu").manual_seed(20261226 + pair_idx * 10000 + cand_i * 100 + pos)
-                    eps = torch.randn(clean.shape, generator=gen, dtype=torch.float32).to(device)
-                    xt = ((1.0 - t) * clean + t * eps).to(cond_gpu.reference_latents.dtype)
-                    for p, w in zip(params, parent_weights, strict=True):
-                        p.copy_(w.to(device))
-                    v_before = predict_velocity(pipe.transformer, cond_gpu, xt, ts).float()
-                    for p, w in zip(params, after_weights, strict=True):
-                        p.copy_(w.to(device))
-                    v_after = predict_velocity(pipe.transformer, cond_gpu, xt, ts).float()
-                    err = (v_after - v_before).square().mean(-1)
-                    measurements[pos].append(float(weighted_mean(err, valid).item()))
-        print(f"[CALIBRATE] Finished pair {pair_idx + 1}/{len(encoded)} ({pair_id}), samples/pos={len(measurements[0])}", flush=True)
-
+    provenance = dict(recipe=recipe, lora_rank=cfg.lora.rank, base_manifest_sha256=base_sha,
+                      parent_lora_file_sha256=parent["sha256"], parent_lora_digest=parent_digest,
+                      scoring_sha256=signature["signature_sha256"])
     cal_doc = build_velocity_calibration(
-        measurements,
-        recipe=recipe,
-        lora_rank=cfg.lora.rank,
-        base_manifest_sha256=base_sha,
-        parent_lora_file_sha256=parent_file_sha,
-        parent_lora_digest=parent_digest,
-        training_pair_ids=[pid for pid, _, _ in encoded],
-        excluded_validation_ids=val_ids,
-        excluded_test_ids=test_ids,
-        p95_multiplier=args.p95_multiplier,
-        max_multiplier=args.max_multiplier,
-        notes=f"Real 7B Qwen-Image-2.1 train-only calibration across {len(encoded)} pairs x {args.candidates_per_pair} candidates",
+        measurements, **provenance, training_pair_ids=ids, bank_shas=shas,
+        excluded_validation_ids=val_ids, excluded_test_ids=test_ids,
+        p95_multiplier=args.p95_multiplier, max_multiplier=args.max_multiplier,
+        notes="Gemini ODE groups, independent proposals rolled back to the frozen parent",
     )
-    # Self-verify immediately.
-    load_and_verify_calibration(
-        cal_doc, recipe=recipe, lora_rank=cfg.lora.rank,
-        base_manifest_sha256=base_sha, parent_lora_digest=parent_digest,
-        expected_sha256=cal_doc["calibration_sha256"], reject_placeholders=True,
-    )
-    out_path.write_text(json.dumps(cal_doc, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {
-        "schema": cal_doc["schema"],
-        "output": str(out_path),
-        "calibration_sha256": cal_doc["calibration_sha256"],
-        "training_pair_ids": cal_doc["training_pair_ids"],
-        "samples_per_position": cal_doc["by_position"]["1"]["n"],
-        "pos0_limit": cal_doc["by_position"]["0"]["limit"],
-        "pos1_limit": cal_doc["by_position"]["1"]["limit"],
-        "median_interior_limit": sorted(cal_doc["limits_by_index"][1:])[19],
-    }
+    load_and_verify_calibration(cal_doc, **provenance, require_real=True, allowed_train_ids=train,
+                                expected_sha256=cal_doc["calibration_sha256"])
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(cal_doc, stream, ensure_ascii=False, indent=2, allow_nan=False)
+    return {"schema": cal_doc["schema"], "output": str(args.output),
+            "calibration_sha256": cal_doc["calibration_sha256"], "training_pair_ids": ids,
+            "samples_per_position": cal_doc["by_position"]["1"]["n"],
+            "external_calls": 0, "committed_updates": 0}
 
 
 def _build_visual_review_board(
@@ -484,10 +439,41 @@ def _build_visual_review_board(
     return out_paths
 
 
+def _verify_lineage(cfg, lineage_path):
+    """Check file and commit pins including both upstream initialization edges."""
+    from src.pose_control.qwen21_semantic_rl.evaluation import _pinned_lora
+
+    pins = json.loads(Path(lineage_path).read_bytes())
+    pins["parent"] = dict(path=cfg.lora.init_from, sha256=cfg.lora.init_sha256,
+                          commit_sha256=cfg.face_hand.parent_commit_sha256)
+    checked = {}
+    for name in ("sft", "joint", "parent"):
+        pin = pins[name]
+        info = _pinned_lora(pin["path"], pin["sha256"], arm=name, base_sha=cfg.base_manifest_sha256)
+        if not info or info.get("checkpoint", {}).get("commit_sha256") != pin["commit_sha256"]:
+            raise ValueError(f"Missing or mismatched {name} checkpoint commit")
+        checked[name] = info
+    for child, parent in (("parent", "joint"), ("joint", "sft")):
+        # Historical paths can move. Only the exact file SHA establishes inheritance.
+        if checked[child]["checkpoint"]["initialization"]["sha256"] != checked[parent]["sha256"]:
+            raise ValueError(f"Broken {child} to {parent} initialization edge")
+    return checked
+
+
 def cmd_single_group_accept(args) -> dict[str, Any]:
     """Task 4: Isolated Arm D single-group acceptance (`1x8x4x1`) with real Gemini + SDPose + 7B."""
-    if not args.allow_single_group_acceptance:
-        raise RuntimeError("Refusing live single-group acceptance without --allow-single-group-acceptance")
+    if not args.prepare_only and not (args.allow_single_group_acceptance and args.lock):
+        raise RuntimeError("Live requests need explicit single-group permission and an independent --lock")
+    if args.calibration_sample:
+        if args.calibration or args.run_eval or not args.pair_id:
+            raise ValueError("Calibration collection requires --pair-id and excludes training and evaluation")
+    elif not args.calibration or not args.run_eval:
+        raise RuntimeError("Acceptance requires --calibration and --run-eval")
+    lock = json.loads(args.lock.read_bytes()) if args.lock else None
+    if lock is not None and not args.calibration_sample:
+        validate_single_group_acceptance_manifest(lock)
+    if not args.prepare_only and not lock:
+        raise ValueError("Missing independent acceptance lock")
 
     out_dir = Path(args.output)
     if out_dir.exists():
@@ -495,6 +481,8 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=False)
 
     cfg = load_config(args.config)
+    lineage = _verify_lineage(cfg, args.lineage)
+    sft = lineage["sft"]
     pool_path = Path(args.pool)
     pool = json.loads(pool_path.read_text(encoding="utf-8"))
     val_items = pool["validation"]
@@ -503,9 +491,23 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
     val_ids = [_item_id(x) for x in val_items]
     reg_ids = [_item_id(x) for x in reg_items]
     test_ids = [_item_id(x) for x in test_items]
+    val_paths = [_resolve_manifest_path(x, pool_path) for x in val_items]
+    reg_paths = [_resolve_manifest_path(x, pool_path) for x in reg_items]
 
-    cal_raw = json.loads(Path(args.calibration).read_text(encoding="utf-8"))
-    cal_train_ids = set(cal_raw.get("training_pair_ids") or [])
+    recipe = EditRecipe.pilot("joint", updates=1, prompts=1)
+    cal_train_ids = set()
+    if not args.calibration_sample:
+        permitted = {row["id"] for row in pool["train"]} - set(val_ids + reg_ids + test_ids)
+        signature = scorer_signature(cfg, "joint", args.agy_version, args.agy_sha256)
+        velocity_limits, cal_doc = load_and_verify_calibration(
+            args.calibration, recipe=recipe, lora_rank=cfg.lora.rank,
+            base_manifest_sha256=cfg.base_manifest_sha256,
+            parent_lora_digest=lineage["parent"]["checkpoint"]["lora_digest"],
+            parent_lora_file_sha256=lineage["parent"]["sha256"],
+            scoring_sha256=signature["signature_sha256"], require_real=True, allowed_train_ids=permitted,
+            expected_sha256=lock["calibration"]["velocity_calibration_sha256"] if lock else None,
+        )
+        cal_train_ids = set(cal_doc["training_pair_ids"])
 
     # Select training pair NOT used in calibration/tuning, preferring dual-person with 4 measurable hands & faces.
     if args.pair_id:
@@ -550,56 +552,31 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
 
     agy_exe = Path(args.agy_bin).resolve(strict=True)
     agy_sha = _file_sha256(agy_exe)
-    if args.agy_sha256 and agy_sha != args.agy_sha256:
+    if agy_sha != args.agy_sha256 or cfg.judge.model_revision != f"{cfg.judge.model}@{args.agy_version}":
         raise ValueError(f"agy binary SHA256 mismatch: expected {args.agy_sha256}, actual {agy_sha}")
 
     # Load real 7B Qwen-Image-2.1 + locked parent LoRA.
     t_load0 = time.perf_counter()
     torch.cuda.reset_peak_memory_stats()
-    pipe, base_sha, initial_policy, load_report = load_pipeline(cfg, "cuda", train_lora=True)
+    pipe, base_sha, _, _ = load_pipeline(cfg, "cuda", train_lora=True)
     if cfg.rl.gradient_checkpointing:
         pipe.transformer.enable_gradient_checkpointing()
     load_sec = round(time.perf_counter() - t_load0, 3)
     parent_digest = lora_parameters_digest(pipe.transformer)
     parent_file_sha = _file_sha256(Path(cfg.lora.init_from))
-
-    recipe = EditRecipe.pilot(
-        "joint", updates=1, prompts=1, candidates=8, times=4,
-        beta=1.0, clip=1.0, lr=1e-5, reference_weight=1e-4,
-        old_interval=1, old_schedule="linear", global_share=0.35,
-        stage_weighting="uniform", anomaly_guard=False,
-    )
-    velocity_limits, cal_doc = load_and_verify_calibration(
-        args.calibration,
-        recipe=recipe,
-        lora_rank=cfg.lora.rank,
-        base_manifest_sha256=base_sha,
-        parent_lora_digest=parent_digest,
-        reject_placeholders=True,
-    )
+    if (parent_file_sha != lineage["parent"]["sha256"]
+            or parent_digest != lineage["parent"]["checkpoint"]["lora_digest"]):
+        raise ValueError("Loaded parent differs from locked lineage")
 
     mpath = Path(selected_item["manifest"])
     mdir = mpath.parent
     cond_manifest_sha = _file_sha256(mpath)
-    manifest_doc = json.loads(mpath.read_text(encoding="utf-8"))
-    group = dict(manifest_doc["groups"][0])
-    group["hw"] = list(manifest_doc["hw"])
-    group["canvas"] = manifest_doc["canvas"]
-    target_meta = manifest_doc["canvas"]["target"]
-    source_meta = manifest_doc["canvas"]["source"]
-    target_canvas = native_pad(tuple(target_meta["original_hw"]), center=tuple(target_meta["offset_xy"]) != (0, 0))
+    group, cond_cpu, target_canvas = _load_training_condition(cfg, selected_item, pipe, base_sha)
+    source_meta = group["canvas"]["source"]
     source_canvas = native_pad(tuple(source_meta["original_hw"]), center=tuple(source_meta["offset_xy"]) != (0, 0))
     src_path = mdir / group["source"]["path"]
     pose_path = mdir / group["pose"]["path"]
     gt_path = mdir / group["target"]["path"]
-    assert sha256_bytes(src_path.read_bytes()) == group["source"]["sha256"]
-    assert sha256_bytes(pose_path.read_bytes()) == group["pose"]["sha256"]
-
-    condition = encode_condition(
-        pipe, group["prompt"], {"source": src_path, "pose": pose_path},
-        target_hw=target_canvas.canvas_hw, base_sha256=base_sha,
-    )
-    cond_cpu = _move(condition, "cpu")
     # Offload text_encoder to CPU (keep VAE available to decode the 8 fresh latents cleanly, then offload before backward).
     if getattr(pipe, "text_encoder", None) is not None:
         pipe.text_encoder.to("cpu")
@@ -628,8 +605,27 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
     client = JudgeClient(isolated_judge_cfg)
     billing = GroupBillingLedger(max_total_tokens=isolated_judge_cfg.budget.max_total_tokens, max_calls=10)
 
-    with SDPoseWorker(Path(args.sdpose_python)) as worker:
+    with SDPoseWorker(Path(args.sdpose_python), device="cuda") as worker:
         bank, evaluator_meta = load_reward_bank(cfg.models_root, worker)
+        gate_lock = build_validation_gate_lock(
+            base_manifest_sha256=base_sha,
+            sft_baseline_sha256=sft["sha256"],
+            parent_lora_file_sha256=parent_file_sha,
+            parent_lora_digest=parent_digest,
+            validation_20_ids=val_ids,
+            regression_4_ids=reg_ids,
+            validation_manifest_shas=[_file_sha256(p) for p in val_paths],
+            regression_manifest_shas=[_file_sha256(p) for p in reg_paths],
+            excluded_test_ids=test_ids,
+            eval_seed=cfg.eval_seed,
+            steps=40,
+            evaluator_signature=evaluator_meta,
+            check_schedule=(1,),
+            max_consecutive_failures=2,
+        )
+        (out_dir / "validation_gate_lock.json").write_text(
+            json.dumps(gate_lock, ensure_ascii=False, indent=2), encoding="utf-8",
+        )
         scorer = GeminiNFTGroupScorer(
             cfg=isolated_cfg,
             objective="joint",
@@ -648,6 +644,27 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
             billing=billing,
         )
         scorer_sig = scorer.scorer_signature()
+        if args.calibration_sample:
+            policy = rollout_version(base_sha, parent_digest, 0)
+            plan = dict(schema="gemini_calibration_collection_v1", purpose="calibration",
+                        production_eligible=False, group_id=pair_id, policy=policy, condition=cond_cpu.condition_sha256,
+                        manifest_sha256=cond_manifest_sha, scorer=scorer_sig, validation_lock=gate_lock["lock_sha256"],
+                        seed=args.seed, steps=40, candidates=8, optimizer_updates=0)
+            if lock is not None and lock != plan:
+                raise ValueError("Calibration group differs from approved collection lock")
+            write_new(out_dir / "collection_plan.json", plan)
+            if args.prepare_only:
+                return dict(mode="calibration_prepare_only", external_calls=0, plan=plan)
+            condition = _move(cond_cpu, "cuda")
+            rows = tuple(sample_candidate(pipe, condition, seed=args.seed+i, steps=40, policy_version=policy,
+                                          sde_steps=()) for i in range(8))
+            with torch.no_grad():
+                scorer(condition, target_canvas, rows)
+            ref = seal_scored_group(scorer.receipts[0], purpose="calibration")
+            write_new(out_dir / "bank_ref.json", ref)
+            return dict(mode="calibration_score_only", bank=ref, billing=billing.summary(), optimizer_updates=0)
+        if scorer_sig != signature:
+            raise ValueError("Scoring runtime differs from the velocity calibration signature")
 
         acceptance_manifest = build_single_group_acceptance_manifest(
             base_manifest_sha256=base_sha,
@@ -670,6 +687,10 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
             seed=args.seed,
             eval_seed=cfg.eval_seed,
         )
+        acceptance_manifest["validation_gate_sha256"] = gate_lock["lock_sha256"]
+        acceptance_manifest["lineage_sha256"] = _file_sha256(args.lineage)
+        acceptance_manifest["matrix_sha256"] = canonical_matrix_digest(acceptance_manifest)
+        validate_single_group_acceptance_manifest(acceptance_manifest, expected_lock=lock)
         (out_dir / "acceptance_manifest.json").write_text(
             json.dumps(acceptance_manifest, ensure_ascii=False, indent=2), encoding="utf-8",
         )
@@ -682,9 +703,12 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
             loaded_lora_rank=cfg.lora.rank,
             scoring_signature=scorer_sig,
             calibration_sha256=cal_doc["calibration_sha256"],
-            old_policy_version=initial_policy,
+            old_policy_version=rollout_version(base_sha, parent_digest, 0),
         )
 
+        if args.prepare_only:
+            return dict(mode="single_group_prepare_only", external_calls=0, real_rollouts=0, optimizer_updates=0,
+                        manifest=str(out_dir / "acceptance_manifest.json"), binding=runtime_binding)
         trainer = EditNFT(
             pipe, recipe,
             base_sha256=base_sha,
@@ -692,7 +716,20 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
             velocity_limits=velocity_limits,
         )
         t_step0 = time.perf_counter()
-        step_receipt = trainer.step([(cond_cpu, target_canvas)], scorer, seed=args.seed, audit_gradients=True)
+        def collect(pid, cond, canvas, rows):
+            scorer(cond, canvas, rows)
+            receipt = scorer.receipts[-1]
+            if receipt["group_id"] != pid:
+                raise ValueError("Scored an unexpected prompt")
+            return seal_scored_group(receipt, purpose="acceptance"), receipt["billing"]["total_tokens"]
+
+        step_receipt = run_nft_batch(
+            trainer, {pair_id: (cond_cpu, target_canvas)}, seed=args.seed, signature=scorer_sig,
+            ledger=BatchResumeLedger(out_dir / "acceptance.sqlite", scope=acceptance_manifest["matrix_sha256"]),
+            collect=collect, purpose="acceptance", audit_gradients=True,
+        )
+        if step_receipt["rollout_policy_version"] != runtime_binding["old_policy_version"]:
+            raise ValueError("Unexpected sampling policy")
         step_sec = round(time.perf_counter() - t_step0, 3)
         peak_mem = {
             "max_allocated_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3),
@@ -706,7 +743,7 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
         if step_receipt["accepted"]:
             ckpt_dir = out_dir / "checkpoint_u01_isolated"
             ckpt_marker = trainer.save_checkpoint(
-                ckpt_dir, cfg=isolated_cfg, policy_version=step_receipt["policy_version"],
+                ckpt_dir, cfg=isolated_cfg, policy_version=step_receipt["current_policy_version"],
                 extra={"production_eligible": False, "acceptance_manifest_sha256": acceptance_manifest["matrix_sha256"]},
             )
             params = list(trainer.state.parameters)
@@ -715,7 +752,8 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
                     p.add_(0.005)
             loaded = trainer.load_checkpoint(ckpt_dir, cfg=isolated_cfg)
             readback_digest = lora_parameters_digest(pipe.transformer)
-            assert readback_digest == after_digest, "Checkpoint readback digest mismatch"
+            if readback_digest != after_digest or ref_digest != parent_digest:
+                raise RuntimeError("Checkpoint readback or frozen reference digest mismatch")
             ckpt_report = {
                 "path": str(ckpt_dir),
                 "lora_safetensors": str(ckpt_dir / "pytorch_lora_weights.safetensors"),
@@ -723,6 +761,8 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
                 "lora_tensor_digest": readback_digest,
                 "commit_sha256": ckpt_marker["commit_sha256"],
                 "step": loaded["step"],
+                "current_policy_version": loaded["policy_version"],
+                "rollout_policy_version": loaded["extra"]["rollout_policy_version"],
                 "optimizer_kind": ckpt_marker["optimizer_kind"],
                 "readback_bit_exact": True,
                 "production_eligible": False,
@@ -775,35 +815,19 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
     eval_summary = None
     gate_summary = None
     if step_receipt["accepted"] and args.run_eval and ckpt_report is not None:
-        del trainer, pipe
+        del trainer, pipe, params, p, scorer, bank
         gc.collect()
         torch.cuda.empty_cache()
 
         from src.pose_control.qwen21_semantic_rl.evaluation import run_eval_arms
-        gate_lock = build_validation_gate_lock(
-            base_manifest_sha256=base_sha,
-            sft_baseline_sha256=parent_file_sha,
-            parent_lora_file_sha256=parent_file_sha,
-            parent_lora_digest=parent_digest,
-            validation_20_ids=val_ids,
-            regression_4_ids=reg_ids,
-            excluded_test_ids=test_ids,
-            eval_seed=cfg.eval_seed,
-            steps=40,
-            evaluator_signature=evaluator_meta,
-            check_schedule=(1,),
-            max_consecutive_failures=2,
-        )
-        (out_dir / "validation_gate_lock.json").write_text(
-            json.dumps(gate_lock, ensure_ascii=False, indent=2), encoding="utf-8",
-        )
         arms_eval = [
             ("parent", Path(cfg.lora.init_from), parent_file_sha),
+            ("sft", Path(sft["path"]), sft["sha256"]),
             ("arm_d_u01", Path(ckpt_report["lora_safetensors"]), ckpt_report["lora_file_sha256"]),
         ]
         val_report = run_eval_arms(
             isolated_cfg,
-            manifests=[_resolve_manifest_path(x, pool_path) for x in val_items],
+            manifests=val_paths,
             group_ids=val_ids,
             arms=arms_eval,
             output=out_dir / "eval_validation_20",
@@ -814,7 +838,7 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
         )
         reg_report = run_eval_arms(
             isolated_cfg,
-            manifests=[_resolve_manifest_path(x, pool_path) for x in reg_items],
+            manifests=reg_paths,
             group_ids=reg_ids,
             arms=arms_eval,
             output=out_dir / "eval_regression_4",
@@ -823,8 +847,6 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
             seed=cfg.eval_seed,
             steps=40,
         )
-        val_report["evaluator_signature"] = evaluator_meta
-        reg_report["evaluator_signature"] = evaluator_meta
         gate_result = evaluate_combined_gate(
             gate_lock, val_report=val_report, reg_report=reg_report, arm="arm_d_u01", reference="parent",
         )
@@ -877,25 +899,40 @@ def cmd_formal_run(args) -> dict[str, Any]:
         raise RuntimeError("Live formal six-arm training is blocked pending supervisor approval after Task 4 review")
 
     manifest, lock = _load_manifest_and_lock(args)
-    validate_ablation_matrix(manifest, expected_lock=lock, require_formal_budget=True)
-    ledger = BatchResumeLedger(Path(args.ledger))
-    prompt_ids = [f"prompt_{i:02d}" for i in range(8)]
-    applied = []
+    validate_ablation_matrix(manifest, expected_lock=lock, require_formal_budget=lock is not None)
+    # Replace only the expensive services. Use the full schedule, guards and disk recovery.
+    reports = {}
+    path = args.ledger
+    for aid, arm in manifest["arms"].items():
+        scope = f"test-double:{manifest['matrix_sha256']}:{aid}"
+        ledger = BatchResumeLedger(path if aid == "A" else path.with_name(f"{path.name}.{aid}"), scope=scope)
 
-    def _collect(pid: str):
-        if args.fail_on_prompt and pid == args.fail_on_prompt:
-            raise RuntimeError(f"simulated_failure:{pid}")
-        return f"bank_{pid}", 128_000, {"pid": pid}
+        def collect(pid, step, policy, *, route=arm):
+            if pid == args.fail_on_prompt:
+                raise UnbilledGroupError(f"simulated_failure:{pid}")
+            ref = {"prompt": pid, "update": step, "old": policy, "sampler": route["sampler"],
+                   "arm": route["arm_id"], "candidates": route["candidates"]}
+            return sha256_json(ref), 128_000, ref
 
-    def _apply(batch):
-        applied.append(len(batch))
-        return {"accepted": True, "groups": len(batch)}
+        def apply(entry, recipe, batch, step, *, route=arm):
+            if (len(batch) != route["prompts"] or any(
+                    row["arm"] != route["arm_id"] or row["update"] != step
+                    or row["candidates"] != route["candidates"] or row["sampler"] != route["sampler"]
+                    for row in batch)):
+                raise ValueError("Mismatched prompt batch")
+            return {"accepted": True, "step": step, "route": entry.__qualname__,
+                    "objective": recipe.objective if recipe else "spatial_grpo"}
 
-    receipt = execute_atomic_batch(
-        update_index=1, prompt_ids=prompt_ids, ledger=ledger,
-        collect_and_score_fn=_collect, apply_update_fn=_apply,
-    )
-    return {"mode": "formal_orchestrator_test_double", "receipt": receipt, "applied_updates": len(applied)}
+        reports[aid] = run_arm_schedule(
+            arm, ledger, prompt_order=[[f"prompt_{i:02d}" for i in range(arm["prompts"])]
+                                        for _ in range(arm["updates"])],
+            policy_for_step=lambda step: sha256_json([scope, step]),
+            collect=collect, apply=apply, validate=lambda step: {"step": step, "stopped": False},
+        )
+    return {"mode": "formal_orchestrator_test_double", "arms": reports,
+            "external_calls": 0, "real_rollouts": 0, "optimizer_updates": 0,
+            **{key: sum(r[key] for r in reports.values())
+               for key in ("applied_updates", "reused_groups", "collected_groups")}}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -915,8 +952,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_dry.add_argument("--arm", choices=("A", "B", "C", "D", "E", "F"), default=None)
 
     p_rep = sub.add_parser("replay-bank", help="Read-only historical Rollout Bank replay verification")
-    p_rep.add_argument("--bank", type=Path, required=True)
-    p_rep.add_argument("--sha256", required=True)
+    p_rep.add_argument("--bank", "--bank-dir", type=Path, required=True)
+    p_rep.add_argument("--sha256", "--expected-bank-sha", required=True)
     p_rep.add_argument("--condition-manifest", type=Path, default=None)
     p_rep.add_argument("--shuffle-seed", type=int, default=None)
 
@@ -924,22 +961,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_cal.add_argument("--config", type=Path, required=True)
     p_cal.add_argument("--pool", type=Path, required=True)
     p_cal.add_argument("--output", type=Path, required=True)
-    p_cal.add_argument("--train-pairs", type=int, default=2)
-    p_cal.add_argument("--candidates-per-pair", type=int, default=2)
+    p_cal.add_argument("--bank-list", type=Path, required=True, help="Ordered JSON array of approved bank_ref entries")
+    p_cal.add_argument("--bank-list-sha256", required=True)
+    p_cal.add_argument("--arm", choices=list("BCDEF"), help="Formal 8-prompt recipe. Omit for isolated D")
+    p_cal.add_argument("--lineage", type=Path, default=DEFAULT_LINEAGE)
+    p_cal.add_argument("--agy-version", default="agy-1.5.30")
+    p_cal.add_argument("--agy-sha256", default=AGY_SHA256)
     p_cal.add_argument("--exclude-pair-id", action="append", default=[])
     p_cal.add_argument("--p95-multiplier", type=float, default=3.0)
     p_cal.add_argument("--max-multiplier", type=float, default=2.0)
 
     p_acc = sub.add_parser("single-group-accept", help="Task 4 isolated Arm D single-group acceptance (1x8x4x1)")
     p_acc.add_argument("--allow-single-group-acceptance", action="store_true")
+    p_acc.add_argument("--prepare-only", action="store_true", help="Prepare input pins, no sampling or scoring")
+    p_acc.add_argument("--lock", type=Path, help="Reviewed acceptance_manifest.json from an independent preparation")
+    p_acc.add_argument("--lineage", type=Path, default=DEFAULT_LINEAGE)
+    p_acc.add_argument("--calibration-sample", action="store_true", help="Score one training group only, no optimizer")
     p_acc.add_argument("--config", type=Path, required=True)
     p_acc.add_argument("--pool", type=Path, required=True)
-    p_acc.add_argument("--calibration", type=Path, required=True)
+    p_acc.add_argument("--calibration", type=Path)
     p_acc.add_argument("--output", type=Path, required=True)
     p_acc.add_argument("--sdpose-python", type=Path, required=True)
     p_acc.add_argument("--agy-bin", type=Path, default=Path.home() / ".local/bin/agy")
     p_acc.add_argument("--agy-version", default="agy-1.5.30")
-    p_acc.add_argument("--agy-sha256", default=None)
+    p_acc.add_argument("--agy-sha256", default=AGY_SHA256)
     p_acc.add_argument("--staging-root", type=Path, default=None)
     p_acc.add_argument("--use-mihomo-proxy", action="store_true")
     p_acc.add_argument("--pair-id", default=None)
@@ -950,7 +995,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(p_for)
     p_for.add_argument("--allow-formal-training", action="store_true")
     p_for.add_argument("--test-double", action="store_true")
-    p_for.add_argument("--ledger", type=Path, default=Path("orchestrator_ledger.json"))
+    p_for.add_argument("--ledger", type=Path, required=True, help="Dedicated test ledger path, one file per arm")
     p_for.add_argument("--fail-on-prompt", default=None)
 
     return parser

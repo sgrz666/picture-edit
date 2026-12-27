@@ -16,6 +16,7 @@ from src.pose_control.qwen21_semantic_rl import edit_nft as nft, sampler
 from src.pose_control.qwen21_semantic_rl.config import load_config, sha256_json
 from src.pose_control.qwen21_semantic_rl.nft_ablation import (
     BatchResumeLedger,
+    UnbilledGroupError,
     build_phase1_ablation_matrix,
     build_single_group_acceptance_manifest,
     canonical_matrix_digest,
@@ -210,7 +211,8 @@ def _valid_matrix():
         cli_version="agy-1.6.2",
         cli_sha256="a" * 64,
         global_formula_sha256="b" * 64,
-        velocity_calibration_sha256="c" * 64,
+        velocity_calibration_by_arm={name: sha256_json(name) for name in "BCDEF"},
+        validation_gate_sha256="e" * 64,
         kl_calibration_sha256="d" * 64,
         reward_protocol="group-face-hand-v1:expected:rank0",
     )
@@ -317,12 +319,14 @@ def test_six_arm_cli_preflight_and_dry_run_zero_io(tmp_path):
     mpath = tmp_path / "matrix.json"
     m = _valid_matrix()
     mpath.write_text(json.dumps(m), encoding="utf-8")
+    lock = tmp_path / "trusted.json"
+    lock.write_text(json.dumps({"matrix_sha256": m["matrix_sha256"]}), encoding="utf-8")
     parser = build_parser()
 
-    pre = cmd_preflight(parser.parse_args(["preflight", "--manifest", str(mpath), "--lock", str(mpath)]))
+    pre = cmd_preflight(parser.parse_args(["preflight", "--manifest", str(mpath), "--lock", str(lock)]))
     assert pre["verified"] and pre["external_calls"] == 0 and pre["real_rollouts"] == 0 and pre["optimizer_updates"] == 0
 
-    dry = cmd_dry_run(parser.parse_args(["dry-run", "--manifest", str(mpath), "--lock", str(mpath)]))
+    dry = cmd_dry_run(parser.parse_args(["dry-run", "--manifest", str(mpath), "--lock", str(lock)]))
     assert dry["all_arms_wired"] and dry["arms_checked"] == 6
     assert dry["external_calls"] == 0 and dry["real_rollouts"] == 0 and dry["optimizer_updates"] == 0
     for aid in ("A", "B", "C", "D", "E", "F"):
@@ -337,14 +341,12 @@ def test_atomic_batch_last_group_failure_aborts_and_resume_never_double_bills(tm
     ledger = BatchResumeLedger(ledger_path)
     prompts = [f"p{i}" for i in range(8)]
     billed_calls = []
-    cached = {}
     updates = []
 
     def _collect_fail_last(pid: str):
         if pid == "p7":
-            raise RuntimeError("last_group_judge_failed")
+            raise UnbilledGroupError("last_group_judge_failed")
         billed_calls.append(pid)
-        cached[f"U01:{pid}"] = (f"bank_{pid}", {"pid": pid})
         return f"bank_{pid}", 100_000, {"pid": pid}
 
     with pytest.raises(RuntimeError, match="last_group_judge_failed"):
@@ -369,10 +371,10 @@ def test_atomic_batch_last_group_failure_aborts_and_resume_never_double_bills(tm
         update_index=1, prompt_ids=prompts, ledger=resumed_ledger,
         collect_and_score_fn=_collect_resume,
         apply_update_fn=lambda batch: updates.append(batch) or {"accepted": True},
-        cached_results=cached,
     )
     assert rec["accepted"] and len(updates) == 1 and len(updates[0]) == 8
     assert resumed_calls == ["p7"]
+    assert updates[0] == [{"pid": pid} for pid in prompts]
 
     # Attempting to re-consume bank_p0 on update 2 MUST be blocked!
     with pytest.raises(RuntimeError, match="already consumed"):
@@ -480,13 +482,24 @@ def _eval_report(group_ids, *, seed=20261214, delta_overrides=None, arm_n_overri
         parent_m[k] = {"mean": val, "measured_groups": n}
         arm_m[k] = {"mean": val + d, "measured_groups": an}
         diff_m[k] = {"mean": d, "measured_groups": min(an, n)}
+    policies = {"parent": "3", "sft": "2", "arm_d": "5"}
+    def point(i, name):
+        values = arm_m if name == "arm_d" else parent_m
+        return {
+            "metrics": {k: v["mean"] if i < v["measured_groups"] else None for k, v in values.items()},
+            "fairness": {"condition_sha256": sha256_json(i), "initial_noise_sha256": sha256_json([i]),
+                         "sampler": "custom_euler", "schedule": {"timesteps": list(range(40)), "sde_steps": []}},
+        }
     return {
         "seed": seed,
         "steps": 40,
         "base_manifest_sha256": "1" * 64,
-        "evaluator_signature": {"pose_backend": "sdpose"},
+        "evaluator": {"pose_backend": "sdpose"},
         "evaluator_error": evaluator_error,
-        "groups": [{"group_id": gid} for gid in group_ids],
+        "policies": {k: {"lora": {"sha256": v * 64}} for k, v in policies.items()},
+        "manifests": [{"sha256": sha256_json(gid)} for gid in group_ids],
+        "groups": [{"group_id": gid, "arms": {name: point(i, name) for name in policies}}
+                   for i, gid in enumerate(group_ids)],
         "summary": {"parent": parent_m, "arm_d": arm_m, "arm_d_minus_parent": diff_m},
     }
 
@@ -505,6 +518,8 @@ def test_validation_stop_gate_all_failure_modes_and_persistent_counter(tmp_path)
         excluded_test_ids=test_ids,
         eval_seed=20261214,
         evaluator_signature={"pose_backend": "sdpose"},
+        validation_manifest_shas=list(map(sha256_json, val_ids)),
+        regression_manifest_shas=list(map(sha256_json, reg_ids)),
         max_consecutive_failures=2,
     )
     state_path = tmp_path / "gate_state.json"
@@ -515,7 +530,7 @@ def test_validation_stop_gate_all_failure_modes_and_persistent_counter(tmp_path)
         lock, val_report=_eval_report(val_ids), reg_report=_eval_report(reg_ids), arm="arm_d",
     )
     assert ok_res["passed"]
-    e1 = tracker.record_gate(step=1, checkpoint={"step": 1, "sha": "ckpt1"}, gate_result=ok_res)
+    e1 = tracker.record_gate(step=1, checkpoint={"step": 1, "sha": "ckpt1", "lora_file_sha256": "5"*64}, gate_result=ok_res)
     assert e1["passed"] and e1["approved_checkpoint"]["sha"] == "ckpt1" and e1["consecutive_failures"] == 0
 
     # 2. Hand gesture drop -> fails gate, approved_checkpoint stays ckpt1, last_checkpoint becomes ckpt2!
@@ -524,7 +539,7 @@ def test_validation_stop_gate_all_failure_modes_and_persistent_counter(tmp_path)
         reg_report=_eval_report(reg_ids), arm="arm_d",
     )
     assert not fail_gesture["passed"] and any("hands_gesture" in f for f in fail_gesture["failures"])
-    e2 = tracker.record_gate(step=5, checkpoint={"step": 5, "sha": "ckpt5"}, gate_result=fail_gesture)
+    e2 = tracker.record_gate(step=5, checkpoint={"step": 5, "sha": "ckpt5", "lora_file_sha256": "5"*64}, gate_result=fail_gesture)
     assert not e2["passed"] and not e2["stopped"] and e2["consecutive_failures"] == 1
     assert tracker.state["approved_checkpoint"]["sha"] == "ckpt1"
     assert tracker.state["last_checkpoint"]["sha"] == "ckpt5"
@@ -535,7 +550,7 @@ def test_validation_stop_gate_all_failure_modes_and_persistent_counter(tmp_path)
         reg_report=_eval_report(reg_ids), arm="arm_d",
     )
     assert not fail_person["passed"] and any("person_count" in f for f in fail_person["failures"])
-    e3 = tracker.record_gate(step=10, checkpoint={"step": 10, "sha": "ckpt10"}, gate_result=fail_person)
+    e3 = tracker.record_gate(step=10, checkpoint={"step": 10, "sha": "ckpt10", "lora_file_sha256": "5"*64}, gate_result=fail_person)
     assert e3["stopped"] and e3["consecutive_failures"] == 2
     assert tracker.state["approved_checkpoint"]["sha"] == "ckpt1"
 
@@ -648,7 +663,8 @@ def test_gemini_nft_group_scorer_end_to_end_and_incomplete_read_abort(tmp_path, 
                     pid, part = rid.split(":")
                     attrs = {}
                     if part == "face":
-                        attrs = {k: {"score": sc, "confidence": 0.9} for k in ("identity", "structure", "detail")}
+                        # No face contrast, while hands still have training signal.
+                        attrs = {k: {"score": 3, "confidence": 0.9} for k in ("identity", "structure", "detail")}
                     elif part in ("left_hand", "right_hand"):
                         attrs = {k: {"score": sc, "confidence": 0.9} for k in ("topology", "wrist", "shape", "texture")}
                     elif part == "interaction":
@@ -657,7 +673,9 @@ def test_gemini_nft_group_scorer_end_to_end_and_incomplete_read_abort(tmp_path, 
                         "region_id": rid, "person_id": pid, "body_part": part,
                         "visibility": "visible", "evaluable": True, "score": sc,
                         "score_distribution": dist, "confidence": 0.9,
-                        "bbox": [100, 100, 900, 900], "error_type": "none", "severity": "none",
+                        "bbox": {"p1:face": [235, 255, 343, 630], "p2:face": [610, 255, 718, 630]}.get(
+                            rid, [100, 100, 900, 900]),
+                        "error_type": "none", "severity": "none",
                         "evidence": "ok", "correction_hint": "", "attributes": attrs,
                         "gesture_mismatch": False, "protocol_version": FACE_HAND_PROTOCOL,
                     })
@@ -673,11 +691,12 @@ def test_gemini_nft_group_scorer_end_to_end_and_incomplete_read_abort(tmp_path, 
             rankings = [{"dimension": d, "rank_groups": [[c] for c in cids], "excluded": [], "evidence": "ok"}
                         for d in ("overall", *reg_id_list)]
             raw = {"group_id": ws.group_id, "candidates": cands, "rankings": rankings}
+            (ws.judge_results / "response_validated.json").write_text(json.dumps(raw), encoding="utf-8")
             from src.pose_control.qwen21_semantic_rl.judge.group_reward.rank_compiler import compile_group_rankings
             from src.pose_control.qwen21_semantic_rl.judge.group_reward.score_compiler import compile_expected_scores
             comp_s = compile_expected_scores(raw, score_mode="expected", strict_anatomy_gate=True, protocol_version=FACE_HAND_PROTOCOL)
             comp_r = compile_group_rankings(raw, cids)
-            return GroupEvaluationResult(
+            result = GroupEvaluationResult(
                 status="ok", error=None, cache_key="k1", cache_hit=False, latency_s=1.0, attempts=1,
                 session_sha256="s" * 64, model=cfg.judge.model, effort=cfg.judge.reasoning_effort,
                 raw_response=raw, validated_response=raw, compiled_scores=comp_s, compiled_rankings=comp_r,
@@ -685,10 +704,14 @@ def test_gemini_nft_group_scorer_end_to_end_and_incomplete_read_abort(tmp_path, 
                 usage={"total_tokens": 50_000},
                 metrics={
                     "status": "ok", "cache_hit": False, "attempts": 1,
+                    "model": cfg.judge.model, "cli_sha256": "5" * 64, "cli_version": "agy-1.5.30",
+                    "protocol_version": FACE_HAND_PROTOCOL,
                     "required_files_read_count": self.read_count, "required_files_expected_count": 20,
                     "sessions": [{"kind": "visual", "usage": {"total_tokens": 50_000}}],
                 },
             )
+            (ws.judge_results / "metrics.json").write_text(json.dumps(result.metrics), encoding="utf-8")
+            return result
 
     pipe = TinyPipeline()
     cond = _condition(pipe, tmp_path, prompt="dual")
@@ -696,7 +719,8 @@ def test_gemini_nft_group_scorer_end_to_end_and_incomplete_read_abort(tmp_path, 
     rows = tuple(
         Rollout(seed=10 + i, initial_noise_sha256="n" * 64, final_latent=torch.randn(1, 16, 64, dtype=torch.bfloat16),
                 replay=(), step_latents=(), condition_sha256=cond.condition_sha256,
-                policy_version="old-v1", noise_level=0.0, schedule={"timesteps": [1000.0], "sigmas": [1.0, 0.0], "sde_steps": []})
+                policy_version="old-v1", noise_level=0.0,
+                schedule={"timesteps": Euler.timesteps.tolist(), "sigmas": Euler.sigmas.tolist(), "sde_steps": []})
         for i in range(8)
     )
     client = SimpleNamespace(ledger=None, backend=SimpleNamespace(revision="gemini-helium-high@agy-1.5.30"))
@@ -739,3 +763,26 @@ def test_gemini_nft_group_scorer_end_to_end_and_incomplete_read_abort(tmp_path, 
     assert joint_scores.regions.seeds == tuple(range(10, 18))
     assert scorer_ok.billing.visual_calls == 1 and scorer_ok.billing.total_tokens == 50_000
     assert len(scorer_ok.receipts) == 1 and scorer_ok.receipts[0]["required_files_read_count"] == 20
+    regions = joint_scores.regions
+    for i, rid in enumerate(regions.region_ids):
+        if rid.endswith(":face"):
+            assert not regions.advantages[:, i].any()
+            assert not regions.masks[:, i].any()
+            assert regions.ungated_masks[:, i].any()
+    from src.pose_control.qwen21_semantic_rl.nft_scoring import seal_scored_group, restore_scored_group
+    ref = seal_scored_group(scorer_ok.receipts[0], purpose="calibration")
+    assert ref["group_id"] == group["group_id"]
+    options = dict(condition=cond, policy="old-v1", signature=scorer_ok.scorer_signature(),
+                   recipe=nft.EditRecipe.pilot("joint"), purpose="calibration")
+    restored_rows, restored = restore_scored_group(ref, **options)
+    assert [r.seed for r in restored_rows] == [r.seed for r in rows]
+    assert restored.global_scores == joint_scores.global_scores
+    assert torch.equal(restored.regions.masks, regions.masks)
+    assert torch.equal(restored.regions.ungated_masks, regions.ungated_masks)
+    with pytest.raises(ValueError):
+        restore_scored_group(ref, **{**options, "purpose": "training"})
+    with pytest.raises(ValueError):
+        restore_scored_group(ref, **{**options, "policy": "stale"})
+    (Path(ref["path"]) / "credit.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA"):
+        restore_scored_group(ref, **options)

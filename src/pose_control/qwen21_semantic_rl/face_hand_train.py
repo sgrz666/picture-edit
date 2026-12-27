@@ -92,9 +92,9 @@ def _nft(model, cond, rollout, masks, advantages, weights, valid, state, seed, b
 
 
 @torch.no_grad()
-def _check_update(model, records, arm, rl, limits):
-    if len(records) != 8:
-        raise ValueError(f"Policy audit requires all 8 candidates, got {len(records)}")
+def _check_update(model, records, arm, rl, limits, expected=8):
+    if len(records) != expected:
+        raise ValueError(f"Policy audit requires all {expected} candidates, got {len(records)}")
     values = []
     metric = "kl" if arm == "A" else "velocity_mse"
     for idx, rec in enumerate(records):
@@ -136,17 +136,42 @@ def _check_update(model, records, arm, rl, limits):
 def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta=1., clip=1., preserve=1e-4,
            allow_interaction_only=False):
     """Accumulate one combined loss per image to bound peak memory. One AdamW proposal per group."""
-    masks, weights = support(batch, arm, valid=valid, allow_interaction_only=allow_interaction_only)
-    count = len(batch.rollouts)
-    if count != 8 or len(weights) != count or not weights.any() or len({r.policy_version for r in batch.rollouts}) != 1:
-        raise ValueError("Incomplete, inactive or mixed-policy group")
+    return _accumulate(model, optimizer, state, [(batch, valid)], arm, seed, rl, limits,
+                       beta, clip, preserve, allow_interaction_only)
+
+
+def update_grpo_groups(model, optimizer, state, groups, *, policy_version, rl, limits):
+    """Six-arm control. Eight independent SDE groups, one proposal and a 64-row KL audit."""
+    if len(groups) != 8 or len({b.condition.condition_sha256 for b, _ in groups}) != 8:
+        raise ValueError("Spatial GRPO requires eight distinct prompts")
+    rows = [r for b, _ in groups for r in b.rollouts]
+    if len({r.seed for r in rows}) != 64 or any(
+            r.policy_version != policy_version or len(r.replay) != 1 or r.replay[0].step_index not in (5, 9, 14)
+            or len(r.schedule["timesteps"]) != 40 for r in rows):
+        raise ValueError("Expected 64 unique, policy-bound 40-step SDE rollouts")
+    try:
+        return _accumulate(model, optimizer, state, groups, "A", 0, rl, limits, 1., 1., 0., False)
+    finally:
+        optimizer.zero_grad(set_to_none=True)
+
+
+def _accumulate(model, optimizer, state, groups, arm, seed, rl, limits, beta, clip, preserve,
+                allow_interaction_only):
+    samples = []
+    for batch, valid in groups:
+        masks, weights = support(batch, arm, valid=valid, allow_interaction_only=allow_interaction_only)
+        if (len(batch.rollouts) != 8 or len(weights) != 8 or not weights.any()
+                or len({r.policy_version for r in batch.rollouts}) != 1):
+            raise ValueError("Incomplete, inactive or mixed-policy group")
+        samples.extend((batch, valid, masks, weights, i, r) for i, r in enumerate(batch.rollouts))
+    count = len(samples)
     preserve = 0. if arm == "E" else preserve
     diagnostics, checks = [], []
     audit = GradientAudit(state.parameters)
     group_members = {}
     total = regularization = 0.
     optimizer.zero_grad(set_to_none=True)
-    for i, r in enumerate(batch.rollouts):
+    for batch, valid, masks, weights, i, r in samples:
         cond = batch.condition_for(i)
         cond.verify_frozen()
         if cond.condition_sha256 != r.condition_sha256:
@@ -166,14 +191,14 @@ def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta
             raise FloatingPointError("Nonfinite update loss")
         gm = _audit_slots(audit, batch.region_ids, slots, weights[i:i + 1], reg, count, has_preserve=has_preserve)
         for part, members in gm.items():
-            group_members[part] = members
+            group_members.setdefault(part, set()).update(members)
         loss.backward()
         total += float(loss.detach())
         regularization += float(reg.detach()) / count
-        diagnostics.append(dict(info, candidate=i, contributions=slots.detach().cpu().flatten().tolist(),
+        diagnostics.append(dict(info, candidate=i, seed=r.seed, contributions=slots.detach().cpu().flatten().tolist(),
                                 weights=weights[i].tolist(), mask_mass=masks[i].sum(-1).tolist()))
     for part, members in group_members.items():
-        audit.derive_group(f"group/{part}", members)
+        audit.derive_group(f"group/{part}", sorted(members))
     gradients = audit.report()
     local_grad_max = max((v for k, v in gradients["norms"].items() if k != "reference" and not k.startswith("group/")),
                          default=0.0)
@@ -186,6 +211,6 @@ def update(model, optimizer, state, batch, *, valid, arm, seed, rl, limits, beta
         raise RuntimeError("No gradient from valid local signals")
     # NVlabs decay schedule 1. The GRPO snapshot always follows the accepted current policy.
     decay = 0. if arm == "A" else min(.5, .001 * (state.updates + 1))
-    outcome = state.propose(optimizer, lambda: _check_update(model, checks, arm, rl, limits), decay=decay)
+    outcome = state.propose(optimizer, lambda: _check_update(model, checks, arm, rl, limits, count), decay=decay)
     return dict(outcome, arm=arm, loss=total, preserve=regularization, gradient_norm=norm, gradients=gradients,
                 step=state.updates, regions=list(batch.region_ids), transitions=diagnostics)

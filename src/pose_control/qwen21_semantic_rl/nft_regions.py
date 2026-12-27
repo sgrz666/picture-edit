@@ -29,6 +29,8 @@ class RegionScores:
     advantages: torch.Tensor  # [candidate, region], already gated by the scorer
     protected: torch.Tensor | None = None  # [candidate, token], forbid positive credit
     severe_candidates: Mapping[int, tuple[str, ...]] | None = None
+    # Geometry before variance/rank gating. Never used to activate a local loss.
+    ungated_masks: torch.Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -133,7 +135,7 @@ def truncate_severe_advantages(
     }
 
 
-def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, protected,
+def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, protected, reserved,
                  *, severe_truncation=None):
     """Report only processed signals, conditional on surviving allocation.
 
@@ -221,7 +223,7 @@ def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, pr
             "active_support_coverage": float(((active_union * valid_d[None]).sum(-1) / valid_mass).mean()),
             "conflict_token_rate": float(((conflict * valid_d[None]).sum(-1) / valid_mass).mean()),
             "protected_token_rate": prot_rate,
-            "outside_coverage": float((((1.0 - active_union) * valid_d[None]).sum(-1) / valid_mass).mean()),
+            "outside_coverage": float((((~reserved) * valid_d[None]).sum(-1) / valid_mass).mean()),
             "by_region": by_region_coverage,
         },
         "severe_truncation": severe_truncation or {"flagged_candidates": 0, "truncated_slots": 0, "suppressed_positive_mass": 0.0},
@@ -258,7 +260,12 @@ def prepare_regions(scores: RegionScores, seeds: tuple[int, ...], valid: torch.T
         raise ValueError("Empty valid canvas")
     positions = {s: i for i, s in enumerate(scores.seeds)}
     order = [positions[s] for s in seeds]
-    raw_masks = _tensor(scores.masks, (g, r, t), "region masks", unit=True)[order]
+    eligible = _tensor(scores.masks, (g, r, t), "region masks", unit=True)[order]
+    raw_masks = eligible
+    if scores.ungated_masks is not None:
+        original = _tensor(scores.ungated_masks, (g, r, t), "ungated masks", unit=True)[order]
+        # Fallback/localization can add support. Reserve both geometries.
+        raw_masks = torch.maximum(original, eligible)
     adv = _tensor(scores.advantages, (g, r), "region advantages")[order]
     protected = None
     if scores.protected is not None:
@@ -277,10 +284,10 @@ def prepare_regions(scores: RegionScores, seeds: tuple[int, ...], valid: torch.T
     reserved = (raw_masks[:, local] > 0).any(1)
     if protected is not None:
         reserved |= protected
-    masks, weights = allocate(ids, raw_masks, adv, arm, protected=protected, valid=valid,
+    masks, weights = allocate(ids, eligible, adv, arm, protected=protected, valid=valid,
                               allow_interaction_only=False)
     if not weights.any():
         raise ValueError("No active local signal in the spatial NFT group")
-    diag = _diagnostics(ids, raw_masks, masks, weights, adv, valid, protected,
+    diag = _diagnostics(ids, raw_masks, masks, weights, adv, valid, protected, reserved,
                         severe_truncation=severe_truncation)
     return PreparedRegions(masks, weights, adv, ids, diag, reserved)

@@ -13,12 +13,58 @@ import json
 import math
 from pathlib import Path
 from typing import Any
+import torch
 
 from .config import sha256_json
-from .edit_nft import EditRecipe
+from .conditioning import predict_velocity
+from .edit_nft import EditNFT, EditRecipe, _move
+from .lora import lora_parameters_digest
+from .spatial_nft import weighted_mean
 
 
-CALIBRATION_SCHEMA = "nft_velocity_calibration_v1"
+CALIBRATION_SCHEMA = "nft_velocity_calibration_v2"
+MIN_TRAIN_GROUPS = 4
+
+
+def measure_proposal(pipe, recipe, base_sha, protocol, groups):
+    """One temporary proposal on verified training banks. Never commit it or advance Old."""
+    if len(groups) != recipe.prompts:
+        raise ValueError("Calibration must use the intended prompt batch size")
+    measurements = {p: [] for p in range(recipe.steps)}
+
+    class Probe(EditNFT):
+        @torch.no_grad()
+        def _audit(self, probes):
+            for condition, canvas, rows, _ in groups:
+                cond = _move(condition, self.device)
+                valid = canvas.token_valid_coverage().reshape(1, -1).to(self.device)
+                for row in rows:
+                    clean = row.final_latent.to(self.device, torch.float32)
+                    for pos, ts in enumerate(row.schedule["timesteps"]):
+                        seed = int(sha256_json(["nft_time_v2", row.seed, pos])[:15], 16)
+                        eps = torch.randn(clean.shape, generator=torch.Generator().manual_seed(seed),
+                                          dtype=torch.float32).to(self.device)
+                        t = ts / 1000.
+                        x = ((1. - t) * clean + t * eps).to(cond.reference_latents.dtype)
+                        after = predict_velocity(pipe.transformer, cond, x, ts).float()
+                        with self.state.reference.use():
+                            before = predict_velocity(pipe.transformer, cond, x, ts).float()
+                        err = weighted_mean((after - before).square().mean(-1), valid).item()
+                        if not math.isfinite(err):
+                            raise FloatingPointError("Nonfinite calibration observation")
+                        measurements[pos].append(err)
+            # PolicyState.propose restores the parent and optimizer in its finally block.
+            return {"accepted": False}
+
+    # Probe._audit has no threshold comparison. It always rolls back.
+    probe = Probe(pipe, recipe, base_sha256=base_sha, reward_protocol=protocol,
+                  velocity_limits=[torch.finfo(torch.float32).max] * recipe.steps)
+    result = probe.step([(cond, cv) for cond, cv, _, _ in groups], None, seed=groups[0][2][0].seed,
+                        stored=[(rows, scores) for _, _, rows, scores in groups])
+    if (result["accepted"] or probe.state.updates or probe.optimizer.state
+            or lora_parameters_digest(pipe.transformer) != probe.initial_lora):
+        raise RuntimeError("Calibration failed to restore parent and optimizer")
+    return measurements
 
 
 def _quantile(sorted_vals: list[float], q: float) -> float:
@@ -56,6 +102,8 @@ def build_velocity_calibration(
     max_multiplier: float = 2.0,
     min_limit_floor: float = 1e-6,
     notes: str = "",
+    bank_shas: Sequence[str] = (),
+    scoring_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Derive signed per-position velocity MSE limits exclusively from training-side measurements."""
     if not training_pair_ids:
@@ -116,17 +164,10 @@ def build_velocity_calibration(
         "parent_lora_file_sha256": parent_lora_file_sha256,
         "parent_lora_digest": parent_lora_digest,
         "lora_rank": lora_rank,
-        "applicable_recipe": {
-            "objective": recipe.objective,
-            "steps": recipe.steps,
-            "times": recipe.times,
-            "time_sampling": recipe.time_sampling,
-            "lr": recipe.lr,
-            "beta": recipe.beta,
-            "clip": recipe.clip,
-            "reference_weight": recipe.reference_weight,
-            "max_grad": recipe.max_grad,
-        },
+        "applicable_recipe": asdict(recipe),
+        "source": "verified_gemini_ode_banks" if bank_shas else "diagnostic_only",
+        "bank_shas": list(bank_shas),
+        "scoring_sha256": scoring_sha256,
         "training_pair_ids": list(training_pair_ids),
         "derivation_rule": {
             "formula": "max(p95 * p95_multiplier, max_observed * max_multiplier, min_limit_floor)",
@@ -152,6 +193,10 @@ def load_and_verify_calibration(
     parent_lora_digest: str,
     expected_sha256: str | None = None,
     reject_placeholders: bool = True,
+    require_real: bool = False,
+    scoring_sha256: str | None = None,
+    parent_lora_file_sha256: str | None = None,
+    allowed_train_ids: Sequence[str] = (),
 ) -> tuple[tuple[float, ...], dict[str, Any]]:
     """Verify calibration SHA256, provenance, position coverage, and reject flat placeholders."""
     data = json.loads(Path(source).read_text(encoding="utf-8")) if isinstance(source, (str, Path)) else dict(source)
@@ -180,6 +225,33 @@ def load_and_verify_calibration(
     missing = [pos for pos in req if str(pos) not in by_pos or int(by_pos[str(pos)].get("n", 0)) < 1]
     if missing:
         raise ValueError(f"Velocity calibration missing required positions for {recipe.time_sampling}: {missing[:10]}")
+    if app != asdict(recipe):
+        raise ValueError("Calibration recipe does not match the proposed update")
+    if require_real:
+        pairs, banks = data.get("training_pair_ids") or [], data.get("bank_shas") or []
+        if (data.get("source") != "verified_gemini_ode_banks" or not scoring_sha256
+                or data.get("scoring_sha256") != scoring_sha256 or not parent_lora_file_sha256
+                or data.get("parent_lora_file_sha256") != parent_lora_file_sha256):
+            raise ValueError("Expected verified Gemini calibration bound to scorer and parent")
+        if (len(pairs) < MIN_TRAIN_GROUPS or len(pairs) % recipe.prompts or len(set(pairs)) != len(pairs)
+                or len(banks) != len(pairs) or len(set(banks)) != len(pairs)
+                or any(len(h) != 64 or set(h) - set("0123456789abcdef") for h in banks)
+                or not set(pairs).issubset(allowed_train_ids)):
+            raise ValueError("Insufficient independent training groups or invalid bank provenance")
+        expected_count = len(pairs) * recipe.candidates
+        rule = data["derivation_rule"]
+        if (recipe.candidates != 8 or rule["p95_multiplier"] < 1 or rule["max_multiplier"] < 1
+                or not math.isfinite(rule["min_limit_floor"]) or rule["min_limit_floor"] <= 0):
+            raise ValueError("Invalid calibration sample count or rule")
+        for pos in range(recipe.steps):
+            row = by_pos.get(str(pos), {})
+            if row.get("n") != expected_count or row.get("max", 0) <= 0:
+                raise ValueError(f"Insufficient real measurements at position {pos}")
+            expected = max(row["p95"] * rule["p95_multiplier"], row["max"] * rule["max_multiplier"],
+                           rule["min_limit_floor"])
+            if not (0 <= row["min"] <= row["median"] <= row["p95"] <= row["max"]
+                    and row["limit"] == expected):
+                raise ValueError(f"Invalid measurement statistics at position {pos}")
 
     limits = data.get("limits_by_index")
     if not isinstance(limits, list) or len(limits) != recipe.steps:
@@ -187,7 +259,7 @@ def load_and_verify_calibration(
     checked = tuple(float(x) for x in limits)
     if any(not math.isfinite(x) or x <= 0.0 for x in checked):
         raise ValueError("Velocity calibration contains nonfinite or nonpositive limits")
-    for pos in req:
+    for pos in range(recipe.steps) if require_real else req:
         if not math.isclose(checked[pos], float(by_pos[str(pos)]["limit"]), rel_tol=1e-9, abs_tol=1e-12):
             raise ValueError(f"limits_by_index[{pos}] disagrees with by_position['{pos}']['limit']")
 

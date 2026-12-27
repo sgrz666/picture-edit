@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 import hashlib
 import json
 import math
@@ -42,6 +42,7 @@ from .output_image import rollout_canvas_asset
 from .regions import build_spatial_credit, severe_protection_tokens
 from .rewards import build_reward_target, severe_regions
 from .rollout_bank import digest as file_sha256, read as read_json
+from .rollout_bank import restore_batch, seal, write
 from .sampler import Rollout, decode_latent, save_rollout
 from .spatial_rl import _read_image, score_generated_group
 from .study_pose import _target_poses, build_anchors, match_candidate
@@ -194,6 +195,7 @@ def derive_nft_scores(
     anatomy: Mapping[str, Any] | None,
     ordered_cids: Sequence[str] | None,
     global_weights: Mapping[str, float] | None = None,
+    ungated_masks: torch.Tensor | None = None,
     target_identity_eligible: bool = True,
     target_background_aligned: bool = True,
     anomaly_guard_required: bool = False,
@@ -222,6 +224,7 @@ def derive_nft_scores(
             seeds=tuple(seeds),
             region_ids=tuple(region_ids),
             masks=masks.detach().cpu().clone(),
+            ungated_masks=None if ungated_masks is None else ungated_masks.detach().cpu().clone(),
             advantages=advantages.detach().cpu().clone(),
             protected=None if protected is None else protected.detach().cpu().clone(),
             severe_candidates=severe_map if severe_map else None,
@@ -397,23 +400,7 @@ class GeminiNFTGroupScorer:
         cli_ver, cli_sha = ("custom", "0" * 64)
         if hasattr(self.group_judge, "_cli_identity"):
             cli_ver, cli_sha = self.group_judge._cli_identity()
-        sig = {
-            "schema": "gemini_nft_scorer_v1",
-            "objective": self.objective,
-            "model": self.cfg.judge.model,
-            "model_revision": self.cfg.judge.model_revision,
-            "reasoning_effort": self.cfg.judge.reasoning_effort,
-            "cli_version": cli_ver,
-            "cli_sha256": cli_sha,
-            "protocol": self.cfg.judge.group_reward.protocol,
-            "score_mode": self.cfg.judge.group_reward.score_mode,
-            "rank_advantage_weight": self.cfg.judge.group_reward.rank_advantage_weight,
-            "face_hand": self.cfg.judge.group_reward.face_hand,
-            "expected_required_images": self.expected_required_images,
-            "global_weights": dict(self.cfg.rl.global_weights),
-        }
-        sig["signature_sha256"] = sha256_json(sig)
-        return sig
+        return scorer_signature(self.cfg, self.objective, cli_ver, cli_sha, self.expected_required_images)
 
     def __call__(self, condition: Condition, canvas: CanvasSpec, rows: tuple[Rollout, ...]):
         self.billing.check_budget()
@@ -584,6 +571,7 @@ class GeminiNFTGroupScorer:
             seeds=seeds,
             region_ids=batch.region_ids,
             masks=batch.masks,
+            ungated_masks=torch.stack([credit.masks for credit in sink["credits"]]),
             advantages=batch.advantages,
             protected=batch.severe_tokens,
             global_rewards=global_rewards,
@@ -601,6 +589,8 @@ class GeminiNFTGroupScorer:
             "policy_version": policy,
             "scorer_signature": self.scorer_signature(),
             "required_files_read_count": read_count,
+            "target_identity_eligible": target_id_eligible,
+            "target_background_aligned": target_bg_aligned,
             "candidate_bindings": candidate_bindings,
             "ordered_anonymous_ids": verified_cids,
             "billing": billing_entry,
@@ -610,6 +600,78 @@ class GeminiNFTGroupScorer:
         }
         self.receipts.append(receipt)
         return derived
+
+
+def scorer_signature(cfg, objective, cli_version, cli_sha, expected_images=20):
+    sig = {
+        "schema": "gemini_nft_scorer_v2", "reservation": "pre_gate_roi_union_v1",
+        "objective": objective, "model": cfg.judge.model, "model_revision": cfg.judge.model_revision,
+        "reasoning_effort": cfg.judge.reasoning_effort, "cli_version": cli_version, "cli_sha256": cli_sha,
+        "protocol": cfg.judge.group_reward.protocol, "score_mode": cfg.judge.group_reward.score_mode,
+        "rank_advantage_weight": cfg.judge.group_reward.rank_advantage_weight,
+        "face_hand": cfg.judge.group_reward.face_hand, "expected_required_images": expected_images,
+        "global_weights": dict(cfg.rl.global_weights), "region_config": asdict(cfg.region),
+        "group_reward": asdict(cfg.judge.group_reward),
+    }
+    return dict(sig, signature_sha256=sha256_json(sig))
+
+
+def seal_scored_group(receipt, *, purpose):
+    """Commit every candidate, raw ROI, trajectory and judge artifact before caching a reference."""
+    if purpose not in ("training", "calibration", "acceptance") or receipt["billing"]["status"] != "ok":
+        raise ValueError("Only successful training or calibration groups can be committed")
+    root = Path(receipt["group_dir"]).resolve(strict=True)
+    signature = receipt["scorer_signature"]
+    metrics = read_json(root / "judge_results/metrics.json")
+    if (metrics.get("model") != signature["model"] or metrics.get("protocol_version") != signature["protocol"]
+            or metrics.get("cli_version") != signature["cli_version"] or metrics.get("cli_sha256") != signature["cli_sha256"]
+            or signature["protocol"] != FACE_HAND_PROTOCOL or len(receipt["candidate_bindings"]) != 8):
+        raise ValueError("Gemini receipt differs from locked scoring protocol")
+    binding = dict(purpose=purpose, group_id=receipt["group_id"], seed=receipt["candidate_bindings"][0]["seed"],
+                   policy=receipt["policy_version"], condition=receipt["condition_sha256"], sde=[],
+                   protocol=signature["protocol"], scoring_sha256=signature["signature_sha256"])
+    write(root / "nft_receipt.json", receipt)
+    record = seal(root, binding, status="eligible")
+    return dict(group_id=binding["group_id"], path=str(root), sha256=record["sha256"])
+
+
+def restore_scored_group(ref, *, condition, policy, signature, recipe, purpose):
+    """Rebuild both reward channels from the original scored ODE group. No resampling."""
+    root = Path(ref["path"])
+    record = read_json(root / "bank.commit.json")
+    binding = record["binding"]
+    if (binding.get("purpose") != purpose or binding["group_id"] != ref["group_id"]
+            or binding["policy"] != policy or binding["condition"] != condition.condition_sha256
+            or binding["sde"] or binding["scoring_sha256"] != signature["signature_sha256"]):
+        raise ValueError("Stored NFT group is for another purpose, policy, condition or scorer")
+    batch = restore_batch(root, ref["sha256"], condition, binding)
+    receipt = read_json(root / "nft_receipt.json")
+    doc = read_json(root / "credit.json")
+    if (receipt["scorer_signature"] != signature or doc["scorer_signature"] != signature
+            or doc["group_id"] != ref["group_id"] or receipt["required_files_read_count"] != 20
+            or doc["credit_sha256"] != record["files"]["credit.pt"]):
+        raise ValueError("Invalid scored group provenance")
+    seeds = tuple(r.seed for r in batch.rollouts)
+    raw = []
+    for i, b in enumerate(receipt["candidate_bindings"]):
+        folder = f"{i:04d}"
+        if (b["seed"] != seeds[i] or b["candidate_dir"] != folder
+                or record["files"][f"{folder}/trajectory.pt"] != b["trajectory_sha256"]
+                or record["files"][f"{folder}/image.png"] != b["image_output_sha256"]):
+            raise ValueError("Mismatched candidate, trajectory or image in bank")
+        item = torch.load(root / folder / "masks.pt", map_location="cpu", weights_only=True)
+        if tuple(item["region_ids"]) != batch.region_ids:
+            raise ValueError("Inconsistent ROI order")
+        raw.append(item["token_masks"])
+    scores, _ = derive_nft_scores(
+        objective=recipe.objective, seeds=seeds, region_ids=batch.region_ids, masks=batch.masks,
+        ungated_masks=torch.stack(raw), advantages=batch.advantages, protected=batch.severe_tokens,
+        global_rewards=[c["global_rewards"] for c in doc["candidates"]], anatomy=batch.anatomy,
+        ordered_cids=receipt["ordered_anonymous_ids"], global_weights=signature["global_weights"],
+        target_identity_eligible=receipt["target_identity_eligible"],
+        target_background_aligned=receipt["target_background_aligned"], anomaly_guard_required=recipe.anomaly_guard,
+    )
+    return tuple(batch.rollouts), scores
 
 
 def _anchors_from_rubric(rubric: Mapping[str, Any]) -> list[RegionSpec]:
@@ -851,12 +913,14 @@ def replay_historical_bank(
     )
     derived_spatial, _ = derive_nft_scores(
         objective="spatial", seeds=seed_tuple, region_ids=region_ids, masks=masks_active,
+        ungated_masks=masks_tensor,
         advantages=recomputed_adv, protected=protected, global_rewards=global_rewards,
         anatomy=anatomy, ordered_cids=ordered_cids, global_weights=global_weights,
         target_identity_eligible=target_id_eligible, target_background_aligned=target_bg_aligned,
     )
     derived_joint, _ = derive_nft_scores(
         objective="joint", seeds=seed_tuple, region_ids=region_ids, masks=masks_active,
+        ungated_masks=masks_tensor,
         advantages=recomputed_adv, protected=protected, global_rewards=global_rewards,
         anatomy=anatomy, ordered_cids=ordered_cids, global_weights=global_weights,
         target_identity_eligible=target_id_eligible, target_background_aligned=target_bg_aligned,

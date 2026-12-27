@@ -424,6 +424,14 @@ def test_edit_nft_checkpoint_save_and_resume_bit_exact(tmp_path, monkeypatch):
     marker = tr_continuous.save_checkpoint(ckpt_dir, cfg=rl_cfg, policy_version=r2["policy_version"])
     assert marker["optimizer_kind"] == "Adam" and marker["step"] == 2
     assert marker["extra"]["edit_nft_signature"] == tr_continuous.signature
+    assert marker["policy_version"] == nft.sha256_json(
+        {"base_manifest_sha256": base, "lora": marker["lora_digest"], "step": 2}
+    )
+    assert marker["policy_version"] == r2["current_policy_version"]
+    assert marker["extra"]["rollout_policy_version"] == r2["rollout_policy_version"]
+    assert r1["rollout_policy_version"] == r2["rollout_policy_version"] != marker["policy_version"]
+    with pytest.raises(ValueError, match="Current"):
+        tr_continuous.save_checkpoint(tmp_path / "wrong", cfg=rl_cfg, policy_version=r2["rollout_policy_version"])
 
     r3_expected = tr_continuous.step(tasks_c, _joint_scores_factory(), seed=101)
 

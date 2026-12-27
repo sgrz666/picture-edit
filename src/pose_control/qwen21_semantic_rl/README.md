@@ -77,6 +77,33 @@ PYTHONNOUSERSITE=1 ~/nihaochen/envs/qwen21/bin/python scripts/train/train_semant
 
 受版本控制的统一入口为 [`scripts/train/run_diffusion_nft.py`](../../../scripts/train/run_diffusion_nft.py)，默认只执行只读 `preflight`（0 外发、0 采样、0 更新），另支持 `dry-run`（六组 A–F 预算与锁干跑）、`replay-bank`（历史 bank 只读复算校验）、`calibrate-limits`（训练侧逐位置速度偏移校准）、`single-group-accept`（需显式 `--allow-single-group-acceptance` 的隔离单组 D 组验收）与 `formal-run`（需显式授权与 `--test-double` 演练）。审计脚本仍保留 `scripts/audit/audit_qwen21_edit_nft.py`、`scripts/audit/audit_spatial_nft_times.py`、`scripts/audit/audit_nft_reward_calibration.py` 与 `scripts/audit/verify_nft_7b_gates56.py`。详情见[整图 DiffusionNFT 复现记录](../../../research/semantic-feedback-flow-rl/Qwen图像编辑DiffusionNFT复现.md)、[训练优化验收报告](../../../research/semantic-feedback-flow-rl/DiffusionNFT与SpatialNFT训练优化验收报告_20261226.md) 与 [双人 Gemini 组评接入整改验收报告](../../../research/semantic-feedback-flow-rl/双人Gemini组评接入NFT整改验收报告_20261226.md)。
 
+### Gemini 组评接入后的复核与使用
+
+在仓库根目录执行以下离线检查。前两条只读配置，最后一条用小模型和测试替身检查评分恢复、空间隔离、校准回滚与验证门禁。
+
+```bash
+python scripts/train/run_diffusion_nft.py preflight
+python scripts/train/run_diffusion_nft.py dry-run
+python -m pytest -q tests/test_nft_training_contracts.py tests/test_nft_rectification_gates.py tests/test_semantic_rl_edit_nft.py
+```
+
+默认输出 `TEMPLATE_ONLY`。检查实际清单需另传 `--manifest matrix.json --lock trusted.json`，独立保存的锁至少要有事前核定的 `matrix_sha256`。预检只核对清单和锁，实际权重在加载阶段核验。六组正式入口仍关闭。可用以下命令演练中断，第一条会在第八组主动报错。第二条复用前七组，再执行一次应显示新增模拟更新为零。每次新演练换一个空目录，旧版 JSON 账本不可混用。
+
+```bash
+python scripts/train/run_diffusion_nft.py formal-run --test-double --allow-formal-training --ledger outputs/nft-check-01/resume.sqlite --fail-on-prompt prompt_07
+python scripts/train/run_diffusion_nft.py formal-run --test-double --allow-formal-training --ledger outputs/nft-check-01/resume.sqlite
+```
+
+SQLite 账本同时写入用量和已封存的候选组引用。只有确定未发出请求的失败才可自动重试。请求是否计费或优化器是否已提交无法确认时，先核对评分回执或 checkpoint。新 checkpoint 用 `policy_version` 标识更新后的 Current，采样版本另记在 `extra.rollout_policy_version`。旧版 EditNFT 权重保留作历史对照，不从旧版本号恢复新训练。
+
+联合损失按方差筛选前的脸、手、交互区域和保护区划分整图范围。局部优势为零时仍保留原始区域。用上轮 D 组的 8 张候选离线复算，整图项覆盖的脸部 token 从 5,637/6,544 降至 0，第二人左手从 1,641/1,641 降至 0。局部训练 Mask 未变。该检查只验证损失范围，共享参数更新仍可能影响脸和手。
+
+**新校准和单组验收需要另行安排。** 旧人工评分校准和缺失 SFT 的双臂验证不再通过。采集校准组与单组验收均先用 `single-group-accept --prepare-only` 配合对应参数生成清单。准备阶段会加载模型和评测器，不采样、不外发。实际组评需核对图片授权与预算，另用新输出目录、`--allow-single-group-acceptance` 和 `--lock` 指向已复核的准备清单。
+
+1. 校准采集使用 `--calibration-sample --pair-id <训练对>`，每组 8 张、40 步 ODE，只评分。将各组 `bank_ref.json` 按顺序组成 JSON 数组。每批首个 seed 可不同，批内各组起始 seed 依次加 8。校准组不得用于验收更新、验证、回归或独立测试。
+2. `calibrate-limits` 接收 `--config`、`--pool`、`--bank-list`、`--bank-list-sha256` 与新文件 `--output`。默认按 D 单组验收配方，暂要求至少 4 个独立训练对，每位置至少 32 个观测。正式 NFT 配方按 `--arm B` 至 `--arm F` 分别校准，每批 8 个训练对。校准提案测完 40 个位置即回滚，不保存训练权重。
+3. 单组验收需 `--calibration <校准文件> --run-eval`。按[祖先清单](../../../configs/semantic_feedback_nft_lineage.json)检查 Stage 4 SFT → Stage 5 联合训练 → Step16 父权重。20 对验证与 4 对回归分别比较新权重和两个基线，评测器身份取自实际 worker。独立测试集不参与选点。
+
 ## 空间 RL
 
 使用一份或多份已校验的合成目录清单，指定其中的条件组。每个候选的 Replay 只使用原始条件和当前 cohort 的旧策略版本。
