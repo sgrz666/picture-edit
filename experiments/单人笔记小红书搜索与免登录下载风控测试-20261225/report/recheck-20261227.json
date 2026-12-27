@@ -1,0 +1,163 @@
+{
+  "timezone": "UTC+08:00",
+  "downloader": "XHS-Downloader 2.9",
+  "cookie_provided": false,
+  "original_block_utc": "2026-12-25T06:28:17Z",
+  "original_code": "300013",
+  "last_block_observed": "2026-12-26T10:46:06+08:00",
+  "last_code": "300013",
+  "searches": [
+    {
+      "directory": "海边单人全身写真-间隔120秒复测-20261227-0126",
+      "total_raw_returned": 16,
+      "total_valid_token": 16,
+      "total_new_unique": 7,
+      "download": {
+        "finished_utc": "2026-12-26T17:32:38.361491+00:00",
+        "avg_delay": 6,
+        "extra_gap": 120,
+        "extra_jitter": 0,
+        "max_consec_fail": 1,
+        "stop_reason": "completed_all",
+        "first_anomaly_at_attempt": null,
+        "elapsed_sec": 266.16,
+        "avg_sec_per_attempt": 88.72,
+        "queued": 3,
+        "skipped_resume": 0,
+        "attempted": 3,
+        "verified_notes": 3,
+        "complete_album_notes": 3,
+        "total_images_verified": 33,
+        "total_bytes": 35652406,
+        "video_skipped": 0,
+        "isolated_404": 0,
+        "other_failed": 0,
+        "risk_control_hits": 0
+      },
+      "observations": [
+        {
+          "seq": 1,
+          "ts_utc": "2026-12-26T17:28:25Z",
+          "page_http": 200,
+          "elapsed_sec": 5.12,
+          "id_match": true,
+          "status": "verified",
+          "media_count": 14,
+          "images_verified": 14,
+          "complete_album": true,
+          "images_corrupt": 0,
+          "cdn_http_count": 14,
+          "cdn_http_non200": [],
+          "token_age_sec": 26.9,
+          "files_reverified": 14
+        },
+        {
+          "seq": 2,
+          "ts_utc": "2026-12-26T17:30:32Z",
+          "page_http": 200,
+          "elapsed_sec": 7.23,
+          "id_match": true,
+          "status": "verified",
+          "media_count": 9,
+          "images_verified": 9,
+          "complete_album": true,
+          "images_corrupt": 0,
+          "cdn_http_count": 9,
+          "cdn_http_non200": [],
+          "token_age_sec": 154.4,
+          "files_reverified": 9
+        },
+        {
+          "seq": 3,
+          "ts_utc": "2026-12-26T17:32:38Z",
+          "page_http": 200,
+          "elapsed_sec": 4.46,
+          "id_match": true,
+          "status": "verified",
+          "media_count": 10,
+          "images_verified": 10,
+          "complete_album": true,
+          "images_corrupt": 0,
+          "cdn_http_count": 10,
+          "cdn_http_non200": [],
+          "token_age_sec": 280.1,
+          "files_reverified": 10
+        }
+      ]
+    },
+    {
+      "directory": "林间单人写真-间隔150秒复测-20261227-1411",
+      "total_raw_returned": 12,
+      "total_valid_token": 12,
+      "total_new_unique": 1,
+      "downloaded": false
+    },
+    {
+      "directory": "天台单人写真-间隔150秒复测-20261227-1414",
+      "total_raw_returned": 20,
+      "total_valid_token": 20,
+      "total_new_unique": 19,
+      "download": {
+        "finished_utc": "2026-12-27T06:17:20.461552+00:00",
+        "avg_delay": 6,
+        "extra_gap": 150,
+        "extra_jitter": 0,
+        "max_consec_fail": 1,
+        "stop_reason": "completed_all",
+        "first_anomaly_at_attempt": null,
+        "elapsed_sec": 180.49,
+        "avg_sec_per_attempt": 90.25,
+        "queued": 2,
+        "skipped_resume": 0,
+        "attempted": 2,
+        "verified_notes": 2,
+        "complete_album_notes": 2,
+        "total_images_verified": 24,
+        "total_bytes": 27552893,
+        "video_skipped": 0,
+        "isolated_404": 0,
+        "other_failed": 0,
+        "risk_control_hits": 0
+      },
+      "observations": [
+        {
+          "seq": 1,
+          "ts_utc": "2026-12-27T06:14:37Z",
+          "page_http": 200,
+          "elapsed_sec": 16.52,
+          "id_match": true,
+          "status": "verified",
+          "media_count": 9,
+          "images_verified": 9,
+          "complete_album": true,
+          "images_corrupt": 0,
+          "cdn_http_count": 9,
+          "cdn_http_non200": [],
+          "token_age_sec": 30.8,
+          "files_reverified": 9
+        },
+        {
+          "seq": 2,
+          "ts_utc": "2026-12-27T06:17:20Z",
+          "page_http": 200,
+          "elapsed_sec": 9.03,
+          "id_match": true,
+          "status": "verified",
+          "media_count": 15,
+          "images_verified": 15,
+          "complete_album": true,
+          "images_corrupt": 0,
+          "cdn_http_count": 15,
+          "cdn_http_non200": [],
+          "token_age_sec": 193.3,
+          "files_reverified": 15
+        }
+      ]
+    }
+  ],
+  "distinct_image_hashes": 57,
+  "script_sha256": {
+    "batch_xhs_download.py": "942e7461762dd462c02f9b4ae88f19aa4c24610e77b849ab04143346edc45c52",
+    "search_single_batch.py": "52f65ac96b416f258f5c3a06f8e3e444fbf5386ec4b52610fc3338900e7c7d4b"
+  }
+}
