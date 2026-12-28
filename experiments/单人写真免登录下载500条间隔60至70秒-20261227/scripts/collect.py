@@ -1,4 +1,4 @@
-"""单人写真 500 条独立批次。按笔记串行，异常即停，不自动恢复。"""
+"""单人写真串行下载。单篇有限重试，限制信号立即停止。"""
 import argparse
 import asyncio
 from collections import Counter
@@ -15,9 +15,11 @@ import sys
 import time
 
 from history_index import OUT, X, bind_sources
+from check import CONTINUATION, check, rows
 
 TARGET = 500
 LOW, HIGH = 60, 70
+MAX_TRIES = 3
 KEYWORDS = """秋日银杏单人写真 海边胶片单人写真 冬日雪景人像写真 复古港风街拍写真
 草原全身人像写真 男生胶片写真 女生街拍全身写真 江边人像写真
 公路旅行人像写真 室内自然光单人写真 海边白裙写真 男生城市街拍写真
@@ -97,7 +99,7 @@ def screen(rows, seen, link_fn):
     return counts, queue
 
 
-def discover(search, dl, keyword, seen):
+def discover(search, dl, keyword, seen, dest):
     config = search.load_runtime_env(X/"runtime.env")
     cmd, env = search.build_opencli_cmd(keyword, 50, config)
     p = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=180)
@@ -109,7 +111,7 @@ def discover(search, dl, keyword, seen):
     if not isinstance(rows, list) or not rows:
         raise Stop("search_empty")
     counts, queue = screen(rows, seen, dl.note_link)
-    append(OUT/"search.jsonl", keyword=keyword, returned=len(rows), **counts, eligible=len(queue))
+    append(dest/"search.jsonl", keyword=keyword, returned=len(rows), **counts, eligible=len(queue))
     return queue
 
 
@@ -134,8 +136,18 @@ def monitor(client, stats, kind, dl):
 
 
 def outcome(row, stats, dl):
-    if stats.get("blocked") or dl.detect_risk_control(stats):
+    if (stats.get("blocked") or dl.detect_risk_control(stats)
+            or str(stats.get("redirect_error_code")) in {"300013", "300017", "300031"}):
         return "risk_control"
+    if stats.get("redirect_error_code") or stats.get("redirect") not in (None, "404"):
+        return "unknown_redirect"
+    if stats.get("redirect") == "404" or stats.get("page_http") == 404:
+        return "not_found"
+    errors = [stats.get("page_error"), stats.get("cdn_error"), row.get("exception")]
+    if any("timeout" in str(e).lower() for e in errors):
+        return "timeout"
+    if row["status"] == "exception" and not any(errors[:2]):
+        return "internal_error"
     if stats.get("redirect") or stats.get("page_http") != 200:
         return "page_error"
     if any(code != 200 for code in stats.get("cdn_http_codes", [])):
@@ -149,12 +161,51 @@ def outcome(row, stats, dl):
     return None
 
 
-async def collect(api, stats, search, dl, totals):
+async def download(api, stats, dl, item, dest, seq, downloader):
+    for trial in range(1, MAX_TRIES + 1):
+        check_pause()
+        folder = dest / ("images" if trial == 1 else f"images_try{trial}")
+        if (folder/item["note_id"]).exists():
+            raise Stop("existing_directory")
+        if downloader is not None:
+            folder.mkdir(exist_ok=True)
+            downloader.folder = folder
+            downloader.temp = dest / f"partial{trial}"
+            downloader.temp.mkdir(exist_ok=True)
+        stats.clear()
+        try:
+            row = await dl.download_one_note(api, item, folder)
+        except Exception as exc:
+            row = dict(note_id=item["note_id"], status="exception", exception=type(exc).__name__)
+        failure = outcome(row, stats, dl)
+        codes = stats.get("cdn_http_codes", [])
+        row.update(trial=trial, folder=folder.name, failure=failure, page_http=stats.get("page_http"),
+                   redirect=stats.get("redirect"), error_code=stats.get("redirect_error_code"),
+                   cdn_requests=len(codes), cdn_failures=[i for i in codes if i != 200])
+        if failure in {"risk_control", "unknown_redirect", "internal_error"}:
+            return row, failure
+        if not failure or failure == "not_found" or trial == MAX_TRIES:
+            return row, None
+        gap = random.uniform(LOW, HIGH)
+        append(dest/"retries.jsonl", seq=seq, **row, wait_sec=round(gap, 3))
+        await wait_until(time.monotonic() + gap)
+
+
+async def collect(api, stats, search, dl, totals, downloader=None):
+    resume = bool(totals["attempts"])
+    dest = OUT/CONTINUATION if resume else OUT
     seen = set(json.loads((OUT/"private/existing.json").read_text()))
+    keywords = KEYWORDS
+    streak = 0
+    if resume:
+        prior = rows("attempts.jsonl", OUT)
+        seen.update(r["note_id"] for r in prior)
+        keywords = KEYWORDS[KEYWORDS.index(prior[-1]["keyword"]):]
+        streak = 1  # 第 25 篇已核实为普通 404。
     next_note = next_search = 0
-    for keyword in KEYWORDS:
+    for keyword in keywords:
         await wait_until(next_search)
-        candidates = discover(search, dl, keyword, seen)
+        candidates = discover(search, dl, keyword, seen, dest)
         searched = time.monotonic()
         next_search = searched + 30
         for item in candidates[:TARGET-totals["attempts"]]:
@@ -163,39 +214,36 @@ async def collect(api, stats, search, dl, totals):
             nid = item["note_id"]
             if (OUT/"images"/nid).exists():
                 raise Stop("existing_directory")
-            append(OUT/"attempts.jsonl", seq=seq, note_id=nid, keyword=keyword)
+            append(dest/"attempts.jsonl", seq=seq, note_id=nid, keyword=keyword)
             totals["attempts"] = seq
             start = time.monotonic()
-            stats.clear()
-            try:
-                row = await dl.download_one_note(api, dict(item, keyword=keyword), OUT/"images")
-            except Exception as exc:
-                row = dict(note_id=nid, status="exception", exception=type(exc).__name__)
-            reason = outcome(row, stats, dl)
+            row, reason = await download(api, stats, dl, dict(item, keyword=keyword), dest, seq, downloader)
+            streak = streak + 1 if row["failure"] else 0
+            if row["failure"] and not reason:
+                totals["skipped"] = totals.get("skipped", 0) + 1
+                if streak >= 3:
+                    reason = "three_consecutive_failures"
             elapsed = time.monotonic() - start
             gap = random.uniform(LOW, HIGH) if not reason and seq < TARGET else 0
             next_note = time.monotonic() + gap
-            codes = stats.get("cdn_http_codes", [])
-            append(OUT/"results.jsonl", seq=seq, **row, page_http=stats.get("page_http"),
-                   redirect=stats.get("redirect"), error_code=stats.get("redirect_error_code"),
-                   cdn_requests=len(codes), cdn_failures=[i for i in codes if i != 200],
+            append(dest/"results.jsonl", seq=seq, **row, streak=streak,
                    age_sec=round(start-searched, 2), duration_sec=round(elapsed, 2),
                    wait_sec=round(gap, 3), stop=reason)
             if reason:
                 raise Stop(reason)
-            if row["status"] == "verified":
+            if not row["failure"] and row["status"] == "verified":
                 totals["albums"] += 1
                 totals["images"] += row["images_verified"]
-            else:
+            elif not row["failure"] and row["status"] == "video_skipped":
                 totals["videos"] += 1
-            if seq == 2:
-                append(OUT/"events.jsonl", phase="pilot_passed", **totals)
+            if seq == 2 and not totals.get("skipped"):
+                append(dest/"events.jsonl", phase="pilot_passed", **totals)
             if seq == TARGET:
                 return
     raise Stop("keywords_exhausted")
 
 
-async def run(totals):
+async def run(totals, dest):
     bind_sources()
     import search_single_batch as search
     import batch_xhs_download as dl
@@ -208,11 +256,9 @@ async def run(totals):
         raise Stop("unexpected_downloader_version")
     stats = {}
     with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
-        async with XHS(work_path=str(OUT), folder_name="images", name_format="作品ID", folder_mode=True,
+        async with XHS(work_path=str(dest), folder_name="images", name_format="作品ID", folder_mode=True,
                        cookie="", max_retry=0, avg_delay=6.0, video_download=False, cover_download=False,
                        live_download=False, download_record=False) as xhs:
-            xhs.downloader.temp = OUT/"partial"
-            xhs.downloader.temp.mkdir()
             monitor(xhs.manager.request_client, stats, "page", dl)
             monitor(xhs.manager.download_client, stats, "cdn", dl)
             app = FastAPI()
@@ -222,46 +268,48 @@ async def run(totals):
                 if (await api.post("/xhs/detail", json={"url": ""})).status_code != 403:
                     raise Stop("auth_failed")
                 api.headers["Authorization"] = "Bearer " + generate_auth_token()
-                await collect(api, stats, search, dl, totals)
+                await collect(api, stats, search, dl, totals, xhs.downloader)
 
 
-def status():
-    def rows(name):
-        file = OUT/name
-        return list(map(json.loads, file.read_text().splitlines())) if file.exists() else []
-    results = rows("results.jsonl")
-    attempts = rows("attempts.jsonl")
-    done = [r for r in results if r["status"] == "verified" and not r["stop"]]
-    summary = OUT/"summary.json"
-    print(json.dumps(dict(target=TARGET, attempts=len(attempts), returned=len(results),
-                          keywords=len(rows("search.jsonl")), albums=len(done),
-                          images=sum(r["images_verified"] for r in done),
-                          videos=sum(r["status"] == "video_skipped" for r in results),
-                          last_utc=results[-1]["utc"] if results else None,
-                          end=json.loads(summary.read_text()) if summary.exists() else None),
-                     ensure_ascii=False))
+def prepare_resume():
+    prior = check()
+    last = rows("results.jsonl", OUT)[-1]
+    if (prior["running"] or prior["stop_reason"] != "page_error"
+            or prior["attempts"] != 25 or prior["results"] != 25
+            or prior["albums"] + prior["videos"] != 24 or prior["target"] != TARGET
+            or last["stop"] != "page_error" or last["redirect"] != "404"
+            or last["page_http"] != 302 or last["error_code"] is not None):
+        raise Stop("unexpected_checkpoint")
+    check_pause()
+    dest = OUT/CONTINUATION
+    dest.mkdir()
+    return dest, dict(attempts=25, albums=prior["albums"], images=prior["images"],
+                      videos=prior["videos"], skipped=1)
 
 
 def main():
     os.umask(0o077)
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["run", "status"])
-    if p.parse_args().mode == "status":
-        status()
+    p.add_argument("mode", choices=["run", "resume-26", "status"])
+    mode = p.parse_args().mode
+    if mode == "status":
+        print(json.dumps(check(), ensure_ascii=False))
         return
-    totals = dict(attempts=0, albums=0, images=0, videos=0)
-    with (OUT/"started.json").open("x") as f:
+    dest, totals = OUT, dict(attempts=0, albums=0, images=0, videos=0, skipped=0)
+    if mode == "resume-26":
+        dest, totals = prepare_resume()
+    with (dest/"started.json").open("x") as f:
         json.dump(dict(pid=os.getpid(), start=stamp(), target=TARGET, gap=[LOW,HIGH],
                        script=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()), f)
     reason = "completed"
     try:
-        asyncio.run(run(totals))
+        asyncio.run(run(totals, dest))
     except Stop as exc:
         reason = str(exc)
     except Exception as exc:
         reason = type(exc).__name__
     summary = dict(stop_reason=reason, finish=stamp(), **totals)
-    with (OUT/"summary.json").open("x") as f:
+    with (dest/"summary.json").open("x") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     print(json.dumps(summary))
     return 0 if reason == "completed" else 2
