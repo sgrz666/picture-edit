@@ -128,11 +128,17 @@ def stage_persistent_workspace(
     src_meta = asset_meta[image_source]
 
     token = _opaque_token(run_signature, anon_id, question_id, arm)
-    task_dir = (ws_parent_dir / f"t_{token}").resolve()
-    ws_dir = task_dir / "ws"
+    # The recovery profile keeps the per-task token only once. Long repeated
+    # directory/file tokens caused the model to omit part of the absolute path.
+    compact = asset_meta.get("path_profile") == "compact-v1"
+    task_dir = (ws_parent_dir / (token if compact else f"t_{token}")).resolve()
+    ws_dir = task_dir if compact else task_dir / "ws"
+    if task_dir.parent != ws_parent_dir.resolve() or ws_dir.resolve() != ws_dir:
+        raise ValueError("Task directory escaped its isolated parent")
     ws_dir.mkdir(parents=True, exist_ok=True)
 
-    full_rel = f"v_{token}_full.png"
+    stem = "img" if compact else f"v_{token}"
+    full_rel = f"{stem}_full.png"
     dst_full = ws_dir / full_rel
     materialize_immutable_image(src_dir / f"{src_prefix}_full.png", dst_full, src_meta["full_png_sha256"])
 
@@ -142,7 +148,7 @@ def stage_persistent_workspace(
 
     if arm == "C":
         for wid in range(1, 10):
-            w_rel = f"v_{token}_w{wid}.png"
+            w_rel = f"{stem}_w{wid}.png"
             dst_w = ws_dir / w_rel
             exp_sha = src_meta["window_sha256"][str(wid)]
             materialize_immutable_image(src_dir / f"{src_prefix}_w{wid}.png", dst_w, exp_sha)
@@ -152,8 +158,12 @@ def stage_persistent_workspace(
 
     allowed_abs_paths = [dst_full.as_posix()] + [window_abs_paths[w] for w in sorted(window_abs_paths.keys())]
     settings = build_task_settings(allowed_abs_paths)
-    settings_path = task_dir / "settings.json"
-    write_json(settings_path, settings)
+    settings_path = task_dir.with_suffix(".json") if compact else task_dir / "settings.json"
+    if compact and settings_path.exists():
+        if settings_path.is_symlink() or json.loads(settings_path.read_text(encoding="utf-8")) != settings:
+            raise ValueError("Isolated read permissions changed")
+    else:
+        write_json(settings_path, settings)
 
     prompt_text = build_ac4_prompt(
         arm=arm,
@@ -162,6 +172,14 @@ def stage_persistent_workspace(
         full_image_path=dst_full.as_posix(),
         window_paths=window_abs_paths if arm == "C" else None,
     )
+    if compact:
+        boundary = "\n[Question]\n"
+        instruction, sep, question = prompt_text.rpartition(boundary)
+        if not sep or question != prompts_entry[f"{question_id}_prompt"]:
+            raise ValueError("Cannot identify the official question boundary")
+        prompt_text = (instruction.rstrip() + "\nFor every read_file call, copy the listed absolute Path "
+                       "exactly, including all directories. Never shorten or reconstruct it.\n"
+                       + sep + question)
     assert_no_secrets(prompt_text, context=f"prompt_{anon_id}_{question_id}_{arm}")
 
     return {

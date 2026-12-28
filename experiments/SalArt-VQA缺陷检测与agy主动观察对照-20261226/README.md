@@ -102,3 +102,17 @@ python "experiments/SalArt-VQA缺陷检测与agy主动观察对照-20261226/四�
 ## 7. 先测人物清单里的 20 对（已排期，尚未推理）
 
 本轮只取第 6 节每批的两对生成图。按[20 对执行方案](四题对照_A整图与C主动选区_20261226/report/人物20对整图与主动观察执行方案.md)和[匿名调度表](四题对照_A整图与C主动选区_20261226/data/human_ac4_pairs20_schedule_public.json)依次完成 10 批，每批 28 次独立会话，合计 280 次。先核对第 1 批的读图参数与实际额度。主指标为同一对缺陷图和参考图的 Q4 双侧全对率。20 张参考图没有官方 Q1，无法据此计算 Q1 误报率。其余 60 张暂不执行。
+
+## 8. 人物 20 对从第 37 次会话续跑
+
+第 37 次会话（S0242、Q2、C）在请求第二个局部时少写了两层目录，读图被拒，没有返回答案。原运行 `人物20对整图与主动观察-20261226T112217Z` 保持停机。新运行 `人物20对短路径续跑-20261228T130318Z` 继承前 36 条有效记录的原始签名和事件，剩余 244 次用独立签名。新目录只保留一次任务标识，文件名改为 `img_full.png` 和 `img_w1.png` 至 `img_w9.png`，两组都要求逐字复制绝对路径。高清参数、逐文件白名单、工具顺序和权限拒绝停机规则不变。
+
+[恢复入口](四题对照_A整图与C主动选区_20261226/scripts/human_pairs20_resume.py)限本机已核验的原始账本，依赖本地 20 对执行器、独立复核脚本和离线数据。执行器与复核脚本版本见新目录的 `report/preflight_inputs.json`。新目录的 `report/parent_incident.json` 保存原失败证据。批次完成后在 `output/batch_*_predictions.jsonl` 查看结果，全部完成后核对 `report/independent_review_final.json` 与 `analysis/metrics.json`。
+
+在四题对照目录下查看最近状态，运行中不要启动第二个进程。只有在守护进程已退出、账本没有未决会话且无新协议错误时，才能用 `python scripts/human_pairs20_resume.py $run --continue-run` 继续同一个新目录。禁止改写原账本或重抽已回答题位。
+
+```powershell
+$run = "runs/人物20对短路径续跑-20261228T130318Z"
+Get-Content -LiteralPath "$run/report/supervisor_status.jsonl" -Tail 3 -Encoding utf8
+Get-ChildItem -Path "$run/logs/recovery_*.txt" | ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 5 -Encoding utf8 }
+```
