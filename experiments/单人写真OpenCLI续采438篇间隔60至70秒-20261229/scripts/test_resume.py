@@ -63,9 +63,44 @@ class Test(unittest.TestCase):
         seq, _ = self.simulate([(Path("sample"),{}),s.Halt("CAPTCHA")],"CAPTCHA")
         self.assertEqual(seq,[63,64])
 
-    def test_consecutive(self):
-        seq, _ = self.simulate([(Path("sample"),{})]*2+[None]*3,"three_consecutive_failures")
-        self.assertEqual(seq,[63,64,65,66,67])
+    def test_ordinary_failures_continue(self):
+        seq, _ = self.simulate([(Path("sample"),{})]*2+[None]*3+[s.Halt("CAPTCHA")],"CAPTCHA")
+        self.assertEqual(seq,[63,64,65,66,67,68])
+
+    def test_search_empty_and_risk(self):
+        def proc(stdout, stderr="", code=0):
+            return SimpleNamespace(stdout=stdout, stderr=stderr, returncode=code)
+        self.assertEqual(r.search_rows(proc("[]")), [])
+        self.assertEqual(r.search_rows(proc("", "EMPTY_RESULT", 1)), [])
+        for note in ("CAPTCHA","HTTP 429","登录后查看","SECURITY_BLOCK","安全验证"):
+            with self.assertRaises(s.Halt):
+                r.search_rows(proc("[]", "EMPTY_RESULT " + note, 1))
+        with self.assertRaisesRegex(s.Halt, "invalid_search_payload"):
+            r.search_rows(proc("{}"))
+
+    def test_continue_after_empty(self):
+        with (patch.object(s, "sleep_until"), patch.object(s,"event") as events,
+              patch.object(r,"discover",side_effect=[[],candidates(450)]) as search,
+              patch.object(s,"fetch_note",return_value=(Path("sample"),{})) as download):
+            r.process(None,None,set(),r.NEXT_KEY,86)
+        self.assertEqual([call.args[2] for call in search.call_args_list],["女生街拍全身写真","江边人像写真"])
+        self.assertEqual([call.args[2] for call in download.call_args_list], list(range(87,501)))
+        self.assertEqual(events.call_args.args[0],"complete")
+
+    def test_checkpoint_changed(self):
+        with patch.object(Path, "read_bytes", return_value=b"changed"):
+            with self.assertRaisesRegex(s.Halt,"checkpoint_changed"):
+                r.checkpoint(set())
+
+    def test_search_timeout_with_verification(self):
+        import subprocess
+        import sys
+        exc = subprocess.TimeoutExpired(["fake"], 300, stderr=b"CAPTCHA")
+        with (patch.dict(sys.modules, {"batch_xhs_download": Mock()}),
+              patch.object(s.subprocess, "run", side_effect=exc) as cmd):
+            with self.assertRaisesRegex(s.Halt, "CAPTCHA"):
+                r.discover(Mock(), {}, "test", set())
+            self.assertEqual(cmd.call_count, 1)
 
     def test_dedupe(self):
         items = candidates(2)

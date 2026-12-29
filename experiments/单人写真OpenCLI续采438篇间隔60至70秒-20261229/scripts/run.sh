@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
-if [[ "$1" == run ]]; then
+if [[ "$1" == run || "$1" == continue-87 ]]; then
     set -a
     source /data/shangguanrz/xiaohongshu/runtime.env
     set +a

@@ -18,6 +18,9 @@ import slow  # noqa: E402
 import collect  # noqa: E402
 
 BASE, TARGET = 62, 500
+CHECKPOINT = 86
+CHECKPOINT_SHA = "f8302f779e7d34ebf2ef318e5c6faaf511a9aaa9aaf049bb444378e2c564ac56"
+NEXT_KEY = "女生街拍全身写真"
 OUT = ROOT / "output"
 slow.OUTPUT, slow.LOG, slow.STOP = OUT, OUT / "events.jsonl", ROOT / "PAUSE"
 slow.GAP, slow.EXTRA = 60, 10
@@ -72,18 +75,46 @@ def browser():
     return old, env
 
 
+def search_rows(proc):
+    raw = proc.stderr + "\n" + proc.stdout
+    slow.check_restriction(raw)
+    if collect.SIGNAL.search(raw):
+        raise slow.Halt("search_restricted")
+    if proc.returncode:
+        if "EMPTY_RESULT" in raw:
+            return []
+        if slow.timeout_kind(raw):
+            raise slow.NetworkTimeout("search_timeout")
+        raise slow.Halt("search_failed")
+    data = json.loads(proc.stdout)
+    slow.check_restriction(json.dumps(data, ensure_ascii=False))
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise slow.Halt("invalid_search_payload")
+    return data
+
+
 def discover(old, env, keyword, seen):
     import batch_xhs_download as links  # 仅调用 URL 解析函数
     cmd = [old.NODE, old.OPENCLI_JS, "xiaohongshu", "search", keyword, "--limit", "50",
            "--window", "background", "--trace", "off", "-f", "json"]
-    proc = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=300)
-    slow.check_restriction(proc.stderr)
-    if proc.returncode or collect.SIGNAL.search(proc.stdout):
-        slow.check_restriction(proc.stdout)
-        raise slow.Halt("search_restricted" if collect.SIGNAL.search(proc.stdout) else "search_failed")
-    data = json.loads(proc.stdout)
-    if not isinstance(data, list) or not data:
-        raise slow.Halt("empty_search")
+    for trial in range(3):
+        try:
+            proc = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=300)
+            data = search_rows(proc)
+            break
+        except (subprocess.TimeoutExpired, slow.NetworkTimeout) as exc:
+            if isinstance(exc, subprocess.TimeoutExpired):
+                for part in (exc.stdout, exc.stderr):
+                    slow.check_restriction(part.decode(errors="replace") if isinstance(part, bytes) else part or "")
+            if trial == 2:
+                slow.event("search_timeout_skipped", keyword=keyword)
+                return []
+            wait = slow.RETRY_DELAYS[trial]
+            slow.event("search_retry", keyword=keyword, wait_sec=wait)
+            slow.sleep_until(time.time()+wait)
+    if not data:
+        slow.event("empty_search", keyword=keyword)
+        return []
     counts, items = collect.screen(data, seen, links.note_link)
     slow.event("search", keyword=keyword, returned=len(data), eligible=len(items), **counts)
     return items
@@ -95,16 +126,35 @@ def retry_media_error(func):
         try:
             return func(*args)
         except slow.Halt as exc:
-            if str(exc) in ("incomplete_download", "missing_file", "unexpected_file_count"):
+            if str(exc) in ("incomplete_download", "missing_file", "unexpected_file_count", "empty_result"):
                 raise slow.NetworkTimeout(str(exc)) from exc
             raise
     return wrapped
 
 
-def process(old, env, seen, keyword):
+def checkpoint(seen):
+    if hashlib.sha256(slow.LOG.read_bytes()).hexdigest() != CHECKPOINT_SHA:
+        raise slow.Halt("checkpoint_changed")
+    records = slow.history()
+    if records[-1]["phase"] != "stopped" or records[-1].get("reason") != "empty_search":
+        raise slow.Halt("unexpected_stop")
+    done = [e for e in records if e["phase"] == "accepted"]
+    if [e["seq"] for e in done] != list(range(BASE+1, CHECKPOINT+1)):
+        raise slow.Halt("sequence_mismatch")
+    for e in done:
+        if e["nid"] in seen:
+            raise slow.Halt("duplicate_previous_note")
+        seen.add(e["nid"])
+        for f in e["files"]:
+            with (OUT/e["attempt"]/e["nid"]/f["name"]).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != f["sha256"]:
+                    raise slow.Halt("previous_file_changed")
+    return done[-1]["next_at"]
+
+
+def process(old, env, seen, keyword, seq=BASE, due=0):
     start = collect.KEYWORDS.index(keyword)
-    due = next_search = failures = 0
-    seq = BASE
+    next_search = 0
     for key in collect.KEYWORDS[start:]:
         slow.sleep_until(max(due, next_search))
         items = discover(old, env, key, seen)
@@ -116,13 +166,8 @@ def process(old, env, seen, keyword):
             url = slow.checked_url(nid, item["normalized_url"])
             fetched = slow.fetch_note(old, env, seq, nid, url)
             due = time.time() + slow.delay(seq-BASE)
-            if fetched is None:
-                failures += 1
-                if failures >= 3:
-                    raise slow.Halt("three_consecutive_failures")
-            else:
+            if fetched is not None:
                 dest, result = fetched
-                failures = 0
                 slow.event("accepted", seq=seq, nid=nid, attempt=dest.name, next_at=due, **result)
             if seq == BASE+2:
                 if any(e["phase"] == "deferred" for e in slow.history()):
@@ -160,6 +205,8 @@ def status():
                 or any((folder/f["name"]).stat().st_size != f["bytes"] for f in r["files"])):
             raise slow.Halt("file_mismatch")
         if r["seq"]+1 in starts:
+            if r["seq"] == CHECKPOINT and any(e["phase"] == "continued" for e in events):
+                continue
             gap = starts[r["seq"]+1]["timestamp"] - r["timestamp"]
             if gap < 59.99 or starts[r["seq"]+1]["timestamp"] < r["next_at"]-0.01:
                 raise slow.Halt("interval_mismatch")
@@ -171,21 +218,25 @@ def status():
           new_images=images, images=534+images, albums=56+counts["verified"],
           videos=3+counts["video_excluded"], deferred=len(finished)-len(done),
           retries=sum(e["phase"]=="retry" for e in events), last=events[-1]["phase"] if events else None,
+          empty_searches=sum(e["phase"]=="empty_search" for e in events),
           reason=events[-1].get("reason") if events else None, last_gap=gaps[-1] if gaps else None,
           next_earliest=datetime.fromtimestamp(done[-1]["next_at"]).astimezone().isoformat()
-          if running and done else None), ensure_ascii=False))
+          if running and done and done[-1]["next_at"] > time.time() else None), ensure_ascii=False))
 
 
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["plan", "run", "status"])
+    parser.add_argument("mode", choices=["plan", "run", "continue-87", "status"])
     mode = parser.parse_args().mode
     if mode == "status":
         status()
         return
     seen, keyword = verify_base()
-    print(json.dumps(dict(first=BASE+1, remaining=TARGET-BASE, excluded=len(seen),
+    first = CHECKPOINT+1 if mode == "continue-87" else BASE+1
+    if mode == "continue-87":
+        keyword = NEXT_KEY
+    print(json.dumps(dict(first=first, remaining=TARGET-first+1, excluded=len(seen),
                           keyword=keyword, gap=[60,70], group=slow.GROUP, rest=slow.REST),ensure_ascii=False))
     if mode == "plan":
         return
@@ -194,13 +245,18 @@ def main():
     slow.verify = retry_media_error(slow.verify)
     with (OUT/"run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if slow.LOG.exists():
+        if mode == "continue-87":
+            due = checkpoint(seen)
+        elif slow.LOG.exists():
             raise SystemExit("existing_session")
+        else:
+            due = 0
         try:
             slow.sleep_until(0)
-            slow.event("started", pid=os.getpid(), base=BASE, target=TARGET)
+            slow.event("continued" if mode == "continue-87" else "started",
+                       pid=os.getpid(), base=first-1, target=TARGET, excluded=len(seen))
             old, env = browser()
-            process(old, env, seen, keyword)
+            process(old, env, seen, keyword, first-1, due)
         except Exception as exc:
             reason = str(exc) if isinstance(exc, slow.Halt) else type(exc).__name__
             slow.event("stopped", reason=reason)
