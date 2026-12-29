@@ -132,3 +132,19 @@ ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/Sal
 服务器上的 `tmux` 会话名为 `salart20_1229_0802`，运行日志在 `supervisor-01.log`。入口依赖该目录中的冻结脚本、独立评分器、原始分片和图片。用 `PYTHONPATH="$PWD/runtime" python3 -B -m pytest -q -p no:cacheprovider ac4/tests` 运行离线测试。
 
 在服务器目录下查看 `ac4/runs/人物20对服务器续跑-20261229T080200Z/`。最终验收需核对 `report/independent_review_final.json` 和 `analysis/metrics.json`，共 280 次独立会话、560 次明确请求 high 的成功读图。按阶段比较耗时用 `analysis/timing_by_profile.json`。并发时各会话耗时相加会重复计算重叠时段。
+
+## 10. 人物 20 对改为两台机器分批并发
+
+本轮按本节执行。服务器负责第 1–5 批（第 1–140 次，含继承的 42 条），本机负责第 6–10 批（第 141–280 次）。两台机器分别用已登录的 agy 1.6.4 订阅，服务器最多并发 4 道题，本机最多 6 道。两组对同一道题的回答来自同一台机器。各批次保留原始匿名编号和人工标注，按题号合并。两边分别记录额度，不能把两个余额相减来估计消耗。
+
+[分批入口](四题对照_A整图与C主动选区_20261226/scripts/human_pairs_split.py)在服务器账本上限制可领取的题号。第 5 批完成后，原服务器进程尝试领取第 6 批时会在调用模型前收到 `Batches 6-10 assigned to Windows`。只有前 5 批验收齐全、没有未决会话且未越界，才能判为服务器部分完成。本机首轮并发创建目录时触发路径检查，保留已完成的 2 条，先逐一核对剩余 138 个目录再续跑。没有启用 Codex 定时巡检。关机会影响本机负责的第 6–10 批。
+
+在 `四题对照_A整图与C主动选区_20261226` 下运行第一条命令查看两台机器的进度。第二条命令通过已有的 `ssh sg` 连接取回已验收的批次，校验 SHA256，并按官方 Parquet 重新计分，不调用模型。
+
+```powershell
+$env:PYTHONUTF8 = "1"
+python -B scripts/human_pairs_progress.py
+python -B scripts/human_pairs_progress.py --collect
+```
+
+[合并程序](四题对照_A整图与C主动选区_20261226/scripts/human_pairs_merge.py)只纳入完整批次。阶段结果在 `runs/人物20对双机阶段验收-时间戳/`，最终结果在 `runs/人物20对双机全量验收-时间戳/`。查阅 `analysis/人物配对实验结果.md` 和 `analysis/review_cases.html`。全量验收须核对 280 条独立回答、560 次高清读图请求、10 批额度快照和两套计分结果。按平台和并发阶段拆分的耗时保存在 `analysis/timing_by_profile.json`。
