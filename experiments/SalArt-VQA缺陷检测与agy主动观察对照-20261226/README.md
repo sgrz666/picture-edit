@@ -116,3 +116,19 @@ $run = "runs/人物20对短路径续跑-20261228T130318Z"
 Get-Content -LiteralPath "$run/report/supervisor_status.jsonl" -Tail 3 -Encoding utf8
 Get-ChildItem -Path "$run/logs/recovery_*.txt" | ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 5 -Encoding utf8 }
 ```
+
+## 9. 人物 20 对在 node01 并发续跑
+
+Windows 关机前已完成 42 次会话。第 43 次（S0242、Q3、A）在等待网络重试时中断，没有返回最终答案。服务器保留前 42 条的原始签名和 84 次读图记录，从第 43 次开始，补齐剩下 238 次。原账本只读，关机前最后一次调用缺少结束时的额度快照。
+
+[服务器入口](四题对照_A整图与C主动选区_20261226/scripts/human_pairs_server.py)使用独立的 Linux 版 agy 1.6.4 和 `gemini-helium-high`。第 43、44 次依次验证 A、C 两组的读图权限和高清参数。通过后同一批最多同时做 4 道题，每道题仍按调度表先后运行 A 和 C，各开一个独立会话。题目之间的完成顺序可以变化。等待额度重置和网络重试都由服务器处理，关闭本地电脑不影响服务器进程。
+
+从本机查看进度。第一行是累计已计分会话数，已含 Windows 的 42 条。第二行列出已领取、尚未落盘的会话编号。运行中的会话无需补跑。
+
+```powershell
+ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/SalArt-VQA缺陷检测与agy主动观察对照-20261226/人物20对服务器续跑-20261229T080200Z && PYTHONPATH="$PWD/runtime" python3 -B ac4/scripts/human_pairs_server.py status'
+```
+
+服务器上的 `tmux` 会话名为 `salart20_1229_0802`，运行日志在 `supervisor-01.log`。入口依赖该目录中的冻结脚本、独立评分器、原始分片和图片。用 `PYTHONPATH="$PWD/runtime" python3 -B -m pytest -q -p no:cacheprovider ac4/tests` 运行离线测试。
+
+在服务器目录下查看 `ac4/runs/人物20对服务器续跑-20261229T080200Z/`。最终验收需核对 `report/independent_review_final.json` 和 `analysis/metrics.json`，共 280 次独立会话、560 次明确请求 high 的成功读图。按阶段比较耗时用 `analysis/timing_by_profile.json`。并发时各会话耗时相加会重复计算重叠时段。
