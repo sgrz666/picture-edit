@@ -45,11 +45,22 @@ def audit_local(proof,rows,partial=False):
     answers={}
     seen=set()
     reads=0
+    inherited={}
+    if "recovery" in config["inputs"]:
+        import resume_human100 as recovery
+        recovery.check()
+        parent,history,_=recovery.source()
+        require(config["inputs"]["recovery"]["parent"]==parent, "Wrong parent signature")
+        inherited={r[1]:json.loads(r[5]) for r in history}
     for state,item in proof["attempts"]:
         r=item["record"]
         seq=r["execution_seq"]
         aid,q,arm=tasks[seq]
-        require(r["config_sha256"]==sha256_json(config) and r["run_signature"]==config["signature"]
+        expected=config
+        if seq in inherited:
+            require(item==inherited[seq], "Inherited attempt drift")
+            expected=parent
+        require(r["config_sha256"]==sha256_json(expected) and r["run_signature"]==expected["signature"]
                 and r["disposition"]==state and r["batch"]==h.batch(seq)
                 and (r["anon_id"],r["question_id"],r["arm"])==tasks[seq],"Signature or slot mismatch")
         if r["session_sha256"]:
@@ -186,8 +197,10 @@ def collect():
     require(h.WIN,"Collect on Windows")
     remote_path=h.RUN/"report/server_verified.json"
     if not remote_path.exists():
+        entry=("scripts_resume_142335/resume_human100.py" if
+               "recovery" in read_json(h.RUN/"report/source.json") else "scripts/human100_results.py")
         cmd=(f'cd {REMOTE} && PYTHONPATH="$PWD/runtime" OPENBLAS_NUM_THREADS=1 '
-             'python3 -B ac4/scripts/human100_results.py export')
+             f'python3 -B ac4/{entry} export')
         digest=subprocess.check_output(["ssh",*OPTIONS,"sg",cmd],timeout=600,text=True).strip()
         tmp=remote_path.with_suffix(f".{time.time_ns()}.json")
         subprocess.run(["scp",*OPTIONS,"-q",f"sg:{REMOTE_RUN}/report/server_verified.json",str(tmp)],check=True,timeout=300)

@@ -5,6 +5,7 @@ Reuses the exact observation instructions and section assembly order from Pilot 
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import sys
 from typing import Mapping
 
@@ -58,7 +59,13 @@ def build_ac4_prompt(
     )
     low = prompt.lower()
     for token in FORBIDDEN_PROMPT_TOKENS:
-        if token.lower() in low:
+        # "arm appears" and "arm and" occur in official English questions.
+        # A group label ends after the letter, including before punctuation.
+        if token.startswith("Arm "):
+            leaked = re.search(r"arm[^\S\r\n]+" + token[-1].lower() + r"(?![a-z])", low)
+        else:
+            leaked = token.lower() in low
+        if leaked:
             raise RuntimeError(f"Forbidden leakage token detected in AC4 prompt: {token!r}")
     return prompt
 

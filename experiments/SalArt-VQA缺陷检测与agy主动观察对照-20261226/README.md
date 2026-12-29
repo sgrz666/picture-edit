@@ -164,3 +164,14 @@ python -X utf8 -B scripts/human100_results.py collect
 ```
 
 [执行器](四题对照_A整图与C主动选区_20261226/scripts/human100.py)按两侧各自的额度窗口等待和续跑。只有确认没有活动进程、未决会话、权限或协议问题时，才可在对应机器用 `run` 恢复。已启动的本机 `join` 只等本轮数据齐全后合并一次，不另行调用模型。[汇总程序](四题对照_A整图与C主动选区_20261226/scripts/human100_results.py)检查 760 次会话和 1,520 次高清读图，并与原始人工答案独立比对。结果保存在本机运行目录的 `analysis100/`，包括 `人物100张评测结果.md`、`metrics.json`、`predictions.jsonl` 和 `verification.json`。Q1 只计 80 张，Q2–Q4 各计 100 张，配对指标仍计 20 对。
+
+### 12 月 29 日 22:23 双机续跑
+
+当前运行目录为 `runs/人物100张补测60张词界续跑-20261229T142220Z`。第 11 节原账本保留不动。服务器的旧检查把英文题面里的 “arm appears” 误判为组名。修正后只匹配完整组名，官方选项、读图权限和模型不变。[续跑入口](四题对照_A整图与C主动选区_20261226/scripts/resume_human100.py)核对原账本 SHA256，保留本机 36 条和服务器 64 条记录及原始签名。以下命令只查进度，两端 scored 之和加上原先的 280 条即为总进度。
+
+```powershell
+python -X utf8 -B scripts/resume_human100.py status
+ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/SalArt-VQA缺陷检测与agy主动观察对照-20261226/人物20对服务器续跑-20261229T080200Z && PYTHONPATH="$PWD/runtime" python3 -B ac4/scripts_resume_142335/resume_human100.py status'
+```
+
+本机一次性合并进程使用 `python -X utf8 -B scripts/resume_human100.py join`，结果保存在新运行目录的 `analysis100/`。如果两端都已完成且合并进程已退出，可用同一入口的 `collect` 复核。不要同时启动原执行器。
