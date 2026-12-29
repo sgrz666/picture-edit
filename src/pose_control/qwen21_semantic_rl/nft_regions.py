@@ -31,6 +31,9 @@ class RegionScores:
     severe_candidates: Mapping[int, tuple[str, ...]] | None = None
     # Geometry before variance/rank gating. Never used to activate a local loss.
     ungated_masks: torch.Tensor | None = None
+    # Pre-eligibility candidate geometry reservation [G, R, T]. Only restricts joint global loss;
+    # never activates local scores, weights, or negative penalties.
+    reserved_masks: torch.Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -136,7 +139,7 @@ def truncate_severe_advantages(
 
 
 def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, protected, reserved,
-                 *, severe_truncation=None):
+                 *, severe_truncation=None, cand_reserved=None, base_reserved=None):
     """Report only processed signals, conditional on surviving allocation.
 
     Cancellation is the absolute mass lost *if* the active, weighted advantages
@@ -198,6 +201,26 @@ def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, pr
     raw_neg = ((advantages < 0).unsqueeze(-1) & (raw_masks > 0)).any(1)
     conflict = (raw_pos & raw_neg).double()
     prot_rate = float(((protected.double() * valid_d[None]).sum(-1) / valid_mass).mean()) if protected is not None else 0.0
+    cand_res_union = (
+        (cand_reserved[:, local_idx] > 0).any(1)
+        if cand_reserved is not None and local_idx
+        else torch.zeros(len(weights), len(valid), dtype=torch.bool)
+    )
+    extra_reserved = (
+        reserved & (~base_reserved)
+        if base_reserved is not None
+        else torch.zeros_like(reserved)
+    )
+    low_var_reserved = [
+        name for name in low_variance_regions
+        if name.endswith((":face", "_hand", ":interaction"))
+        and bool(
+            (raw_masks[:, ids.index(name)] > 0).any()
+            or (cand_reserved is not None and (cand_reserved[:, ids.index(name)] > 0).any())
+        )
+    ]
+    outside_valid = (~reserved) & (valid > 0)[None]
+    all_canvas_reserved = int((~outside_valid.any(1)).sum().item())
     total_slots = int(len(weights) * len(ids))
     active_slots = int(active.sum())
     inactive_slots = total_slots - active_slots
@@ -214,6 +237,8 @@ def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, pr
         "weak_slots": int(weak.sum()),
         "low_variance_regions": low_variance_regions,
         "low_variance_region_rate": float(len(low_variance_regions) / len(ids)) if ids else 0.0,
+        "low_variance_reserved_regions": low_var_reserved,
+        "all_canvas_reserved_candidates": all_canvas_reserved,
         "mixed_sign_candidates": int(mixed.sum()),
         "same_person_face_hand_opposed": int(opposed.sum()),
         "cancellation_ratio": float(cancellation),
@@ -223,6 +248,9 @@ def _diagnostics(ids, raw_masks, allocated_masks, weights, advantages, valid, pr
             "active_support_coverage": float(((active_union * valid_d[None]).sum(-1) / valid_mass).mean()),
             "conflict_token_rate": float(((conflict * valid_d[None]).sum(-1) / valid_mass).mean()),
             "protected_token_rate": prot_rate,
+            "reserved_coverage": float(((reserved.double() * valid_d[None]).sum(-1) / valid_mass).mean()),
+            "candidate_geometry_reserved_coverage": float(((cand_res_union.double() * valid_d[None]).sum(-1) / valid_mass).mean()),
+            "extra_reserved_tokens": int((extra_reserved & (valid > 0)[None]).sum().item()),
             "outside_coverage": float((((~reserved) * valid_d[None]).sum(-1) / valid_mass).mean()),
             "by_region": by_region_coverage,
         },
@@ -266,6 +294,9 @@ def prepare_regions(scores: RegionScores, seeds: tuple[int, ...], valid: torch.T
         original = _tensor(scores.ungated_masks, (g, r, t), "ungated masks", unit=True)[order]
         # Fallback/localization can add support. Reserve both geometries.
         raw_masks = torch.maximum(original, eligible)
+    cand_reserved = None
+    if scores.reserved_masks is not None:
+        cand_reserved = _tensor(scores.reserved_masks, (g, r, t), "reserved masks", unit=True)[order]
     adv = _tensor(scores.advantages, (g, r), "region advantages")[order]
     protected = None
     if scores.protected is not None:
@@ -281,13 +312,19 @@ def prepare_regions(scores: RegionScores, seeds: tuple[int, ...], valid: torch.T
         severe_truncation["suppressed_positive_mass"] = float(suppressed.double().sum().item())
         adv = torch.where(severe_rows[:, None], adv.clamp_max(0.0), adv)
     local = [i for i, name in enumerate(ids) if name.endswith((":face", "_hand", ":interaction"))]
-    reserved = (raw_masks[:, local] > 0).any(1)
+    base_reserved = (raw_masks[:, local] > 0).any(1) if local else torch.zeros((g, t), dtype=torch.bool)
     if protected is not None:
-        reserved |= protected
+        base_reserved = base_reserved | protected
+    # Union: pre-eligibility candidate geometry | raw/ungated/conflict local regions | protected tokens.
+    reserved = base_reserved.clone()
+    if cand_reserved is not None and local:
+        reserved = reserved | (cand_reserved[:, local] > 0).any(1)
+    # Allocation consumes ONLY learnable `eligible` masks; `cand_reserved` never adds local weights or penalties.
     masks, weights = allocate(ids, eligible, adv, arm, protected=protected, valid=valid,
                               allow_interaction_only=False)
     if not weights.any():
         raise ValueError("No active local signal in the spatial NFT group")
     diag = _diagnostics(ids, raw_masks, masks, weights, adv, valid, protected, reserved,
-                        severe_truncation=severe_truncation)
+                        severe_truncation=severe_truncation, cand_reserved=cand_reserved,
+                        base_reserved=base_reserved)
     return PreparedRegions(masks, weights, adv, ids, diag, reserved)

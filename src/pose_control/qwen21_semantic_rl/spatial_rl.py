@@ -291,12 +291,19 @@ def score_generated_group(
         render_region_masks(
             image, credit, references=references, critique=structured, path=directory / f"{index:04d}" / "masks.png",
         )
+        mask_payload = {
+            "region_ids": list(credit.region_ids), "quantization": 255,
+            "pixel_masks": torch.from_numpy((credit.pixels * 255).round()).to(torch.uint8),
+            "token_masks": credit.masks.clone(),
+        }
+        if cfg.region.reservation_policy != "legacy":
+            if credit.reserved_masks is None:
+                raise ValueError("Missing candidate reservation masks under non-legacy reservation_policy")
+            mask_payload["reserved_masks"] = credit.reserved_masks.clone()
+            mask_payload["reservation_policy"] = cfg.region.reservation_policy
+            mask_payload["reservation_states"] = dict(credit.reservation_states or {})
         with (directory / f"{index:04d}" / "masks.pt").open("xb") as stream:
-            torch.save({
-                "region_ids": list(credit.region_ids), "quantization": 255,
-                "pixel_masks": torch.from_numpy((credit.pixels * 255).round()).to(torch.uint8),
-                "token_masks": credit.masks.clone(),
-            }, stream)
+            torch.save(mask_payload, stream)
         details.append({
             **({"binding": assignments[index]} if assignments else {}),
             "candidate": f"{index:04d}", "candidate_id": f"{candidate_prefix}{index:04d}",
@@ -306,6 +313,8 @@ def score_generated_group(
             "defect_stability": _defect_stability(repeats[index], cfg), "pose_detections": detection,
             "reference_regions": references, "global_rewards": values, "global_details": detail,
             "region_eligibility": credit.reasons,
+            **({"reservation_states": dict(credit.reservation_states or {})}
+               if cfg.region.reservation_policy != "legacy" else {}),
             "reward_channels": reward_channels(values, structured, min_confidence=cfg.region.min_confidence),
             "masks": {"path": f"{index:04d}/masks.png", "tensors": f"{index:04d}/masks.pt"},
         })
@@ -412,12 +421,30 @@ def score_generated_group(
     if cfg.rl.severe_candidate_gate:
         anatomy = diagnosis(group_eval.validated_response, ordered_cids, cfg.rl.group_size)
         if (cfg.rl.count_penalty_floor is not None or gcfg.face_hand) and person_count == 2:
-            anatomy = count_guard(anatomy, global_rewards, cfg.rl.count_penalty_floor or 0.)
+            if cfg.region.count_dispute_policy == "legacy":
+                anatomy = count_guard(anatomy, global_rewards, cfg.rl.count_penalty_floor or 0.)
+            else:
+                anatomy = count_guard(
+                    anatomy,
+                    global_rewards,
+                    cfg.rl.count_penalty_floor or 0.,
+                    policy=cfg.region.count_dispute_policy,
+                    target_people=group["target_people"],
+                    detections=detections,
+                    hw=hw,
+                    image_shas=[a.sha256 for a in assets],
+                )
+    if cfg.region.count_dispute_policy != "legacy":
+        provenance["count_dispute_policy"] = cfg.region.count_dispute_policy
+    if cfg.region.reservation_policy != "legacy":
+        provenance["reservation_policy"] = cfg.region.reservation_policy
     if group_mode and gcfg.face_hand:
         from .face_hand_credit import compile_credit
         failed = torch.tensor([cid in anatomy["failures"] for cid in ordered_cids], dtype=torch.bool)
         advantage, attrs, values = compile_credit(
-            credits[0].region_ids, scores, details, target.poses, hw, cfg.region, severe, failed)
+            credits[0].region_ids, scores, details, target.poses, hw, cfg.region, severe, failed,
+            anatomy=anatomy if cfg.region.count_dispute_policy != "legacy" else None,
+        )
         stats["face_hand"] = attrs
         stats["active_regions"] = [attrs.get(k, {}).get("active", False) for k in credits[0].region_ids]
         for row, value in zip(details, values, strict=True):
@@ -459,8 +486,14 @@ def score_generated_group(
             metrics=group_eval.metrics,
             candidate_images_by_cid={cid: images[idx] for idx, cid in enumerate(ordered_cids)},
         )
+    reserved_masks_tensor = (
+        torch.stack([credit.reserved_masks for credit in credits])
+        if cfg.region.reservation_policy != "legacy"
+        else None
+    )
     with (directory / "credit.pt").open("xb") as stream:
         torch.save({"scores": scores, "masks": masks,
+                    **({"reserved_masks": reserved_masks_tensor} if reserved_masks_tensor is not None else {}),
                     **({"face_fallback": stats["face_identity_fallback"]} if cfg.rl.face_identity_fallback else {}),
                     **({"hand_fallback": stats["hand_gesture_fallback"]} if cfg.rl.hand_gesture_fallback else {}),
                     **({"rank_rewards":rank_tensor,"fusion_severe":severe_for_fusion} if group_mode else {}), **(
@@ -491,6 +524,7 @@ def score_generated_group(
                     repeats=repeats, target=target, support=support, statistics=stats, advantage=advantage,
                     group_workspace=group_workspace, group_eval=group_eval, ordered_cids=ordered_cids,
                     details=details, anatomy=anatomy, severe=severe, protected=protected, masks=masks,
+                    reserved_masks=reserved_masks_tensor,
                     region_ids=tuple(credits[0].region_ids), global_rewards=global_rewards)
     if frozen_group is not None:
         return global_rewards

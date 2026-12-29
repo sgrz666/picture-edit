@@ -374,8 +374,12 @@ def historical():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sg", action="store_true", help="Read locked U05, training-pool and Gemini archives over SSH")
+    parser.add_argument("--repairs", action="store_true", help="Also run offline Spatial NFT repair & A1/C1 verification (requires --sg)")
     args = parser.parse_args()
     output = {"cpu": fixtures()}
     if args.sg:
         output["historical"] = historical()
+        if args.repairs:
+            from scripts.audit.audit_spatial_nft_repairs import run_repair_audit
+            output["repairs"] = run_repair_audit()
     print(json.dumps(output, indent=2))

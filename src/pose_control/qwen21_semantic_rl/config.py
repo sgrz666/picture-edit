@@ -221,6 +221,8 @@ class RegionConfigSpec:
     calibration_path: str | None = None
     calibration_sha256: str | None = None
     calibration_authority: str = "human"  # human | gemini_adjudicator
+    count_dispute_policy: str = "legacy"  # legacy | duplicate_box_review_v1
+    reservation_policy: str = "legacy"  # legacy | pre_eligibility_union_v1
 
 
 @dataclass
@@ -387,6 +389,10 @@ class SemanticRLConfig:
                 payload["region"].pop(key)
         if payload["region"]["calibration_authority"] == "human":
             payload["region"].pop("calibration_authority")
+        if payload["region"].get("count_dispute_policy") == "legacy":
+            payload["region"].pop("count_dispute_policy", None)
+        if payload["region"].get("reservation_policy") == "legacy":
+            payload["region"].pop("reservation_policy", None)
         assert_no_secrets(payload, context="SemanticRLConfig")
         return payload
 
@@ -550,6 +556,21 @@ class SemanticRLConfig:
             validate_limits(self.rl)
         if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
             raise ValueError("Unknown region.credit_protocol")
+        if self.region.count_dispute_policy not in ("legacy", "duplicate_box_review_v1"):
+            raise ValueError(f"Unknown region.count_dispute_policy: {self.region.count_dispute_policy!r}")
+        if self.region.reservation_policy not in ("legacy", "pre_eligibility_union_v1"):
+            raise ValueError(f"Unknown region.reservation_policy: {self.region.reservation_policy!r}")
+        if self.region.count_dispute_policy != "legacy" or self.region.reservation_policy != "legacy":
+            if (not self.judge.group_reward.face_hand
+                    or self.judge.evaluation_mode != "group_workspace"
+                    or self.judge.group_reward.protocol != "group-face-hand-v1"
+                    or self.region.credit_protocol != "separated"
+                    or self.region.visibility_policy != "review"
+                    or not self.rl.severe_candidate_gate
+                    or self.face_hand.algorithm != "spatial_nft"):
+                raise ValueError(
+                    "count_dispute_policy and reservation_policy are only supported under the new face-hand NFT protocol"
+                )
         if self.region.calibration_authority not in ("human", "gemini_adjudicator"):
             raise ValueError("Unknown region.calibration_authority")
         if self.region.calibration_authority == "gemini_adjudicator" and self.judge.evaluation_mode != "group_workspace":

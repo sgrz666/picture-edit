@@ -181,6 +181,14 @@ def restore_batch(directory, expected, condition, binding, *, check_pending_revi
             raise ValueError("Candidate replay binding mismatch")
         if by_true[i]["candidate_dir"] != f"{i:04d}":
             raise ValueError(f"Candidate directory mismatch in mapping for index {i}")
+        if "seed" in by_true[i] and int(by_true[i]["seed"]) != binding["seed"] + i:
+            raise ValueError(f"Candidate seed mismatch in mapping for index {i}")
+        if "asset_sha256" in by_true[i] and "image" in row:
+            from .output_image import rollout_canvas_asset
+            canvas_asset = rollout_canvas_asset(row)
+            canvas_rel = f"{i:04d}/{canvas_asset['path']}"
+            if canvas_rel in record["files"] and by_true[i]["asset_sha256"] != record["files"][canvas_rel]:
+                raise ValueError(f"Candidate image SHA256 mismatch in mapping for index {i}")
         tr = torch.load(p / "trajectory.pt", map_location="cpu", weights_only=True)
         replay = tuple(TokenReplay(**item) for item in tr["replay"])
         if [a.step_index for a in replay] != binding["sde"]:

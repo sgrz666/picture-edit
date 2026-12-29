@@ -206,8 +206,9 @@ def _candidate_loss(v, old, ref, x, clean, t, advantage, valid, cfg, local,
             "reference": cfg.reference_weight * terms["preserve"],
         }
     # Do not broadcast a scalar over face/hand, disputed overlap, or protected tokens.
+    # Preserve exact fractional boundary coverage on non-reserved tokens.
     # The spatial term already accounts for the reference penalty exactly once.
-    outside = valid * ~reserved
+    outside = valid * (~reserved).to(valid.dtype)
     slot_scale = 1.0 - cfg.global_share
     local_term = slot_scale * terms["slots"].sum(-1).mean()
     ref_term = cfg.reference_weight * terms["preserve"]

@@ -196,6 +196,9 @@ def derive_nft_scores(
     ordered_cids: Sequence[str] | None,
     global_weights: Mapping[str, float] | None = None,
     ungated_masks: torch.Tensor | None = None,
+    reserved_masks: torch.Tensor | None = None,
+    count_dispute_policy: str = "legacy",
+    reservation_policy: str = "legacy",
     target_identity_eligible: bool = True,
     target_background_aligned: bool = True,
     anomaly_guard_required: bool = False,
@@ -203,6 +206,8 @@ def derive_nft_scores(
     """Derive Global, Spatial, or Joint NFT inputs from ONE validated group scoring result."""
     if objective not in ("global", "spatial", "joint"):
         raise ValueError(f"Unknown NFT objective: {objective!r}")
+    if objective in ("spatial", "joint") and reservation_policy != "legacy" and reserved_masks is None:
+        raise ValueError(f"reservation_policy={reservation_policy!r} requires explicit reserved_masks")
 
     severe_map = extract_severe_candidates(
         anatomy, ordered_cids, seeds, require_review=anomaly_guard_required,
@@ -225,15 +230,30 @@ def derive_nft_scores(
             region_ids=tuple(region_ids),
             masks=masks.detach().cpu().clone(),
             ungated_masks=None if ungated_masks is None else ungated_masks.detach().cpu().clone(),
+            reserved_masks=None if reserved_masks is None else reserved_masks.detach().cpu().clone(),
             advantages=advantages.detach().cpu().clone(),
             protected=None if protected is None else protected.detach().cpu().clone(),
             severe_candidates=severe_map if severe_map else None,
         )
 
+    cg = (anatomy or {}).get("count_guard") if isinstance(anatomy, Mapping) else None
+    count_review_summary = None
+    if isinstance(cg, Mapping) and cg.get("policy") and cg.get("policy") != "legacy":
+        count_review_summary = {
+            "policy": cg["policy"],
+            "cleared_duplicate_boxes": list(cg.get("cleared_duplicate_boxes", ())),
+            "pending_review": list(cg.get("pending_review", ())),
+            "confirmed": list(cg.get("confirmed", ())),
+            "retained_count_errors": list(cg.get("retained_count_errors", ())),
+        }
+
     meta = {
         "objective": objective,
         "anomaly_guard_required": anomaly_guard_required,
         "anatomy_reviewed": anatomy is not None,
+        "count_dispute_policy": count_dispute_policy,
+        "reservation_policy": reservation_policy,
+        "count_review_summary": count_review_summary,
         "severe_candidates": {str(k): list(v) for k, v in severe_map.items()},
         "global_formula": global_formula,
     }
@@ -557,6 +577,7 @@ class GeminiNFTGroupScorer:
             if entry.get("seed") != seeds[idx]:
                 raise ValueError(f"Candidate seed mismatch for {cid}: {entry.get('seed')} != {seeds[idx]}")
             candidate_bindings[idx]["anonymous_cid"] = cid
+            candidate_bindings[idx]["masks_pt_sha256"] = file_sha256(group_dir / f"{idx:04d}" / "masks.pt")
 
         if _latent_fingerprints(rows) != fingerprints_before:
             raise ValueError("Scoring mutated candidate rollout latents")
@@ -566,12 +587,16 @@ class GeminiNFTGroupScorer:
         )
         target_id_eligible = any(identity is not None for identity in target.identities)
         target_bg_aligned = target.background is not None
+        reserved_masks = sink.get("reserved_masks")
         derived, derived_meta = derive_nft_scores(
             objective=self.objective,
             seeds=seeds,
             region_ids=batch.region_ids,
             masks=batch.masks,
             ungated_masks=torch.stack([credit.masks for credit in sink["credits"]]),
+            reserved_masks=reserved_masks,
+            count_dispute_policy=self.cfg.region.count_dispute_policy,
+            reservation_policy=self.cfg.region.reservation_policy,
             advantages=batch.advantages,
             protected=batch.severe_tokens,
             global_rewards=global_rewards,
@@ -588,6 +613,8 @@ class GeminiNFTGroupScorer:
             "condition_sha256": condition.condition_sha256,
             "policy_version": policy,
             "scorer_signature": self.scorer_signature(),
+            "count_dispute_policy": self.cfg.region.count_dispute_policy,
+            "reservation_policy": self.cfg.region.reservation_policy,
             "required_files_read_count": read_count,
             "target_identity_eligible": target_id_eligible,
             "target_background_aligned": target_bg_aligned,
@@ -603,16 +630,32 @@ class GeminiNFTGroupScorer:
 
 
 def scorer_signature(cfg, objective, cli_version, cli_sha, expected_images=20):
+    count_policy = cfg.region.count_dispute_policy
+    res_policy = cfg.region.reservation_policy
+    region_cfg_dict = asdict(cfg.region)
+    if count_policy == "legacy":
+        region_cfg_dict.pop("count_dispute_policy", None)
+    if res_policy == "legacy":
+        region_cfg_dict.pop("reservation_policy", None)
+    use_v3 = count_policy != "legacy" or res_policy != "legacy"
     sig = {
-        "schema": "gemini_nft_scorer_v2", "reservation": "pre_gate_roi_union_v1",
+        "schema": "gemini_nft_scorer_v3" if use_v3 else "gemini_nft_scorer_v2",
+        "reservation": (
+            "pre_eligibility_candidate_geometry_union_v1"
+            if res_policy != "legacy"
+            else "pre_gate_roi_union_v1"
+        ),
         "objective": objective, "model": cfg.judge.model, "model_revision": cfg.judge.model_revision,
         "reasoning_effort": cfg.judge.reasoning_effort, "cli_version": cli_version, "cli_sha256": cli_sha,
         "protocol": cfg.judge.group_reward.protocol, "score_mode": cfg.judge.group_reward.score_mode,
         "rank_advantage_weight": cfg.judge.group_reward.rank_advantage_weight,
         "face_hand": cfg.judge.group_reward.face_hand, "expected_required_images": expected_images,
-        "global_weights": dict(cfg.rl.global_weights), "region_config": asdict(cfg.region),
+        "global_weights": dict(cfg.rl.global_weights), "region_config": region_cfg_dict,
         "group_reward": asdict(cfg.judge.group_reward),
     }
+    if use_v3:
+        sig["count_dispute_policy"] = count_policy
+        sig["reservation_policy"] = res_policy
     return dict(sig, signature_sha256=sha256_json(sig))
 
 
@@ -627,6 +670,17 @@ def seal_scored_group(receipt, *, purpose):
             or metrics.get("cli_version") != signature["cli_version"] or metrics.get("cli_sha256") != signature["cli_sha256"]
             or signature["protocol"] != FACE_HAND_PROTOCOL or len(receipt["candidate_bindings"]) != 8):
         raise ValueError("Gemini receipt differs from locked scoring protocol")
+    count_policy = signature.get("count_dispute_policy", "legacy")
+    res_policy = signature.get("reservation_policy", "legacy")
+    doc = read_json(root / "credit.json")
+    if count_policy != "legacy":
+        cg = (doc.get("anatomy") or {}).get("count_guard") or {}
+        if doc.get("count_dispute_policy") != count_policy or cg.get("policy") != count_policy:
+            raise ValueError("Count dispute policy evidence missing or mismatched before sealing")
+    if res_policy != "legacy":
+        pt = torch.load(root / "credit.pt", map_location="cpu", weights_only=True)
+        if doc.get("reservation_policy") != res_policy or "reserved_masks" not in pt:
+            raise ValueError("Independent reservation masks missing before sealing")
     binding = dict(purpose=purpose, group_id=receipt["group_id"], seed=receipt["candidate_bindings"][0]["seed"],
                    policy=receipt["policy_version"], condition=receipt["condition_sha256"], sde=[],
                    protocol=signature["protocol"], scoring_sha256=signature["signature_sha256"])
@@ -651,23 +705,83 @@ def restore_scored_group(ref, *, condition, policy, signature, recipe, purpose):
             or doc["group_id"] != ref["group_id"] or receipt["required_files_read_count"] != 20
             or doc["credit_sha256"] != record["files"]["credit.pt"]):
         raise ValueError("Invalid scored group provenance")
+    count_policy = signature.get("count_dispute_policy", "legacy")
+    res_policy = signature.get("reservation_policy", "legacy")
+    if count_policy != "legacy":
+        if (receipt.get("count_dispute_policy") != count_policy
+                or doc.get("count_dispute_policy") != count_policy
+                or ((doc.get("anatomy") or {}).get("count_guard") or {}).get("policy") != count_policy):
+            raise ValueError("Count dispute policy mismatch when restoring scored group")
+    if res_policy != "legacy":
+        if receipt.get("reservation_policy") != res_policy or doc.get("reservation_policy") != res_policy:
+            raise ValueError("Reservation policy mismatch when restoring scored group")
+
+    mapping_doc = read_json(root / "private/candidate_mapping.json")
     seeds = tuple(r.seed for r in batch.rollouts)
-    raw = []
+    canvas_shas = []
+    for i in range(len(seeds)):
+        r_doc = read_json(root / f"{i:04d}/rollout.json")
+        asset_rec = rollout_canvas_asset(r_doc)
+        canvas_rel = f"{i:04d}/{asset_rec['path']}"
+        if canvas_rel not in record["files"] or record["files"][canvas_rel] != asset_rec["sha256"]:
+            raise ValueError(f"Candidate {i:04d} canvas image SHA256 mismatch")
+        canvas_shas.append(record["files"][canvas_rel])
+    verified_cids = resolve_candidate_mapping(
+        mapping_doc["mapping"],
+        expected_count=len(seeds),
+        expected_asset_shas=canvas_shas,
+    )
+    if (verified_cids != receipt["ordered_anonymous_ids"]
+            or (doc.get("anatomy") and doc["anatomy"].get("ordered_ids") != verified_cids)):
+        raise ValueError("Candidate anonymous mapping order mismatch in bank")
+
+    cg_candidates = ((doc.get("anatomy") or {}).get("count_guard") or {}).get("candidates")
+    raw, reserved_list = [], []
     for i, b in enumerate(receipt["candidate_bindings"]):
         folder = f"{i:04d}"
+        cid = verified_cids[i]
+        map_entry = mapping_doc["mapping"][cid]
         if (b["seed"] != seeds[i] or b["candidate_dir"] != folder
+                or b.get("anonymous_cid") not in (None, cid)
+                or map_entry.get("candidate_dir") != folder
+                or int(map_entry.get("seed", seeds[i])) != seeds[i]
+                or b.get("image_canvas_sha256") not in (None, canvas_shas[i])
                 or record["files"][f"{folder}/trajectory.pt"] != b["trajectory_sha256"]
                 or record["files"][f"{folder}/image.png"] != b["image_output_sha256"]):
             raise ValueError("Mismatched candidate, trajectory or image in bank")
+        if b.get("masks_pt_sha256") is not None and record["files"][f"{folder}/masks.pt"] != b["masks_pt_sha256"]:
+            raise ValueError("Candidate masks.pt SHA256 mismatch in bank")
+        if count_policy != "legacy":
+            if not isinstance(cg_candidates, Mapping) or cid not in cg_candidates:
+                raise ValueError(f"Missing count dispute review evidence for {cid}")
+            ev_row = cg_candidates[cid]
+            if ev_row.get("image_sha256") != canvas_shas[i] or ev_row.get("candidate_index") != i:
+                raise ValueError(f"Count dispute review binding mismatch for {cid}")
         item = torch.load(root / folder / "masks.pt", map_location="cpu", weights_only=True)
         if tuple(item["region_ids"]) != batch.region_ids:
             raise ValueError("Inconsistent ROI order")
         raw.append(item["token_masks"])
+        if res_policy != "legacy":
+            if item.get("reservation_policy") != res_policy or "reserved_masks" not in item:
+                raise ValueError(f"Missing verified reserved_masks in {folder}/masks.pt")
+            reserved_list.append(item["reserved_masks"])
+
+    reserved_masks = None
+    if res_policy != "legacy":
+        credit_pt = torch.load(root / "credit.pt", map_location="cpu", weights_only=True)
+        if "reserved_masks" not in credit_pt:
+            raise ValueError("Missing reserved_masks in credit.pt")
+        reserved_masks = torch.stack(reserved_list)
+        if not torch.equal(reserved_masks, credit_pt["reserved_masks"]):
+            raise ValueError("Tampered or inconsistent reserved_masks between credit.pt and candidate masks.pt")
+
     scores, _ = derive_nft_scores(
         objective=recipe.objective, seeds=seeds, region_ids=batch.region_ids, masks=batch.masks,
-        ungated_masks=torch.stack(raw), advantages=batch.advantages, protected=batch.severe_tokens,
+        ungated_masks=torch.stack(raw), reserved_masks=reserved_masks,
+        count_dispute_policy=count_policy, reservation_policy=res_policy,
+        advantages=batch.advantages, protected=batch.severe_tokens,
         global_rewards=[c["global_rewards"] for c in doc["candidates"]], anatomy=batch.anatomy,
-        ordered_cids=receipt["ordered_anonymous_ids"], global_weights=signature["global_weights"],
+        ordered_cids=verified_cids, global_weights=signature["global_weights"],
         target_identity_eligible=receipt["target_identity_eligible"],
         target_background_aligned=receipt["target_background_aligned"], anomaly_guard_required=recipe.anomaly_guard,
     )
@@ -710,6 +824,7 @@ def replay_historical_bank(
     region_cfg: RegionConfigSpec | None = None,
     global_weights: Mapping[str, float] | None = None,
     cosine_raw_floor: float = 0.05,
+    diagnose_new_policies: bool = False,
 ) -> dict[str, Any]:
     """Read-only verification replay of a committed historical Rollout Bank.
 
@@ -767,10 +882,10 @@ def replay_historical_bank(
     seeds, asset_shas, rollout_records = [], [], []
     for idx in range(n):
         rec = _checked_json(f"{idx:04d}/rollout.json")
-        canvas_sha = _checked_file_sha(f"{idx:04d}/image.canvas.png")
         asset_rec = rollout_canvas_asset(rec)
+        canvas_sha = _checked_file_sha(f"{idx:04d}/{asset_rec['path']}")
         if asset_rec["sha256"] != canvas_sha:
-            raise ValueError(f"Candidate {idx:04d} rollout.json canvas SHA differs from image.canvas.png")
+            raise ValueError(f"Candidate {idx:04d} rollout.json canvas SHA differs from {asset_rec['path']}")
         seeds.append(int(rec["seed"]))
         asset_shas.append(canvas_sha)
         rollout_records.append(rec)
@@ -846,48 +961,80 @@ def replay_historical_bank(
         soft_sigma_px=8.0,
     )
 
-    credits, recomputed_details, global_rewards = [], [], []
-    for idx, critique in enumerate(critiques):
-        cand_ref = credit_reference["candidates"][idx]
-        detection = cand_ref["pose_detections"]
-        references = match_candidate(target_people, detection["people"], anchors, hw=hw, cfg=rcfg)
-        structured = critique.data
-        credit = build_spatial_credit(anchors, references, structured, hw=hw, cfg=rcfg, background_support=None)
-        credits.append(credit)
-        global_rewards.append(cand_ref["global_rewards"])
-        # Build detail strictly from recomputed critique + frozen specialist detection/global_details
-        # (NEVER passing precomputed face_hand_scores or precomputed advantage!).
-        recomputed_details.append({
-            "candidate": f"{idx:04d}",
-            "critique": critique.record(),
-            "pose_detections": detection,
-            "reference_regions": references,
-            "global_rewards": cand_ref["global_rewards"],
-            "global_details": cand_ref["global_details"],
-            "region_eligibility": credit.reasons,
-        })
+    def _evaluate_for_cfg(active_cfg: RegionConfigSpec):
+        loc_credits, loc_details, loc_global_rewards = [], [], []
+        detections_list = []
+        for idx, critique in enumerate(critiques):
+            cand_ref = credit_reference["candidates"][idx]
+            detection = cand_ref["pose_detections"]
+            detections_list.append(detection)
+            references = match_candidate(target_people, detection["people"], anchors, hw=hw, cfg=active_cfg)
+            structured = critique.data
+            credit = build_spatial_credit(anchors, references, structured, hw=hw, cfg=active_cfg, background_support=None)
+            loc_credits.append(credit)
+            loc_global_rewards.append(cand_ref["global_rewards"])
+            # Build detail strictly from recomputed critique + frozen specialist detection/global_details
+            # (NEVER passing precomputed face_hand_scores or precomputed advantage!).
+            loc_details.append({
+                "candidate": f"{idx:04d}",
+                "critique": critique.record(),
+                "pose_detections": detection,
+                "reference_regions": references,
+                "global_rewards": cand_ref["global_rewards"],
+                "global_details": cand_ref["global_details"],
+                "region_eligibility": credit.reasons,
+                **({"reservation_states": dict(credit.reservation_states or {})}
+                   if active_cfg.reservation_policy != "legacy" else {}),
+            })
 
-    region_ids = tuple(credits[0].region_ids)
-    scores_tensor = torch.stack([c.scores for c in credits])
-    masks_tensor = torch.stack([c.masks for c in credits])
-    blocked = torch.tensor([severe_regions(c.data, region_ids) for c in critiques], dtype=torch.bool)
-    severe = blocked & scores_tensor.isfinite() & (masks_tensor.sum(-1) > 0)
-    extra_protected = torch.stack([
-        severe_protection_tokens(anchors, recomputed_details[i]["reference_regions"], c.data, hw=hw, cfg=rcfg)
-        for i, c in enumerate(critiques)
-    ])
-    protected = (severe[:, :, None] & (masks_tensor > 0)).any(1) | extra_protected
+        loc_region_ids = tuple(loc_credits[0].region_ids)
+        loc_scores = torch.stack([c.scores for c in loc_credits])
+        loc_masks = torch.stack([c.masks for c in loc_credits])
+        loc_reserved = (
+            torch.stack([c.reserved_masks for c in loc_credits])
+            if active_cfg.reservation_policy != "legacy"
+            else None
+        )
+        loc_blocked = torch.tensor([severe_regions(c.data, loc_region_ids) for c in critiques], dtype=torch.bool)
+        loc_severe = loc_blocked & loc_scores.isfinite() & (loc_masks.sum(-1) > 0)
+        loc_extra_prot = torch.stack([
+            severe_protection_tokens(anchors, loc_details[i]["reference_regions"], c.data, hw=hw, cfg=active_cfg)
+            for i, c in enumerate(critiques)
+        ])
+        loc_protected = (loc_severe[:, :, None] & (loc_masks > 0)).any(1) | loc_extra_prot
 
-    anatomy = diagnosis(response_in, ordered_cids, n)
-    if ws_manifest["person_count"] == 2:
-        anatomy = count_guard(anatomy, global_rewards, 0.0)
-    failed = torch.tensor([cid in anatomy["failures"] for cid in ordered_cids], dtype=torch.bool)
-    recomputed_adv, attrs, _ = compile_credit(
-        region_ids, scores_tensor, recomputed_details, target_poses, hw, rcfg, severe, failed,
-        cosine_raw_floor=cosine_raw_floor,
-    )
-    active_mask = torch.tensor([attrs.get(k, {}).get("active", False) for k in region_ids], dtype=torch.bool)
-    masks_active = masks_tensor * active_mask.view(1, -1, 1)
+        loc_anatomy = diagnosis(response_in, ordered_cids, n)
+        if ws_manifest["person_count"] == 2:
+            if active_cfg.count_dispute_policy == "legacy":
+                loc_anatomy = count_guard(loc_anatomy, loc_global_rewards, 0.0)
+            else:
+                loc_anatomy = count_guard(
+                    loc_anatomy,
+                    loc_global_rewards,
+                    0.0,
+                    policy=active_cfg.count_dispute_policy,
+                    target_people=target_people,
+                    detections=detections_list,
+                    hw=hw,
+                    image_shas=asset_shas,
+                )
+        loc_failed = torch.tensor([cid in loc_anatomy["failures"] for cid in ordered_cids], dtype=torch.bool)
+        loc_adv, loc_attrs, _ = compile_credit(
+            loc_region_ids, loc_scores, loc_details, target_poses, hw, active_cfg, loc_severe, loc_failed,
+            cosine_raw_floor=cosine_raw_floor,
+            anatomy=loc_anatomy if active_cfg.count_dispute_policy != "legacy" else None,
+        )
+        loc_active = torch.tensor([loc_attrs.get(k, {}).get("active", False) for k in loc_region_ids], dtype=torch.bool)
+        loc_masks_active = loc_masks * loc_active.view(1, -1, 1)
+        return (
+            loc_region_ids, loc_scores, loc_masks, loc_masks_active, loc_reserved,
+            loc_protected, loc_anatomy, loc_adv, loc_details, loc_global_rewards,
+        )
+
+    (
+        region_ids, scores_tensor, masks_tensor, masks_active, reserved_tensor,
+        protected, anatomy, recomputed_adv, recomputed_details, global_rewards,
+    ) = _evaluate_for_cfg(rcfg)
 
     # Compare recomputed advantages against credit.json["advantage"]
     ref_region_ids = tuple(credit_reference["region_ids"])
@@ -909,22 +1056,60 @@ def replay_historical_bank(
         objective="global", seeds=seed_tuple, region_ids=region_ids, masks=masks_active,
         advantages=recomputed_adv, protected=protected, global_rewards=global_rewards,
         anatomy=anatomy, ordered_cids=ordered_cids, global_weights=global_weights,
+        count_dispute_policy=rcfg.count_dispute_policy, reservation_policy=rcfg.reservation_policy,
         target_identity_eligible=target_id_eligible, target_background_aligned=target_bg_aligned,
     )
     derived_spatial, _ = derive_nft_scores(
         objective="spatial", seeds=seed_tuple, region_ids=region_ids, masks=masks_active,
-        ungated_masks=masks_tensor,
+        ungated_masks=masks_tensor, reserved_masks=reserved_tensor,
+        count_dispute_policy=rcfg.count_dispute_policy, reservation_policy=rcfg.reservation_policy,
         advantages=recomputed_adv, protected=protected, global_rewards=global_rewards,
         anatomy=anatomy, ordered_cids=ordered_cids, global_weights=global_weights,
         target_identity_eligible=target_id_eligible, target_background_aligned=target_bg_aligned,
     )
     derived_joint, _ = derive_nft_scores(
         objective="joint", seeds=seed_tuple, region_ids=region_ids, masks=masks_active,
-        ungated_masks=masks_tensor,
+        ungated_masks=masks_tensor, reserved_masks=reserved_tensor,
+        count_dispute_policy=rcfg.count_dispute_policy, reservation_policy=rcfg.reservation_policy,
         advantages=recomputed_adv, protected=protected, global_rewards=global_rewards,
         anatomy=anatomy, ordered_cids=ordered_cids, global_weights=global_weights,
         target_identity_eligible=target_id_eligible, target_background_aligned=target_bg_aligned,
     )
+
+    new_policy_diagnostics = None
+    if diagnose_new_policies:
+        from dataclasses import replace as _dc_replace
+        new_policy_diagnostics = {}
+        variants = (
+            ("legacy", "legacy", "legacy"),
+            ("count_only", "duplicate_box_review_v1", "legacy"),
+            ("reservation_only", "legacy", "pre_eligibility_union_v1"),
+            ("both_repairs", "duplicate_box_review_v1", "pre_eligibility_union_v1"),
+        )
+        for label, c_pol, r_pol in variants:
+            v_cfg = _dc_replace(rcfg, count_dispute_policy=c_pol, reservation_policy=r_pol)
+            (
+                v_rids, _, v_masks, v_masks_act, v_res,
+                v_prot, v_anat, v_adv, v_details, _,
+            ) = _evaluate_for_cfg(v_cfg)
+            cg_v = v_anat.get("count_guard") or {}
+            local_cols = [j for j, name in enumerate(v_rids) if name.endswith((":face", "_hand", ":interaction"))]
+            base_res = (v_masks[:, local_cols] > 0).any(1) | v_prot
+            final_res = base_res | ((v_res[:, local_cols] > 0).any(1) if v_res is not None else False)
+            new_policy_diagnostics[label] = {
+                "count_dispute_policy": c_pol,
+                "reservation_policy": r_pol,
+                "cleared_duplicate_boxes": list(cg_v.get("cleared_duplicate_boxes", ())),
+                "pending_review": list(cg_v.get("pending_review", ())),
+                "confirmed_count_errors": list(cg_v.get("confirmed", ())),
+                "active_positive_hand_slots": int(sum(
+                    1 for i in range(n) for j, name in enumerate(v_rids)
+                    if name.endswith("_hand") and float(v_adv[i, j]) > 1e-6 and bool(v_masks_act[i, j].any())
+                )),
+                "reserved_token_counts": [int(final_res[i].sum().item()) for i in range(n)],
+                "extra_reserved_token_counts": [int((final_res[i] & ~base_res[i]).sum().item()) for i in range(n)],
+                "advantages": v_adv.tolist(),
+            }
 
     per_candidate_table = []
     for idx, cid in enumerate(ordered_cids):
@@ -949,18 +1134,23 @@ def replay_historical_bank(
         "bank_sha256": expected_sha256,
         "group_id": group_id,
         "policy_version": commit["binding"]["policy"],
+        "count_dispute_policy": rcfg.count_dispute_policy,
+        "reservation_policy": rcfg.reservation_policy,
         "shuffle_seed": shuffle_seed,
         "required_files_read": f"{req_read}/{req_exp}",
         "candidates_matched": len(ordered_cids),
         "region_ids": list(region_ids),
         "max_abs_advantage_diff": max_abs_diff,
         "within_1e4_tolerance": max_abs_diff <= 1e-4,
+        "within_1e6_tolerance": max_abs_diff <= 1e-6,
         "global_formula": global_meta["global_formula"],
         "derived_shapes": {
             "global_seeds": len(derived_global),
             "spatial_masks": list(derived_spatial.masks.shape),
             "joint_global_seeds": len(derived_joint.global_scores),
             "joint_masks": list(derived_joint.regions.masks.shape),
+            "joint_reserved_masks": None if derived_joint.regions.reserved_masks is None else list(derived_joint.regions.reserved_masks.shape),
         },
         "candidates": per_candidate_table,
+        **({"new_policy_diagnostics": new_policy_diagnostics} if new_policy_diagnostics is not None else {}),
     }

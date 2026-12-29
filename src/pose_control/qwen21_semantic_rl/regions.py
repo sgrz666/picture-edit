@@ -21,6 +21,11 @@ _NEGATIVE = (37, 81, 177)
 _POSITIVE = (192, 62, 39)
 _NEUTRAL = (232, 234, 238)
 _Box = tuple[float, float, float, float]
+RESERVATION_POLICIES = ("legacy", "pre_eligibility_union_v1")
+PRE_ELIGIBILITY_RESERVATION_POLICY = "pre_eligibility_union_v1"
+_LOCAL_RESERVATION_PARTS = ("left_hand", "right_hand", "face", "interaction")
+_MAX_LOCAL_BOX_BODY_RATIO = 0.75
+_MAX_LOCAL_BOX_CANVAS_RATIO = 0.75
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,10 @@ class SpatialCredit:
     reasons: dict[str, str]
     # Soft [R, H, W] region support on the RGB canvas before token pooling.
     pixels: np.ndarray | None = None
+    # Independent pre-eligibility candidate geometry reservation [R, T] in {0, 1}.
+    # Restricts joint global loss only; never activates local loss, weights, or penalties.
+    reserved_masks: torch.Tensor | None = None
+    reservation_states: dict[str, str] | None = None
 
 
 def _token_grid(hw: tuple[int, int]) -> tuple[int, int]:
@@ -412,6 +421,116 @@ def severe_protection_tokens(
     return pooled > 0
 
 
+def _is_reliable_local_candidate_box(
+    spec: RegionSpec,
+    ref: dict,
+    *,
+    person_body_ref: dict | None,
+    cfg: RegionConfigSpec,
+) -> tuple[bool, _Box | None, str]:
+    """Validate that a matched candidate ROI box is finite, plausible, and not an oversized person/canvas box."""
+    if not (ref.get("matched") and ref.get("detectable") and ref.get("bbox_1000") is not None):
+        return False, None, "candidate_missing"
+    raw_box = ref["bbox_1000"]
+    try:
+        validate_box(raw_box)
+    except ValueError:
+        return False, None, "unreliable_box"
+    box = tuple(float(v) for v in raw_box)
+    box_area = _area(box)
+    if box_area <= 0.0 or box_area >= _MAX_LOCAL_BOX_CANVAS_RATIO * 1_000_000.0:
+        return False, None, "unreliable_box"
+    if spec.body_part in ("left_hand", "right_hand", "face") and person_body_ref:
+        body_prior = person_body_ref.get("bbox_1000")
+        if person_body_ref.get("matched") and person_body_ref.get("detectable") and body_prior is not None:
+            validate_box(body_prior)
+            body_box = tuple(float(v) for v in body_prior)
+            body_area = _area(body_box)
+            # Never let an oversized box mask out an entire person; allow outstretched arms/hands
+            # reaching across to the partner (e.g., shoulder wrap) as long as the ROI itself is tight.
+            if body_area > 0.0 and box_area >= _MAX_LOCAL_BOX_BODY_RATIO * body_area:
+                return False, None, "unreliable_box"
+    return True, box, "reliable"
+
+
+def build_candidate_reservation_masks(
+    anchors: tuple[RegionSpec, ...],
+    references: dict,
+    critique: dict | None,
+    *,
+    hw: tuple[int, int],
+    cfg: RegionConfigSpec,
+    fill_reasons: dict[str, str] | None = None,
+) -> tuple[torch.Tensor, dict[str, str]]:
+    """Build pre-eligibility candidate geometry reservation masks [R, T] independent of local scoring.
+
+    - Never creates local scores, local weights, or negative local penalties.
+    - Never uses oversized/unreliable boxes to mask out an entire person or canvas.
+    - Never fabricates candidate geometry when a candidate detection is missing (only honors
+      existing target-prior rules for confirmed `missing_abnormal`).
+    """
+    grid = _token_grid(hw)
+    _validate_config(cfg)
+    if not anchors:
+        return torch.zeros((0, math.prod(grid)), dtype=torch.float32, device="cpu"), {}
+    judged = {}
+    if critique is not None:
+        judged = {row["region_id"]: row for row in critique.get("regions", [])}
+    res_pixels = np.zeros((len(anchors), *hw), dtype=np.float32)
+    states: dict[str, str] = {}
+    for i, spec in enumerate(anchors):
+        rid = spec.region_id
+        if spec.body_part not in _LOCAL_RESERVATION_PARTS:
+            states[rid] = "not_local_reservation_scope"
+            continue
+        if not spec.expected_visible:
+            states[rid] = "target_unavailable"
+            continue
+        ref = references.get(rid, {})
+        body_ref = references.get(f"{spec.person_id}:body") if spec.body_part != "interaction" else None
+        fill_reason = (fill_reasons or {}).get(rid)
+        row = judged.get(rid)
+        ok, cand_box, box_status = _is_reliable_local_candidate_box(
+            spec, ref, person_body_ref=body_ref, cfg=cfg,
+        )
+        if ok and cand_box is not None:
+            _add_box_mask(res_pixels[i], cand_box, _expand(cand_box, cfg.bbox_prior_expand), cfg)
+            if fill_reason in ("candidate_geometry", "candidate_prior_clean", "extra_hand_within_person"):
+                states[rid] = "reserved_candidate_geometry"
+            elif fill_reason == "bbox_outside_prior":
+                states[rid] = "reserved_bbox_outside_prior"
+            elif fill_reason == "occluded_normal" or (row is not None and row.get("visibility") == "occluded_normal"):
+                states[rid] = "reserved_occluded_normal"
+            elif fill_reason == "low_confidence" or (
+                row is not None and row.get("confidence") is not None and row["confidence"] < cfg.min_confidence
+            ):
+                states[rid] = "reserved_low_confidence"
+            elif fill_reason == "no_contact_evidence":
+                states[rid] = "reserved_no_contact_evidence"
+            else:
+                states[rid] = "reserved_unassessable"
+            continue
+        if box_status == "unreliable_box":
+            states[rid] = "unreserved_unreliable_box"
+            continue
+        # Candidate geometry missing: obey existing target-side missing_abnormal rule only; do not invent boxes.
+        is_missing_abnormal = fill_reason == "missing_abnormal" or (
+            row is not None
+            and (row.get("visibility") == "missing_abnormal" or row.get("error_type") == "missing_hand")
+            and (row.get("confidence") is None or row["confidence"] >= cfg.min_confidence)
+        )
+        if is_missing_abnormal and spec.bbox is not None and spec.body_part in ("left_hand", "right_hand", "face"):
+            validate_box(spec.bbox)
+            _add_box_mask(res_pixels[i], spec.bbox, _expand(spec.bbox, cfg.bbox_prior_expand), cfg)
+            states[rid] = "reserved_missing_abnormal_target_prior"
+        elif fill_reason == "occluded_normal" or (row is not None and row.get("visibility") == "occluded_normal"):
+            states[rid] = "unreserved_occluded_normal_no_candidate_box"
+        else:
+            states[rid] = "unreserved_detector_miss"
+    pooled = F.avg_pool2d(torch.from_numpy(res_pixels)[:, None], _TOKEN_PX).flatten(1)
+    return (pooled > 0).to(dtype=torch.float32), states
+
+
 def build_spatial_credit(
     anchors: tuple[RegionSpec, ...], references: dict, critique: dict | None, *,
     hw: tuple[int, int], cfg: RegionConfigSpec, background_support: np.ndarray | None = None,
@@ -425,6 +544,8 @@ def build_spatial_credit(
     """
     grid = _token_grid(hw)
     _validate_config(cfg)
+    if cfg.reservation_policy not in RESERVATION_POLICIES:
+        raise ValueError(f"Unknown reservation_policy: {cfg.reservation_policy!r}")
     region_ids = tuple(spec.region_id for spec in anchors)
     if len(set(region_ids)) != len(region_ids):
         raise ValueError("Duplicate spatial anchor IDs")
@@ -451,11 +572,19 @@ def build_spatial_credit(
         masks = masks / masks.sum(0).clamp_min(1)
     else:
         masks = torch.zeros((0, math.prod(grid)), dtype=torch.float32, device="cpu")
+    reserved_masks = None
+    reservation_states = None
+    if cfg.reservation_policy == PRE_ELIGIBILITY_RESERVATION_POLICY:
+        reserved_masks, reservation_states = build_candidate_reservation_masks(
+            anchors, references, critique, hw=hw, cfg=cfg, fill_reasons=reasons,
+        )
     if cfg.credit_protocol == "localized_body":
         ids = tuple(r + "_defect" if s.body_part == "body" else r for r, s in zip(region_ids, anchors, strict=True))
         reasons = dict(zip(ids, (reasons[r] for r in region_ids), strict=True))
+        if reservation_states is not None:
+            reservation_states = dict(zip(ids, (reservation_states[r] for r in region_ids), strict=True))
         region_ids = ids
-    return SpatialCredit(region_ids, scores, masks, reasons, pixels)
+    return SpatialCredit(region_ids, scores, masks, reasons, pixels, reserved_masks, reservation_states)
 
 
 _REGION_COLORS = (

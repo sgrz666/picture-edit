@@ -170,10 +170,13 @@ def channels_for_candidate(detail, targets, hw, region):
     return result
 
 
-def compile_credit(ids, raw_scores, details, targets, hw, region, severe, failed, *, cosine_raw_floor=0.05):
+def compile_credit(ids, raw_scores, details, targets, hw, region, severe, failed, *, cosine_raw_floor=0.05, anatomy=None):
     rows = [channels_for_candidate(d, targets, hw, region) for d in details]
     advantage = torch.zeros_like(raw_scores)
     audit = {}
+    cg = (anatomy or {}).get("count_guard") if isinstance(anatomy, dict) else None
+    cg_candidates = cg.get("candidates") if isinstance(cg, dict) else None
+    ordered_ids = (anatomy or {}).get("ordered_ids") if isinstance(anatomy, dict) else None
     for j, name in enumerate(ids):
         category = kind(name)
         if category not in ATTRIBUTES:
@@ -198,6 +201,17 @@ def compile_credit(ids, raw_scores, details, targets, hw, region, severe, failed
                 reasons.append("severe_region")
             if bool(failed[idx]):
                 reasons.append("failed_candidate")
+                if cg_candidates is not None and ordered_ids is not None and idx < len(ordered_ids):
+                    cid = ordered_ids[idx]
+                    rec = cg_candidates.get(cid)
+                    if rec is not None:
+                        disp = rec.get("disposition")
+                        if disp == "pending_review":
+                            reasons.append(f"count_pending_review:{rec.get('dispute_reason')}")
+                        elif disp == "confirmed_error":
+                            reasons.append("count_confirmed_error")
+                        for other in rec.get("other_failure_reasons", ()):
+                            reasons.append(f"other_failure:{other}")
             if bool(low_raw[idx]):
                 reasons.append("low_raw_score")
             if float(a_before[idx]) > 0 and float(a[idx]) <= 0:
