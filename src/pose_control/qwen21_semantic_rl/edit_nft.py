@@ -402,6 +402,7 @@ class EditNFT:
                 seeds = tuple(r.seed for r in rows)
                 regions = None
                 severe_map: dict[int, tuple[str, ...]] = {}
+                pending_map: dict[int, tuple[str, ...]] = {}
                 if cfg.objective != "global":
                     if cfg.objective == "joint" and not isinstance(values, JointScores):
                         raise ValueError("Joint training requires both score channels in one call")
@@ -409,6 +410,11 @@ class EditNFT:
                     severe_map = _merge_severe(
                         values.severe_candidates if cfg.objective == "joint" else None,
                         local.severe_candidates if isinstance(local, RegionScores) else None,
+                        seeds,
+                    )
+                    pending_map = _merge_severe(
+                        values.pending_count_candidates if cfg.objective == "joint" else None,
+                        local.pending_count_candidates if isinstance(local, RegionScores) else None,
                         seeds,
                     )
                     regions = prepare_regions(
@@ -424,7 +430,7 @@ class EditNFT:
                                    for v in values.values())):
                         raise ValueError("Expected exactly one finite scalar score per candidate seed")
                     rewards.append([float(values[s]) for s in seeds])
-                groups.append((_move(cond, "cpu"), canvas, rows, regions, severe_map))
+                groups.append((_move(cond, "cpu"), canvas, rows, regions, severe_map, pending_map))
         if len(groups) != cfg.prompts:
             raise ValueError("Incomplete prompt batch")
         return version, groups, torch.tensor(rewards, dtype=torch.float64) if rewards else None
@@ -545,6 +551,18 @@ class EditNFT:
         try:
             version, groups, rewards = self._collect(tasks, score, seed, stored)
             a = advantages(rewards) if rewards is not None else None
+            pending_count_receipt = {
+                "flagged_candidates": 0,
+                "truncated_candidates": 0,
+                "suppressed_positive_mass": 0.0,
+                "events": [],
+            }
+            if a is not None and cfg.objective == "joint":
+                pending_maps = [g[5] for g in groups]
+                if any(pending_maps):
+                    a, pending_count_receipt = truncate_severe_advantages(
+                        a, pending_maps, [tuple(r.seed for r in g[2]) for g in groups],
+                    )
             anomaly_receipt = {"enabled": cfg.anomaly_guard, "flagged_candidates": 0,
                                "truncated_candidates": 0, "suppressed_positive_mass": 0.0, "events": []}
             if a is not None and cfg.anomaly_guard:
@@ -556,7 +574,7 @@ class EditNFT:
             grad_audit = GradientAudit(state.parameters) if audit_gradients else None
             group_members: dict[str, set[str]] = {}
             total, probes, regional = 0., [], []
-            for i, (condition, canvas, rows, regions, _) in enumerate(groups):
+            for i, (condition, canvas, rows, regions, _, _) in enumerate(groups):
                 cond = _move(condition, self.device)
                 valid = canvas.token_valid_coverage().reshape(1, -1).to(self.device)
                 group = []
@@ -596,6 +614,7 @@ class EditNFT:
                         reward_stats=_reward_stats(rewards) if rewards is not None else None,
                         advantages=a.tolist() if a is not None else None, loss=total,
                         objective=cfg.objective, stage_weighting=cfg.stage_weighting,
+                        pending_count_guard=pending_count_receipt,
                         anomaly_guard=anomaly_receipt, regional=regional,
                         gradients=gradients, score_groups=len(groups),
                         old_refreshed=result["accepted"] and decay is not None,

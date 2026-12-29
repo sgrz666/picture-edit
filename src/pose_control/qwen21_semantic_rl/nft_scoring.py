@@ -22,7 +22,7 @@ import torch
 
 from src.data.canvas_contract import CanvasSpec
 
-from .anatomy_gate import count_guard, diagnosis
+from .anatomy_gate import DUPLICATE_BOX_REVIEW_V2_POLICY, count_guard, diagnosis
 from .conditioning import Condition
 from .config import RegionConfigSpec, SemanticRLConfig, assert_no_secrets, sha256_bytes, sha256_json
 from .correspondence import correspondence, task_prompt
@@ -183,6 +183,49 @@ def extract_severe_candidates(
     return severe_by_seed
 
 
+def extract_pending_count_candidates(
+    anatomy: Mapping[str, Any] | None,
+    ordered_cids: Sequence[str] | None,
+    seeds: Sequence[int],
+    *,
+    count_dispute_policy: str = "legacy",
+) -> dict[int, tuple[str, ...]]:
+    """Map unresolved person-count dispute candidates (`pending_review`) to candidate seeds under v2.
+
+    Returns `{}` under legacy/v1 policies so historical behavior remains unchanged.
+    Fails closed when `count_dispute_policy == "duplicate_box_review_v2"` is requested but
+    validated v2 count_guard evidence is missing or mismatched.
+    """
+    if count_dispute_policy != DUPLICATE_BOX_REVIEW_V2_POLICY:
+        return {}
+    if anatomy is None or not isinstance(anatomy, Mapping):
+        raise ValueError("duplicate_box_review_v2 requires completed anatomy count_guard evidence")
+    if ordered_cids is None or len(ordered_cids) != len(seeds):
+        raise ValueError("Malformed ordered_cids when extracting pending count candidates")
+    expected_ids = anatomy.get("ordered_ids")
+    if expected_ids is not None and list(expected_ids) != list(ordered_cids):
+        raise ValueError("Anatomy ordered_ids differs from candidate mapping order")
+    cg = anatomy.get("count_guard")
+    if not isinstance(cg, Mapping) or cg.get("policy") != DUPLICATE_BOX_REVIEW_V2_POLICY:
+        raise ValueError("Missing or mismatched duplicate_box_review_v2 count_guard record")
+    pending_cids = set(cg.get("pending_review") or ())
+    cand_records = cg.get("candidates")
+    if not isinstance(cand_records, Mapping):
+        raise ValueError("Missing per-candidate count_guard records under duplicate_box_review_v2")
+    pending_by_seed: dict[int, tuple[str, ...]] = {}
+    for cid, seed in zip(ordered_cids, seeds, strict=True):
+        if cid in pending_cids:
+            rec = cand_records.get(cid)
+            if not isinstance(rec, Mapping) or rec.get("disposition") != "pending_review":
+                raise ValueError(f"Inconsistent pending_review record for {cid}")
+            dispute_reason = str(rec.get("dispute_reason") or "unknown")
+            detail = str((rec.get("review_evidence") or {}).get("decision_detail") or "").strip()
+            reason_tag = f"count_pending_review:{dispute_reason}"
+            reasons = (reason_tag, detail) if detail else (reason_tag,)
+            pending_by_seed[seed] = reasons
+    return pending_by_seed
+
+
 def derive_nft_scores(
     *,
     objective: str,
@@ -212,6 +255,9 @@ def derive_nft_scores(
     severe_map = extract_severe_candidates(
         anatomy, ordered_cids, seeds, require_review=anomaly_guard_required,
     )
+    pending_count_map = extract_pending_count_candidates(
+        anatomy, ordered_cids, seeds, count_dispute_policy=count_dispute_policy,
+    )
     global_scores = None
     global_formula = None
     if objective in ("global", "joint"):
@@ -234,6 +280,7 @@ def derive_nft_scores(
             advantages=advantages.detach().cpu().clone(),
             protected=None if protected is None else protected.detach().cpu().clone(),
             severe_candidates=severe_map if severe_map else None,
+            pending_count_candidates=pending_count_map if pending_count_map else None,
         )
 
     cg = (anatomy or {}).get("count_guard") if isinstance(anatomy, Mapping) else None
@@ -254,6 +301,7 @@ def derive_nft_scores(
         "count_dispute_policy": count_dispute_policy,
         "reservation_policy": reservation_policy,
         "count_review_summary": count_review_summary,
+        "pending_count_candidates": {str(k): list(v) for k, v in pending_count_map.items()},
         "severe_candidates": {str(k): list(v) for k, v in severe_map.items()},
         "global_formula": global_formula,
     }
@@ -268,6 +316,7 @@ def derive_nft_scores(
         global_scores=global_scores,
         regions=region_scores,
         severe_candidates=severe_map if severe_map else None,
+        pending_count_candidates=pending_count_map if pending_count_map else None,
     ), meta
 
 
@@ -637,9 +686,14 @@ def scorer_signature(cfg, objective, cli_version, cli_sha, expected_images=20):
         region_cfg_dict.pop("count_dispute_policy", None)
     if res_policy == "legacy":
         region_cfg_dict.pop("reservation_policy", None)
-    use_v3 = count_policy != "legacy" or res_policy != "legacy"
+    use_v4 = count_policy == DUPLICATE_BOX_REVIEW_V2_POLICY
+    use_v3 = (not use_v4) and (count_policy != "legacy" or res_policy != "legacy")
     sig = {
-        "schema": "gemini_nft_scorer_v3" if use_v3 else "gemini_nft_scorer_v2",
+        "schema": (
+            "gemini_nft_scorer_v4"
+            if use_v4
+            else ("gemini_nft_scorer_v3" if use_v3 else "gemini_nft_scorer_v2")
+        ),
         "reservation": (
             "pre_eligibility_candidate_geometry_union_v1"
             if res_policy != "legacy"
@@ -653,9 +707,12 @@ def scorer_signature(cfg, objective, cli_version, cli_sha, expected_images=20):
         "global_weights": dict(cfg.rl.global_weights), "region_config": region_cfg_dict,
         "group_reward": asdict(cfg.judge.group_reward),
     }
-    if use_v3:
+    if use_v3 or use_v4:
         sig["count_dispute_policy"] = count_policy
         sig["reservation_policy"] = res_policy
+    if use_v4:
+        sig["pending_count_global_gate"] = "truncate_positive_v1"
+        sig["matched_pair_separation_check"] = "body17_distinct_pair_v1"
     return dict(sig, signature_sha256=sha256_json(sig))
 
 
@@ -775,7 +832,7 @@ def restore_scored_group(ref, *, condition, policy, signature, recipe, purpose):
         if not torch.equal(reserved_masks, credit_pt["reserved_masks"]):
             raise ValueError("Tampered or inconsistent reserved_masks between credit.pt and candidate masks.pt")
 
-    scores, _ = derive_nft_scores(
+    scores, derived_meta = derive_nft_scores(
         objective=recipe.objective, seeds=seeds, region_ids=batch.region_ids, masks=batch.masks,
         ungated_masks=torch.stack(raw), reserved_masks=reserved_masks,
         count_dispute_policy=count_policy, reservation_policy=res_policy,
@@ -785,6 +842,10 @@ def restore_scored_group(ref, *, condition, policy, signature, recipe, purpose):
         target_identity_eligible=receipt["target_identity_eligible"],
         target_background_aligned=receipt["target_background_aligned"], anomaly_guard_required=recipe.anomaly_guard,
     )
+    if count_policy == DUPLICATE_BOX_REVIEW_V2_POLICY:
+        recorded_pending = (receipt.get("derived_meta") or {}).get("pending_count_candidates")
+        if recorded_pending != derived_meta["pending_count_candidates"]:
+            raise ValueError("Restored pending_count_candidates differs from sealed receipt")
     return tuple(batch.rollouts), scores
 
 
@@ -1083,8 +1144,10 @@ def replay_historical_bank(
         variants = (
             ("legacy", "legacy", "legacy"),
             ("count_only", "duplicate_box_review_v1", "legacy"),
+            ("count_v2_only", DUPLICATE_BOX_REVIEW_V2_POLICY, "legacy"),
             ("reservation_only", "legacy", "pre_eligibility_union_v1"),
             ("both_repairs", "duplicate_box_review_v1", "pre_eligibility_union_v1"),
+            ("both_repairs_v2", DUPLICATE_BOX_REVIEW_V2_POLICY, "pre_eligibility_union_v1"),
         )
         for label, c_pol, r_pol in variants:
             v_cfg = _dc_replace(rcfg, count_dispute_policy=c_pol, reservation_policy=r_pol)

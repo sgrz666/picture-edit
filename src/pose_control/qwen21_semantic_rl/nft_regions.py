@@ -34,6 +34,9 @@ class RegionScores:
     # Pre-eligibility candidate geometry reservation [G, R, T]. Only restricts joint global loss;
     # never activates local scores, weights, or negative penalties.
     reserved_masks: torch.Tensor | None = None
+    # Unresolved person-count disputes bound by candidate seed (v2). Clamps positive global
+    # advantages to min(a, 0) in joint arms D/E/F without recentering or altering D vs E anomaly_guard.
+    pending_count_candidates: Mapping[int, tuple[str, ...]] | None = None
 
 
 @dataclass(frozen=True)
@@ -42,6 +45,7 @@ class JointScores:
     global_scores: Mapping[int, float]
     regions: RegionScores
     severe_candidates: Mapping[int, tuple[str, ...]] | None = None
+    pending_count_candidates: Mapping[int, tuple[str, ...]] | None = None
 
 
 @dataclass(frozen=True)

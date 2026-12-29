@@ -221,7 +221,7 @@ class RegionConfigSpec:
     calibration_path: str | None = None
     calibration_sha256: str | None = None
     calibration_authority: str = "human"  # human | gemini_adjudicator
-    count_dispute_policy: str = "legacy"  # legacy | duplicate_box_review_v1
+    count_dispute_policy: str = "legacy"  # legacy | duplicate_box_review_v1 | duplicate_box_review_v2
     reservation_policy: str = "legacy"  # legacy | pre_eligibility_union_v1
 
 
@@ -556,7 +556,7 @@ class SemanticRLConfig:
             validate_limits(self.rl)
         if self.region.credit_protocol not in ("legacy", "separated", "localized_body"):
             raise ValueError("Unknown region.credit_protocol")
-        if self.region.count_dispute_policy not in ("legacy", "duplicate_box_review_v1"):
+        if self.region.count_dispute_policy not in ("legacy", "duplicate_box_review_v1", "duplicate_box_review_v2"):
             raise ValueError(f"Unknown region.count_dispute_policy: {self.region.count_dispute_policy!r}")
         if self.region.reservation_policy not in ("legacy", "pre_eligibility_union_v1"):
             raise ValueError(f"Unknown region.reservation_policy: {self.region.reservation_policy!r}")

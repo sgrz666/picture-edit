@@ -30,6 +30,7 @@ from scripts.audit import audit_hand_spatial_nft as base_audit
 from src.data.canvas_contract import native_pad
 from src.pose_control.qwen21_semantic_rl.anatomy_gate import (
     DUPLICATE_BOX_REVIEW_POLICY,
+    DUPLICATE_BOX_REVIEW_V2_POLICY,
     count_guard,
     diagnosis,
 )
@@ -43,11 +44,12 @@ from src.pose_control.qwen21_semantic_rl.judge.group_reward.reward_adapter impor
     resolve_candidate_mapping,
 )
 from src.pose_control.qwen21_semantic_rl.judge.group_reward.score_compiler import compile_expected_scores
-from src.pose_control.qwen21_semantic_rl.nft_regions import RegionScores, prepare_regions
+from src.pose_control.qwen21_semantic_rl.nft_regions import RegionScores, prepare_regions, truncate_severe_advantages
 from src.pose_control.qwen21_semantic_rl.nft_scoring import (
     GLOBAL_SCORE_WEIGHTS_DEFAULT,
     _anchors_from_rubric,
     compute_global_scores,
+    extract_pending_count_candidates,
     extract_severe_candidates,
     scorer_signature,
 )
@@ -271,9 +273,9 @@ def _replay_one_bank_variants(
 
     variants_spec = (
         ("legacy", "legacy", "legacy"),
-        ("count_only", DUPLICATE_BOX_REVIEW_POLICY, "legacy"),
+        ("count_only", DUPLICATE_BOX_REVIEW_V2_POLICY, "legacy"),
         ("reservation_only", "legacy", PRE_ELIGIBILITY_RESERVATION_POLICY),
-        ("both_repairs", DUPLICATE_BOX_REVIEW_POLICY, PRE_ELIGIBILITY_RESERVATION_POLICY),
+        ("both_repairs", DUPLICATE_BOX_REVIEW_V2_POLICY, PRE_ELIGIBILITY_RESERVATION_POLICY),
     )
 
     ref_adv = torch.tensor(credit_ref["advantage"], dtype=torch.float32)
@@ -532,8 +534,149 @@ def _replay_one_bank_variants(
                 "new_disposition": rec_new["disposition"],
                 "new_in_failures": cid in anatomies["both_repairs"]["failures"],
                 "target_people_matched": rec_new["target_people_matched"],
+                "matched_pair_separation": rec_new["review_evidence"].get("matched_pair_separation"),
                 "extra_boxes": rec_new["review_evidence"]["extra_boxes"],
             })
+
+    section05a_probe = None
+    if group_id == "author6_pair_089_6944dc24" and any(a.startswith("D_") for a in arms_used):
+        # Section 05a counterexample: mutate ONLY C03 (0005, seed 20664242) person_count_correct -> False in memory.
+        c03_idx = ordered_cids.index("C03")
+        old.require(c03_idx == 5 and seeds[c03_idx] == 20664242, "Expected C03 -> 0005 seed 20664242")
+        mut_resp = deepcopy(raw_response)
+        for cand_row in mut_resp["candidates"]:
+            if cand_row["candidate_id"] == "C03":
+                cand_row["preservation"]["person_count_correct"] = False
+        validate_group_response(
+            mut_resp, ws_manifest,
+            require_evidence=True, require_bbox=True, allow_null_bbox=True,
+            require_score_distribution=True, require_overall_ranking=True,
+            require_regional_rankings=True, allow_ties=True, strict_anatomy_gate=True,
+        )
+        mut_comp_s = compile_expected_scores(mut_resp, score_mode="expected", strict_anatomy_gate=True, protocol_version=protocol)
+        mut_comp_r = compile_group_rankings(mut_resp, ws_manifest["read_order"])
+        mut_critiques, _ = adapt_group_to_critiques(
+            mut_comp_s, mut_comp_r, candidate_mapping=mapping_doc["mapping"], anchors=anchors,
+            rubric_sha256=policy_binding["rubric_sha256"], cache_key=metrics["cache_key"],
+            cache_hit=True, latency_s=0.0, attempts=1, usage=None,
+            expected_asset_shas=canvas_shas, preserve_constraints=preserve_constraints,
+        )
+        sigmas_40 = [1.0 - s / 40.0 for s in range(41)]
+        rcfg_res = replace(base_rcfg, reservation_policy=PRE_ELIGIBILITY_RESERVATION_POLICY)
+        mut_credits, mut_details = [], []
+        for idx, critique in enumerate(mut_critiques):
+            cand_ref = credit_ref["candidates"][idx]
+            refs = match_candidate(target_people, detections[idx]["people"], anchors, hw=hw, cfg=rcfg_res)
+            cred = build_spatial_credit(anchors, refs, critique.data, hw=hw, cfg=rcfg_res, background_support=None)
+            mut_credits.append(cred)
+            mut_details.append({
+                "candidate": f"{idx:04d}", "critique": critique.record(),
+                "pose_detections": detections[idx], "reference_regions": refs,
+                "global_rewards": cand_ref["global_rewards"], "global_details": cand_ref["global_details"],
+                "region_eligibility": cred.reasons, "reservation_states": cred.reservation_states,
+            })
+        mut_rids = tuple(mut_credits[0].region_ids)
+        mut_scores = torch.stack([c.scores for c in mut_credits])
+        mut_ungated = torch.stack([c.masks for c in mut_credits])
+        mut_reserved = torch.stack([c.reserved_masks for c in mut_credits])
+        mut_blocked = torch.tensor([severe_regions(c.data, mut_rids) for c in mut_critiques], dtype=torch.bool)
+        mut_severe = mut_blocked & mut_scores.isfinite() & (mut_ungated.sum(-1) > 0)
+        mut_extra_prot = torch.stack([
+            severe_protection_tokens(anchors, mut_details[i]["reference_regions"], c.data, hw=hw, cfg=rcfg_res)
+            for i, c in enumerate(mut_critiques)
+        ])
+        mut_prot = (mut_severe[:, :, None] & (mut_ungated > 0)).any(1) | mut_extra_prot
+
+        probe_by_policy = {}
+        for p_label, p_name in (("v1_before", DUPLICATE_BOX_REVIEW_POLICY), ("v2_after", DUPLICATE_BOX_REVIEW_V2_POLICY)):
+            anat_m = count_guard(
+                diagnosis(mut_resp, ordered_cids, n), global_rewards, 0.0,
+                policy=p_name, target_people=target_people,
+                detections=detections, hw=hw, image_shas=canvas_shas,
+            )
+            failed_m = torch.tensor([cid in anat_m["failures"] for cid in ordered_cids], dtype=torch.bool)
+            adv_m, attrs_m, _ = compile_credit(
+                mut_rids, mut_scores, mut_details, target_poses, hw, rcfg_res, mut_severe, failed_m, anatomy=anat_m,
+            )
+            act_m = torch.tensor([attrs_m.get(k, {}).get("active", False) for k in mut_rids], dtype=torch.bool)
+            masks_m = mut_ungated * act_m.view(1, -1, 1)
+            sev_map_m = extract_severe_candidates(anat_m, ordered_cids, seed_tuple, require_review=False)
+            pend_map_m = extract_pending_count_candidates(anat_m, ordered_cids, seed_tuple, count_dispute_policy=p_name)
+            rs_m = RegionScores(
+                seeds=seed_tuple, region_ids=mut_rids, masks=masks_m, advantages=adv_m,
+                protected=mut_prot, severe_candidates=sev_map_m if sev_map_m else None,
+                ungated_masks=mut_ungated, reserved_masks=mut_reserved,
+                pending_count_candidates=pend_map_m if pend_map_m else None,
+            )
+            prep_m = prepare_regions(rs_m, seed_tuple, valid_flat, "D")
+            c03_pos_local_weights = int(sum(
+                1 for j in range(len(mut_rids)) if prep_m.weights[c03_idx, j] > 0 and adv_m[c03_idx, j] > 1e-6
+            ))
+            outside_m = (~prep_m.reserved[c03_idx]) & (valid_flat > 0)
+            n_outside = int(outside_m.sum().item())
+
+            arms_05a = {}
+            for arm_name, rec_obj in (
+                ("D", EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, reference_weight=1e-4)),
+                ("E", EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, reference_weight=1e-4, anomaly_guard=True)),
+                ("F", EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, reference_weight=1e-4, stage_weighting="phase_credit")),
+            ):
+                a_mat = global_advantages(r_vec).clone()
+                if pend_map_m:
+                    a_mat, pend_rcpt = truncate_severe_advantages(a_mat, [pend_map_m], [seed_tuple])
+                else:
+                    pend_rcpt = {"flagged_candidates": 0, "truncated_candidates": 0, "suppressed_positive_mass": 0.0, "events": []}
+                if rec_obj.anomaly_guard:
+                    a_mat, anom_rcpt = truncate_severe_advantages(a_mat, [sev_map_m], [seed_tuple])
+                else:
+                    anom_rcpt = {"flagged_candidates": 0, "truncated_candidates": 0, "suppressed_positive_mass": 0.0, "events": []}
+                # Probe at current == old with non-zero residual as specified in Section 05a
+                v_p = torch.full((1, valid_flat.numel(), 2), 0.35, dtype=torch.float32, requires_grad=True)
+                old_p = v_p.detach().clone()
+                ref_p = old_p.clone()
+                noisy_p = torch.full_like(v_p, 0.85)
+                clean_p = torch.zeros_like(v_p)
+                _, terms_p = _candidate_loss(
+                    v_p, old_p, ref_p, noisy_p, clean_p, 0.5, a_mat[0, c03_idx:c03_idx + 1],
+                    valid_flat.unsqueeze(0), rec_obj,
+                    (prep_m.masks[c03_idx:c03_idx + 1], prep_m.advantages[c03_idx:c03_idx + 1],
+                     prep_m.weights[c03_idx:c03_idx + 1], prep_m.reserved[c03_idx:c03_idx + 1]),
+                    sigmas=sigmas_40, region_ids=mut_rids, return_terms=True,
+                )
+                g_glob_p = torch.autograd.grad(terms_p["global"], v_p)[0][0].abs().sum(-1)
+                n_out_grad = int((outside_m & (g_glob_p > 0)).sum().item())
+                other_unchanged = all(
+                    abs(float(a_mat[0, k].item()) - float(g_adv[k].item())) <= 1e-6
+                    for k in range(n) if k != c03_idx
+                )
+                arms_05a[arm_name] = {
+                    "c03_global_advantage": round(float(a_mat[0, c03_idx].item()), 6),
+                    "outside_valid_tokens": n_outside,
+                    "outside_global_grad_tokens_at_current_eq_old": n_out_grad,
+                    "other_7_candidates_unrecentered": other_unchanged,
+                    "pending_count_truncated": pend_rcpt["truncated_candidates"],
+                    "anomaly_guard_truncated": anom_rcpt["truncated_candidates"],
+                }
+            probe_by_policy[p_label] = {
+                "policy": p_name,
+                "c03_disposition": anat_m["count_guard"]["candidates"]["C03"]["disposition"],
+                "c03_raw_sdpose_person_count": global_rewards[c03_idx]["person_count"],
+                "c03_positive_local_weight_slots": c03_pos_local_weights,
+                "arms": arms_05a,
+            }
+        old.require(probe_by_policy["v1_before"]["arms"]["D"]["outside_global_grad_tokens_at_current_eq_old"] == 6632, "05a v1 D repro mismatch")
+        old.require(probe_by_policy["v1_before"]["arms"]["E"]["outside_global_grad_tokens_at_current_eq_old"] == 0, "05a v1 E repro mismatch")
+        for arm_name in ("D", "E", "F"):
+            old.require(probe_by_policy["v2_after"]["arms"][arm_name]["c03_global_advantage"] == 0.0, f"05a v2 {arm_name} adv != 0")
+            old.require(probe_by_policy["v2_after"]["arms"][arm_name]["outside_global_grad_tokens_at_current_eq_old"] == 0, f"05a v2 {arm_name} grad != 0")
+            old.require(probe_by_policy["v2_after"]["arms"][arm_name]["other_7_candidates_unrecentered"], f"05a v2 {arm_name} recentered!")
+        section05a_probe = {
+            "bank_path": bank_rel_path, "bank_sha256": bank_sha,
+            "candidate_dir": "0005", "anonymous_cid": "C03", "seed": 20664242,
+            "image_canvas_sha256": canvas_shas[c03_idx],
+            "original_c03_global_advantage": round(float(g_adv[c03_idx].item()), 6),
+            "by_policy": probe_by_policy,
+        }
 
     return {
         "bank_path": bank_rel_path,
@@ -548,11 +691,12 @@ def _replay_one_bank_variants(
         "outside_prior_records": outside_prior_records,
         "controlled_089": controlled_089,
         "count_dispute_records": count_dispute_records,
+        "section05a_probe": section05a_probe,
     }
 
 
 def _audit_isolated_u01(blobs: dict[str, bytes]) -> dict[str, Any]:
-    """Read-only verification of isolated Arm D U01 (task 715), reported separately from the 15 CDE banks."""
+    """Read-only verification of isolated Arm D U01 (task 715), including C08 (0003) P2 right_hand occluded probe."""
     rep_raw = blobs[TASK4_REPORT]
     old.pinned(rep_raw, TASK4_REPORT_SHA)
     rep = json.loads(rep_raw)
@@ -563,9 +707,11 @@ def _audit_isolated_u01(blobs: dict[str, bytes]) -> dict[str, Any]:
     old.pinned(credit_pt_raw, score_receipt["credit_pt_sha256"])
     credit = json.loads(credit_json_raw)
     credit_pt = torch.load(io.BytesIO(credit_pt_raw), map_location="cpu", weights_only=True)
+    rubric = json.loads(blobs[f"{TASK4_CREDIT_DIR}/rubric.json"])
+    rollout3 = json.loads(blobs[f"{TASK4_CREDIT_DIR}/0003/rollout.json"])
 
     r0 = rep["step_receipt"]["regional"][0]
-    rids = r0["region_ids"]
+    rids = tuple(r0["region_ids"])
     ws = r0["weights"]
     hand_nonzero = sum(w[j] > 0 for w in ws for j, rid in enumerate(rids) if rid.endswith("_hand"))
     hand_total = sum(1 for _ in ws for rid in rids if rid.endswith("_hand"))
@@ -581,6 +727,67 @@ def _audit_isolated_u01(blobs: dict[str, bytes]) -> dict[str, Any]:
     )
     anat = credit.get("anatomy") or {}
     cg = anat.get("count_guard") or {}
+
+    # Probe C08 (0003) P2 right_hand normal-occlusion box under legacy vs pre_eligibility_union_v1
+    hw = tuple(credit["hw"])
+    anchors = tuple(_anchors_from_rubric(rubric))
+    if rollout3.get("output_hw"):
+        orig_hw = tuple(rollout3["output_hw"])
+        vr = rollout3.get("valid_rect")
+        centered = bool(vr and (vr[0] != 0 or vr[1] != 0))
+        canvas = native_pad(orig_hw, center=centered)
+        if canvas.canvas_hw != hw:
+            canvas = native_pad(orig_hw)
+    else:
+        canvas = native_pad(hw)
+    valid_flat = canvas.token_valid_coverage().flatten()
+    seeds = tuple(int(b["seed"]) for b in score_receipt["candidate_bindings"])
+    g_rewards = [c["global_rewards"] for c in credit["candidates"]]
+    g_map, _ = compute_global_scores(
+        g_rewards, seeds, weights=GLOBAL_SCORE_WEIGHTS_DEFAULT,
+        target_identity_eligible=any(c["global_details"].get("id_eligible", 0) > 0 for c in credit["candidates"]),
+        target_background_aligned=all(c["global_details"].get("background_status") == "aligned" for c in credit["candidates"]),
+    )
+    g_adv = global_advantages(torch.tensor([[g_map[s] for s in seeds]], dtype=torch.float64))[0]
+    c08_idx = anat["ordered_ids"].index("C08")
+    old.require(c08_idx == 3, f"Expected C08 at index 3 in task 715, got {c08_idx}")
+    c08_rh_ref = credit["candidates"][c08_idx]["reference_regions"]["p2:right_hand"]
+    c08_box = list(c08_rh_ref["bbox_1000"])
+    in_c08_box = _tokens_in_box1000(c08_box, hw, valid_flat)
+    n_in_c08 = int(in_c08_box.sum().item())
+
+    rcfg_leg = RegionConfigSpec(
+        credit_protocol="separated", visibility_policy="review",
+        min_valid=4, std_floor=0.05, min_confidence=0.5, dilate=0.15, soft_sigma_px=8.0,
+    )
+    rcfg_res = replace(rcfg_leg, reservation_policy=PRE_ELIGIBILITY_RESERVATION_POLICY)
+    ungated_715 = torch.stack([
+        build_spatial_credit(anchors, c["reference_regions"], c["critique"]["data"], hw=hw, cfg=rcfg_leg).masks
+        for c in credit["candidates"]
+    ])
+    reserved_715 = torch.stack([
+        build_spatial_credit(anchors, c["reference_regions"], c["critique"]["data"], hw=hw, cfg=rcfg_res).reserved_masks
+        for c in credit["candidates"]
+    ])
+    adv_715 = torch.tensor(credit["advantage"], dtype=torch.float32)
+    recipe_d = EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, reference_weight=1e-4)
+    c08_probe_by_var = {}
+    for v_label, res_tensor in (("legacy", None), ("reservation_fixed", reserved_715)):
+        rs = RegionScores(
+            seeds=seeds, region_ids=rids, masks=credit_pt["masks"], advantages=adv_715,
+            protected=credit_pt.get("severe_tokens"), ungated_masks=ungated_715, reserved_masks=res_tensor,
+        )
+        prep = prepare_regions(rs, seeds, valid_flat, "D")
+        g_glob, g_loc = _probe_candidate_direct_gradients(prep, c08_idx, valid_flat, float(g_adv[c08_idx].item()), recipe_d)
+        c08_probe_by_var[v_label] = {
+            "in_box_global_grad_tokens": int((in_c08_box & (g_glob > 0)).sum().item()),
+            "in_box_local_grad_tokens": int((in_c08_box & (g_loc > 0)).sum().item()),
+            "own_slot_weight": float(prep.weights[c08_idx, rids.index("p2:right_hand")].item()),
+        }
+    old.require(c08_probe_by_var["legacy"]["in_box_global_grad_tokens"] == 49, f"Task 715 C08 legacy != 49: {c08_probe_by_var}")
+    old.require(c08_probe_by_var["reservation_fixed"]["in_box_global_grad_tokens"] == 0, "Task 715 C08 fixed != 0")
+    old.require(c08_probe_by_var["legacy"]["in_box_local_grad_tokens"] == 0 and c08_probe_by_var["reservation_fixed"]["in_box_local_grad_tokens"] == 0, "Task 715 C08 local != 0")
+
     return {
         "note": "Historical snapshot predating current repairs; reported separately.",
         "report_path": TASK4_REPORT,
@@ -603,6 +810,13 @@ def _audit_isolated_u01(blobs: dict[str, bytes]) -> dict[str, Any]:
         "count_guard_confirmed": list(cg.get("confirmed", ())),
         "bbox_outside_prior_count": sum(v for (_, reason), v in elig_counts.items() if reason == "bbox_outside_prior"),
         "region_eligibility_summary": {f"{rid}:{reason}": cnt for (rid, reason), cnt in sorted(elig_counts.items())},
+        "c08_0003_p2_right_hand_occluded_probe": {
+            "candidate_dir": "0003", "anonymous_cid": "C08", "seed": seeds[c08_idx],
+            "region_id": "p2:right_hand", "eligibility": "occluded_normal",
+            "sdpose_bbox_1000": c08_box, "valid_tokens_in_box": n_in_c08,
+            "global_advantage_replay": round(float(g_adv[c08_idx].item()), 6),
+            "by_variant": c08_probe_by_var,
+        },
     }
 
 
@@ -856,6 +1070,51 @@ def _audit_per_hand_a1_c1(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _audit_05b_same_skeleton_counterexample() -> dict[str, Any]:
+    """Reproduce Section 05b same-skeleton triple-box counterexample under v1 vs v2."""
+    from tests.test_spatial_nft_repair_contracts import _diag_row, _make_person, _sha_tag
+
+    hw = (512, 512)
+    t1 = _make_person(220.0, 260.0, w=120.0, h=340.0)
+    t2 = _make_person(280.0, 260.0, w=120.0, h=340.0)
+
+    def _dup(width: float) -> dict:
+        return _make_person(
+            250.0, 260.0, w=120.0, h=340.0,
+            box_override=[250.0 - width * 0.5, 260.0 - 170.0, 250.0 + width * 0.5, 260.0 + 170.0],
+        )
+
+    triple = [_dup(120.0), _dup(190.0), _dup(300.0)]
+    ids = ["C01", "C02"]
+    resp = {"candidates": [_diag_row("C01"), _diag_row("C02")]}
+    rewards = [{"person_count": 0.0}, {"person_count": 1.0}]
+    shas = [_sha_tag("audit-05b-same-skeleton"), _sha_tag("audit-05b-clean")]
+
+    out = {}
+    for label, pol in (("v1_before", DUPLICATE_BOX_REVIEW_POLICY), ("v2_after", DUPLICATE_BOX_REVIEW_V2_POLICY)):
+        ev = count_guard(
+            diagnosis(resp, ids, 2), deepcopy(rewards), 0.0,
+            policy=pol, target_people=[t1, t2],
+            detections=[{"people": triple}, {"people": [t1, t2]}], hw=hw, image_shas=shas,
+        )
+        sev = extract_severe_candidates(ev, ids, (1, 2), require_review=True)
+        pend = extract_pending_count_candidates(ev, ids, (1, 2), count_dispute_policy=pol)
+        rec = ev["count_guard"]["candidates"]["C01"]
+        out[label] = {
+            "policy": pol,
+            "disposition": rec["disposition"],
+            "in_failures": "C01" in ev["failures"],
+            "e_arm_receives_failure": 1 in sev,
+            "pending_count_seed_flagged": 1 in pend,
+            "matched_pose_oks": rec["target_people_matched"]["matched_pose_oks"],
+            "matched_pair_separation": rec["review_evidence"].get("matched_pair_separation"),
+            "extra_boxes": rec["review_evidence"]["extra_boxes"],
+        }
+    old.require(out["v1_before"]["disposition"] == "duplicate_box_cleared", "05b v1 repro mismatch")
+    old.require(out["v2_after"]["disposition"] == "pending_review" and out["v2_after"]["e_arm_receives_failure"] and out["v2_after"]["pending_count_seed_flagged"], "05b v2 fix mismatch")
+    return out
+
+
 def _policy_signatures() -> dict[str, dict[str, Any]]:
     cfg_base = load_config(REPO_ROOT / "configs/semantic_feedback_rl_face_hand.yaml")
     cli_ver = "agy-1.5.30"
@@ -863,9 +1122,11 @@ def _policy_signatures() -> dict[str, dict[str, Any]]:
     out = {}
     for label, c_pol, r_pol in (
         ("legacy", "legacy", "legacy"),
-        ("count_only", DUPLICATE_BOX_REVIEW_POLICY, "legacy"),
+        ("count_v1_only", DUPLICATE_BOX_REVIEW_POLICY, "legacy"),
+        ("both_repairs_v1", DUPLICATE_BOX_REVIEW_POLICY, PRE_ELIGIBILITY_RESERVATION_POLICY),
+        ("count_only", DUPLICATE_BOX_REVIEW_V2_POLICY, "legacy"),
         ("reservation_only", "legacy", PRE_ELIGIBILITY_RESERVATION_POLICY),
-        ("both_repairs", DUPLICATE_BOX_REVIEW_POLICY, PRE_ELIGIBILITY_RESERVATION_POLICY),
+        ("both_repairs", DUPLICATE_BOX_REVIEW_V2_POLICY, PRE_ELIGIBILITY_RESERVATION_POLICY),
     ):
         cfg = deepcopy(cfg_base)
         cfg.region.count_dispute_policy = c_pol
@@ -939,6 +1200,8 @@ def run_repair_audit() -> dict[str, Any]:
         TASK4_REPORT,
         f"{TASK4_CREDIT_DIR}/credit.json",
         f"{TASK4_CREDIT_DIR}/credit.pt",
+        f"{TASK4_CREDIT_DIR}/rubric.json",
+        f"{TASK4_CREDIT_DIR}/0003/rollout.json",
     ])
     blobs = _tar_read(fetch_paths)
 
@@ -1129,9 +1392,12 @@ def run_repair_audit() -> dict[str, Any]:
 
     isolated_u01 = _audit_isolated_u01(blobs)
     per_hand_a1_c1 = _audit_per_hand_a1_c1(data)
+    section05a_probes = [b["section05a_probe"] for b in bank_results if b.get("section05a_probe") is not None]
+    old.require(len(section05a_probes) == 1, "Expected 1 Section 05a 089 D U03 C03 probe")
+    section05b_counterexample = _audit_05b_same_skeleton_counterexample()
 
     return {
-        "schema": "spatial_nft_repair_offline_audit_v1",
+        "schema": "spatial_nft_repair_offline_audit_v2",
         "mode": "readonly_historical_offline_verification",
         "note_on_replay": "Recomputed global advantages are centered over each task's 8 candidates with denom=std(correction=0)+1e-4 for offline diagnosis only; they are NOT historical actual optimizer updates.",
         "policy_signatures": _policy_signatures(),
@@ -1142,6 +1408,10 @@ def run_repair_audit() -> dict[str, Any]:
         "task02_pair089_controlled_and_new_rule": pair089_controlled,
         "task03_probe_089_D_U03_C03_0005_p2_right_hand": probe_089_d_c03,
         "isolated_u01_task715": isolated_u01,
+        "section05_post_review_verification": {
+            "05a_real_089_D_U03_C03_judge_only": section05a_probes[0],
+            "05b_same_skeleton_triple_counterexample": section05b_counterexample,
+        },
         "task04_per_hand_offline_a1_vs_c1": per_hand_a1_c1,
         "evidence_pair089_candidates": all_089_records,
         "evidence_44_bbox_outside_prior": all_outside_records,

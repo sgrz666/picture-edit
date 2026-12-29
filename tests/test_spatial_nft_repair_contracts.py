@@ -995,3 +995,474 @@ def test_objectives_b_c_d_e_f_reference_penalty_counted_once_and_conflict_reserv
         g_glob = torch.autograd.grad(terms_j["global"], v)[0][0].abs().sum(-1)
         assert (g_glob[:3] == 0).all() and g_glob[3] > 0 and g_glob[4] == 0
 
+
+# ---------------------------------------------------------------------------
+# Section 05: Post-review patches (05a pending count global gate, 05b matched pair separation)
+# ---------------------------------------------------------------------------
+
+
+def test_05b_same_skeleton_three_duplicate_boxes_rejected_and_distinct_overlap_passes():
+    from itertools import permutations
+
+    hw = (512, 512)
+    t1 = _make_person(220.0, 260.0, w=120.0, h=340.0)
+    t2 = _make_person(280.0, 260.0, w=120.0, h=340.0)
+    targets = [t1, t2]
+
+    def _center_dup(width: float, shift: tuple[float, float] = (0.0, 0.0)) -> dict:
+        return _make_person(
+            250.0, 260.0, w=120.0, h=340.0,
+            box_override=[250.0 - width * 0.5, 260.0 - 170.0, 250.0 + width * 0.5, 260.0 + 170.0],
+            joint_shift=shift,
+        )
+
+    # Exact Section 05b counterexample: one skeleton at (250, 260) duplicated into widths 120, 190, 300.
+    same_three = [_center_dup(120.0), _center_dup(190.0), _center_dup(300.0)]
+    jittered_three = [_center_dup(120.0, (0.0, 0.0)), _center_dup(190.0, (3.0, -2.5)), _center_dup(300.0, (-2.0, 3.0))]
+    # Insufficient evidence: two heavily overlapping matched boxes with disjoint sparse Body17 joints (<4 shared).
+    sparse_a = _make_person(250.0, 260.0, w=120.0, h=340.0, visible_body_slots=(0, 1, 2, 5, 14, 16))
+    sparse_b = _make_person(
+        250.0, 260.0, w=120.0, h=340.0,
+        box_override=[160.0, 90.0, 340.0, 430.0],
+        visible_body_slots=(8, 9, 10, 11, 12, 13),
+    )
+    sparse_c = _make_person(
+        250.0, 260.0, w=120.0, h=340.0,
+        box_override=[155.0, 90.0, 345.0, 430.0],
+        visible_body_slots=(8, 9, 10, 11, 12, 13),
+    )
+
+    ordered_ids = ["C01", "C02"]
+    response = {"candidates": [_diag_row("C01"), _diag_row("C02")]}
+    rewards = [{"person_count": 0.0}, {"person_count": 1.0}]
+    shas = [_sha_tag("05b-bad"), _sha_tag("05b-ok")]
+
+    # Confirm v1 reproduces the false clearance on the exact 05b counterexample.
+    ev_v1 = count_guard(
+        diagnosis(response, ordered_ids, 2), deepcopy(rewards), 0.0,
+        policy="duplicate_box_review_v1", target_people=targets,
+        detections=[{"people": same_three}, {"people": [t1, t2]}], hw=hw, image_shas=shas,
+    )
+    assert ev_v1["count_guard"]["candidates"]["C01"]["disposition"] == "duplicate_box_cleared"
+    assert "C01" not in ev_v1["failures"]
+
+    # v2 MUST reject all 6 box permutations of the same-skeleton triple AND jittered triple AND sparse overlap!
+    for perm in permutations(same_three):
+        ev = count_guard(
+            diagnosis(response, ordered_ids, 2), deepcopy(rewards), 0.0,
+            policy="duplicate_box_review_v2", target_people=targets,
+            detections=[{"people": list(perm)}, {"people": [t1, t2]}], hw=hw, image_shas=shas,
+        )
+        assert "C01" in ev["failures"]
+        cg = ev["count_guard"]
+        assert cg["pending_review"] == ["C01"]
+        assert cg["cleared_duplicate_boxes"] == []
+        rec = cg["candidates"]["C01"]
+        assert rec["disposition"] == "pending_review"
+        assert rec["image_sha256"] == shas[0]
+        assert rec["review_evidence"]["matched_pair_separation"]["pair_distinct"] is False
+        # E-arm severe extraction must also receive the failure reason!
+        sev = extract_severe_candidates(ev, ordered_ids, (10, 11), require_review=True)
+        assert 10 in sev
+
+    for bad_people in (jittered_three, [sparse_a, sparse_b, sparse_c]):
+        ev = count_guard(
+            diagnosis(response, ordered_ids, 2), deepcopy(rewards), 0.0,
+            policy="duplicate_box_review_v2", target_people=targets,
+            detections=[{"people": bad_people}, {"people": [t1, t2]}], hw=hw, image_shas=shas,
+        )
+        assert "C01" in ev["failures"]
+        assert ev["count_guard"]["candidates"]["C01"]["disposition"] == "pending_review"
+
+    # Positive control: closely overlapping REAL dual pair (220, 260) & (280, 260) + duplicate box on t2
+    # must pass under all 6 detection orders!
+    t2_dup = _make_person(
+        280.0, 260.0, w=120.0, h=340.0,
+        box_override=[200.0, 88.0, 360.0, 432.0],
+        joint_shift=(1.5, -1.0),
+    )
+    for perm in permutations([t1, t2, t2_dup]):
+        ev_real = count_guard(
+            diagnosis(response, ordered_ids, 2), deepcopy(rewards), 0.0,
+            policy="duplicate_box_review_v2", target_people=targets,
+            detections=[{"people": list(perm)}, {"people": [t1, t2]}], hw=hw, image_shas=shas,
+        )
+        assert "C01" not in ev_real["failures"]
+        rec = ev_real["count_guard"]["candidates"]["C01"]
+        assert rec["disposition"] == "duplicate_box_cleared"
+        assert rec["review_evidence"]["matched_pair_separation"]["pair_distinct"] is True
+
+
+def test_05a_pending_count_global_truncation_in_joint_def_and_seal_restore(tmp_path, monkeypatch):
+    from src.pose_control.qwen21_semantic_rl.edit_nft import EditNFT, advantages as global_advantages
+    from tests.test_semantic_rl_edit_nft import Euler, TinyPipeline, _condition
+
+    hw = (64, 64)
+
+    def _small_person(cx, cy, *, box_override=None, joint_shift=(0.0, 0.0)):
+        pts = np.zeros((134, 2), dtype=float)
+        sc = np.zeros(134, dtype=float)
+        dx, dy = joint_shift
+        coords = {
+            0: (cx + dx, cy - 18 + dy), 1: (cx + dx, cy - 12 + dy),
+            2: (cx - 6 + dx, cy - 11 + dy), 3: (cx - 8 + dx, cy - 3 + dy), 4: (cx - 7 + dx, cy + 4 + dy),
+            5: (cx + 6 + dx, cy - 11 + dy), 6: (cx + 8 + dx, cy - 3 + dy), 7: (cx + 7 + dx, cy + 4 + dy),
+            8: (cx - 4 + dx, cy + 3 + dy), 9: (cx - 4 + dx, cy + 12 + dy), 10: (cx - 4 + dx, cy + 20 + dy),
+            11: (cx + 4 + dx, cy + 3 + dy), 12: (cx + 4 + dx, cy + 12 + dy), 13: (cx + 4 + dx, cy + 20 + dy),
+            14: (cx - 2 + dx, cy - 19 + dy), 15: (cx - 4 + dx, cy - 18 + dy),
+            16: (cx + 2 + dx, cy - 19 + dy), 17: (cx + 4 + dx, cy - 18 + dy),
+        }
+        for k, (x, y) in coords.items():
+            pts[k], sc[k] = [x, y], 0.95
+        for idx in range(24, 34):
+            pts[idx] = [cx + dx + ((idx - 24) % 5) - 2, cy - 18 + dy + ((idx - 24) // 5) * 2 - 1]
+            sc[idx] = 0.95
+        lx, ly = coords[7]
+        for i in range(21):
+            pts[92 + i] = [lx + (i % 5) * 1.5, ly + (i // 5) * 1.5]
+            sc[92 + i] = 0.95
+        rx, ry = coords[4]
+        for i in range(21):
+            pts[113 + i] = [rx - (i % 5) * 1.5, ry + (i // 5) * 1.5]
+            sc[113 + i] = 0.95
+        box = box_override if box_override is not None else [cx - 12, cy - 22, cx + 12, cy + 22]
+        return {"points": pts.tolist(), "scores": sc.tolist(), "box_xyxy": [float(v) for v in box]}
+
+    p1 = _small_person(18.0, 32.0)
+    p2 = _small_person(46.0, 32.0)
+    p2_dup = _small_person(46.0, 32.0, box_override=[31.0, 9.0, 61.0, 55.0], joint_shift=(0.2, 0.1))
+    # Genuine third person standing in middle with distinct Body17
+    p3_real = _small_person(32.0, 32.0, box_override=[26.0, 12.0, 38.0, 52.0])
+
+    cat_dir = tmp_path / "cat05a"
+    cat_dir.mkdir()
+    src_path, pose_path = cat_dir / "source.png", cat_dir / "pose.png"
+    Image.new("RGB", hw, (110, 120, 130)).save(src_path)
+    Image.new("RGB", hw, (10, 10, 10)).save(pose_path)
+    group = {
+        "group_id": "pair_05a",
+        "hw": list(hw),
+        "source": {"path": "source.png", "sha256": hashlib.sha256(src_path.read_bytes()).hexdigest(), "upload_class": "xiaohongshu_real_person_rgb"},
+        "pose": {"path": "pose.png", "sha256": hashlib.sha256(pose_path.read_bytes()).hexdigest(), "upload_class": "pose_skeleton_render"},
+        "prompt": "dual",
+        "source_people": [p1, p2],
+        "target_people": [p1, p2],
+        "person_mapping": [["p1", "p1"], ["p2", "p2"]],
+    }
+
+    cfg = _face_hand_cfg()
+    cfg.region.min_hand_diagonal_px = 4.0
+    cfg.region.soft_sigma_px = 0.0
+    cfg.region.dilate = 0.0
+    cfg.region.count_dispute_policy = "duplicate_box_review_v2"
+    cfg.region.reservation_policy = "pre_eligibility_union_v1"
+    cfg.validate()
+
+    # Candidate roles by true index 0..7:
+    # 0: high score (4), judge-only count error -> pending_review (+) -> MUST be truncated to 0 in D, E, F
+    # 1: high score (4), detector-only overcount (real 3rd person) -> pending_review (+) -> MUST be truncated to 0 in D, E, F
+    # 2: high score (4), verified duplicate box -> duplicate_box_cleared (+) -> MUST stay positive in D, E, F
+    # 3: low score (1), judge-only count error -> pending_review (-) -> MUST preserve original negative value!
+    # 4: high score (4), independent severe_anatomy -> NOT pending -> stays positive in D & F, truncated in E ONLY!
+    # 5: high score (4), clean -> stays positive
+    # 6: low score (2), clean -> stays negative
+    # 7: low score (1), clean -> stays negative
+    cand_scores = [4, 4, 4, 1, 4, 4, 2, 1]
+    det_by_idx = {
+        0: [p1, p2],
+        1: [p1, p2, p3_real],
+        2: [p1, p2, p2_dup],
+        3: [p1, p2],
+        4: [p1, p2],
+        5: [p1, p2],
+        6: [p1, p2],
+        7: [p1, p2],
+    }
+    call_idx = {"n": 0}
+
+    class _Pose:
+        def detect(self, image):
+            k = call_idx["n"]
+            call_idx["n"] += 1
+            if k == 0:
+                return {"people": [p1, p2]}  # source image
+            return {"people": det_by_idx[k - 1]}
+
+    class _Bank:
+        def __init__(self):
+            self.pose = _Pose()
+        def _faces(self, image, boxes):
+            return [np.ones(4, dtype=np.float32) for _ in boxes]
+
+    anchor_boxes = {
+        a.region_id: list(a.bbox)
+        for a in build_anchors([p1, p2], hw=hw, cfg=cfg.region)
+        if a.bbox is not None
+    }
+
+    class _Judge:
+        def _cli_identity(self):
+            return "agy-1.5.30", "7" * 64
+        def evaluate_group(self, ws):
+            cids = ws.manifest["read_order"]
+            cands = []
+            for cid in cids:
+                tidx = ws.candidate_mapping[cid]["true_index"]
+                sc = cand_scores[tidx]
+                severe_anat = tidx == 4
+                count_ok = tidx not in (0, 3)
+                # Keep overall_score high for candidate 4 (to test E vs D global divergence) while marking severe_anatomy;
+                # note strict validator caps severe_anatomy overall_score at 1, so we set severe_body=False and
+                # let global score reflect high preservation/pose/id/overall for candidate 4, or test severe via body/region.
+                # Specifically: in group_reward, overall_score is 1 when severe_anatomy=True, while preservation=4,
+                # pose=1, id=1, bg=1; let's set low candidates to 0 so candidate 4 still has positive global advantage!
+                ov_sc = 1 if severe_anat else (2 if tidx in (0, 1, 2, 5) else 0)
+                pres_sc = 4 if tidx in (0, 1, 2, 4, 5) else 0
+                ov_dist = {str(k): (100 if k == ov_sc else 0) for k in range(5)}
+                reg_dist = {str(k): (100 if k == sc else 0) for k in range(5)}
+                regs = []
+                for reg_spec in ws.manifest["applicable_regions"]:
+                    rid = reg_spec["region_id"] if isinstance(reg_spec, dict) else reg_spec
+                    pid, part = rid.split(":")
+                    attrs = {}
+                    if part == "face":
+                        attrs = {k: {"score": sc, "confidence": 0.9, "evidence": "clear"} for k in ("identity", "structure", "detail")}
+                    elif part in ("left_hand", "right_hand"):
+                        attrs = {k: {"score": sc, "confidence": 0.9, "evidence": "clear"} for k in ("topology", "wrist", "shape", "texture")}
+                    elif part == "interaction":
+                        attrs = {"contact": {"score": sc, "confidence": 0.9, "evidence": "clear"}}
+                    regs.append({
+                        "region_id": rid, "person_id": pid, "body_part": part,
+                        "visibility": "visible", "evaluable": True, "score": sc,
+                        "score_distribution": reg_dist, "confidence": 0.9,
+                        "bbox": anchor_boxes.get(rid, [100, 100, 900, 900]),
+                        "error_type": "none", "severity": "none",
+                        "evidence": "clear region", "correction_hint": "", "attributes": attrs,
+                        "gesture_mismatch": False if part.endswith("_hand") else None,
+                    })
+                cands.append({
+                    "candidate_id": cid, "overall_score": ov_sc, "overall_distribution": ov_dist,
+                    "overall_evidence": "evaluated",
+                    "preservation": {"pose": pres_sc, "identity": pres_sc, "clothing": pres_sc, "background": pres_sc, "person_count_correct": count_ok},
+                    "anatomy_diagnosis": {"severe_anatomy_defect": severe_anat, "defect_regions": [], "summary": "anat"},
+                    "regions": regs, "correction_suggestions": [],
+                })
+            # For candidate 4 (severe_anatomy with ov_sc=1), set cand 3,6,7 to ov_sc=0 so cand 4 has positive global advantage
+            for c in cands:
+                tidx = ws.candidate_mapping[c["candidate_id"]]["true_index"]
+                if tidx in (3, 6, 7):
+                    c["overall_score"] = 0
+                    c["overall_distribution"] = {"0": 100, "1": 0, "2": 0, "3": 0, "4": 0}
+                    for r in c["regions"]:
+                        r["score"] = 1
+                        r["score_distribution"] = {"0": 0, "1": 100, "2": 0, "3": 0, "4": 0}
+            # Build score-consistent rankings
+            by_ov = {}
+            for c in cands:
+                by_ov.setdefault(c["overall_score"], []).append(c["candidate_id"])
+            ov_groups = [by_ov[k] for k in sorted(by_ov, reverse=True)]
+            rank_dims = list(ws.manifest["ranking_dimensions"])
+            rankings = [{"dimension": "overall", "rank_groups": ov_groups, "excluded": [], "evidence": "ranked"}]
+            for d in rank_dims:
+                if d == "overall":
+                    continue
+                by_r = {}
+                for c in cands:
+                    rs = next(r["score"] for r in c["regions"] if r["region_id"] == d)
+                    by_r.setdefault(rs, []).append(c["candidate_id"])
+                rankings.append({"dimension": d, "rank_groups": [by_r[k] for k in sorted(by_r, reverse=True)], "excluded": [], "evidence": "ranked"})
+            raw = {
+                "schema_version": ws.manifest["schema_version"],
+                "group_id": ws.group_id, "candidates": cands, "rankings": rankings,
+                "group_summary": {"common_defects": [], "quality_observations": ["05a test"]},
+            }
+            (ws.judge_results / "response_validated.json").write_text(json.dumps(raw), encoding="utf-8")
+            comp_s = compile_expected_scores(raw, score_mode="expected", strict_anatomy_gate=True, protocol_version=FACE_HAND_PROTOCOL)
+            comp_r = compile_group_rankings(raw, cids)
+            metrics = {
+                "status": "ok", "cache_key": "k-05a", "cache_hit": False, "attempts": 1,
+                "model": cfg.judge.model, "cli_sha256": "7" * 64, "cli_version": "agy-1.5.30",
+                "protocol_version": FACE_HAND_PROTOCOL,
+                "required_files_read_count": 20, "required_files_expected_count": 20,
+                "sessions": [{"kind": "visual", "usage": {"total_tokens": 40_000}}],
+            }
+            (ws.judge_results / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+            return GroupEvaluationResult(
+                status="ok", error=None, cache_key="k-05a", cache_hit=False, latency_s=1.0, attempts=1,
+                session_sha256="s" * 64, model=cfg.judge.model, effort=cfg.judge.reasoning_effort,
+                raw_response=raw, validated_response=raw, compiled_scores=comp_s, compiled_rankings=comp_r,
+                event_report=None, validation_report=None, usage={"total_tokens": 40_000}, metrics=metrics,
+            )
+
+    pipe = TinyPipeline()
+    cond = _condition(pipe, tmp_path, prompt="dual")
+    canvas = native_pad(hw)
+    base_seed = 200
+    rows = tuple(
+        Rollout(seed=base_seed + i, initial_noise_sha256="n" * 64, final_latent=torch.randn(1, 16, 64, dtype=torch.bfloat16),
+                replay=(), step_latents=(), condition_sha256=cond.condition_sha256,
+                policy_version="old-v2", noise_level=0.0,
+                schedule={"timesteps": Euler.timesteps.tolist(), "sigmas": Euler.sigmas.tolist(), "sde_steps": []})
+        for i in range(8)
+    )
+    client = SimpleNamespace(ledger=None, backend=SimpleNamespace(revision="gemini-helium-high@agy-1.5.30"))
+    decode_fn = lambda p, lat, size: Image.new("RGB", size, (int(lat.abs().sum().item()) % 200 + 20, 100, 120))
+
+    scorer = GeminiNFTGroupScorer(
+        cfg=cfg, objective="joint", pipe=pipe, client=client, bank=_Bank(),
+        group_judge=_Judge(), output_root=tmp_path / "run_05a",
+        tasks_by_condition_sha={cond.condition_sha256: TaskScoringContext(group=group, root=cat_dir)},
+        expected_required_images=20, decode_fn=decode_fn,
+    )
+    live = scorer(cond, canvas, rows)
+    sig_v2 = scorer.scorer_signature()
+    assert sig_v2["schema"] == "gemini_nft_scorer_v4"
+    assert sig_v2["count_dispute_policy"] == "duplicate_box_review_v2"
+    # Verify raw SDPose person_count score was preserved untouched in credit.json!
+    credit_doc = json.loads((Path(scorer.receipts[0]["group_dir"]) / "credit.json").read_text(encoding="utf-8"))
+    assert credit_doc["candidates"][1]["global_rewards"]["person_count"] == 0.0
+    assert credit_doc["candidates"][2]["global_rewards"]["person_count"] == 0.0
+
+    # Verify v2 signature rejects v1 and legacy signatures on restore & calibration!
+    cfg_v1 = deepcopy(cfg)
+    cfg_v1.region.count_dispute_policy = "duplicate_box_review_v1"
+    sig_v1 = scorer_signature(cfg_v1, "joint", "agy-1.5.30", "7" * 64)
+    cfg_leg = deepcopy(cfg)
+    cfg_leg.region.count_dispute_policy = "legacy"
+    cfg_leg.region.reservation_policy = "legacy"
+    sig_leg = scorer_signature(cfg_leg, "joint", "agy-1.5.30", "7" * 64)
+    assert len({sig_leg["signature_sha256"], sig_v1["signature_sha256"], sig_v2["signature_sha256"]}) == 3
+
+    ref = seal_scored_group(scorer.receipts[0], purpose="calibration")
+    recipe_d = EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, times=2)
+    for stale_sig in (sig_v1, sig_leg):
+        with pytest.raises(ValueError):
+            restore_scored_group(ref, condition=cond, policy="old-v2", signature=stale_sig, recipe=recipe_d, purpose="calibration")
+        meas = {p: [0.001 + 0.0001 * i for i in range(32)] for p in range(40)}
+        stale_cal = build_velocity_calibration(
+            meas, recipe=recipe_d, lora_rank=32,
+            base_manifest_sha256=cfg.base_manifest_sha256,
+            parent_lora_file_sha256="a" * 64, parent_lora_digest="b" * 64,
+            scoring_sha256=stale_sig["signature_sha256"],
+            training_pair_ids=["t1", "t2", "t3", "t4"],
+            bank_shas=["1" * 64, "2" * 64, "3" * 64, "4" * 64],
+            excluded_validation_ids=["v1"], excluded_test_ids=["z1"],
+        )
+        with pytest.raises(ValueError):
+            load_and_verify_calibration(
+                stale_cal, recipe=recipe_d, lora_rank=32,
+                base_manifest_sha256=cfg.base_manifest_sha256,
+                parent_lora_file_sha256="a" * 64, parent_lora_digest="b" * 64,
+                scoring_sha256=sig_v2["signature_sha256"],
+                require_real=True, allowed_train_ids={"t1", "t2", "t3", "t4"},
+            )
+
+    restored_rows, restored = restore_scored_group(
+        ref, condition=cond, policy="old-v2", signature=sig_v2, recipe=recipe_d, purpose="calibration",
+    )
+    assert restored.pending_count_candidates == live.pending_count_candidates
+    assert set(live.pending_count_candidates.keys()) == {base_seed + 0, base_seed + 1, base_seed + 3}
+    assert (base_seed + 2) not in live.pending_count_candidates  # verified duplicate box cleared!
+    assert (base_seed + 4) not in live.pending_count_candidates  # severe_anatomy is independent of pending count!
+
+    # Compute raw un-truncated global advantages for exact comparison (no recentering check)
+    raw_r = torch.tensor([[live.global_scores[base_seed + i] for i in range(8)]], dtype=torch.float64)
+    raw_adv = global_advantages(raw_r)[0].tolist()
+    # Sanity check signs before gating: 0,1,2,4,5 positive; 3,6,7 negative
+    for idx in (0, 1, 2, 4, 5):
+        assert raw_adv[idx] > 0.0, f"Expected raw_adv[{idx}] > 0, got {raw_adv}"
+    for idx in (3, 6, 7):
+        assert raw_adv[idx] < 0.0, f"Expected raw_adv[{idx}] < 0, got {raw_adv}"
+
+    # Helper to run EditNFT.step and capture exact advantages passed into _backward!
+    from src.pose_control.qwen21_semantic_rl import sampler as _sampler
+    from tests.test_semantic_rl_edit_nft import TinyLoRA
+    monkeypatch.setattr(_sampler, "prepare_schedule", lambda *args: (Euler(), 0.))
+
+    def _run_step(recipe_obj, *, use_restored: bool):
+        p = TinyPipeline()
+        p.transformer = TinyLoRA().eval()
+        cdir = tmp_path / f"cond_{recipe_obj.objective}_{recipe_obj.anomaly_guard}_{recipe_obj.stage_weighting}_{use_restored}"
+        cdir.mkdir(parents=True, exist_ok=True)
+        c_local = _condition(p, cdir, prompt="dual")
+        # Bind policy_version & condition_sha256 for stored replay
+        from src.pose_control.qwen21_semantic_rl.edit_nft import rollout_version
+        from src.pose_control.qwen21_semantic_rl.lora import lora_parameters_digest
+        trainer = EditNFT(p, recipe_obj, base_sha256=c_local.base_sha256, reward_protocol="p-05a", velocity_limits=[1e3] * 40)
+        pv = rollout_version(c_local.base_sha256, lora_parameters_digest(p.transformer), 0)
+        rebound_rows = tuple(replace(r, condition_sha256=c_local.condition_sha256, policy_version=pv) for r in (restored_rows if use_restored else rows))
+        payload = restored if use_restored else live
+        if recipe_obj.objective == "global":
+            payload = dict(payload.global_scores)
+        elif recipe_obj.objective == "spatial":
+            payload = payload.regions
+        captured = []
+        orig_backward = trainer._backward
+        def _spy_backward(cond_arg, valid_arg, row_arg, adv_arg, divisor_arg, local_arg, **kw):
+            captured.append((row_arg.seed, None if adv_arg is None else float(adv_arg.item())))
+            return orig_backward(cond_arg, valid_arg, row_arg, adv_arg, divisor_arg, local_arg, **kw)
+        monkeypatch.setattr(trainer, "_backward", _spy_backward)
+        res = trainer.step([(c_local, canvas)], None, seed=base_seed, stored=[(rebound_rows, payload)])
+        return res, dict(captured)
+
+    # D arm (live & restored): truncates pending positive 0 & 1 to 0.0; preserves 2, 3 (neg), 4 (severe_anatomy), 5, 6, 7!
+    res_d_live, cap_d_live = _run_step(recipe_d, use_restored=False)
+    res_d_rest, cap_d_rest = _run_step(recipe_d, use_restored=True)
+    assert cap_d_live == cap_d_rest
+    assert cap_d_live[base_seed + 0] == 0.0
+    assert cap_d_live[base_seed + 1] == 0.0
+    assert cap_d_live[base_seed + 2] == pytest.approx(raw_adv[2])  # duplicate box cleared keeps positive!
+    assert cap_d_live[base_seed + 3] == pytest.approx(raw_adv[3])  # pending negative preserved!
+    assert cap_d_live[base_seed + 4] == pytest.approx(raw_adv[4])  # D does NOT enable E's anomaly_guard!
+    for idx in (5, 6, 7):
+        assert cap_d_live[base_seed + idx] == pytest.approx(raw_adv[idx])  # no recentering!
+    pg_d = res_d_live["pending_count_guard"]
+    assert pg_d["flagged_candidates"] == 3 and pg_d["truncated_candidates"] == 2
+    assert pg_d["suppressed_positive_mass"] == pytest.approx(raw_adv[0] + raw_adv[1], abs=1e-5)
+    assert res_d_live["anomaly_guard"]["enabled"] is False
+
+    # F arm (joint + phase_credit, anomaly_guard=False): same pending truncation as D!
+    recipe_f = EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, times=2, stage_weighting="phase_credit")
+    res_f, cap_f = _run_step(recipe_f, use_restored=True)
+    assert cap_f == cap_d_live
+
+    # E arm (joint + anomaly_guard=True): truncates 0, 1 once in pending_count_guard, and 4 independently in anomaly_guard!
+    recipe_e = EditRecipe.pilot("joint", updates=1, prompts=1, candidates=8, times=2, anomaly_guard=True)
+    res_e, cap_e = _run_step(recipe_e, use_restored=True)
+    assert cap_e[base_seed + 0] == 0.0
+    assert cap_e[base_seed + 1] == 0.0
+    assert cap_e[base_seed + 2] == pytest.approx(raw_adv[2])
+    assert cap_e[base_seed + 3] == pytest.approx(raw_adv[3])
+    assert cap_e[base_seed + 4] == 0.0  # E independently truncates severe_anatomy!
+    assert res_e["pending_count_guard"]["truncated_candidates"] == 2
+    assert res_e["anomaly_guard"]["truncated_candidates"] == 1  # NO double-counting of candidates 0 & 1!
+    assert (
+        res_e["pending_count_guard"]["suppressed_positive_mass"]
+        + res_e["anomaly_guard"]["suppressed_positive_mass"]
+    ) == pytest.approx(raw_adv[0] + raw_adv[1] + raw_adv[4], abs=1e-5)
+
+    # Verify direct global gradient is strictly 0 at current == old for truncated pending candidate 0!
+    valid_flat = canvas.token_valid_coverage().flatten()
+    prep_d = prepare_regions(restored.regions, tuple(r.seed for r in restored_rows), valid_flat, "D")
+    v_probe = torch.full((1, valid_flat.numel(), 4), 0.25, requires_grad=True)
+    old_probe = v_probe.detach().clone()
+    _, terms_0 = _candidate_loss(
+        v_probe, old_probe, old_probe, torch.full_like(v_probe, 0.8), torch.zeros_like(v_probe),
+        0.5, torch.tensor([cap_d_rest[base_seed + 0]]), valid_flat.unsqueeze(0), recipe_d,
+        (prep_d.masks[:1], prep_d.advantages[:1], prep_d.weights[:1], prep_d.reserved[:1]),
+        return_terms=True,
+    )
+    if terms_0["global"] is not None:
+        g_glob_0 = torch.autograd.grad(terms_0["global"], v_probe)[0].abs().sum()
+        assert float(g_glob_0.item()) == 0.0
+
+    # B (global) & C (spatial) keep their respective objectives unchanged!
+    recipe_b = EditRecipe.pilot("global", updates=1, prompts=1, candidates=8, times=2)
+    _, cap_b = _run_step(recipe_b, use_restored=True)
+    for idx in range(8):
+        assert cap_b[base_seed + idx] == pytest.approx(raw_adv[idx])
+    recipe_c = EditRecipe.pilot("spatial", updates=1, prompts=1, candidates=8, times=2)
+    _, cap_c = _run_step(recipe_c, use_restored=True)
+    assert all(v is None for v in cap_c.values())
+
+

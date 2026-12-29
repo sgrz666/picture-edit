@@ -12,8 +12,9 @@ from .judge.group_reward.response_validator import is_severe_region_row
 
 
 HARD_REASON = "all_severe_anatomy"
-COUNT_DISPUTE_POLICIES = ("legacy", "duplicate_box_review_v1")
+COUNT_DISPUTE_POLICIES = ("legacy", "duplicate_box_review_v1", "duplicate_box_review_v2")
 DUPLICATE_BOX_REVIEW_POLICY = "duplicate_box_review_v1"
+DUPLICATE_BOX_REVIEW_V2_POLICY = "duplicate_box_review_v2"
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 # First-principles geometric + Body17 duplicate detection criteria.
@@ -29,6 +30,16 @@ _CLOSE_JOINT_DIST_NORM = 0.08
 _MIN_DUP_CLOSE_JOINT_FRACTION = 0.75
 _MIN_DUP_JOINTS_IN_EXPANDED_BOX = 0.75
 _MATCHED_BOX_EXPAND = 1.15
+
+# First-principles matched-pair Body17 distinctness criteria (v2):
+# Two distinct detection indices can still point to the same skeleton (duplicate boxes on one person).
+_MIN_DISTINCT_SHARED_JOINTS = 4
+_MIN_DISTINCT_MEDIAN_JOINT_DIST_NORM = 0.08
+_MIN_DISTINCT_SEPARATED_JOINTS = 4
+_MIN_DISTINCT_SEPARATED_FRACTION = 0.50
+_SPARSE_PAIR_MAX_IOU = 0.10
+_SPARSE_PAIR_MAX_COV = 0.25
+_SPARSE_PAIR_MIN_CENTROID_NORM = 0.25
 
 
 def diagnosis(response, ordered_ids, size):
@@ -143,6 +154,88 @@ def _compare_extra_to_matched(extra_pose, matched_pose, *, matched_idx: int, hw:
     }
 
 
+def _check_matched_pair_distinct(pose_a, pose_b, *, idx_a: int, idx_b: int) -> dict:
+    """Symmetrically check whether two matched detections represent two distinct Body17 people.
+
+    Fails closed (`pair_distinct=False`) when the two boxes share nearly identical Body17 joints
+    (same skeleton duplicated across boxes, even with slight joint jitter) or lack sufficient
+    visible Body17 evidence while overlapping.
+    """
+    inter = _box_intersection_area(pose_a.box, pose_b.box)
+    area_a = _box_area(pose_a.box)
+    area_b = _box_area(pose_b.box)
+    union = area_a + area_b - inter
+    cov_ab = inter / area_a if area_a > 0 else 0.0
+    cov_ba = inter / area_b if area_b > 0 else 0.0
+    max_cov = max(cov_ab, cov_ba)
+    iou = inter / union if union > 0 else 0.0
+
+    diag_a = float(np.linalg.norm(pose_a.box[2:] - pose_a.box[:2]))
+    diag_b = float(np.linalg.norm(pose_b.box[2:] - pose_b.box[:2]))
+    pair_scale = max(min(diag_a, diag_b), 1.0)
+
+    n_a = int(pose_a.valid.sum())
+    n_b = int(pose_b.valid.sum())
+    shared = pose_a.valid & pose_b.valid
+    n_shared = int(shared.sum())
+
+    centroid_dist_norm = None
+    if n_a > 0 and n_b > 0:
+        ca = pose_a.points[pose_a.valid].mean(axis=0)
+        cb = pose_b.points[pose_b.valid].mean(axis=0)
+        centroid_dist_norm = float(np.linalg.norm(ca - cb) / pair_scale)
+
+    if n_shared >= _MIN_DISTINCT_SHARED_JOINTS:
+        dists_norm = np.linalg.norm(pose_a.points[shared] - pose_b.points[shared], axis=-1) / pair_scale
+        median_dist_norm = float(np.median(dists_norm))
+        separated_joints = int((dists_norm > _CLOSE_JOINT_DIST_NORM).sum())
+        separated_fraction = float(separated_joints / n_shared)
+        close_fraction = float(1.0 - separated_fraction)
+        checks = {
+            "sufficient_shared_joints": True,
+            "body17_median_separated": median_dist_norm >= _MIN_DISTINCT_MEDIAN_JOINT_DIST_NORM,
+            "body17_separated_count": separated_joints >= _MIN_DISTINCT_SEPARATED_JOINTS,
+            "body17_separated_fraction": separated_fraction >= _MIN_DISTINCT_SEPARATED_FRACTION,
+        }
+        pair_distinct = all(checks.values())
+        reason = "distinct_body17_skeletons" if pair_distinct else "same_skeleton_or_insufficient_body17_separation"
+    else:
+        median_dist_norm = None
+        separated_joints = 0
+        separated_fraction = 0.0
+        close_fraction = 0.0
+        spatially_disjoint = (
+            iou < _SPARSE_PAIR_MAX_IOU
+            and max_cov < _SPARSE_PAIR_MAX_COV
+            and centroid_dist_norm is not None
+            and centroid_dist_norm >= _SPARSE_PAIR_MIN_CENTROID_NORM
+        )
+        checks = {
+            "sufficient_shared_joints": False,
+            "disjoint_fallback_low_iou": iou < _SPARSE_PAIR_MAX_IOU,
+            "disjoint_fallback_low_cov": max_cov < _SPARSE_PAIR_MAX_COV,
+            "disjoint_fallback_centroid": centroid_dist_norm is not None and centroid_dist_norm >= _SPARSE_PAIR_MIN_CENTROID_NORM,
+        }
+        pair_distinct = spatially_disjoint
+        reason = "disjoint_sparse_people" if pair_distinct else "insufficient_shared_body17_evidence_for_overlapping_pair"
+
+    return {
+        "matched_detection_indices": sorted([idx_a, idx_b]),
+        "box_iou": round(iou, 6),
+        "max_box_coverage": round(max_cov, 6),
+        "visible_body17_counts": [n_a, n_b],
+        "shared_visible_body17": n_shared,
+        "median_joint_dist_norm": None if median_dist_norm is None else round(median_dist_norm, 6),
+        "separated_joints": separated_joints,
+        "separated_joint_fraction": round(separated_fraction, 6),
+        "close_joint_fraction": round(close_fraction, 6),
+        "centroid_dist_norm": None if centroid_dist_norm is None else round(centroid_dist_norm, 6),
+        "checks": checks,
+        "reason": reason,
+        "pair_distinct": pair_distinct,
+    }
+
+
 def _review_candidate_count(
     *,
     cid: str,
@@ -154,6 +247,7 @@ def _review_candidate_count(
     targets,
     detection: Mapping,
     hw: tuple[int, int],
+    policy: str = DUPLICATE_BOX_REVIEW_POLICY,
 ) -> dict:
     from .study_pose import _match_people, _read_people
 
@@ -185,6 +279,14 @@ def _review_candidate_count(
 
     raw_count = len(poses)
     judge_ok = not judge_wrong
+    matched_pair_separation = None
+    if policy == DUPLICATE_BOX_REVIEW_V2_POLICY and both_matched and len(matched_indices) == 2:
+        matched_pair_separation = _check_matched_pair_distinct(
+            poses[matched_indices[0]],
+            poses[matched_indices[1]],
+            idx_a=matched_indices[0],
+            idx_b=matched_indices[1],
+        )
     extra_reviews = []
     if raw_count > expected_count and matched_set:
         for ex_idx in range(raw_count):
@@ -229,15 +331,34 @@ def _review_candidate_count(
             decision_detail = "detector_flagged_without_extra_box"
         else:
             dispute_reason = "detector_overcount_only"
-            if matched_targets_reliable and extra_reviews and all(r["is_duplicate"] for r in extra_reviews):
+            pair_ok = (
+                True
+                if policy == DUPLICATE_BOX_REVIEW_POLICY
+                else bool(matched_pair_separation is not None and matched_pair_separation["pair_distinct"])
+            )
+            if matched_targets_reliable and pair_ok and extra_reviews and all(r["is_duplicate"] for r in extra_reviews):
                 disposition = "duplicate_box_cleared"
-                decision_detail = "all_extra_boxes_verified_duplicate_via_box_and_body17"
+                decision_detail = (
+                    "distinct_matched_pair_and_all_extra_boxes_verified_duplicate"
+                    if policy == DUPLICATE_BOX_REVIEW_V2_POLICY
+                    else "all_extra_boxes_verified_duplicate_via_box_and_body17"
+                )
             else:
                 disposition = "pending_review"
                 if not matched_targets_reliable:
                     decision_detail = "target_people_not_reliably_matched"
+                elif not pair_ok:
+                    decision_detail = "matched_pair_not_distinct_same_skeleton_or_insufficient_evidence"
                 else:
                     decision_detail = "extra_box_failed_body17_duplicate_verification"
+
+    review_ev = {
+        "policy_version": policy,
+        "decision_detail": decision_detail,
+        "extra_boxes": extra_reviews,
+    }
+    if policy == DUPLICATE_BOX_REVIEW_V2_POLICY:
+        review_ev["matched_pair_separation"] = matched_pair_separation
 
     return {
         "candidate_id": cid,
@@ -249,11 +370,7 @@ def _review_candidate_count(
         "target_people_matched": target_match_info,
         "other_failure_reasons": list(other_failures),
         "dispute_reason": dispute_reason,
-        "review_evidence": {
-            "policy_version": DUPLICATE_BOX_REVIEW_POLICY,
-            "decision_detail": decision_detail,
-            "extra_boxes": extra_reviews,
-        },
+        "review_evidence": review_ev,
         "disposition": disposition,
     }
 
@@ -275,6 +392,10 @@ def count_guard(
     Under `policy="duplicate_box_review_v1"`, keeps the raw SDPose person_count score intact
     and independently reviews detector-only overcount disputes using target matching + box
     overlap clues + Body17 visible-joint consistency bound to each candidate's image SHA256.
+    Under `policy="duplicate_box_review_v2"`, additionally requires Body17 distinctness between
+    the two matched detections before clearing an overcount dispute so same-skeleton duplicate
+    boxes cannot masquerade as two distinct people, and binds unresolved `pending_review`
+    candidates for post-normalization positive global advantage truncation in joint NFT arms.
     """
     if policy not in COUNT_DISPUTE_POLICIES:
         raise ValueError(f"Unknown count_dispute_policy: {policy!r}")
@@ -300,11 +421,11 @@ def count_guard(
             sdpose_errors=detector_errors, judge_errors=judge_errors, confirmed=confirmed,
             disputed=disputed, floor=floor, all_wrong=len(confirmed) == len(ids)))
 
-    # policy == "duplicate_box_review_v1": fail closed on missing review inputs or invalid SHAs.
+    # policy in ("duplicate_box_review_v1", "duplicate_box_review_v2"): fail closed on missing inputs or invalid SHAs.
     from .study_pose import _target_poses
 
     if target_people is None or detections is None or hw is None or image_shas is None:
-        raise ValueError("duplicate_box_review_v1 requires target_people, detections, hw, and image_shas")
+        raise ValueError(f"{policy} requires target_people, detections, hw, and image_shas")
     if len(detections) != len(ids) or len(image_shas) != len(ids) or len(rewards) != len(ids):
         raise ValueError("Aligned detections, rewards, and image_shas are required for count dispute review")
     targets = _target_poses(list(target_people), tuple(hw))
@@ -343,6 +464,7 @@ def count_guard(
             targets=targets,
             detection=det,
             hw=tuple(hw),
+            policy=policy,
         )
         candidates_record[cid] = rec
         cand_failures = list(other_failures)
