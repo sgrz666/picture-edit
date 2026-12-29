@@ -150,3 +150,17 @@ python -B scripts/human_pairs_progress.py --collect
 [合并程序](四题对照_A整图与C主动选区_20261226/scripts/human_pairs_merge.py)只纳入完整批次。阶段结果在 `runs/人物20对双机阶段验收-时间戳/`，最终结果在 `runs/人物20对双机全量验收-时间戳/`。查阅 `analysis/人物配对实验结果.md` 和 `analysis/review_cases.html`。全量验收须核对 280 条独立回答、560 次高清读图请求、10 批额度快照和两套计分结果。按平台和并发阶段拆分的耗时保存在 `analysis/timing_by_profile.json`。
 
 2026 年 12 月 29 日已完成全部 20 对。[验收结果和 5 对分歧案例](四题对照_A整图与C主动选区_20261226/report/人物20对双机验收-20261229.md)中，Q4 双侧全对从 5/20 增至 8/20，95% 配对区间为 −5 至 +35 个百分点。服务器完成前 5 批后进入第 6 批额度等待，未领取任何本机题目，已结束等待进程。两台机器均无未决会话。
+
+## 11. 补测 60 张并汇总人物 100 张
+
+沿用 [人物 100 张清单](四题对照_A整图与C主动选区_20261226/data/human_ac4_100_public.json)，复用第 10 节通过验收的 280 条记录。新测 30 张缺陷图和 30 张真实照片，逐图完成 Q1–Q4，两组新增 480 次独立作答。服务器处理原清单第 1–5 批的未配对图片，本机处理第 6–10 批。每台机器各 15 张缺陷图、15 张真实照片。两组在同一台机器上按题串行，批内每个题号都有一半图片先跑 A。日志沿用了旧脚本的分母 280，新增会话编号为 281–760，进度以两份账本的 scored 计数为准。
+
+本机运行目录为 `runs/人物100张补测60张-20261229T090400Z`，服务器使用第 9 节目录下的 `ac4/runs/` 同名目录。两侧共用已核验的脚本、五个原始分片和独立评分器。在四题对照目录中查看两边进度，或在结果已齐时手动复核。
+
+```powershell
+python -X utf8 -B scripts/human100.py status
+ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/SalArt-VQA缺陷检测与agy主动观察对照-20261226/人物20对服务器续跑-20261229T080200Z && PYTHONPATH="$PWD/runtime" python3 -B ac4/scripts/human100.py status'
+python -X utf8 -B scripts/human100_results.py collect
+```
+
+[执行器](四题对照_A整图与C主动选区_20261226/scripts/human100.py)按两侧各自的额度窗口等待和续跑。只有确认没有活动进程、未决会话、权限或协议问题时，才可在对应机器用 `run` 恢复。已启动的本机 `join` 只等本轮数据齐全后合并一次，不另行调用模型。[汇总程序](四题对照_A整图与C主动选区_20261226/scripts/human100_results.py)检查 760 次会话和 1,520 次高清读图，并与原始人工答案独立比对。结果保存在本机运行目录的 `analysis100/`，包括 `人物100张评测结果.md`、`metrics.json`、`predictions.jsonl` 和 `verification.json`。Q1 只计 80 张，Q2–Q4 各计 100 张，配对指标仍计 20 对。
