@@ -177,3 +177,21 @@ ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/Sal
 12 月 30 日已完成[人物 100 张验收](四题对照_A整图与C主动选区_20261226/report/人物100张双机评测验收-20261230.md)。原入口重复加载续跑模块，会把新账本误作旧账本。改用 `python -X utf8 -B scripts/human100_finish.py collect` 校验两段签名和原始标注，不会启动模型。结果在本机续跑目录的 `analysis100/` 下。760 次作答全部有效，缺陷图四题全对从 22/50 增至 24/50，95% 配对区间为 −6 至 +14 个百分点。
 
 打开 `人物100张评测与逐图复核.html` 可按图片类型、题号和纠错方向筛选。跨机器查看时解压 `SalArt-VQA-100.zip`，打开 `index.html`。用 `python -X utf8 -B scripts/human100_gallery.py` 验证图片和离线包。脚本读取旧 20 对的输入、本机续跑输入和从服务器同名运行目录 `input/assets/` 取回的 `server-assets/`，逐次核对 1,520 次读图哈希。图片及完整预测只保留在实验环境。
+
+## 12. 人物 100 张加测 B 组预定双窗
+
+复用第 11 节原始 A/C 预测，SHA256 为 `6fc00b2a62771f8fb26d6539ddb164972253d03baa04068923faa157a7e00cab`。B 组按匿名图号与固定种子 20261226 从九窗中无放回抽两个。每张图四题沿用相同的窗口和顺序，生成参考图没有 Q1。B 先读整图再依次读取这两窗，每次明确请求 high。Q3 从官方候选框图裁窗，其他题从原图裁窗。选窗时不使用图像、人工标注和 A/C 答案。
+
+本轮目录是 `runs/人物100张B组预定双窗与ABC汇总-20261230T104000Z/`。冻结的 `data/plan.json` 以 C 的实际运行平台分配同一道题，本机 211 次，服务器 169 次。A/C 已有 760 次会话，B 新增 380 次，最终检查 1,140 个不同会话及 2,660 次成功读图。B 是后补实验，模型版本标识相同也不能排除时段和服务变化。三组对照重点比较 C 与 B，分开报告预定局部相对整图、主动选区相对整图的差值。
+
+本机首次运行时有 4 次断流，无最终答复。第 276、278 次经 CLI 日志确认为网络错误。原账本保留，派生账本 `output/network_resume.sqlite` 继承 105 个已回答题位。原始错误、证据摘要和重新分类保存在 `report/reviewed_transport.json`。服务端沿用独立账本。不要同时启动原本机执行器和续跑入口。
+
+在四题对照目录下用以下命令查看进度。两端都结束后，如果没有活动合并进程，可用最后一条命令离线复核并重新生成对照页。复核要通过 SSH 取回服务器的脱敏预测，无需调用模型。
+
+```powershell
+python -X utf8 -B scripts/human100_b_resume.py status
+ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/SalArt-VQA缺陷检测与agy主动观察对照-20261226/人物20对服务器续跑-20261229T080200Z && PYTHONPATH="$PWD/runtime" python3 -B ac4/abc_1230/human100_b.py status'
+python -X utf8 -B scripts/human100_abc.py collect
+```
+
+[固定窗口执行器](四题对照_A整图与C主动选区_20261226/scripts/human100_b.py)和[三组汇总入口](四题对照_A整图与C主动选区_20261226/scripts/human100_abc.py)依赖本机冻结的 20 对评测脚本、原始数据分片、旧运行图片和独立复核器。合并结果在 `analysisABC/` 下。打开 `人物100张ABC三组评测.html` 查看总分和逐题窗口，跨机器查看时解压 `SalArt-ABC-100.zip` 并打开 `index.html`。图片、完整日志和逐条预测不提交 Git。
