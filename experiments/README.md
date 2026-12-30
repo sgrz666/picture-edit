@@ -33,6 +33,7 @@
 - [双人 V3 手脸畸形检测与身份保持离线对照（2026-12-25）](双人手脸畸形检测与身份保持离线对照-20261225/README.md) 在冻结双人 V3（80 图 / 320 手 / 160 脸，2,400 次独立输入）与 Stage 3 留出集上完成 `HADM-L/G`、`MagicAssessor-7B`、`SDG-GRPO/SFT`、`DiffDoctor` 六组对照、`glintr100` vs `AdaFace-KPRPE` 身份对比及 8 选 1 策略回放。
 - [HandCraft 双人生成图与单手裁图畸形检测对照](HandCraft双人生成图与单手裁图畸形检测对照-20261226/README.md) 复用冻结的 V3 盲评，计划比较整图、原始手部裁图和扩大裁图。当前记录部署、输入审计与冒烟证据。
 - [双人手部形态与画质分项评测](双人手部形态与画质分项评测-20261227/README.md) 完成上述预检后的 80 张图、320 个手位对照。HandCraft 整图和 VBench 原裁各命中 2/22 个指缝异常。另含 CountHallu、DeQA 与历史 C1 复核。
+- [Qwen4 与 Gemini 双人手部异常识别基线对照](Qwen4与Gemini双人手部异常识别基线对照-20261230/README.md) 回放 6 组 RL 评分，逐图比较 40 张候选。严重手部异常中，Qwen4 Q8_0 关思考命中 0/7，Gemini C1 命中 6/7。另含 320 个手位的视觉预算对照和 88 张整图结构检查。
 
 ### 1. Qwen 2.1 Pro 适配器实验区 (`/data/shangguanrz/pic-edit-experiments/one/qwen21_pro_adapter_v1/`)
 - 源码核心：[`src/pose_control/qwen21_pro/`](../src/pose_control/qwen21_pro/)。

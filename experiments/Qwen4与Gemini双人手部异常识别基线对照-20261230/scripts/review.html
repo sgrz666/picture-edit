@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双人生成图逐手复核 · Qwen4 与 Gemini</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1520px;padding:22px 3% 54px;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#172d38;background:#f7f8f6}
+h1{font-size:clamp(21px,2.5vw,32px);letter-spacing:.02em;line-height:1.25;margin:4px 0 10px}
+small,p,figcaption{font-size:14px;color:#485d65}p{margin:6px 0 12px}
+header,nav,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}nav{border-block:1px solid #d2dbde;padding:12px 0;margin:14px 0}
+button,select{font:inherit;padding:5px 10px;background:white;border:1px solid #aebec0;color:#153742;border-radius:5px;max-width:100%}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.45}button:hover:not(:disabled){border-color:#066b63}
+button[aria-pressed=true]{background:#145a56;color:#fff}a{color:#06575d}figure{margin:0;min-width:0}
+.gallery{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.photo{height:clamp(202px,38vh,500px);display:grid;place-items:center;background:#e8edeb}
+.photo img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:zoom-in}
+figcaption{padding:4px 0 8px;font-weight:650}.tabs{margin:16px 0 12px}
+.proof{display:grid;grid-template-columns:minmax(188px,24%) 1fr;gap:20px;margin-top:10px}
+aside{display:flex;flex-direction:column;gap:6px}svg{width:100%;height:auto;max-height:350px;background:#eef2f0}
+article{display:grid;grid-template-columns:145px 180px 1fr;gap:16px;padding:12px 0;border-top:1px solid #d0dbd9}
+article span{overflow-wrap:anywhere}article b{font-size:15px}.warn{color:#9c3917}.ok{color:#096452}
+strong{color:#154f50}dialog{background:#172d38;max-width:98vw;max-height:98vh;border:none}
+dialog::backdrop{background:#0d1f29dc}dialog img{display:block;max-width:94vw;max-height:91vh;object-fit:contain}dialog button{position:absolute;right:10px;top:10px}
+@media(max-width:900px){.gallery{grid-template-columns:repeat(2,1fr)}.proof{grid-template-columns:1fr}aside{max-width:310px}article{grid-template-columns:1fr 1fr;gap:4px}article span:last-child{grid-column:1/-1}.photo{height:26vh}}
+</style>
+<header><h1>双人生成图逐手复核</h1><small>Qwen4-35B-A3B Q8_0　/　Gemini Helium High</small></header>
+<p>组评每次 20 图。逐图每次 13 图，含独立手部裁片。高思考只补测前两个任务。单手专项只看对应原裁。GT 和盲标未送入模型。点图放大，按 Esc 关闭。</p>
+<nav>
+<label>筛选 <select id="mode">
+<option value="recent">最新 RL 校准组</option>
+<option value="bad">盲标严重畸形</option>
+<option value="gap">盲标指缝异常</option>
+<option value="body">整图盲标严重异常</option>
+<option value="miss">逐图 · Qwen 漏检严重畸形</option>
+<option value="extra">逐图 · Qwen 补到 Gemini 漏检</option>
+<option value="fp">逐图 · Qwen 严重告警与盲标不符</option>
+<option value="diff">逐图 · 两者的粘连判断不同</option>
+<option value="roi">单手专项 · 额外 40 张图</option>
+<option value="all">全部历史手位</option>
+</select></label>
+<button id="prev" aria-label="上一条">←</button><select id="case" aria-label="任务与候选"></select>
+<button id="next" aria-label="下一条">→</button><strong id="position"></strong>
+</nav>
+<div id="stage">
+<strong id="title"></strong><p id="note"></p><div class="gallery" id="gallery"></div>
+<div id="tabs" class="tabs"></div>
+<div class="proof"><aside id="crop"></aside><section id="results"></section></div>
+<p>严重按对应协议的严重规则或期望分 ≤ 1 计。指缝标注只判断粘连与融合，不能说明有无缺指。未通过整份校验的答卷仅展示可绑定的原始诊断。重叠框可能覆盖同一只手。</p>
+</div>
+<dialog id="zoom"><button>关闭</button><img alt="整图查看"></dialog>
+<script>
+const data=/*DATA*/;
+const $=s=>document.getElementById(s);
+const slots=['P1 左手','P1 右手','P2 左手','P2 右手'];
+const label={natural_separated:'自然分离',normal_closed_fingers:'正常并指',narrow_adhesion:'窄缝粘连',fused_fingers:'明显融合',unassessable_occluded:'不可判',missing_finger:'缺指',none:'无'};
+const photos=new Map(data.photos.map(p=>[p.id,p]));
+let cases=[], index=0;
+function el(tag,text,cls){let node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
+function refresh(){
+ const mode=$('mode').value;
+ if(mode==='recent') cases=data.photos.slice(0,8).map(p=>({id:p.id,slot:data.slots[2]}));
+ else cases=data.rows.filter(r=>({
+  bad:r.severe===true,gap:r.gap===true,body:r.whole_body&&r.slot===data.slots[0],miss:r.severe===true&&r.qs_severe!==true,
+  extra:r.severe===true&&r.qs_severe===true&&r.gs_severe!==true,
+  fp:r.severe===false&&r.qs_severe===true,diff:r.severe!==null&&r.qs_fusion!==r.gs_fusion,
+  roi:r.severe===null,all:true
+ })[mode]);
+ const menu=$('case');menu.replaceChildren();
+ cases.forEach((c,i)=>menu.add(new Option(c.id+(mode==='recent'?'':' · '+slots[data.slots.indexOf(c.slot)]),i)));
+ select(0);
+}
+function select(i){
+ index=i; $('case').selectedIndex=i;
+ $('stage').hidden=!cases.length;
+ $('prev').disabled=i<=0;$('next').disabled=i>=cases.length-1;
+ $('position').textContent=cases.length?(i+1)+' / '+cases.length:'没有符合条件的手位';
+ if(!cases.length)return;
+ const p=photos.get(cases[i].id);
+ $('title').textContent=p.id;
+ $('note').textContent=p.note;
+ const grid=$('gallery');grid.replaceChildren();
+ p.images.forEach((src,j)=>{
+   let f=el('figure'), box=el('div','','photo'),name=['源图 A','目标 GT 原图 B · 仅展示','目标骨架','生成结果 '+p.id.split('/')[1]][j];
+   if(src){
+    const img=el('img');img.alt=name;img.src=src;
+    img.onclick=()=>{$('zoom').querySelector('img').src=src;$('zoom').showModal()};
+    box.append(img);
+   }else box.textContent='原配对记录缺少 GT 路径';
+   f.append(box,el('figcaption',name));grid.append(f)
+ });
+ detail(data.slots.indexOf(cases[i].slot));
+}
+function detail(i){
+ const p=photos.get(cases[index].id);
+ const [task,c]=p.id.split('/'), n=task==='最新组'?0:Number(task.slice(-3)),slot=data.slots[i];
+ const h=data.rows.find(r=>r.id===p.id&&r.slot===slot);
+ const tabs=$('tabs');tabs.replaceChildren();
+ slots.forEach((name,j)=>{let b=el('button',name);b.setAttribute('aria-pressed',String(i===j));b.onclick=()=>detail(j);tabs.append(b)});
+ let crop=$('crop'); crop.replaceChildren();
+ if(h){
+   const [x,y,u,v]=p.boxes[i], ns='http://www.w3.org/2000/svg';
+   const svg=document.createElementNS(ns,'svg'),im=document.createElementNS(ns,'image');
+   svg.setAttribute('viewBox',[x,y,u-x,v-y].join(' '));im.setAttribute('href',p.images[3]);im.setAttribute('width',p.wh[0]);im.setAttribute('height',p.wh[1]);svg.append(im);
+   crop.append(svg,el('small','原框 '+(u-x)+' × '+(v-y)+' px'+(h.overlap?' · 与其他手框重叠':'')));
+   crop.append(el('b','指缝盲标　'+label[h.label],h.gap?'warn':''));
+   if(h.severe!=null)crop.append(el('b','严重畸形　'+label[h.defect],h.severe?'warn':''));
+ }else crop.append(el('strong','最新一组 · 组评与整图专项'),el('p','同一人物的手可能与旧动作残留同时可见。可在整图沿前臂追到手腕，核对是否多出一只手。'));
+ const area=$('results');area.replaceChildren();
+ function section(name,verdict,why,flag,invalid){
+   const a=el('article');const title=el('b',name);
+   if(invalid)title.append(el('br'),el('small','整份校验未通过','warn'));
+   a.append(title,el('span',verdict,flag?'warn':''),el('span',why));area.append(a);
+ }
+ for(const mode of ['group','single']){
+  for(const model of ['gemini','qwen']){
+   const job=data.details[model][mode==='group'?'group_'+n:'single_'+n+'_'+c];
+   if(!job)continue;
+   const r=mode==='group'?job.groups[c]?.[slot]:job.single[slot];
+   const name=(model==='gemini'?'Gemini':'Qwen4')+(mode==='group'?' · 组评':' · 逐图');
+   const body=mode==='group'?job.other[c]?.summary:job.other.summary;
+   const decision=r?(r.error+' · '+(r.severe===true?'严重告警':r.severe===false?'未报严重':'不可判')+' · '+(r.fusion===true?'报融合':r.fusion===false?'未报融合':'融合未答')+' · '+(r.score??'无分')):'无可用诊断';
+   section(name,decision,(r?.evidence??job.errors.join(' '))+(body&&(n===0||h?.whole_body)?'　整图判断　'+body:''),r?.severe,!job.valid);
+  }
+ }
+ if(h){
+  const highJob=data.extra.high['single_'+n+'_'+c];
+  if(highJob){
+   const r=highJob.single[slot];
+   section('Qwen4 · 高思考',r?r.error+' · '+(r.severe===true?'严重告警':r.severe===false?'未报严重':'不可判')+' · '+(r.fusion===true?'报融合':r.fusion===false?'未报融合':'融合未答')+' · '+(r.score??'无分'):'无可用诊断',r?.evidence??highJob.errors.join(' '),r?.severe,!highJob.valid);
+  }
+  const roi=data.details.qwen['roi_'+task.slice(-3)+'_'+c+'_'+i];
+  section('Qwen4 · 单手',label[h.roi_label]??'无可用诊断',roi.other.evidence??'',h.roi_fusion,!roi.valid);
+  const high=data.extra.roi['roi_'+task.slice(-3)+'_'+c+'_'+i];
+  section('Qwen4 · 单手 1024',label[high.label]??'无可用诊断',high.evidence??'',['fused_fingers','narrow_adhesion'].includes(high.label),!high.label);
+ }
+ const body=data.extra.whole['whole_'+(n===0?'recent':task)+'_'+c];
+ const types={none:'未报严重',extra_person_or_head:'多出人物或头部',extra_or_detached_arm_or_hand:'额外或断开的手臂、手',extra_or_detached_leg_or_foot:'额外或断开的腿脚',severe_fusion_or_ownership:'严重融合或归属异常',uncertain:'不确定'};
+ section('Qwen4 · 整图专项',types[body.type]??'无可用诊断',body.evidence??'',!['none','uncertain'].includes(body.type),!body.type);
+ if(h)crop.append(el('b','整图盲标　'+(h.whole_body?'严重结构异常':'未标严重结构异常'),h.whole_body?'warn':''));
+}
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
+$('mode').onchange=refresh;$('case').onchange=()=>select($('case').selectedIndex);
+$('zoom').onclick=()=>$('zoom').close();refresh();
+</script></html>

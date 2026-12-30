@@ -232,5 +232,25 @@ experiments/**/cookies*.txt
 /experiments/HandCraft双人生成图与单手裁图畸形检测对照-20261226/output/*
 !/experiments/HandCraft双人生成图与单手裁图畸形检测对照-20261226/output/input_audit_summary.json
 
+# Qwen4 与 Gemini 离线回放。图像、原始答卷和运行日志仅留在实验盘。
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/
+/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/*
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/README.md
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/scripts/
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/tests/
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/data/
+/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/data/*
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/data/model.lock.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/
+/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/*
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/decisions.csv
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/summary.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/protocol.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/recent.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/controls.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/thinking.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/rank.json
+!/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/audit.json
+
 # WorkBuddy AI 草稿记忆（本地工具状态，不入库）
 /.workbuddy-ai/
