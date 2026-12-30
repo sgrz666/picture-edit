@@ -174,4 +174,6 @@ python -X utf8 -B scripts/resume_human100.py status
 ssh -o ClearAllForwardings=yes sg 'cd /data/shangguanrz/pic-edit-experiments/SalArt-VQA缺陷检测与agy主动观察对照-20261226/人物20对服务器续跑-20261229T080200Z && PYTHONPATH="$PWD/runtime" python3 -B ac4/scripts_resume_142335/resume_human100.py status'
 ```
 
-本机一次性合并进程使用 `python -X utf8 -B scripts/resume_human100.py join`，结果保存在新运行目录的 `analysis100/`。如果两端都已完成且合并进程已退出，可用同一入口的 `collect` 复核。不要同时启动原执行器。
+12 月 30 日已完成[人物 100 张验收](四题对照_A整图与C主动选区_20261226/report/人物100张双机评测验收-20261230.md)。原入口重复加载续跑模块，会把新账本误作旧账本。改用 `python -X utf8 -B scripts/human100_finish.py collect` 校验两段签名和原始标注，不会启动模型。结果在本机续跑目录的 `analysis100/` 下。760 次作答全部有效，缺陷图四题全对从 22/50 增至 24/50，95% 配对区间为 −6 至 +14 个百分点。
+
+打开 `人物100张评测与逐图复核.html` 可按图片类型、题号和纠错方向筛选。跨机器查看时解压 `SalArt-VQA-100.zip`，打开 `index.html`。用 `python -X utf8 -B scripts/human100_gallery.py` 验证图片和离线包。脚本读取旧 20 对的输入、本机续跑输入和从服务器同名运行目录 `input/assets/` 取回的 `server-assets/`，逐次核对 1,520 次读图哈希。图片及完整预测只保留在实验环境。

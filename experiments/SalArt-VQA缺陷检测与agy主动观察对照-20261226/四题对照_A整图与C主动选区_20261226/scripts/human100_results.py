@@ -197,7 +197,7 @@ def collect():
     require(h.WIN,"Collect on Windows")
     remote_path=h.RUN/"report/server_verified.json"
     if not remote_path.exists():
-        entry=("scripts_resume_142335/resume_human100.py" if
+        entry=("scripts_resume_142335/human100_finish.py" if
                "recovery" in read_json(h.RUN/"report/source.json") else "scripts/human100_results.py")
         cmd=(f'cd {REMOTE} && PYTHONPATH="$PWD/runtime" OPENBLAS_NUM_THREADS=1 '
              f'python3 -B ac4/{entry} export')
