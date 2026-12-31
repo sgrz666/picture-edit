@@ -12,6 +12,7 @@
 
 | 文件 | 一句话职责 |
 |---|---|
+| [`audit_glimmer_hand_annotations.py`](audit_glimmer_hand_annotations.py) | 读取 AbHuman 与 HAD 的原包或标注包，核对手框数量、尺度和跨集提示词重合。可导出归一化手框索引，见 [Glimmer 调研](../../docs/Glimmer手部缺陷识别与Q8微调调研_20261231.md) |
 | [`audit_hand_spatial_nft.py`](audit_hand_spatial_nft.py) | CPU 检查手区权重、共享参数影响和 LoRA 差分。加 `--sg` 复查历史手部训练、Gemini 评分与 100 份目标条件，见[双人手部 LoRA 调研](../../docs/双人手部LoRA与Spatial_DiffusionNFT_20261227.md) |
 | [`audit_hand_preference_pairs.py`](audit_hand_preference_pairs.py) | 复算 80 张双人候选中的单手偏好对上限。用 `--pairs` 列出复审编号，`--contact-probe` 检查移动手指和手腕时的分数，详见[手部交互调研](../../docs/Qwen21_手部生成与交互训练路线_20261227.md) |
 | [`audit_hand_quality_judges.py`](audit_hand_quality_judges.py) | 读取 V3 指缝盲标与评测汇总。加 `--sg` 核对两轮共同的 160 个手位并比较分项判断，详见[单手质量评测调研](../../docs/生成手部质量与畸形评测调研_20261226.md) |
