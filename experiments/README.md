@@ -26,6 +26,7 @@
 
 ## 二、最新重点实验物理落点与产物说明
 
+- [Glimmer × HAD 手部结构缺陷识别](Glimmer用HAD识别手部结构缺陷-20270101/README.md) 记录第一关的单手定位盲审、候选来源和分组去重。试跑和正式训练指定 sg 物理 GPU 2。
 - [Glimmer 1.5 30B 单卡联合 LoRA 显存实测](Glimmer手部缺陷识别INT8联合微调可行性验证-20261231/README.md) 原始 BF16 基座在一张 RTX 6000D 上完成 2,048 token 的合成输入更新，分配峰值 63.92 GiB。保留早期 INT8 记录。尚未评估手部识别效果。
 - [Semantic Feedback-guided Flow RL](semantic-feedback-flow-rl/README.md) 记录 Qwen LoRA 的语义 Judge、空间 RL、纠错 SFT 和蒸馏机制验证，含真机回执、热图与留出集对照。
 - [Qwen 2.1 手部生成先验 LoRA](qwen21-hand-prior-lora/README.md) 使用官方 I2I 训练入口和 InterHand2.6M 真实帧对，独立验证 Attention LoRA 的训练、保存与加载。
