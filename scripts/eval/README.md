@@ -7,6 +7,17 @@
 - `eval_native_spatialreward.py` 按固定脸手资格和候选 ROI 评估已保存的 Native RL 候选，记录局部子分、严重程度和理由。使用 `--repeats` 记录重复评分标准差，`--mode visual-linear` 等仅用于离线历史对照。 [清单格式及命令](../../src/pose_control/qwen21_full/native_rl/README.md#spatialreward-8b)
 - `select_native_rl_checkpoint.py` 从通用 Native RL 的 ODE 门禁导出 SFT 与合格的 checkpoint。读取独立视觉评分后，核对 checkpoint、图像、条件和报告 SHA，在同一留出集上选点。 [独立视觉选点](../../src/pose_control/qwen21_full/native_rl/README.md#独立视觉选点)
 
+### Spatial DiffusionNFT 独立逐手盲评
+
+`score_spatial_nft_blind_review.py` 使用 2026-12-29 固定三臂验收的素材和摘要。它只读已有评测、条件骨架和评分材料，用 CPU 核对 24 个任务、72 张整图、261 个手部裁图与 18 个交互裁图。
+
+- `audit --pack "$PACK" --eval-root "$EVAL" --out "$WORK/audit.json"` 核对素材、CSV/JSON 模板、SDPose 目标框与画布偏移，输出摘要和复核队列统计。
+- `prepare --pack "$PACK" --eval-root "$EVAL" --out "$WORK/reviewer"` 导出匿名原图、裁图、两份空 CSV、24 张实际条件骨架和复核队列。只把 `reviewer/` 交给独立评阅者。
+- `freeze` 接受 CSV 或 JSON，用评阅者交回的两个 SHA256 核验完整作答。空表、错图、重复行、未知字段和不符合评分口径的值都会导致失败。用单独记录的回执 SHA256 运行 `summarize`，它在复验回执、作答和图片之后才读取映射。
+- `summarize` 分别汇总近景和回归中 U01 对 Step16、U01 对 SFT 的共同可判分母、严重缺陷新增和消失、任务级结果及交互覆盖。零共同分母写为 `null`，原评分及各行证据留在冻结材料中。重叠框用于提醒复核，物理缺陷是否重复需回看图像。
+
+在仓库根运行 `python -B -m pytest -p no:cacheprovider -q tests/test_spatial_nft_blind_review.py`。真实包使用服务器历史快照中的 SDPose 锚框实现，工具与评阅说明保持原目录层级。四个命令的参数和路径见[派工单第 01、03 节](../../docs/Spatial_DiffusionNFT逐手盲评补修与D组五步试验派工单_20270101.md)。使用新输出目录，原始素材和冻结回执应原样留存。
+
 ### iPER 四臂 / V6 / Qwen21 主干评测
 
 | 文件 | 一句话职责 |
