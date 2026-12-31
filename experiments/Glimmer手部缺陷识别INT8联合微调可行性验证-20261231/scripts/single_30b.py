@@ -159,26 +159,28 @@ def measure(report, stage):
         print(stage, mem, flush=True)
 
 
-def build(folder, adapter=None):
-    quant = BitsAndBytesConfig(
-        load_in_8bit=True,
-        llm_int8_has_fp16_weight=False,
-        llm_int8_skip_modules=[
-            "model.vision_tower",
-            "model.vision_adapter",
-            "model.vision_projection",
-            "lm_head",
-        ],
-    )
+def build(folder, *, precision, adapter=None):
+    kwargs = {}
+    if precision == "int8":
+        kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_8bit=True,
+            llm_int8_has_fp16_weight=False,
+            llm_int8_skip_modules=[
+                "model.vision_tower",
+                "model.vision_adapter",
+                "model.vision_projection",
+                "lm_head",
+            ],
+        )
     m, info = Glimmer.from_pretrained(
         folder,
         dtype=DT,
-        quantization_config=quant,
         attn_implementation="sdpa",
         device_map={"": 0},
         use_safetensors=True,
         local_files_only=True,
         output_loading_info=True,
+        **kwargs,
     )
     for k in (
         "missing_keys",
@@ -196,7 +198,7 @@ def build(folder, adapter=None):
     for name, mod in m.named_modules():
         if not isinstance(mod, torch.nn.Linear):
             continue
-        if name.startswith("model.language_model.layers."):
+        if precision == "int8" and name.startswith("model.language_model.layers."):
             require(
                 isinstance(mod, bnb.nn.Linear8bitLt)
                 and mod.weight.dtype == torch.int8
@@ -211,7 +213,11 @@ def build(folder, adapter=None):
         Counter(map(family, targets)) == dict(zip(FAMILIES, (416, 300, 2, 1))),
         "LoRA target mismatch",
     )
-    model, params = load_lora(m, targets, "bnb", path=adapter)
+    # Isolate adapter initialization from any random numbers used by the loader.
+    torch.manual_seed(20261231)
+    model, params = load_lora(
+        m, targets, "bnb" if precision == "int8" else "bf16", path=adapter
+    )
     require(all(p.is_cuda for p in model.parameters()), "CPU or disk offload detected")
     require(
         sum(p.numel() for p in params.values()) == 65941504
@@ -297,8 +303,17 @@ def run(args):
     torch.use_deterministic_algorithms(True)
     torch.backends.cuda.enable_cudnn_sdp(False)
     free, total = torch.cuda.mem_get_info()
-    require(free >= 56 * GIB, "less than 56 GiB free on selected GPU")
-    torch.cuda.set_per_process_memory_fraction(52 * GIB / total)
+    cap = (
+        args.cap_gib
+        if args.cap_gib is not None
+        else (79 if args.base_precision == "bf16" else 52)
+    )
+    require(0 < cap * GIB < total, "invalid single-GPU allocator limit")
+    # The allocator limit is a ceiling. Check available memory against the
+    # measured working set plus headroom, not the entire ceiling.
+    minimum = 72 if args.base_precision == "bf16" else 56
+    require(free >= minimum * GIB, f"less than {minimum} GiB free on selected GPU")
+    torch.cuda.set_per_process_memory_fraction(cap * GIB / total)
     args.out.mkdir(exist_ok=False)
     torch.manual_seed(20261231)
     report = dict(
@@ -324,20 +339,41 @@ def run(args):
         device_count=torch.cuda.device_count(),
         free_gib=round(free / GIB, 3),
         total_gib=round(total / GIB, 3),
-        cap_gib=52,
+        cap_gib=cap,
+        base_precision=args.base_precision,
+        visible_device=os.environ.get("CUDA_VISIBLE_DEVICES"),
+        seed=20261231,
+        runner_sha256=sha(Path(__file__)),
+        lora_code_sha256=sha(BASE / "scripts/smoke.py"),
         memory={},
         steps=[],
         lr=LR,
     )
     data = {k: v.cuda() if torch.is_tensor(v) else v for k, v in data.items()}
     with measure(report, "load"):
-        model, params, opt = build(args.folder)
+        model, params, opt = build(args.folder, precision=args.base_precision)
     report["trainable"] = sum(p.numel() for p in params.values())
     report["int8_linear"] = sum(
         isinstance(m, bnb.nn.Linear8bitLt) for m in model.modules()
     )
-    require(report["int8_linear"] == 416, "unexpected quantized matrix count")
-    # The adapters start with a zero B matrix. Test with the actual INT8 model.
+    expected_int8 = 416 if args.base_precision == "int8" else 0
+    require(report["int8_linear"] == expected_int8, "unexpected quantized matrix count")
+    frozen_by_dtype = Counter()
+    for p in model.parameters():
+        if not p.requires_grad:
+            frozen_by_dtype[str(p.dtype)] += p.numel()
+    quantized = 25_163_726_848 if expected_int8 else 0
+    require(
+        frozen_by_dtype
+        == Counter(
+            {"torch.bfloat16": 29_776_626_688 - quantized, "torch.int8": quantized}
+        ),
+        f"unexpected base dtypes: {frozen_by_dtype}",
+    )
+    report["frozen_by_dtype"] = frozen_by_dtype
+    report["initial_lora_sha256"] = adapter_digest(params)
+    print("BASE", dict(frozen_by_dtype), report["initial_lora_sha256"], flush=True)
+    # The adapters start with a zero B matrix. Compare to the same frozen base.
     with measure(report, "zero_lora"), torch.no_grad():
         model.eval()
         with model.disable_adapter():
@@ -396,7 +432,9 @@ def run(args):
             and k != "lm_head"
             and "patch_embedder" not in k
         ]
-        rebuilt, params = load_lora(base, targets, "bnb", path=path)
+        rebuilt, params = load_lora(
+            base, targets, "bnb" if expected_int8 else "bf16", path=path
+        )
         require(list(params) == order, "optimizer parameter order changed")
         require(adapter_digest(params) == at_save, "LoRA reload mismatch")
         opt = torch.optim.AdamW(
@@ -451,6 +489,10 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("out", type=Path, nargs="?")
     p.add_argument("--inputs-only", action="store_true")
+    p.add_argument("--base-precision", choices=("int8", "bf16"), default="int8")
+    p.add_argument(
+        "--cap-gib", type=int, help="PyTorch allocation limit per process, in GiB"
+    )
     p.add_argument(
         "--check-2048",
         action="store_true",

@@ -26,7 +26,7 @@
 
 ## 二、最新重点实验物理落点与产物说明
 
-- [Glimmer 1.5 30B 单卡 INT8 联合 LoRA](Glimmer手部缺陷识别INT8联合微调可行性验证-20261231/README.md) 在 1 张 RTX 6000D 上实测 2,048 token 的合成输入，分配峰值 48.36 GiB。重放第 5 步时 LoRA 参数逐个一致，尚未评估手部识别效果。
+- [Glimmer 1.5 30B 单卡联合 LoRA 显存实测](Glimmer手部缺陷识别INT8联合微调可行性验证-20261231/README.md) 原始 BF16 基座在一张 RTX 6000D 上完成 2,048 token 的合成输入更新，分配峰值 63.92 GiB。保留早期 INT8 记录。尚未评估手部识别效果。
 - [Semantic Feedback-guided Flow RL](semantic-feedback-flow-rl/README.md) 记录 Qwen LoRA 的语义 Judge、空间 RL、纠错 SFT 和蒸馏机制验证，含真机回执、热图与留出集对照。
 - [Qwen 2.1 手部生成先验 LoRA](qwen21-hand-prior-lora/README.md) 使用官方 I2I 训练入口和 InterHand2.6M 真实帧对，独立验证 Attention LoRA 的训练、保存与加载。
 - [FoundHand-10M 手部先验 LoRA](hand-prior-lora-foundhand10m/README.md) 将同序列配对导出为 A RGB、B SDPose 手部条件和 B RGB 监督，用独立 LoRA 训练真实手势与手物交互。

@@ -1,0 +1,79 @@
+{
+  "inputs": {
+    "input_ids": {
+      "shape": [
+        1,
+        2048
+      ],
+      "sha256": "2612e7ed7b586fe48cce4343463114ef6f49cf35a66fb4bb96c649b40274582e"
+    },
+    "attention_mask": {
+      "shape": [
+        1,
+        2048
+      ],
+      "sha256": "3d41f737d71652d14898acb6fcf4f34380d86f8cc6db76ec984b624fb014dd30"
+    },
+    "pixel_values": {
+      "shape": [
+        7400,
+        1176
+      ],
+      "sha256": "257a7a8451e36258069df24ff1539a531f0b57cde80805b5539e422b6749c0dc"
+    },
+    "image_grid_thw": {
+      "shape": [
+        1,
+        3
+      ],
+      "sha256": "186a683c716278a296bc8d12f015e0621a924f48bbe9c1481164006760f6cce6"
+    },
+    "labels": {
+      "shape": [
+        1,
+        2048
+      ],
+      "sha256": "79c3c0c16341a77a95766e2a84e34f9e01b7ef46162b4909c9c287a56b18a5bc"
+    },
+    "answer_tokens": 28,
+    "image_tokens": 1850
+  },
+  "memory": {
+    "step6_forward": {
+      "seconds": 1.496,
+      "peak_allocated_gib": 63.176,
+      "peak_reserved_gib": 64.066,
+      "end_allocated_gib": 60.838
+    },
+    "step6_backward": {
+      "seconds": 3.323,
+      "peak_allocated_gib": 63.921,
+      "peak_reserved_gib": 65.609,
+      "end_allocated_gib": 56.086
+    },
+    "step6_update": {
+      "seconds": 0.221,
+      "peak_allocated_gib": 56.331,
+      "peak_reserved_gib": 65.609,
+      "end_allocated_gib": 56.209
+    }
+  },
+  "after_step5_lora_sha256": "6a2155011c8bc88de728096538937f75f416ecb212b08540b59297c0f06f1044",
+  "step": {
+    "step": 6,
+    "loss": 0.4515886604785919,
+    "grad_norm": 10.375,
+    "nonzero_grad_tensors": {
+      "vision_tower": 600,
+      "language_model": 832,
+      "vision_adapter": 4,
+      "vision_projection": 2
+    },
+    "updated_tensors": {
+      "vision_tower": 600,
+      "language_model": 832,
+      "vision_adapter": 4,
+      "vision_projection": 2
+    }
+  }
+}

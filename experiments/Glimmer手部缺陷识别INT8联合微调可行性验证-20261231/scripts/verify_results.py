@@ -37,10 +37,19 @@ def verify_result(root, run):
         == 65_941_504,
         "LoRA count",
     )
-    require(
-        out["int8_linear"] == inventory["linears"]["language_model"]["count"] == 416,
-        "INT8 coverage",
-    )
+    # The original INT8-only run predates the explicit precision field.
+    precision = out.get("base_precision", "int8")
+    require(precision in ("bf16", "int8"), "unknown base precision")
+    language = inventory["linears"]["language_model"]
+    require(language["count"] == 416, "unexpected language model")
+    int8 = precision == "int8"
+    require(out["int8_linear"] == (416 if int8 else 0), "INT8 coverage")
+    if "base_precision" in out:
+        expected = {"torch.bfloat16": inventory["params"]}
+        if int8:
+            expected["torch.bfloat16"] -= language["params"]
+            expected["torch.int8"] = language["params"]
+        require(out["frozen_by_dtype"] == expected, "wrong base weight storage")
     require(out["frozen_storage_versions_unchanged"], "base changed")
     require(out["replay_loss_exact"] and out["replay_adapter_exact"], "replay failed")
     require(out["steps"][-1]["loss"] == out["replay_loss"], "replay loss")
@@ -98,6 +107,7 @@ def verify_result(root, run):
         if k.startswith("step") and "replay" not in k
     ]
     return {
+        "base_precision": precision,
         "single_gpu": out["device"],
         "trainable": out["trainable"],
         "short_loss": [s["loss"] for s in out["steps"]],

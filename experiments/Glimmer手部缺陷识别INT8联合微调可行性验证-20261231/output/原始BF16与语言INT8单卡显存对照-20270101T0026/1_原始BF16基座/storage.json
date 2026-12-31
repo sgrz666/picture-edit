@@ -1,0 +1,23 @@
+{
+  "checkpoint_sha256": "8dca7673368c9544f96d080f5933db673a093752933643d9ed6ef48edf8e8609",
+  "optimizer_sha256": "71393e96cd223d26a93376aa22f73bb9f88bcff28f868338cbb6b33dedf85633",
+  "trainable": 65941504,
+  "tensor_count": 1438,
+  "bf16_params_by_branch": {
+    "language_model": 52396032,
+    "vision_adapter": 147456,
+    "vision_projection": 86016,
+    "vision_tower": 13312000
+  },
+  "adapter_bytes": 131883008,
+  "adamw_bf16_bytes": {
+    "exp_avg": 131883008,
+    "exp_avg_sq": 131883008
+  },
+  "optimizer_storage_by_device": {
+    "cpu": 5752,
+    "cuda:0": 263766016
+  },
+  "estimated_dense_bf16_grad_bytes": 131883008,
+  "estimated_live_training_bytes": 527532032
+}

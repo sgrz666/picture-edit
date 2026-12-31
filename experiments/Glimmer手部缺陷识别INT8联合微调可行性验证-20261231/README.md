@@ -1,4 +1,41 @@
-# Glimmer 1.5 30B 的 INT8 联合 LoRA 能否在单卡上训练？
+# Glimmer 1.5 30B 单卡联合 LoRA 显存实测
+
+## 原始 BF16 基座单卡实测（2027-01-01）
+
+**单张 RTX 6000D 可以训练完整 Glimmer 1.5 30B 的联合 LoRA。** 基座的 29,776,626,688 个参数全为冻结的 BF16，量化线性层为 0。没有分片或卸载。视觉编码器、视觉 Adapter、Projection 和语言侧的 LoRA 都发生了更新。
+
+| 阶段 | PyTorch 分配峰值 | PyTorch 预留峰值 |
+|---|---:|---:|
+| 加载基座及 LoRA | 55.588 GiB | 55.596 GiB |
+| [382 token，连续 5 步](output/原始BF16与语言INT8单卡显存对照-20270101T0026/1_原始BF16基座/result.json) | 57.292 GiB | 58.066 GiB |
+| [2,048 token，第 6 步](output/原始BF16与语言INT8单卡显存对照-20270101T0026/1_原始BF16基座/long.json) | **63.921 GiB** | **65.609 GiB** |
+
+[独立 NVML 采样](output/原始BF16与语言INT8单卡显存对照-20270101T0026/1_原始BF16基座/nvml.json)从权重加载期间开始，覆盖全部更新，间隔约 0.1 秒。训练进程最高观测值为 66.20 GiB，含 CUDA 上下文等额外开销，瞬时峰值可能更高。预留峰值已经包含分配的显存，两列不能相加。
+
+**LoRA 自身占多少？** [第 4 步的断点清点](output/原始BF16与语言INT8单卡显存对照-20270101T0026/1_原始BF16基座/storage.json)确认，1,438 个 LoRA 张量共 65,941,504 个参数，BF16 权重占 125.77 MiB。AdamW 一阶、二阶状态也各占 125.77 MiB。按同时持有完整 BF16 梯度再加 125.77 MiB，合计约 **503.09 MiB（0.49 GiB）**。这个估计只算上述四份张量，反向传播保存的激活、临时工作区和检查更新时的参数副本计入整机单进程峰值。
+
+沿用下文的 Meta 发布权重和输入哈希、激活重算、SDPA、rank 8、alpha 16、微批量 1 和学习率 5e-5。PyTorch 分配上限从 52 调到 79 GiB。恢复第 4 步的适配器和优化器后，重放第 5 步的损失和全部适配器参数与连续执行一致。验证在同一进程内完成。两组输入都是合成噪声，长输入只跑了 1 步。真实手部数据的长程稳定性、识别效果和更大批量的显存仍需单独验证。
+
+在仓库根目录复核上述短、长输入结果，不需要 GPU。
+
+```powershell
+$E = 'experiments/Glimmer手部缺陷识别INT8联合微调可行性验证-20261231'
+python "$E/scripts/verify_results.py" "$E/output/原始BF16与语言INT8单卡显存对照-20270101T0026/1_原始BF16基座"
+```
+
+在 sg 复跑时，沿用下方“怎样复算”的环境变量和权重路径，将工作目录切到本次快照。保留空闲显存检查，输出使用新目录。原始运行要求 81 GiB 空闲，后续只调整了启动前的空闲量检查，未改变训练计算或显存上限。已跑版本保存在快照的 `output/1_原始BF16基座/single_30b.py`。本轮按最新范围仅报告 BF16，额外的 INT8 对照已在开训前停止。
+
+```bash
+cd /data/shangguanrz/pic-edit-experiments/RL/Glimmer手部缺陷识别INT8联合微调可行性验证-20261231/原始BF16与语言INT8单卡显存对照-20270101T0026
+D="output/bf16-$(date -u +%Y%m%dT%H%M%SZ)"
+"$P" scripts/single_30b.py "$M" "$D" --base-precision bf16 --cap-gib 79 --check-2048 &
+pid=$!
+"$P" scripts/sample_vram.py "$pid" "$CUDA_VISIBLE_DEVICES" "$D/nvml.json"
+wait "$pid" && "$P" scripts/verify_results.py "$D" &&
+"$P" scripts/inspect_lora_storage.py "$D" --save "$D/storage.json"
+```
+
+## 早期 INT8 试跑（2026-12-31）
 
 **能。** 1 张 RTX 6000D 完成了 5 步短输入更新、1 步长输入更新及一次第 5 步重放。语言块的 416 个线性层使用冻结 INT8 权重，视觉侧基座冻结为 BF16。只更新 BF16 LoRA。30B 试跑没有启用多卡、CPU 卸载或磁盘卸载。
 
