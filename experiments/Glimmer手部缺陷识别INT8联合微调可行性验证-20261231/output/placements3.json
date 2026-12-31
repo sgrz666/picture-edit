@@ -1,0 +1,63 @@
+{
+  "2": {
+    "256": [
+      [
+        4096
+      ],
+      [
+        128
+      ]
+    ],
+    "4096": [
+      [
+        65536
+      ],
+      [
+        2048
+      ]
+    ],
+    "6656": [
+      [
+        106496
+      ],
+      [
+        3328
+      ]
+    ],
+    "19968": [
+      [
+        319488
+      ],
+      [
+        9984
+      ]
+    ],
+    "selective": {
+      "256": "shard",
+      "4096": "shard",
+      "6656": "shard",
+      "19968": "shard",
+      "adapter": "shard"
+    }
+  },
+  "3": {
+    "256": "AssertionError: When a parameter is unevenly sharded by FSDP (orig size=torch.Size([256, 32]), FSDP world size=3), fsdp_pre_all_gather must return all-gather inputs with the padded sharded size torch.Size([86, 32]) but got [torch.Size([84, 32]), torch.Size([84])]",
+    "4096": "AssertionError: When a parameter is unevenly sharded by FSDP (orig size=torch.Size([4096, 32]), FSDP world size=3), fsdp_pre_all_gather must return all-gather inputs with the padded sharded size torch.Size([1366, 32]) but got [torch.Size([1364, 32]), torch.Size([1364])]",
+    "6656": "AssertionError: When a parameter is unevenly sharded by FSDP (orig size=torch.Size([6656, 32]), FSDP world size=3), fsdp_pre_all_gather must return all-gather inputs with the padded sharded size torch.Size([2219, 32]) but got [torch.Size([2218, 32]), torch.Size([2218])]",
+    "19968": [
+      [
+        212992
+      ],
+      [
+        6656
+      ]
+    ],
+    "selective": {
+      "256": "replicate",
+      "4096": "replicate",
+      "6656": "replicate",
+      "19968": "shard",
+      "adapter": "shard"
+    }
+  }
+}

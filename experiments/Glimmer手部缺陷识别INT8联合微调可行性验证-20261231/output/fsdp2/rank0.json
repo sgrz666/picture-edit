@@ -1,0 +1,28 @@
+{
+  "fixture_sha256": "5fa34fffa53d36d35e4f29aee9c6aa18cb14ee032f11f4f0e79885a2b5ba67f5",
+  "rank": 0,
+  "world": 2,
+  "quantized": 16,
+  "int8_local_bytes": 163840,
+  "steps": [
+    {
+      "loss": 6.2369489669799805,
+      "changed": [
+        "language_model",
+        "vision_adapter",
+        "vision_projection",
+        "vision_tower"
+      ]
+    },
+    {
+      "loss": 6.151797294616699,
+      "changed": [
+        "language_model",
+        "vision_adapter",
+        "vision_projection",
+        "vision_tower"
+      ]
+    }
+  ],
+  "replay_exact": true
+}

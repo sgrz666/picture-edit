@@ -1,0 +1,94 @@
+{
+  "fixture_sha256": "5fa34fffa53d36d35e4f29aee9c6aa18cb14ee032f11f4f0e79885a2b5ba67f5",
+  "versions": {
+    "torch": "2.8.0+cu128",
+    "transformers": "5.17.0",
+    "peft": "0.20.0",
+    "bitsandbytes": "0.50.2",
+    "torchao": "0.16.0"
+  },
+  "gpu": "NVIDIA RTX 6000D",
+  "mode": "ao",
+  "trainable": 74752,
+  "dtype": "torch.bfloat16",
+  "frozen_sha256": "48c8573f3a3767e48bf434a686c29af90bc5dfd1e00c6e52bf1e2470d6394859",
+  "steps": [
+    {
+      "loss": 6.2369489669799805,
+      "nonzero_grads": {
+        "vision_tower": 12,
+        "language_model": 16,
+        "vision_adapter": 2,
+        "vision_projection": 1
+      },
+      "updated": {
+        "vision_tower": 12,
+        "language_model": 16,
+        "vision_adapter": 2,
+        "vision_projection": 1
+      }
+    },
+    {
+      "loss": 6.140170097351074,
+      "nonzero_grads": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      },
+      "updated": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      }
+    },
+    {
+      "loss": 6.061848163604736,
+      "nonzero_grads": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      },
+      "updated": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      }
+    },
+    {
+      "loss": 6.025417327880859,
+      "nonzero_grads": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      },
+      "updated": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      }
+    },
+    {
+      "loss": 5.976263046264648,
+      "nonzero_grads": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      },
+      "updated": {
+        "vision_tower": 24,
+        "language_model": 32,
+        "vision_adapter": 4,
+        "vision_projection": 2
+      }
+    }
+  ],
+  "reload_max_abs": 0.0,
+  "replay_exact": true
+}

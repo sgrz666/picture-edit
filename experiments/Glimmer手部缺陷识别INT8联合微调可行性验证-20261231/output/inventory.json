@@ -1,0 +1,31 @@
+{
+  "keys": 1436,
+  "params": 29776626688,
+  "linears": {
+    "vision_tower": {
+      "count": 301,
+      "params": 1849921536,
+      "lora": 13312000
+    },
+    "language_model": {
+      "count": 416,
+      "params": 25163726848,
+      "lora": 52396032
+    },
+    "vision_adapter": {
+      "count": 2,
+      "params": 41943040,
+      "lora": 147456
+    },
+    "vision_projection": {
+      "count": 1,
+      "params": 27262976,
+      "lora": 86016
+    },
+    "lm_head": {
+      "count": 1,
+      "params": 1344831488,
+      "lora": 0
+    }
+  }
+}
