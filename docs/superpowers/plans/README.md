@@ -18,6 +18,7 @@
 | [2026-10-20-qwen21-identity-retarget/README.md](2026-10-20-qwen21-identity-retarget/README.md) | 身份保持与体型解耦：总体路线、数据/评测、分阶段实验、Pro V2改造、相机/接触重定向及执行批次，共6份方案＋索引；尚未执行 | 10-20 |
 | 2026-10-29-hia-geometry-training.md | HIA 双人几何训练与数据清洗准备计划 | 10-29 |
 | 2026-10-30-hi4d-grounded-v5.md | Hi4D Grounded V5 严格人物绑定与 3D 姿态控制验证计划 | 10-30 |
+| [Glimmer 用 HAD 识别手部结构缺陷](2027-01-01-glimmer-had-hand-sft.md) | 先审 60 个候选，按提示词隔离任务，单卡 BF16 联合 LoRA 与原始基座做逐手对照 | 2027-01-01 |
 
 
 ## 与上下层的关系
