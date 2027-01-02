@@ -43,6 +43,11 @@ def file_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def verify_control_crop(square, annotation, hand_id):
+    require(not any(intersect(square, hand["box"]) > 0 for hand in annotation),
+            f"Unannotated crop includes another HAD hand: {hand_id}")
+
+
 def verify(directory, dataset):
     manifest = read_rows(directory / "candidates.jsonl")
     original = read_rows(directory / "audit" / "original_labels.jsonl")
@@ -94,6 +99,7 @@ def verify(directory, dataset):
     slots = []
     counts = Counter()
     methods = Counter()
+    strict_controls_checked = 0
     for row, hidden in zip(manifest, original):
         hand_id = row["hand_id"]
         src = by_image[hidden["image"]]
@@ -158,6 +164,9 @@ def verify(directory, dataset):
             expected, square = square_crop(raw.convert("RGB"), row["hand_box_xyxy"])
             require(row["crop_window_xyxy"] == square and ImageChops.difference(patch, expected).getbbox() is None,
                     f"Crop geometry or pixels differ: {hand_id}")
+            if split.get("strict_control_crop") and hidden["source"] == "unannotated":
+                verify_control_crop(square, src["local_hands"], hand_id)
+                strict_controls_checked += 1
             require(hashlib.sha256(patch.tobytes()).hexdigest() == row["crop_pixels_sha256"],
                     f"Wrong pixel SHA: {hand_id}")
             require(ImageChops.difference(raw.convert("RGB"), loc).getbbox() is not None,
@@ -179,6 +188,7 @@ def verify(directory, dataset):
         "candidate_quota_met": dict(counts) == QUOTAS,
         "counts": {key: counts[key] for key in QUOTAS},
         "images_verified": len(slots),
+        "strict_control_crops_checked": strict_controls_checked,
         "prompt_group_overlap": 0,
         "source_sha256_overlap": 0,
         "localization_methods": methods,

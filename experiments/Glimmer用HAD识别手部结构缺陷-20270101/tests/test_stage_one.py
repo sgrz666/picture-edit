@@ -10,7 +10,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from prepare_had import prepare_split, prompt_group, prompt_key, split_train
 from review import Choice, Selector, dhash_shards, square_crop, write_page
-from verify_review import ReviewParser
+from verify_review import ReviewParser, verify_control_crop
 
 
 def row(corpus, filename, key, source_hash):
@@ -23,6 +23,12 @@ def example_train_prompt(prefix):
 
 
 class StageOneTests(unittest.TestCase):
+    def test_unannotated_crop_rejects_adjacent_had_hand_outside_target_box(self):
+        _, window = square_crop(Image.new("RGB", (300, 300)), [100, 100, 200, 200])
+        with self.assertRaisesRegex(ValueError, "crop includes another HAD hand"):
+            verify_control_crop(window, [{"box": [210, 110, 250, 160]}], "H-test")
+        verify_control_crop(window, [{"box": [240, 110, 260, 160]}], "H-test")
+
     def test_prompt_normalization_and_sealed_test_exclusion(self):
         self.assertEqual(prompt_key(" Ａ\tRoad\nStraße "), "a road strasse")
         self.assertEqual(split_train("a road strasse", {"a road strasse"}), "exclude")
