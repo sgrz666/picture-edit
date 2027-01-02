@@ -8,6 +8,7 @@
 
 | 文档名称 | 主题与核心内容 | 归档日期 | 适用技术线 / 场景 |
 |---|---|---|---|
+| [Glimmer × HAD 第二关逐手盲审](superpowers/plans/2027-01-02-glimmer-had-review.md) | 复验第二版 60 组候选，列明人工定标、异常框交叠和开发集排重的检查方法 | 2027-01-02 | 手部视觉评测 / 数据准备 |
 | [Glimmer 用 HAD 识别手部结构缺陷](superpowers/plans/2027-01-01-glimmer-had-hand-sft.md) | 交给数据、训练和评测执行方的计划，含 sg 数据路径、盲审分工、单卡 20 步试跑与 50 步正式对照的验收条件 | 2027-01-01 | 手部视觉评测 / SFT 计划 |
 | [Glimmer 手部缺陷识别与 Q8 微调](Glimmer手部缺陷识别与Q8微调调研_20261231.md) | 核对现有 Q8_0 权重和官方 LoRA 入口，复算 7 个严重漏检及 AbHuman、HAD 手框数量，说明真实手反例和测试集怎么选 | 2026-12-31 | 手部视觉评测 / SFT 准备 |
 | [双人手部 LoRA 与 Spatial DiffusionNFT](双人手部LoRA与Spatial_DiffusionNFT_20261227.md) | 复查 100 对训练条件、手部 C 组的 5 次更新和 160 个手位的 Gemini 评分，比较手区监督、可切换 LoRA 与接触 Adapter | 2026-12-27 | Qwen-Image-2.1 / 双人训练 |
