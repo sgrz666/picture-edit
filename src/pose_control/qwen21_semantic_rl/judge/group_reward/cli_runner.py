@@ -365,10 +365,12 @@ class GroupRewardJudge:
         *,
         runner: GroupCLIRunner | None = None,
         custom_executor: Callable[[GroupWorkspace, str, Path, Path], tuple[list[dict[str, Any]], int, float, Path]] | None = None,
+        request_budget: Any | None = None,
     ):
         self.cfg = cfg
         self.group_cfg = cfg.group_reward
         self.tokens = 0
+        self.request_budget = request_budget
         self.cache_root = Path(cfg.cache_root) / GROUP_CACHE_NAMESPACE
         self.cache_root.mkdir(parents=True, exist_ok=True)
         # Strictly separate SQLite DB from legacy per-candidate `responses.sqlite3`!
@@ -421,21 +423,41 @@ class GroupRewardJudge:
         if self.tokens >= self.cfg.budget.max_total_tokens:
             raise RuntimeError("Group CLI token budget exhausted")
 
+    def _reserve_request(self, kind: str, *, group_id: str, attempt: int, repair_attempt: int | None = None) -> str | None:
+        if self.request_budget is None:
+            return None
+        return self.request_budget.authorize_request(
+            kind=kind, group_id=group_id, attempt=attempt, repair_attempt=repair_attempt,
+        )
+
+    def _finish_request(self, token_id: str | None, *, status: str, tokens: int = 0, error: str | None = None) -> None:
+        if self.request_budget is None or token_id is None:
+            return
+        self.request_budget.record_result(token_id, status=status, tokens=tokens, error=error)
+
     def _repair(self, workspace, parsed, issues, visual, attempt, account):
         """Retry only the text patch. Never rescore images after committing to a repair."""
         tries = 1 + min(2, max(0, int(self.cfg.schema_retries)))
         used_sessions = {visual.session_sha256}
         for number in range(1, tries+1):
             self._budget()
+            req_id = self._reserve_request("numeric_patch", group_id=workspace.group_id, attempt=attempt, repair_attempt=number)
             started = time.monotonic()
             try:
                 receipt = self.runner.numeric_patch(issues)
             except BackendError as exc:
+                toks = int((exc.usage or {}).get("total_tokens", 0) or 0)
+                self._finish_request(req_id, status="failed", tokens=toks, error=exc.code)
                 account("numeric_patch", attempt, exc.usage, time.monotonic()-started,
                         repair_attempt=number, error=exc.code)
                 if not exc.retryable or number == tries:
                     raise
                 continue
+            except Exception as exc:
+                self._finish_request(req_id, status="failed", tokens=0, error=f"{type(exc).__name__}: {exc}")
+                raise
+            toks = int((receipt.usage or {}).get("total_tokens", 0) or 0)
+            self._finish_request(req_id, status="succeeded", tokens=toks)
             account("numeric_patch", attempt, receipt.usage, receipt.duration_seconds,
                     repair_attempt=number)
             if receipt.session_sha256 in used_sessions:
@@ -585,6 +607,8 @@ class GroupRewardJudge:
                 )
             events_path = workspace.judge_results / f"events_attempt_{attempt:02d}.jsonl"
             stderr_path = workspace.judge_results / ("stderr.log" if attempt == 1 else f"stderr_attempt_{attempt:02d}.log")
+            visual_req_id = self._reserve_request("visual", group_id=workspace.group_id, attempt=attempt)
+            visual_finalized = False
             try:
                 if self._custom_executor is not None:
                     events, returncode, elapsed_s, iso_ws = self._custom_executor(workspace, prompt, events_path, stderr_path)
@@ -600,11 +624,19 @@ class GroupRewardJudge:
                     )
                 stage = "receipt"
                 reported = next((e.get("result") or {} for e in reversed(events) if e.get("event")=="result"), {})
+                vis_toks = int(((reported.get("usage") or {}).get("total_tokens", 0)) or 0)
                 account("visual",attempt,reported.get("usage"),elapsed_s)
                 if returncode != 0:
-                    if stderr_path.exists() and b"invalid model selection" in stderr_path.read_bytes():
-                        raise BackendError("cli_invalid_model_selection")
-                    raise BackendError(f"agy_exit_code_{returncode}")
+                    err_code = (
+                        "cli_invalid_model_selection"
+                        if stderr_path.exists() and b"invalid model selection" in stderr_path.read_bytes()
+                        else f"agy_exit_code_{returncode}"
+                    )
+                    self._finish_request(visual_req_id, status="failed", tokens=vis_toks, error=err_code)
+                    visual_finalized = True
+                    raise BackendError(err_code)
+                self._finish_request(visual_req_id, status="succeeded", tokens=vis_toks)
+                visual_finalized = True
 
                 ev_report: EventValidationReport | None = None
                 if self.group_cfg.validate_tool_events:
@@ -728,6 +760,11 @@ class GroupRewardJudge:
                     metrics=metrics,
                 )
             except (BackendError, ValueError, TypeError, KeyError, OverflowError, AttributeError) as exc:
+                if not visual_finalized:
+                    toks_err = int((exc.usage or {}).get("total_tokens", 0) or 0) if isinstance(exc, BackendError) else 0
+                    code_err = exc.code if isinstance(exc, BackendError) else f"{type(exc).__name__}: {exc}"
+                    self._finish_request(visual_req_id, status="failed", tokens=toks_err, error=code_err)
+                    visual_finalized = True
                 if stage == "visual" and isinstance(exc, BackendError):
                     account("visual", attempt, exc.usage, time.monotonic()-visual_started, error=exc.code)
                 if not isinstance(exc, BackendError) and (stage in {"visual", "receipt", "compilation"} or "API key" in str(exc)):

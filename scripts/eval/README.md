@@ -15,8 +15,9 @@
 - `prepare --pack "$PACK" --eval-root "$EVAL" --out "$WORK/reviewer"` 导出匿名原图、裁图、两份空 CSV、24 张实际条件骨架和复核队列。只把 `reviewer/` 交给独立评阅者。
 - `freeze` 接受 CSV 或 JSON，用评阅者交回的两个 SHA256 核验完整作答。空表、错图、重复行、未知字段和不符合评分口径的值都会导致失败。用单独记录的回执 SHA256 运行 `summarize`，它在复验回执、作答和图片之后才读取映射。
 - `summarize` 分别汇总近景和回归中 U01 对 Step16、U01 对 SFT 的共同可判分母、严重缺陷新增和消失、任务级结果及交互覆盖。零共同分母写为 `null`，原评分及各行证据留在冻结材料中。重叠框用于提醒复核，物理缺陷是否重复需回看图像。
+- **v2 独立多臂与多 seed 扩展**（`v2-audit`、`v2-freeze`、`v2-summarize`）：在不放宽原三臂锁的前提下，支持二臂（如 Step16 对 D 组第 5 步，多 seed `2027010201`/`2027010202`）与四臂（SFT / Step16 / U01 / U05）清单。唯一键为 `(split, group_id, eval_seed, region_id, anonymous_id)`，核验跨轮基线图像 SHA 不漂移、各 seed 独立乱序、按任务等权统计 `(升数 - 降数) / 共同可判数` 与留一任务方向（LOTO），并支持同位图遮名配对复判（`v2_audit_pairwise` / `v2_freeze_pairwise` / `v2_summarize_pairwise`）独立保留分歧。
 
-在仓库根运行 `python -B -m pytest -p no:cacheprovider -q tests/test_spatial_nft_blind_review.py`。真实包使用服务器历史快照中的 SDPose 锚框实现，工具与评阅说明保持原目录层级。四个命令的参数和路径见[派工单第 01、03 节](../../docs/Spatial_DiffusionNFT逐手盲评补修与D组五步试验派工单_20270101.md)。使用新输出目录，原始素材和冻结回执应原样留存。
+在仓库根运行 `python -B -m pytest -p no:cacheprovider -q tests/test_spatial_nft_blind_review.py tests/test_spatial_nft_multiseed_review.py`。真实包使用服务器历史快照中的 SDPose 锚框实现，工具与评阅说明保持原目录层级。四个命令的参数和路径见[派工单第 01、03 节](../../docs/Spatial_DiffusionNFT逐手盲评补修与D组五步试验派工单_20270101.md)与[五步准备派工单 C 节](../../docs/Spatial_DiffusionNFT盲评复审与D组五步试验准备派工单_20270102.md)。使用新输出目录，原始素材和冻结回执应原样留存。
 
 ### iPER 四臂 / V6 / Qwen21 主干评测
 

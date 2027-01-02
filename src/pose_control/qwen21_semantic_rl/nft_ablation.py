@@ -59,6 +59,7 @@ ALLOWED_SWEEPS = {
 
 FORMAL_SCHEMA = "diffusion_nft_phase1_ablation_v2"
 SINGLE_GROUP_SCHEMA = "diffusion_nft_single_group_acceptance_v1"
+D5_PILOT_SCHEMA = "diffusion_nft_d5_pilot_v1"
 LEGACY_SCHEMA = "diffusion_nft_phase1_ablation_v1"
 
 
@@ -743,7 +744,11 @@ def verify_runtime_binding(
     if expected_tensor is not None and loaded_parent_tensor_digest != expected_tensor:
         raise ValueError("Loaded parent LoRA tensor digest differs from locked manifest")
 
-    arm = manifest["arm"] if manifest.get("schema") == SINGLE_GROUP_SCHEMA else manifest["arms"][arm_id]
+    arm = (
+        manifest["arm"]
+        if manifest.get("schema") in (SINGLE_GROUP_SCHEMA, D5_PILOT_SCHEMA)
+        else manifest["arms"][arm_id]
+    )
     if loaded_lora_rank != arm["lora_rank"]:
         raise ValueError(f"Loaded LoRA rank {loaded_lora_rank} differs from locked arm rank {arm['lora_rank']}")
 
@@ -768,11 +773,12 @@ def verify_runtime_binding(
         raise ValueError("Nonempty old_policy_version required for rollout binding")
     if locked_scoring.get("global_formula_sha256") != sha256_json(scoring_signature.get("global_weights")):
         raise ValueError("Runtime global formula differs from locked weights")
-    if manifest.get("schema") == SINGLE_GROUP_SCHEMA:
-        if old_policy_version != rollout_version(loaded_base_sha, loaded_parent_tensor_digest, 0):
-            raise ValueError("Single-group rollout is not bound to the initial Old policy")
+    if manifest.get("schema") in (SINGLE_GROUP_SCHEMA, D5_PILOT_SCHEMA):
+        if manifest.get("schema") == SINGLE_GROUP_SCHEMA:
+            if old_policy_version != rollout_version(loaded_base_sha, loaded_parent_tensor_digest, 0):
+                raise ValueError("Single-group rollout is not bound to the initial Old policy")
         if locked_scoring["reward_protocol"] != scoring_signature.get("signature_sha256"):
-            raise ValueError("Runtime scorer signature differs from acceptance lock")
+            raise ValueError("Runtime scorer signature differs from locked pilot/acceptance manifest")
 
     return {
         "arm_id": arm_id,

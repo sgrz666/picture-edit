@@ -37,6 +37,21 @@ from src.pose_control.qwen21_semantic_rl.nft_ablation import (
     validate_single_group_acceptance_manifest,
     verify_runtime_binding,
 )
+from src.pose_control.qwen21_semantic_rl.d5_pilot import (
+    D5_PILOT_CHECK_SCHEDULE,
+    D5_PILOT_DEFAULT_TRAIN_IDS,
+    D5_PILOT_ROOT_SEED,
+    D5_PILOT_SCHEMA,
+    PersistentRequestBudget,
+    build_d5_pilot_manifest,
+    calibrate_d5_from_banks,
+    d5_pilot_candidate_seeds,
+    d5_pilot_recipe,
+    run_d5_pilot_loop,
+    training_order_digest,
+    validate_d5_pilot_manifest,
+    write_synthetic_verified_bank,
+)
 from src.pose_control.qwen21_semantic_rl.nft_calibration import (
     build_velocity_calibration,
     load_and_verify_calibration,
@@ -286,6 +301,9 @@ def _load_training_condition(cfg, item, pipe, base_sha):
 
 def cmd_calibrate_limits(args) -> dict[str, Any]:
     """Measure reversible proposals from independently pinned, training-only Gemini ODE banks."""
+    pilot_updates = getattr(args, "pilot_updates", 1)
+    if args.arm and pilot_updates != 1:
+        raise ValueError("Cannot combine --arm with non-default --pilot-updates")
     cfg = load_config(args.config)
     pool = json.loads(args.pool.read_bytes())
     val_ids = [_item_id(item) for split in ("validation", "regression") for item in pool[split]]
@@ -306,8 +324,12 @@ def cmd_calibrate_limits(args) -> dict[str, Any]:
     if args.arm:
         arm = _build_default_preflight_matrix(args.config)["arms"][args.arm]
         recipe = EditRecipe(**arm["recipe"])
-    else:
+    elif pilot_updates == 5:
+        recipe = d5_pilot_recipe()
+    elif pilot_updates == 1:
         recipe = EditRecipe.pilot("joint", updates=1, prompts=1)
+    else:
+        raise ValueError(f"Unsupported --pilot-updates: {pilot_updates!r}")
     if len(ids) % recipe.prompts:
         raise ValueError("Incomplete calibration batch for this recipe")
     signature = scorer_signature(cfg, "joint", args.agy_version, args.agy_sha256)
@@ -888,6 +910,517 @@ def cmd_single_group_accept(args) -> dict[str, Any]:
     return final_report
 
 
+def _build_synthetic_d5_simulation(out_dir: Path, *, cfg, root_seed: int, agy_version: str, agy_sha256: str) -> dict[str, Any]:
+    """Offline CPU synthetic-LoRA simulation of D5 calibration, 5-step continuity, resume bit-exactness, and gates."""
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    import random
+    import numpy as np
+    from src.pose_control.qwen21_semantic_rl import sampler as _sampler_mod
+    from src.pose_control.qwen21_semantic_rl.conditioning import Condition, condition_digest
+    from src.pose_control.qwen21_semantic_rl.rollout_bank import seal as seal_bank
+    from src.pose_control.qwen21_semantic_rl.sampler import sample_candidate
+
+    class _ToyEuler:
+        config = {}
+        sigmas = torch.linspace(1.0, 0.0, 41)
+        timesteps = sigmas[:-1] * 1000.0
+
+        def step(self, velocity, t, latent, *, return_dict):
+            return (latent - velocity / 40.0,)
+
+    class _ToyLoraBlock(torch.nn.Module):
+        def __init__(self, adapter_name: str):
+            super().__init__()
+            self.lora_A = torch.nn.ModuleDict({adapter_name: torch.nn.Linear(64, 4, bias=False)})
+            self.lora_B = torch.nn.ModuleDict({adapter_name: torch.nn.Linear(4, 64, bias=False)})
+            self.adapter_name = adapter_name
+
+        def forward(self, z):
+            return self.lora_B[self.adapter_name](self.lora_A[self.adapter_name](z))
+
+    class _ToyTransformer(torch.nn.Module):
+        def __init__(self, adapter_name: str):
+            super().__init__()
+            self.frozen_proj = torch.nn.Linear(64, 64, bias=False)
+            for p in self.frozen_proj.parameters():
+                p.requires_grad_(False)
+            self.block = _ToyLoraBlock(adapter_name)
+            self.config = SimpleNamespace(in_channels=64)
+
+        def cache_context(self, name):
+            return nullcontext()
+
+        def forward(self, **inputs):
+            z = inputs["hidden_states"]
+            ts = inputs["timestep"].to(z.dtype).view(-1, 1, 1)
+            text = int((~inputs["img_mask"][0]).sum())
+            base = self.frozen_proj(z)
+            delta = 100.0 * self.block(z)
+            out = torch.tanh(base + delta) * (0.5 + 1.0 * ts)
+            return (torch.cat([z.new_zeros(1, text, 64), out], dim=1),)
+
+    def _make_pipe():
+        gen = torch.Generator().manual_seed(12345)
+        model = _ToyTransformer(cfg.lora.adapter_name)
+        with torch.no_grad():
+            model.frozen_proj.weight.copy_(torch.randn(64, 64, generator=gen) * 0.05)
+            model.block.lora_A[cfg.lora.adapter_name].weight.copy_(torch.randn(4, 64, generator=gen) * 0.5)
+            model.block.lora_B[cfg.lora.adapter_name].weight.copy_(torch.randn(64, 4, generator=gen) * 1e-3)
+        model.eval()
+        return SimpleNamespace(
+            transformer=model,
+            scheduler=_ToyEuler(),
+            vae_scale_factor=16,
+            latent_channels=64,
+            _pack_latents=lambda latents, b, c, h, w: latents.reshape(b, c, h * w).transpose(1, 2),
+        )
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sim_cfg = replace(cfg, judge=replace(cfg.judge, schema_retries=0))
+    sig = scorer_signature(sim_cfg, "joint", agy_version, agy_sha256)
+    base_sha = sim_cfg.base_manifest_sha256
+    parent_file_sha = sim_cfg.lora.init_sha256 or ("a" * 64)
+    sft_sha = "b" * 64
+    canvas = native_pad((64, 64), center=False)
+    n_tok = canvas.token_count
+
+    def _make_cond(label: str) -> Condition:
+        g = torch.Generator().manual_seed(int(sha256_json(["sim_cond", label])[:8], 16))
+        refs = (
+            ("source", Path(f"sim/{label}/source.png"), sha256_json(["src", label]), (4, 4)),
+            ("pose", Path(f"sim/{label}/pose.png"), sha256_json(["pose", label]), (4, 4)),
+        )
+        prompt = f"sim {label}"
+        img_mask = torch.tensor([[False, True, True, True, True, False, True, True, True, True, False, True, True, True, True]])
+        embeds = torch.randn(1, img_mask.size(1), 5, generator=g)
+        csha = condition_digest(
+            prompt, base_sha, canvas.canvas_hw,
+            ((r, s, hw) for r, _, s, hw in refs), embeds.dtype,
+        )
+        return Condition(
+            prompt=prompt,
+            references=refs,
+            target_hw=canvas.canvas_hw,
+            base_sha256=base_sha,
+            condition_sha256=csha,
+            reference_latents=torch.randn(1, 32, 64, generator=g),
+            prompt_embeds=embeds,
+            prompt_mask=None,
+            img_mask=img_mask,
+        )
+
+    orig_prepare = _sampler_mod.prepare_schedule
+    _sampler_mod.prepare_schedule = lambda *a, **k: (_ToyEuler(), 0.0)
+    try:
+        return _run_synthetic_d5_body(
+            out_dir=out_dir, sim_cfg=sim_cfg, sig=sig, base_sha=base_sha,
+            parent_file_sha=parent_file_sha, sft_sha=sft_sha, canvas=canvas, n_tok=n_tok,
+            root_seed=root_seed, agy_version=agy_version, agy_sha256=agy_sha256,
+            _make_pipe=_make_pipe, _make_cond=_make_cond,
+        )
+    finally:
+        _sampler_mod.prepare_schedule = orig_prepare
+
+
+def _run_synthetic_d5_body(
+    *, out_dir, sim_cfg, sig, base_sha, parent_file_sha, sft_sha, canvas, n_tok,
+    root_seed, agy_version, agy_sha256, _make_pipe, _make_cond,
+) -> dict[str, Any]:
+    import random
+    import numpy as np
+    from src.pose_control.qwen21_semantic_rl.rollout_bank import seal as seal_bank
+    from src.pose_control.qwen21_semantic_rl.sampler import sample_candidate
+
+    # 1) Create 4 verified synthetic calibration banks & recalibrate for updates=5 (and verify updates=1 rejected)
+    pipe_cal = _make_pipe()
+    parent_digest = lora_parameters_digest(pipe_cal.transformer)
+    old_policy0 = rollout_version(base_sha, parent_digest, 0)
+    cal_ids = [f"sim_cal_{i:02d}" for i in range(4)]
+    cal_conds = [(_make_cond(cid), canvas) for cid in cal_ids]
+    cal_refs = []
+
+    def _write_synthetic_bank(root: Path, pid: str, cond, rows: tuple, purpose: str, policy: str):
+        return write_synthetic_verified_bank(
+            root, pid=pid, cond=cond, canvas=canvas, rows=rows,
+            purpose=purpose, policy=policy, sig=sig, cfg=sim_cfg,
+        )
+
+    for idx, (cid, (cond, cv)) in enumerate(zip(cal_ids, cal_conds)):
+        s0 = 2026122900 + idx * 8
+        rows = tuple(sample_candidate(pipe_cal, cond, seed=s0 + j, steps=40, policy_version=old_policy0, sde_steps=())
+                     for j in range(8))
+        cal_refs.append(_write_synthetic_bank(out_dir / "cal_banks" / cid, cid, cond, rows, "calibration", old_policy0))
+
+    cal_res = calibrate_d5_from_banks(
+        pipe=pipe_cal, conditions=cal_conds, bank_refs=cal_refs,
+        base_sha256=base_sha, parent_lora_file_sha256=parent_file_sha, parent_lora_digest=parent_digest,
+        lora_rank=32, signature=sig, allowed_train_ids=cal_ids,
+    )
+    cal_doc = cal_res["calibration"]
+    vel_limits = tuple(cal_doc["limits_by_index"])
+
+    # Verify old updates=1 calibration is rejected for updates=5 recipe
+    u1_cal = build_velocity_calibration(
+        {int(k): v for k, v in cal_res["raw_measurements_by_position"].items()},
+        recipe=EditRecipe.pilot("joint", updates=1, prompts=1),
+        lora_rank=32, base_manifest_sha256=base_sha,
+        parent_lora_file_sha256=parent_file_sha, parent_lora_digest=parent_digest,
+        training_pair_ids=cal_ids, bank_shas=[r["sha256"] for r in cal_refs],
+        scoring_sha256=sig["signature_sha256"],
+    )
+    u1_rejected = False
+    try:
+        load_and_verify_calibration(
+            u1_cal, recipe=d5_pilot_recipe(), lora_rank=32, base_manifest_sha256=base_sha,
+            parent_lora_digest=parent_digest, require_real=True, scoring_sha256=sig["signature_sha256"],
+            parent_lora_file_sha256=parent_file_sha, allowed_train_ids=cal_ids,
+        )
+    except ValueError:
+        u1_rejected = True
+    if not u1_rejected:
+        raise RuntimeError("Old updates=1 calibration was unexpectedly accepted by D5 recipe")
+
+    # 2) Build locked validation gate (check_schedule=(1, 5)) & D5 pilot manifest
+    val_ids = [f"val_{i:02d}" for i in range(20)]
+    reg_ids = [f"reg_{i:02d}" for i in range(4)]
+    val_shas = [sha256_json(["val_m", x]) for x in val_ids]
+    reg_shas = [sha256_json(["reg_m", x]) for x in reg_ids]
+    eval_sig = {"pose_backend": "sdpose", "estimator": "SDPose-Wholebody", "detector": "YOLO11x"}
+    gate_lock = build_validation_gate_lock(
+        base_manifest_sha256=base_sha, sft_baseline_sha256=sft_sha,
+        parent_lora_file_sha256=parent_file_sha, parent_lora_digest=parent_digest,
+        validation_20_ids=val_ids, regression_4_ids=reg_ids,
+        validation_manifest_shas=val_shas, regression_manifest_shas=reg_shas,
+        excluded_test_ids=[f"test_{i:02d}" for i in range(20)],
+        eval_seed=sim_cfg.eval_seed, steps=40, evaluator_signature=eval_sig,
+        check_schedule=D5_PILOT_CHECK_SCHEDULE, max_consecutive_failures=1,
+    )
+    train_pairs = [(pid, sha256_json(["sim_train_m", pid])) for pid in D5_PILOT_DEFAULT_TRAIN_IDS]
+    tasks_map = {pid: (_make_cond(pid), canvas) for pid, _ in train_pairs}
+    manifest = build_d5_pilot_manifest(
+        base_manifest_sha256=base_sha, parent_lora_sha256=parent_file_sha,
+        parent_lora_path="synthetic://parent", parent_lora_tensor_digest=parent_digest,
+        parent_commit_sha256="c" * 64, parent_stage="semantic_rl_step16",
+        sft_baseline_sha256=sft_sha, train_pairs=train_pairs,
+        validation_sha256=sha256_json(val_ids), regression_sha256=sha256_json(reg_ids),
+        test_sha256=sha256_json([f"test_{i:02d}" for i in range(20)]),
+        reward_protocol=sig["signature_sha256"], judge_model=sim_cfg.judge.model,
+        cli_version=agy_version, cli_sha256=agy_sha256,
+        global_formula_sha256=sha256_json(dict(sim_cfg.rl.global_weights)),
+        config_signature=sim_cfg.signature(), validation_gate_sha256=gate_lock["lock_sha256"],
+        lineage_sha256="d" * 64, velocity_calibration_sha256=cal_doc["calibration_sha256"],
+        root_seed=root_seed, eval_seed=sim_cfg.eval_seed,
+    )
+
+    def _make_eval_fn():
+        def _eval(step: int, ckpt_meta: dict[str, Any]):
+            arm_name = f"arm_d_u{step:02d}"
+            def _suite_doc(ids_list, mshas):
+                groups_doc = []
+                for gid in ids_list:
+                    fair = {"initial_noise_sha256": sha256_json(["noise", gid]),
+                            "condition_sha256": sha256_json(["cond", gid]),
+                            "schedule": {"timesteps": list(range(40)), "sde_steps": []}}
+                    base_metrics = {"identity_cosine": 0.72, "pose_oks": 0.88, "background": 0.45,
+                                    "hands_placement": 0.80, "hands_gesture": 0.58, "person_count": 1.0}
+                    groups_doc.append({
+                        "group_id": gid,
+                        "arms": {
+                            "parent": {"fairness": fair, "metrics": base_metrics, "image": {"sha256": sha256_json(["img", gid, "parent"])}},
+                            "sft": {"fairness": fair, "metrics": base_metrics, "image": {"sha256": sha256_json(["img", gid, "sft"])}},
+                            arm_name: {"fairness": fair, "metrics": base_metrics, "image": {"sha256": sha256_json(["img", gid, arm_name])}},
+                        },
+                    })
+                return {
+                    "seed": sim_cfg.eval_seed, "steps": 40, "base_manifest_sha256": base_sha,
+                    "evaluator": eval_sig, "manifests": [{"sha256": s} for s in mshas],
+                    "policies": {
+                        "parent": {"lora": {"sha256": parent_file_sha}},
+                        "sft": {"lora": {"sha256": sft_sha}},
+                        arm_name: {"lora": {"sha256": ckpt_meta["lora_file_sha256"]}},
+                    },
+                    "groups": groups_doc,
+                }
+            return _suite_doc(val_ids, val_shas), _suite_doc(reg_ids, reg_shas)
+        return _eval
+
+    def _credit_loader(ref):
+        doc = json.loads((Path(ref["path"]) / "credit.json").read_text(encoding="utf-8"))
+        return doc.get("audit")
+
+    # 3) Run continuous 5-step vs interrupted-at-step-2-and-resumed-to-5
+    def _run_branch(branch_dir: Path, interrupt_at: int | None):
+        torch.manual_seed(20270102)
+        random.seed(20270102)
+        np.random.seed(20270102)
+        pipe = _make_pipe()
+        trainer = EditNFT(pipe, d5_pilot_recipe(), base_sha256=base_sha,
+                          reward_protocol=sig["signature_sha256"], velocity_limits=vel_limits)
+        bank_root = branch_dir / "banks"
+        def _collect(pid, cond, cv, rows):
+            return _write_synthetic_bank(bank_root / f"{pid}_{rows[0].seed}", pid, cond, rows, "training", rows[0].policy_version), 1000
+        if interrupt_at is None:
+            res = run_d5_pilot_loop(
+                trainer=trainer, cfg=sim_cfg, output_dir=branch_dir, manifest=manifest,
+                gate_lock=gate_lock, tasks_by_pair=tasks_map, signature=sig,
+                collect_fn=_collect, eval_gate_fn=_make_eval_fn(), credit_audit_loader=_credit_loader,
+            )
+            return trainer, res
+        run_d5_pilot_loop(
+            trainer=trainer, cfg=sim_cfg, output_dir=branch_dir, manifest=manifest,
+            gate_lock=gate_lock, tasks_by_pair=tasks_map, signature=sig,
+            collect_fn=_collect, eval_gate_fn=_make_eval_fn(), credit_audit_loader=_credit_loader,
+            stop_after_step=interrupt_at,
+        )
+        # Fresh process/trainer resume from disk
+        pipe2 = _make_pipe()
+        trainer2 = EditNFT(pipe2, d5_pilot_recipe(), base_sha256=base_sha,
+                           reward_protocol=sig["signature_sha256"], velocity_limits=vel_limits)
+        res2 = run_d5_pilot_loop(
+            trainer=trainer2, cfg=sim_cfg, output_dir=branch_dir, manifest=manifest,
+            gate_lock=gate_lock, tasks_by_pair=tasks_map, signature=sig,
+            collect_fn=_collect, eval_gate_fn=_make_eval_fn(), credit_audit_loader=_credit_loader,
+        )
+        return trainer2, res2
+
+    tr_cont, res_cont = _run_branch(out_dir / "continuous_5steps", interrupt_at=None)
+    tr_res, res_res = _run_branch(out_dir / "interrupted_at_2_resumed", interrupt_at=2)
+
+    cur_eq = lora_parameters_digest(tr_cont.pipe.transformer) == lora_parameters_digest(tr_res.pipe.transformer)
+    with torch.no_grad(), tr_cont.state.old.use():
+        old_c = lora_parameters_digest(tr_cont.pipe.transformer)
+    with torch.no_grad(), tr_res.state.old.use():
+        old_r = lora_parameters_digest(tr_res.pipe.transformer)
+    with torch.no_grad(), tr_cont.state.reference.use():
+        ref_c = lora_parameters_digest(tr_cont.pipe.transformer)
+    with torch.no_grad(), tr_res.state.reference.use():
+        ref_r = lora_parameters_digest(tr_res.pipe.transformer)
+    adam_c = tr_cont.optimizer.state_dict()["state"]
+    adam_r = tr_res.optimizer.state_dict()["state"]
+    adam_eq = (
+        set(adam_c) == set(adam_r)
+        and all(
+            torch.equal(adam_c[k]["exp_avg"], adam_r[k]["exp_avg"])
+            and torch.equal(adam_c[k]["exp_avg_sq"], adam_r[k]["exp_avg_sq"])
+            and torch.equal(adam_c[k]["step"], adam_r[k]["step"])
+            for k in adam_c
+        )
+    )
+    if not (cur_eq and old_c == old_r and ref_c == ref_r == parent_digest and adam_eq):
+        raise RuntimeError("D5 continuous vs resumed state diverged")
+
+    return {
+        "schema": "d5_pilot_simulation_report_v1",
+        "mode": "d5_pilot_offline_simulate",
+        "production_eligible": False,
+        "external_calls": 0,
+        "real_rollouts": 0,
+        "optimizer_updates": 0,
+        "simulated_updates": 5,
+        "scorer_signature_sha256": sig["signature_sha256"],
+        "calibration_samples_total": cal_res["total_measurements"],
+        "old_u1_calibration_rejected": u1_rejected,
+        "resume_bit_exact": {
+            "current_lora_equal": cur_eq,
+            "old_policy_equal": old_c == old_r,
+            "frozen_reference_unchanged": ref_c == ref_r == parent_digest,
+            "adam_state_equal": adam_eq,
+            "completed_updates_equal": res_cont["completed_updates"] == res_res["completed_updates"] == 5,
+            "budget_visual_attempts": res_res["budget"]["visual_attempts"],
+        },
+        "continuous_validations": res_cont["validations"],
+        "resumed_validations": res_res["validations"],
+        "all_40_seeds": manifest["all_candidate_seeds"],
+    }
+
+
+def cmd_d5_pilot(args) -> dict[str, Any]:
+    """Isolated Arm D five-step pilot (`1x8x4x5`): read-only preflight and offline CPU simulation only."""
+    if not args.preflight and not args.simulate:
+        raise RuntimeError(
+            "Live D5 pilot training is disabled in this preparation round pending Stage D supervisor approval. "
+            "Use `--preflight` or `--simulate`."
+        )
+    if args.preflight and args.simulate:
+        raise ValueError("Choose exactly one of --preflight or --simulate")
+
+    cfg = load_config(args.config)
+    if cfg.judge.schema_retries != 0:
+        raise ValueError(
+            f"D5 pilot requires zero visual retries in config (judge.schema_retries=0), got {cfg.judge.schema_retries}"
+        )
+    if cfg.judge.group_reward.repair_scores is not True:
+        raise ValueError(
+            "D5 pilot must keep judge.group_reward.repair_scores=True to preserve scorer signature "
+            "(gate numeric repairs via PersistentRequestBudget max_repair_calls=0)"
+        )
+
+    if args.simulate:
+        if args.output is None:
+            raise ValueError("--simulate requires --output directory")
+        return _build_synthetic_d5_simulation(
+            Path(args.output), cfg=cfg, root_seed=args.root_seed,
+            agy_version=args.agy_version, agy_sha256=args.agy_sha256,
+        )
+
+    # Read-only preflight mode: zero weight IO, zero sampling, zero external requests.
+    sig = scorer_signature(cfg, "joint", args.agy_version, args.agy_sha256)
+    per_step_seeds = d5_pilot_candidate_seeds(args.root_seed)
+    all_40_seeds = [s for row in per_step_seeds for s in row]
+
+    if args.pool is not None:
+        pool_path = Path(args.pool)
+        pool = json.loads(pool_path.read_text(encoding="utf-8"))
+        val_ids = [_item_id(x) for x in pool["validation"]]
+        reg_ids = [_item_id(x) for x in pool["regression"]]
+        test_ids = [_item_id(x) for x in pool["test"]]
+        train_by_id = {x["id"]: x for x in pool["train"]}
+        order_ids = list(args.train_pair_id) if args.train_pair_id else list(D5_PILOT_DEFAULT_TRAIN_IDS)
+        if len(order_ids) != 5:
+            raise ValueError("D5 pilot requires exactly 5 training pair IDs")
+        train_pairs = []
+        for pid in order_ids:
+            if pid not in train_by_id:
+                raise ValueError(f"Training pair {pid!r} missing from pool['train']")
+            if pid in set(val_ids) | set(reg_ids) | set(test_ids):
+                raise ValueError(f"Training pair {pid!r} overlaps holdout/test split")
+            mpath = _resolve_manifest_path(train_by_id[pid], pool_path)
+            msha = _file_sha256(mpath)
+            if train_by_id[pid].get("manifest_sha") and train_by_id[pid]["manifest_sha"] != msha:
+                raise ValueError(f"Disk manifest SHA mismatch for {pid}")
+            train_pairs.append((pid, msha))
+        lineage_path = Path(args.lineage)
+        lineage = _verify_lineage(cfg, lineage_path)
+        parent = lineage["parent"]
+        sft = lineage["sft"]
+        val_paths = [_resolve_manifest_path(x, pool_path) for x in pool["validation"]]
+        reg_paths = [_resolve_manifest_path(x, pool_path) for x in pool["regression"]]
+        # Read evaluator signature from existing gate lock if provided, else pin standard SDPose metadata
+        if args.evaluator_signature_json:
+            eval_sig = json.loads(Path(args.evaluator_signature_json).read_text(encoding="utf-8"))
+        else:
+            eval_sig = {
+                "pose_backend": "sdpose",
+                "estimator": "SDPose-Wholebody",
+                "detector": "YOLO11x",
+                "slot_order": "geometry",
+                "confidence_threshold": 0.30,
+            }
+        gate_lock = build_validation_gate_lock(
+            base_manifest_sha256=cfg.base_manifest_sha256,
+            sft_baseline_sha256=sft["sha256"],
+            parent_lora_file_sha256=parent["sha256"],
+            parent_lora_digest=parent["checkpoint"]["lora_digest"],
+            validation_20_ids=val_ids,
+            regression_4_ids=reg_ids,
+            validation_manifest_shas=[_file_sha256(p) for p in val_paths],
+            regression_manifest_shas=[_file_sha256(p) for p in reg_paths],
+            excluded_test_ids=test_ids,
+            eval_seed=cfg.eval_seed,
+            steps=40,
+            evaluator_signature=eval_sig,
+            check_schedule=D5_PILOT_CHECK_SCHEDULE,
+            max_consecutive_failures=1,
+        )
+        cal_sha = None
+        cal_status = "pending_stage_d_recalibration"
+        if args.calibration is not None:
+            permitted = {row["id"] for row in pool["train"]} - set(val_ids + reg_ids + test_ids)
+            _, cal_doc = load_and_verify_calibration(
+                args.calibration, recipe=d5_pilot_recipe(), lora_rank=cfg.lora.rank,
+                base_manifest_sha256=cfg.base_manifest_sha256,
+                parent_lora_digest=parent["checkpoint"]["lora_digest"],
+                parent_lora_file_sha256=parent["sha256"],
+                scoring_sha256=sig["signature_sha256"], require_real=True, allowed_train_ids=permitted,
+            )
+            cal_sha = cal_doc["calibration_sha256"]
+            cal_status = "calibrated"
+        manifest = build_d5_pilot_manifest(
+            base_manifest_sha256=cfg.base_manifest_sha256,
+            parent_lora_sha256=parent["sha256"],
+            parent_lora_path=str(cfg.lora.init_from),
+            parent_lora_tensor_digest=parent["checkpoint"]["lora_digest"],
+            parent_commit_sha256=cfg.face_hand.parent_commit_sha256,
+            parent_stage=cfg.face_hand.parent_stage,
+            sft_baseline_sha256=sft["sha256"],
+            train_pairs=train_pairs,
+            validation_sha256=sha256_json(val_ids),
+            regression_sha256=sha256_json(reg_ids),
+            test_sha256=sha256_json(test_ids),
+            reward_protocol=sig["signature_sha256"],
+            judge_model=cfg.judge.model,
+            cli_version=args.agy_version,
+            cli_sha256=args.agy_sha256,
+            global_formula_sha256=sha256_json(dict(cfg.rl.global_weights)),
+            config_signature=cfg.signature(),
+            validation_gate_sha256=gate_lock["lock_sha256"],
+            lineage_sha256=_file_sha256(lineage_path),
+            velocity_calibration_sha256=cal_sha,
+            calibration_status=cal_status,
+            root_seed=args.root_seed,
+            eval_seed=cfg.eval_seed,
+            include_supplement_eval=not args.no_supplement_budget,
+        )
+        if args.output is not None:
+            out_dir = Path(args.output)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "d5_pilot_manifest.json").write_text(
+                json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+            )
+            (out_dir / "validation_gate_lock_d5.json").write_text(
+                json.dumps(gate_lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+            )
+        return {
+            "mode": "d5_pilot_preflight",
+            "status": "PREFLIGHT_OK",
+            "production_eligible": False,
+            "external_calls": 0,
+            "real_rollouts": 0,
+            "optimizer_updates": 0,
+            "manifest_sha256": manifest["matrix_sha256"],
+            "training_order_sha256": manifest["training_order_sha256"],
+            "scorer_signature_sha256": sig["signature_sha256"],
+            "config_signature": cfg.signature(),
+            "validation_gate_sha256": gate_lock["lock_sha256"],
+            "check_schedule": manifest["check_schedule"],
+            "root_seed": manifest["root_seed"],
+            "all_40_seeds": all_40_seeds,
+            "budget": manifest["budget"],
+            "parent_lineage": {
+                "base_manifest_sha256": cfg.base_manifest_sha256,
+                "sft_sha256": sft["sha256"],
+                "joint_sha256": lineage["joint"]["sha256"],
+                "parent_step16_sha256": parent["sha256"],
+                "parent_step16_tensor_digest": parent["checkpoint"]["lora_digest"],
+            },
+            "calibration": manifest["calibration"],
+        }
+
+    # Template-only offline preflight (no server pool attached)
+    return {
+        "mode": "d5_pilot_preflight_template",
+        "status": "TEMPLATE_ONLY",
+        "production_eligible": False,
+        "external_calls": 0,
+        "real_rollouts": 0,
+        "optimizer_updates": 0,
+        "recipe": asdict(d5_pilot_recipe()),
+        "scorer_signature_sha256": sig["signature_sha256"],
+        "config_signature": cfg.signature(),
+        "root_seed": int(args.root_seed),
+        "all_40_seeds": all_40_seeds,
+        "default_train_order": list(D5_PILOT_DEFAULT_TRAIN_IDS),
+        "check_schedule": list(D5_PILOT_CHECK_SCHEDULE),
+        "budget": {
+            "updates": 5, "training_candidates": 40, "gate_eval_images": 144,
+            "supplement_eval_images": 0 if args.no_supplement_budget else 32,
+            "total_new_images_cap": 184 if args.no_supplement_budget else 216,
+            "max_visual_requests": 5, "max_repair_requests": 0, "schema_retries": 0,
+        },
+    }
+
+
 def cmd_formal_run(args) -> dict[str, Any]:
     """Formal 6-arm orchestration entry (requires explicit flag; this round runs test-double only)."""
     if not args.allow_formal_training:
@@ -964,6 +1497,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cal.add_argument("--bank-list", type=Path, required=True, help="Ordered JSON array of approved bank_ref entries")
     p_cal.add_argument("--bank-list-sha256", required=True)
     p_cal.add_argument("--arm", choices=list("BCDEF"), help="Formal 8-prompt recipe. Omit for isolated D")
+    p_cal.add_argument("--pilot-updates", type=int, choices=(1, 5), default=1,
+                       help="Isolated Arm D pilot update count (1 for single-group acceptance, 5 for D5 pilot)")
     p_cal.add_argument("--lineage", type=Path, default=DEFAULT_LINEAGE)
     p_cal.add_argument("--agy-version", default="agy-1.5.30")
     p_cal.add_argument("--agy-sha256", default=AGY_SHA256)
@@ -991,6 +1526,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_acc.add_argument("--seed", type=int, default=20261226)
     p_acc.add_argument("--run-eval", action="store_true")
 
+    p_d5 = sub.add_parser("d5-pilot", help="Isolated Arm D 5-step pilot preflight & offline simulation (no live updates)")
+    p_d5.add_argument("--config", type=Path, required=True)
+    p_d5.add_argument("--preflight", action="store_true", help="Read-only preflight listing 40 seeds, budget, lineage & hashes")
+    p_d5.add_argument("--simulate", action="store_true", help="Offline CPU synthetic-LoRA simulation of 5 steps + resume")
+    p_d5.add_argument("--pool", type=Path, default=None)
+    p_d5.add_argument("--lineage", type=Path, default=DEFAULT_LINEAGE)
+    p_d5.add_argument("--calibration", type=Path, default=None)
+    p_d5.add_argument("--evaluator-signature-json", type=Path, default=None)
+    p_d5.add_argument("--output", type=Path, default=None)
+    p_d5.add_argument("--root-seed", type=int, default=D5_PILOT_ROOT_SEED)
+    p_d5.add_argument("--agy-version", default="agy-1.5.30")
+    p_d5.add_argument("--agy-sha256", default=AGY_SHA256)
+    p_d5.add_argument("--train-pair-id", action="append", default=[])
+    p_d5.add_argument("--no-supplement-budget", action="store_true")
+
     p_for = sub.add_parser("formal-run", help="Formal six-arm orchestrator (blocked unless test-double)")
     _add_common(p_for)
     p_for.add_argument("--allow-formal-training", action="store_true")
@@ -1017,6 +1567,8 @@ def main(argv: list[str] | None = None) -> int:
         result = cmd_calibrate_limits(args)
     elif cmd == "single-group-accept":
         result = cmd_single_group_accept(args)
+    elif cmd == "d5-pilot":
+        result = cmd_d5_pilot(args)
     elif cmd == "formal-run":
         result = cmd_formal_run(args)
     else:
