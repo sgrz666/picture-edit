@@ -1,0 +1,174 @@
+{
+  "split": "train",
+  "protocol_version": "had-hand-blind-v2.0",
+  "total_candidates": 60,
+  "human_verified_total": 0,
+  "confirmed_grades": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0
+  },
+  "target_quotas": {
+    "A": 24,
+    "B": 6,
+    "C": 24,
+    "D": 6
+  },
+  "quota_shortfalls": {
+    "A": 24,
+    "B": 6,
+    "C": 24,
+    "D": 6
+  },
+  "quota_met": false,
+  "hard_normal_a_count": 0,
+  "hard_normal_a_target_min": 12,
+  "hard_normal_a_shortfall": 12,
+  "status_counts": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "pending_second_review": 0,
+    "review": 0,
+    "localization_failed": 0,
+    "unreviewed": 60
+  },
+  "origin_to_final_counts": {
+    "severe": {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "pending_second_review": 0,
+      "review": 0,
+      "localization_failed": 0,
+      "unreviewed": 20,
+      "row_total": 20
+    },
+    "mild": {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "pending_second_review": 0,
+      "review": 0,
+      "localization_failed": 0,
+      "unreviewed": 10,
+      "row_total": 10
+    },
+    "unannotated": {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 0,
+      "pending_second_review": 0,
+      "review": 0,
+      "localization_failed": 0,
+      "unreviewed": 30,
+      "row_total": 30
+    }
+  },
+  "dual_reviewed_hands": 0,
+  "disagreement_hands": 0,
+  "disagreement_rate": null,
+  "stale_crop_hash_responses_invalidated": 0,
+  "unsubmitted_rows_ignored": 0,
+  "rejections_count": 0,
+  "confounders_by_outcome": {
+    "unreviewed": {
+      "count": 60,
+      "generators": {
+        "dalle2": 4,
+        "dalle3": 12,
+        "mj": 26,
+        "sdxl": 18
+      },
+      "hand_short_side_bins": {
+        "ge80": 60
+      },
+      "crop_oob_ge_20pct": 11,
+      "crop_oob_ge_20pct_rate": 0.1833,
+      "single_hand_by_had_boxes": 47,
+      "multi_hand_by_had_boxes": 13,
+      "single_hand_by_sdpose": 22,
+      "multi_hand_by_sdpose": 18,
+      "human_visible_neighbor_hand": {
+        "unreviewed": 60
+      }
+    }
+  },
+  "confounders_by_origin": {
+    "mild": {
+      "count": 10,
+      "generators": {
+        "dalle2": 1,
+        "dalle3": 2,
+        "mj": 5,
+        "sdxl": 2
+      },
+      "hand_short_side_bins": {
+        "ge80": 10
+      },
+      "crop_oob_ge_20pct": 2,
+      "crop_oob_ge_20pct_rate": 0.2,
+      "single_hand_by_had_boxes": 5,
+      "multi_hand_by_had_boxes": 5,
+      "single_hand_by_sdpose": 5,
+      "multi_hand_by_sdpose": 5,
+      "human_visible_neighbor_hand": {
+        "unreviewed": 10
+      }
+    },
+    "severe": {
+      "count": 20,
+      "generators": {
+        "dalle2": 1,
+        "dalle3": 4,
+        "mj": 8,
+        "sdxl": 7
+      },
+      "hand_short_side_bins": {
+        "ge80": 20
+      },
+      "crop_oob_ge_20pct": 6,
+      "crop_oob_ge_20pct_rate": 0.3,
+      "single_hand_by_had_boxes": 12,
+      "multi_hand_by_had_boxes": 8,
+      "single_hand_by_sdpose": 9,
+      "multi_hand_by_sdpose": 11,
+      "human_visible_neighbor_hand": {
+        "unreviewed": 20
+      }
+    },
+    "unannotated": {
+      "count": 30,
+      "generators": {
+        "dalle2": 2,
+        "dalle3": 6,
+        "mj": 13,
+        "sdxl": 9
+      },
+      "hand_short_side_bins": {
+        "ge80": 30
+      },
+      "crop_oob_ge_20pct": 3,
+      "crop_oob_ge_20pct_rate": 0.1,
+      "single_hand_by_had_boxes": 30,
+      "multi_hand_by_had_boxes": 0,
+      "single_hand_by_sdpose": 8,
+      "multi_hand_by_sdpose": 2,
+      "human_visible_neighbor_hand": {
+        "unreviewed": 30
+      }
+    }
+  },
+  "review_html": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审/review/index.html",
+  "review_html_sha256": "f3217c821f2f689bc85296aeb7514f74b78a58700c5d77733e1674fb2d1006d4",
+  "blank_jsonl": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审/review/blank.jsonl",
+  "blank_jsonl_sha256": "61dddc57728797a6a2ffd492a2dc487074461aed766404048a4f6020bd215474",
+  "responses_jsonl": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审/audit/responses.jsonl",
+  "calibration_batch_size": 12,
+  "remaining_batch_size": 48
+}

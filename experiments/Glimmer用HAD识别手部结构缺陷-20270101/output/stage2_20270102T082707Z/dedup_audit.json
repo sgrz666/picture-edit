@@ -1,0 +1,37 @@
+{
+  "schema_version": "had-dedup-audit-v2",
+  "checked_at_utc": "2027-01-02T08:38:49.459350+00:00",
+  "dhash_threshold": 4,
+  "counts_by_split": {
+    "train": 60,
+    "dev": 60
+  },
+  "total_crops_verified": 120,
+  "sealed_test_images_checked_full_image": 4180,
+  "exact_collisions": {
+    "hand_id": 0,
+    "group": 0,
+    "source_sha256": 0,
+    "crop_sha256": 0,
+    "crop_pixels_sha256": 0
+  },
+  "sealed_test_group_overlaps": 0,
+  "sealed_test_source_sha256_overlaps": 0,
+  "dhash_near_duplicate_counts": {
+    "full_image": 0,
+    "crop_image": 0,
+    "vs_sealed_test_full_image": 0
+  },
+  "dhash_near_duplicate_details": {
+    "full_image": [],
+    "crop_image": [],
+    "vs_sealed_test_full_image": []
+  },
+  "passed": true,
+  "coverage_and_limits": [
+    "已对所有已生成裁片（训练集与开发集）完成整图与 448×448 裁片的 SHA256、像素 SHA256 与 64-bit dHash (≤4) 全量交叉排重。",
+    "已对所有已生成候选整图与封存测试集 4,180 张整图完成提示词组、原图 SHA256 与 64-bit dHash (≤4) 全量核验。",
+    "HAD 缺乏可靠的人物 ID、任务 ID 与候选组独立 ID；未核人物级重复范围已照实登记。",
+    "封存测试集尚无裁片，封存集裁片级排重将在正式对照前由评测方补验。"
+  ]
+}

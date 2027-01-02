@@ -1,0 +1,38 @@
+{
+  "schema_version": "had-usage-v1",
+  "dataset": "Human Artifact Dataset (HAD)",
+  "dataset_root": "/data/shangguanrz/datasets/缺陷检测/HAD/human_artifact_dataset",
+  "archive_path": "/data/shangguanrz/datasets/缺陷检测/HAD/human_artifact_dataset.zip",
+  "archive_size_bytes": 8802749827,
+  "archive_reference_sha256": "8a76df510d00cf245e9703575af0dc8db836ace1b4b4ae87556aae4815a3bb73",
+  "source_readme_path": "/data/shangguanrz/datasets/缺陷检测/HAD/README.md",
+  "source_readme_sha256": "427a29f2026145783257b7d5bebd972fc2b6bfc2369579f5a87ed858dc0aaf71",
+  "source_readme_expected_sha256": "427a29f2026145783257b7d5bebd972fc2b6bfc2369579f5a87ed858dc0aaf71",
+  "paper": "https://arxiv.org/html/2411.13842v2",
+  "author_release": "https://github.com/wangkaihong/HADM#dataset-human-artifact-dataset-had",
+  "checked_hadm_repo_commit": "d09f66758e169a9271efadf6233c7bb912eb1a9e",
+  "license_files_found_in_checked_dirs": [],
+  "training_authorization": "unverified",
+  "training_gate": "closed",
+  "permitted_scope": [
+    "sg 本地只读筛选与统计核验",
+    "sg 本地匿名人工逐手盲审",
+    "离线评估与 CPU 代码/单测验证"
+  ],
+  "prohibited_until_authorized": [
+    "使用 HAD 图像对 Glimmer 1.5 30B 进行正式或试跑 LoRA 权重训练",
+    "将 HAD 原图或裁片上传至外部第三方服务",
+    "公开发布包含 HAD 图像的派生数据集"
+  ],
+  "evidence": [
+    "sg 数据目录 README.md 明确限定当前用途为筛选与离线评测，训练前须核实授权。",
+    "核查作者 GitHub 仓库 wangkaihong/HADM（本地镜像 commit d09f66758e169a9271efadf6233c7bb912eb1a9e 及公开页）：无 LICENSE 文件，README 未声明适用于 HAD 图像微调下游视觉语言模型的授权条款（默认保留所有权利）。",
+    "arXiv:2411.13842v2 论文正文说明图像来自 Midjourney / SDXL / DALL-E 2 / DALL-E 3，论文阅读许可不构成 HAD 图像集合的训练授权。",
+    "仓库 docs/、experiments/ 及 models.lock.json 中未记录针对 HAD 训练微调的新增项目授权。"
+  ],
+  "required_to_open_training_gate": [
+    "由项目负责人或法务核实 HAD 用于内部模型微调的书面授权依据，更新 usage.json 中 training_authorization='verified' 与 training_gate='open' 并附依据索引。",
+    "完成 60 个训练手位与 60 个开发手位的人工逐手盲审与独立复核（C 类及分歧项双人确认），通过监工第二关复验。"
+  ],
+  "offline_preparation_preserved": true
+}

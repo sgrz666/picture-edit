@@ -1,0 +1,172 @@
+{
+  "schema_version": "had-splits-lock-v2",
+  "created_at_utc": "2027-01-02T08:27:41.340420+00:00",
+  "seed": 20270101,
+  "stage1_v2_dir": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T072520Z-第二版盲审/第一关_手部定位盲审",
+  "population_inventory": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20261231T170806Z/inventory",
+  "fixed_inputs_sha256": {
+    "population.jsonl": "3ad93debbb00c326fa8a92757bb1cee5d0f5b857fc2f6de9fa6f053316ec32ad",
+    "stage1_v2_candidates.jsonl": "e09b773606240880310216fc65259b293a67ebc3f942c8d1e7912177b95b308b",
+    "stage1_v2_dev_eligible.jsonl": "5e415d9b221ed7154bfb9f72ef5966d3f71bd68399b170fc554e99e7156ae24f",
+    "stage1_v2_candidate_exclusions.jsonl": "3e52975d48f23e32f88295bd7db40205b386e570fa8a4d1dbecfb16613cbe2a7"
+  },
+  "quarantine": {
+    "held_train_groups_dhash_pending_review": 493,
+    "held_dev_groups_dhash_pending_review": 43,
+    "held_dev_images_dhash_pending_review": 407
+  },
+  "pools": {
+    "train_clean": {
+      "images": 19960,
+      "groups": 3982,
+      "generators": {
+        "dalle2": 963,
+        "dalle3": 1240,
+        "mj": 6000,
+        "sdxl": 11757
+      },
+      "groups_with_ge80_annotated_hand": 935,
+      "groups_with_ge80_severe": 809,
+      "groups_with_ge80_mild": 291,
+      "groups_with_ge80_isolated_severe_no_other_had_in_crop": 672,
+      "groups_with_ge80_isolated_mild_no_other_had_in_crop": 230,
+      "groups_with_48_to_79_small_hand": 1976,
+      "boxes_by_level_and_size_bin": {
+        "mild/48_to_79": 823,
+        "mild/ge80": 368,
+        "mild/lt48": 1197,
+        "severe/48_to_79": 5198,
+        "severe/ge80": 1513,
+        "severe/lt48": 16832
+      },
+      "ge80_boxes_by_generator_and_level": {
+        "dalle2/mild": 52,
+        "dalle2/severe": 350,
+        "dalle3/mild": 116,
+        "dalle3/severe": 120,
+        "mj/mild": 85,
+        "mj/severe": 330,
+        "sdxl/mild": 115,
+        "sdxl/severe": 713
+      },
+      "small_48_to_79_boxes_by_generator_and_level": {
+        "dalle2/mild": 19,
+        "dalle2/severe": 417,
+        "dalle3/mild": 224,
+        "dalle3/severe": 329,
+        "mj/mild": 179,
+        "mj/severe": 1039,
+        "sdxl/mild": 401,
+        "sdxl/severe": 3413
+      },
+      "stage1_v2_used_groups": 60,
+      "residual_unused_groups": 3922,
+      "residual_group_order_sha256": "de20efe64204f8a4522a3226ff31fdfea128721e760fc0e3e0f0ce2f2a40cc67",
+      "pool_file": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审/audit/train_pool_clean.jsonl",
+      "pool_sha256": "8fe4f27fa12a581ee1b2934f21262c159d6b2f70b2cb6c6e6101e91b9de5e708",
+      "pilot_target_quotas": {
+        "A": 24,
+        "B": 6,
+        "C": 24,
+        "D": 6
+      }
+    },
+    "dev_eligible": {
+      "images": 2431,
+      "groups": 474,
+      "generators": {
+        "dalle2": 94,
+        "dalle3": 124,
+        "mj": 730,
+        "sdxl": 1483
+      },
+      "groups_with_ge80_annotated_hand": 110,
+      "groups_with_ge80_severe": 97,
+      "groups_with_ge80_mild": 29,
+      "groups_with_ge80_isolated_severe_no_other_had_in_crop": 75,
+      "groups_with_ge80_isolated_mild_no_other_had_in_crop": 23,
+      "groups_with_48_to_79_small_hand": 225,
+      "boxes_by_level_and_size_bin": {
+        "mild/48_to_79": 117,
+        "mild/ge80": 35,
+        "mild/lt48": 151,
+        "severe/48_to_79": 645,
+        "severe/ge80": 174,
+        "severe/lt48": 2014
+      },
+      "ge80_boxes_by_generator_and_level": {
+        "dalle2/mild": 2,
+        "dalle2/severe": 41,
+        "dalle3/mild": 11,
+        "dalle3/severe": 13,
+        "mj/mild": 11,
+        "mj/severe": 38,
+        "sdxl/mild": 11,
+        "sdxl/severe": 82
+      },
+      "small_48_to_79_boxes_by_generator_and_level": {
+        "dalle2/severe": 26,
+        "dalle3/mild": 34,
+        "dalle3/severe": 33,
+        "mj/mild": 29,
+        "mj/severe": 119,
+        "sdxl/mild": 54,
+        "sdxl/severe": 467
+      },
+      "group_order_sha256": "2662a3038a508dff6ed4e961f45fa45206970885d2405a546bec86362a1585b0",
+      "pool_file": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审/audit/dev_pool_eligible.jsonl",
+      "pool_sha256": "5e415d9b221ed7154bfb9f72ef5966d3f71bd68399b170fc554e99e7156ae24f",
+      "target_quotas": {
+        "A": 24,
+        "B": 6,
+        "C": 24,
+        "D": 6
+      }
+    },
+    "sealed_test": {
+      "images": 4180,
+      "groups": 1241,
+      "generators": {
+        "dalle2": 159,
+        "dalle3": 199,
+        "mj": 1227,
+        "sdxl": 2595
+      },
+      "groups_with_ge80_annotated_hand": 229,
+      "groups_with_48_to_79_small_hand": 435,
+      "group_set_sha256": "99a67cb75ca056627428e7d2d2438a8134b081c371c8294010c9b7323c8dba19",
+      "lock_file": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审/audit/sealed_test_lock.jsonl",
+      "lock_sha256": "b8ca0298dff00987a631bb21ec30f38065b0a049b85195b85b98949d699a2ec0",
+      "future_target_quotas": {
+        "A": 60,
+        "B": 10,
+        "C": 40,
+        "D": 10
+      },
+      "status": "sealed_metadata_only_no_crops_no_answers_read"
+    }
+  },
+  "cross_pool_isolation": {
+    "prompt_group_overlaps": {
+      "train_vs_dev": 0,
+      "train_vs_test": 0,
+      "dev_vs_test": 0
+    },
+    "source_sha256_overlaps": {
+      "train_vs_dev": 0,
+      "train_vs_test": 0,
+      "dev_vs_test": 0
+    },
+    "full_image_dhash_le4_overlaps": {
+      "train_vs_dev": 0,
+      "train_vs_test": 0,
+      "dev_vs_test": 0
+    },
+    "dhash_threshold": 4
+  },
+  "limitations": [
+    "HAD 缺乏可靠的人物 ID、任务 ID 与候选组独立 ID；本关按提示词组、原图 SHA256 与整图 64-bit dHash (≤4) 隔离。",
+    "封存测试集尚无 448×448 手部裁片，本关只锁组摘要并核验整图无泄漏，裁片级排重在正式对照前由评测方补验。",
+    "小手 (48–79 px) 仅记录独立统计，主补采优先使用短边 ≥80 px 手位。"
+  ]
+}
