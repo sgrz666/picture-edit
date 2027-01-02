@@ -1,0 +1,197 @@
+{
+  "schema": "xhs_sdpose_pair_mining_v1",
+  "pose_backend": "sdpose",
+  "input_sha": "3bdf89d78c7f84d1d1dfbf72015ae0cad8450aac4db4894fb177cdeba27a8c4f",
+  "manifest_sha": "ddd71ac6d9292885813e9d94bdbe740b96f6270f169f2736b078e8a4d3a25067",
+  "model_sha": "f133ce5de798667b176ac427470767293ac3c73cc92c81d508d684f083a70e18",
+  "script_sha": "27416e16efb21588c7da71d67876bb801d7a2f1468acccf6f1478cc196f8e3b6",
+  "shards": {
+    "world": 6,
+    "model_sha": "f133ce5de798667b176ac427470767293ac3c73cc92c81d508d684f083a70e18",
+    "input_sha": "3bdf89d78c7f84d1d1dfbf72015ae0cad8450aac4db4894fb177cdeba27a8c4f",
+    "shards": [
+      {
+        "rank": 0,
+        "count": 1588,
+        "hits": 1467,
+        "features_jsonl_sha": "cc68dc2b4e79caacbbd8f543050a48648086d3691ec1bba695b5faab85450eb7",
+        "models_json_sha": "21d91d8a819ea915afdbf89509536c9a908c98ac368f3c9ef475b9f83917ce3c",
+        "done_json_sha": "1d396230f22bd52239b6a77659343a0779ac1a7e34337d15020f2aa2bed702b9"
+      },
+      {
+        "rank": 1,
+        "count": 1587,
+        "hits": 1467,
+        "features_jsonl_sha": "7508bfbcc043a8c6cb9397451d0dc6c884c2b82a3e801714c0ee18fd53bb955e",
+        "models_json_sha": "21d91d8a819ea915afdbf89509536c9a908c98ac368f3c9ef475b9f83917ce3c",
+        "done_json_sha": "3a6f94e30ef4564cf8e608add11ced8b2cc64edd475ea5be1317cfe7be8d7df9"
+      },
+      {
+        "rank": 2,
+        "count": 1587,
+        "hits": 1467,
+        "features_jsonl_sha": "32ce6aa3cf3ee09536fd39ee0ead7db6d0c12cf814d7c42cd18a8140a21d4b6d",
+        "models_json_sha": "21d91d8a819ea915afdbf89509536c9a908c98ac368f3c9ef475b9f83917ce3c",
+        "done_json_sha": "fbc47b011e0eaf8c021d1c8a8fe29575bbc1dc4139d838c34c48b85387381707"
+      },
+      {
+        "rank": 3,
+        "count": 1587,
+        "hits": 1467,
+        "features_jsonl_sha": "8b2dd0f06a81a41fd2958828edf7beff84a351d00c74818b080058a90e98dfd3",
+        "models_json_sha": "21d91d8a819ea915afdbf89509536c9a908c98ac368f3c9ef475b9f83917ce3c",
+        "done_json_sha": "34f816204ff582a90d0925c46454b9506ef8daed1bad13e6ef6c86bb6e43e439"
+      },
+      {
+        "rank": 4,
+        "count": 1587,
+        "hits": 1466,
+        "features_jsonl_sha": "c9e0c1486b00fb08f01e6d927090c05473cd7eb2f7d1fc25e94b5448413a988b",
+        "models_json_sha": "21d91d8a819ea915afdbf89509536c9a908c98ac368f3c9ef475b9f83917ce3c",
+        "done_json_sha": "3df828fd17a8e26d0004c7c4a50b459c23a17567c57decd1e81fe28fffb1d0a2"
+      },
+      {
+        "rank": 5,
+        "count": 1587,
+        "hits": 1466,
+        "features_jsonl_sha": "1c85ec2fa98b70963dd2d6afae79ae04defc3cf4def30f85588bd7e8a95e02d9",
+        "models_json_sha": "21d91d8a819ea915afdbf89509536c9a908c98ac368f3c9ef475b9f83917ce3c",
+        "done_json_sha": "6063e61559888a5e7ef93b603ad96095381674bcfb127614f157c6e3a859c5d6"
+      }
+    ]
+  },
+  "formal_datasets": {
+    "enabled": true,
+    "root": "/data/shangguanrz/datasets",
+    "total_unique_pairs": 28719,
+    "datasets": {
+      "xiaohongshu(single-rl)": {
+        "present": true,
+        "source": "frames+pairs.jsonl",
+        "frames_sha": "badc07af8dec13c0eaaf71de585d5412b02804fef91c26215e4dbbb296ec5ffe",
+        "pairs_sha": "404dd1bfeed075ade072bca5dc9302a5ede7f14d8a06384d4a7914070c5bcf1b",
+        "pairs": 14520
+      },
+      "xiaohongshu(single-sft)": {
+        "present": true,
+        "source": "frames+pairs.jsonl",
+        "frames_sha": "c62819b36fef2314604c7a59fcd0e8751b7a0f8835ceb6a0533e3adb590de0ff",
+        "pairs_sha": "e6f3de855b13e84f05d9e5b442b473fa27bda63958bcf05bf134f31d5ae0b158",
+        "pairs": 9207
+      },
+      "xiaohongshu(two)": {
+        "present": true,
+        "source": "frames+pairs.jsonl",
+        "frames_sha": "faef740afba43db37a30d9be027c7f73666d989e4179dd594c01ebc8fb2fad9d",
+        "pairs_sha": "d34141e511b01fe09cc141c9ac4ca5bf1a464d6aaf31d6076564255238381cdc",
+        "pairs": 6444
+      },
+      "xiaohognshu(two-rl)": {
+        "present": true,
+        "source": "frames+pairs.jsonl",
+        "frames_sha": "0eee2e7566394852f126d3ee9ebb3f85a11498948f477790d3ce35cc65fc544e",
+        "pairs_sha": "1be2ef7f4dfb4d2d6309c6873b123c03ac52ab964cfc02e2f33047b84193c7b6",
+        "pairs": 14199
+      }
+    }
+  },
+  "images": {
+    "total": 9525,
+    "extract_status_counts": {
+      "face_count": 1586,
+      "no_head": 1,
+      "ok_dual": 360,
+      "ok_single": 6491,
+      "person_count": 921,
+      "small_or_ui": 166
+    },
+    "final_status_counts": {
+      "duplicate": 23,
+      "face_count": 1580,
+      "no_head": 1,
+      "ok_dual": 359,
+      "ok_single": 6478,
+      "person_count": 918,
+      "small_or_ui": 166
+    },
+    "disposition_counts": {
+      "duplicate_of:20261225_single154/6a865b90000000003b006ce5/6a865b90000000003b006ce5_4.jpeg": 1,
+      "duplicate_of:20261225_single154/6a865b90000000003b006ce5/6a865b90000000003b006ce5_8.jpeg": 1,
+      "duplicate_of:20261225_single154/6b2d1584000000000202d065/6b2d1584000000000202d065_1.jpeg": 1,
+      "duplicate_of:20261225_single500_p1/6af53f0d000000002a02ac32/6af53f0d000000002a02ac32_1.jpeg": 1,
+      "duplicate_of:20261226_opencli_410/68e4c16c000000000503a6b1/68e4c16c000000000503a6b1_14.jpg": 1,
+      "duplicate_of:20261226_opencli_410/68e4c16c000000000503a6b1/68e4c16c000000000503a6b1_16.jpg": 1,
+      "duplicate_of:20261226_opencli_410/68e4c16c000000000503a6b1/68e4c16c000000000503a6b1_2.jpg": 1,
+      "duplicate_of:20261226_opencli_410/68e8ef240000000004006e3e/68e8ef240000000004006e3e_1.jpg": 2,
+      "duplicate_of:20261226_opencli_410/6990100b00000000150215b9/6990100b00000000150215b9_11.jpg": 1,
+      "duplicate_of:20261226_opencli_410/6a257b4e0000000022020569/6a257b4e0000000022020569_1.jpg": 1,
+      "duplicate_of:20261226_opencli_410/6b100c85000000002803b18c/6b100c85000000002803b18c_12.jpg": 1,
+      "duplicate_of:20261227_single500_p1/6868d8070000000011000b09/6868d8070000000011000b09_6.jpeg": 1,
+      "duplicate_of:20261227_single500_p1/6b30989c000000001003e2bd/6b30989c000000001003e2bd_10.jpeg": 1,
+      "duplicate_of:20261229_opencli_438_snap/682fe938000000002002b358/682fe938000000002002b358_3.jpg": 1,
+      "duplicate_of:20261229_opencli_438_snap/682fe938000000002002b358/682fe938000000002002b358_4.jpg": 1,
+      "duplicate_of:20261229_opencli_438_snap/682fe938000000002002b358/682fe938000000002002b358_6.jpg": 1,
+      "duplicate_of:20261229_opencli_438_snap/682fe938000000002002b358/682fe938000000002002b358_7.jpg": 1,
+      "duplicate_of:20261229_opencli_438_snap/682fe938000000002002b358/682fe938000000002002b358_9.jpg": 1,
+      "duplicate_of:20261229_opencli_438_snap/6936d848000000001f00653d/6936d848000000001f00653d_1.jpg": 1,
+      "duplicate_of:20261229_opencli_438_snap/6a707eea000000003400ef8f/6a707eea000000003400ef8f_2.jpg": 2,
+      "duplicate_of:20261229_opencli_438_snap/6b160c2f000000001401aeac/6b160c2f000000001401aeac_4.jpg": 1,
+      "face_count": 1580,
+      "no_head": 1,
+      "paired": 2540,
+      "person_count": 918,
+      "small_or_ui": 166,
+      "unpaired_ok_dual": 312,
+      "unpaired_ok_single": 3985
+    },
+    "kept_after_dedup": 9336,
+    "kept_single": 6478,
+    "kept_dual": 359
+  },
+  "single": {
+    "sft_pairs": 2018,
+    "rl_strict_pairs": 2864,
+    "rl_union_pairs": 3401,
+    "all_pairs": 3401,
+    "sft_only_pairs": 537,
+    "both_sft_and_rl_pairs": 1481,
+    "rl_only_pairs": 1383,
+    "gates": {
+      "combinations": 19240,
+      "eligible_images": 5729,
+      "legacy_sft_only_diagnostic": 199,
+      "pass_shared_geometry": 8960,
+      "reject_ar_ratio": 2162,
+      "reject_img_face_score": 139,
+      "reject_img_lap": 29,
+      "reject_img_min_dim": 10,
+      "reject_img_person_frac": 571,
+      "reject_mask_pose": 67,
+      "reject_pose_diff": 8051,
+      "reject_tier_gates": 5559
+    }
+  },
+  "dual": {
+    "sft_pairs": 14,
+    "rl_pairs": 37,
+    "all_pairs": 37,
+    "cross_note_pairs": 0,
+    "cross_note_sft_pairs": 0,
+    "cross_note_rl_pairs": 0,
+    "gates": {
+      "combinations": 59340,
+      "eligible_images": 345,
+      "pass_identity_pose": 53,
+      "pass_shape": 24166,
+      "reject_identity": 23925,
+      "reject_img_person_frac": 14,
+      "reject_pose_missing": 178,
+      "reject_pose_range": 10,
+      "reject_shape": 35174,
+      "reject_tier_gates": 16
+    }
+  },
+  "review_queue_total": 3438,
+  "review_queue_sha": "f9a6d995e6c89926d4af57375df1928a3f0415a11b9add9c37d68ff4ee7b6473",
+  "image_disposition_sha": "c6781a0a8aca8218a0acb6a95964c9dcb510e58b586a97d1e0beeeaf10e83552"
+}

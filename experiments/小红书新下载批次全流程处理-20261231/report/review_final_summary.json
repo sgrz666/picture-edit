@@ -1,0 +1,75 @@
+{
+  "schema": "xhs_review_aggregation_v1",
+  "total_queue_pairs": 3438,
+  "inputs": {
+    "queue_path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/mined_full/review_queue.json",
+    "queue_sha": "f9a6d995e6c89926d4af57375df1928a3f0415a11b9add9c37d68ff4ee7b6473",
+    "round1_verdicts_path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/review_note_r1/r1_pair_verdicts.jsonl",
+    "round1_verdicts_sha": "ba85a827d8425f3de20c09e11eac2f60780fe6dfde18e333cce9f022b06c7e5e",
+    "round2_verdicts_path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/review_note_r2/r2_verdicts.jsonl",
+    "round2_verdicts_sha": "84954e76fc3efaef2152b1575cd6ee7e8be4449e4d150366d5b3177d27a1df6d",
+    "r2_index_path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/review_note_r2/index.json",
+    "r2_index_sha": "48bbcaa4924cd650b1829c04bd1695419d4f25dcd67c5c62c146b23f906ea7a7",
+    "script_sha": "26cc0c9c813d31d969d3998142d5de5a8fed12917e3ff212b92ca9fbdb05af62"
+  },
+  "r2_scope": "review_only",
+  "r2_selected_count": 354,
+  "round1_counts": {
+    "bad": 439,
+    "good": 2645,
+    "review": 354
+  },
+  "round2_counts": {
+    "bad": 33,
+    "good": 321
+  },
+  "final_counts": {
+    "bad": 472,
+    "good": 2966
+  },
+  "transitions": {
+    "bad->bad": 439,
+    "good->good": 2645,
+    "review->bad": 33,
+    "review->good": 321
+  },
+  "single_rl_strict_approved": 2476,
+  "single_rl_union_approved": 2955,
+  "subsets": {
+    "single_sft": {
+      "file": "approved_single_sft.json",
+      "sha256": "2af0bedf6a93dea6847308e83c38ff024c7473d0503059bb7e350071fecd67a5",
+      "total_pairs": 1764,
+      "unique_images": 1422,
+      "unique_notes": 342
+    },
+    "single_rl": {
+      "file": "approved_single_rl.json",
+      "sha256": "43f1002fc63a55244c6c17433f7d43af8cbfc83bbec701f389588b89cb70b9a2",
+      "total_pairs": 2955,
+      "unique_images": 2229,
+      "unique_notes": 483
+    },
+    "dual_sft": {
+      "file": "approved_dual_sft.json",
+      "sha256": "8071e27715a8b2431715fbf98dfce3c2798eb3edb45d8fa6f1497257ee39adf3",
+      "total_pairs": 3,
+      "unique_images": 3,
+      "unique_notes": 1
+    },
+    "dual_rl": {
+      "file": "approved_dual_rl.json",
+      "sha256": "3bd29f0962055311796c1489e002811689a63050bbe171d1097d1d1a2a6c6623",
+      "total_pairs": 11,
+      "unique_images": 11,
+      "unique_notes": 4
+    }
+  },
+  "output_shas": {
+    "final_verdicts.jsonl": "e4d297d45ccb0ebddf5203b0dc3f0c304f87da440831ef44de2565b82b401f65",
+    "approved_single_sft.json": "2af0bedf6a93dea6847308e83c38ff024c7473d0503059bb7e350071fecd67a5",
+    "approved_single_rl.json": "43f1002fc63a55244c6c17433f7d43af8cbfc83bbec701f389588b89cb70b9a2",
+    "approved_dual_sft.json": "8071e27715a8b2431715fbf98dfce3c2798eb3edb45d8fa6f1497257ee39adf3",
+    "approved_dual_rl.json": "3bd29f0962055311796c1489e002811689a63050bbe171d1097d1d1a2a6c6623"
+  }
+}

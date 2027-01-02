@@ -1,0 +1,24 @@
+{
+  "staged_root": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/staged_single",
+  "method": "sdpose_opt",
+  "total_frames": 2229,
+  "frames_with_geometry": 2219,
+  "geometry_missing_frames": 10,
+  "total_pairs": 2955,
+  "pairs_with_complete_geometry": 2930,
+  "strict_sft_summary": {
+    "thresholds": {
+      "bg_sim_min": 0.83,
+      "l1_bg_max": 26.0,
+      "person_col_sim_min": 0.52,
+      "face_sim_min": 0.38
+    },
+    "total_pairs_evaluated": 2955,
+    "strict_metrics_pass": 1841,
+    "strict_sft_ready": 1826,
+    "prepare_v911_exact_metrics_pass": 1841,
+    "prepare_v911_exact_ready": 1826,
+    "l1_bg_zero_count": 0,
+    "l1_bg_zero_excluded_by_v911_falsy_bug": 0
+  }
+}

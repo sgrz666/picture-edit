@@ -252,5 +252,14 @@ experiments/**/cookies*.txt
 !/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/rank.json
 !/experiments/Qwen4与Gemini双人手部异常识别基线对照-20261230/output/audit.json
 
+# 小红书新下载批次全流程处理-20261231（仅入库代码/说明/轻量脱敏 JSON，不入库图片与原图清单）
+!/experiments/小红书新下载批次全流程处理-20261231/
+/experiments/小红书新下载批次全流程处理-20261231/*
+!/experiments/小红书新下载批次全流程处理-20261231/README.md
+!/experiments/小红书新下载批次全流程处理-20261231/scripts/
+!/experiments/小红书新下载批次全流程处理-20261231/report/
+/experiments/小红书新下载批次全流程处理-20261231/report/*
+!/experiments/小红书新下载批次全流程处理-20261231/report/*.json
+
 # WorkBuddy AI 草稿记忆（本地工具状态，不入库）
 /.workbuddy-ai/

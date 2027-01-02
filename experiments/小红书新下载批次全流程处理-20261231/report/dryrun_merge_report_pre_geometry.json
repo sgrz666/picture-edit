@@ -1,0 +1,343 @@
+{
+  "schema": "dryrun_merge_audit_report_v1",
+  "mode": "read_only_dryrun",
+  "audited_at": "2026-12-31T16:27:06Z",
+  "datasets_root": "/data/shangguanrz/datasets",
+  "formal_snapshot_path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/merge_dryrun/formal_snapshot_20261231_162658.json",
+  "formal_snapshot_sha256": "a10f5d39ae3f8eec58e4bdead1a1940247f16d46975d103450f43ccbd847a8f0",
+  "formal_datasets_unchanged_during_audit": true,
+  "lock_status": {
+    "lock_dir": "/data/shangguanrz/四库入库核验_20261224_1217",
+    "lock_dir_exists": true,
+    "flock_supported": true,
+    "locks": {
+      "single.lock": {
+        "path": "/data/shangguanrz/四库入库核验_20261224_1217/single.lock",
+        "exists": true,
+        "locked": false,
+        "error": null
+      },
+      "dual.lock": {
+        "path": "/data/shangguanrz/四库入库核验_20261224_1217/dual.lock",
+        "exists": true,
+        "locked": false,
+        "error": null
+      },
+      "geometry_write.lock": {
+        "path": "/data/shangguanrz/四库入库核验_20261224_1217/geometry_write.lock",
+        "exists": true,
+        "locked": false,
+        "error": null
+      }
+    },
+    "any_locked": false,
+    "active_processes": [
+      {
+        "pid": "922328",
+        "ppid": "922327",
+        "cmd": "bash -c set -e W=/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/staged_single S=\"$W/geo_work/s0\" PY_D=/home/shangguanrz/miniconda3/envs/deepgen/bin/python PY_S=/data/shangguanrz/pic-edit-experiments/姿态估计/four-skeleton-compair/.venv/bin/python REPO=/home/shangguanrz/project/pic-edit export CUDA_HOME=/home/shangguanrz/nihaochen/envs/qwen21 export PATH=\"$CUDA_HOME/bin:$PATH\" export PYTHONPATH=\"/data/shangguanrz/models/SDpose/SDPose-OOD:${REPO}:${PYTHONPATH:-}\" export CUDA_VISIBLE_DEVICES=1 echo \"=== 01 ===\" \"$PY_D\" -u \"$S/scripts/01_smplestx.py\" --manifest \"$S/pilot.json\" --out \"$S/outputs/smplestx\" 2>&1 | tail -10 echo \"=== 02 ===\" \"$PY_S\" -u \"$S/scripts/02_sdpose.py\" --manifest \"$S/pilot.json\" --smplest \"$S/outputs/smplestx\" --out \"$S/outputs/sdpose\" 2>&1 | tail -10 echo \"=== 03 ===\" \"$PY_D\" -u \"$S/scripts/03_refine.py\" --manifest \"$S/pilot.json\" 2>&1 | tail -15 echo \"=== render help ===\" \"$PY_D\" -u \"$REPO/scripts/data/render_xiaohongshu_sdpose_geometry.py\" --help | head -30"
+      }
+    ]
+  },
+  "holdout_sources": [],
+  "holdout_notes_count": 0,
+  "staged_integrity": {
+    "staged_single": {
+      "root": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/staged_single",
+      "pairs": 2955,
+      "frames": 2229,
+      "pairs_index_geometry": 0,
+      "sft_rl_only_overlap_count": 0,
+      "errors": [],
+      "ok": true
+    },
+    "v12c_reviewed": {
+      "root": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/v12c_review/final/reviewed",
+      "sft_pairs": 69,
+      "rl_pairs": 253,
+      "unique_frames": 153,
+      "errors": [],
+      "ok": true
+    }
+  },
+  "projections": {
+    "staged_single_into_single_rl": {
+      "label": "staged_single -> xiaohongshu(single-rl)",
+      "target_dataset": "xiaohongshu(single-rl)",
+      "target_exists": true,
+      "candidate_totals": {
+        "frames": 2229,
+        "unique_frame_shas": 2229,
+        "pairs": 2955,
+        "sft": 1764,
+        "rl_only": 1191,
+        "pairs_with_geometry": 0,
+        "notes": 483
+      },
+      "deduplication": {
+        "frame_sha_overlap_count": 0,
+        "frame_sha_overlaps_sample": [],
+        "frame_id_collision_count": 0,
+        "frame_id_collisions": [],
+        "pair_id_collision_count": 0,
+        "pair_id_collisions": [],
+        "exact_directed_pair_overlap_count": 0,
+        "reversed_pair_overlap_count": 0,
+        "reversed_pair_ids": [],
+        "unordered_pair_overlap_count": 0,
+        "unordered_pair_overlap_ids_sample": [],
+        "internal_unordered_pair_dup_count": 0
+      },
+      "note_overlap": {
+        "target_dataset_overlap_count": 0,
+        "target_dataset_overlap_notes_sample": [],
+        "all_formal_datasets_overlap_counts": {
+          "xiaohongshu(single-rl)": 0,
+          "xiaohongshu(single-sft)": 0,
+          "xiaohongshu(two)": 0,
+          "xiaohognshu(two-rl)": 0
+        },
+        "holdout_exact_overlap_notes": [],
+        "holdout_prefix8_overlap_notes": [],
+        "holdout_affected_pair_count": 0,
+        "holdout_affected_pair_ids": []
+      },
+      "projected_counts": {
+        "before": {
+          "frames": 11478,
+          "pairs": 14537,
+          "sft": 9218,
+          "rl_only": 5319,
+          "pairs_index_geometry": 14292
+        },
+        "net_new": {
+          "frames": 2229,
+          "frames_all_staged_new_sha": 2229,
+          "pairs": 2955,
+          "sft": 1764,
+          "rl_only": 1191,
+          "pairs_index_geometry": 0
+        },
+        "after": {
+          "frames": 13707,
+          "pairs": 17492,
+          "sft": 10982,
+          "rl_only": 6510,
+          "pairs_index_geometry": 14292
+        }
+      },
+      "blockers": [],
+      "merge_safe_on_dedup": true
+    },
+    "staged_single_sft_into_single_sft": {
+      "label": "staged_single(sft) -> xiaohongshu(single-sft)",
+      "target_dataset": "xiaohongshu(single-sft)",
+      "target_exists": true,
+      "candidate_totals": {
+        "frames": 1422,
+        "unique_frame_shas": 1422,
+        "pairs": 1764,
+        "sft": 1764,
+        "rl_only": 0,
+        "pairs_with_geometry": 0,
+        "notes": 342
+      },
+      "deduplication": {
+        "frame_sha_overlap_count": 0,
+        "frame_sha_overlaps_sample": [],
+        "frame_id_collision_count": 0,
+        "frame_id_collisions": [],
+        "pair_id_collision_count": 0,
+        "pair_id_collisions": [],
+        "exact_directed_pair_overlap_count": 0,
+        "reversed_pair_overlap_count": 0,
+        "reversed_pair_ids": [],
+        "unordered_pair_overlap_count": 0,
+        "unordered_pair_overlap_ids_sample": [],
+        "internal_unordered_pair_dup_count": 0
+      },
+      "note_overlap": {
+        "target_dataset_overlap_count": 0,
+        "target_dataset_overlap_notes_sample": [],
+        "all_formal_datasets_overlap_counts": {
+          "xiaohongshu(single-rl)": 0,
+          "xiaohongshu(single-sft)": 0,
+          "xiaohongshu(two)": 0,
+          "xiaohognshu(two-rl)": 0
+        },
+        "holdout_exact_overlap_notes": [],
+        "holdout_prefix8_overlap_notes": [],
+        "holdout_affected_pair_count": 0,
+        "holdout_affected_pair_ids": []
+      },
+      "projected_counts": {
+        "before": {
+          "frames": 8503,
+          "pairs": 9218,
+          "sft": null,
+          "rl_only": null,
+          "pairs_index_geometry": 9160
+        },
+        "net_new": {
+          "frames": 1422,
+          "frames_all_staged_new_sha": 1422,
+          "pairs": 1764,
+          "sft": 1764,
+          "rl_only": 0,
+          "pairs_index_geometry": 0
+        },
+        "after": {
+          "frames": 9925,
+          "pairs": 10982,
+          "sft": null,
+          "rl_only": null,
+          "pairs_index_geometry": 9160
+        }
+      },
+      "blockers": [],
+      "merge_safe_on_dedup": true
+    },
+    "v12c_sft_into_two": {
+      "label": "v12c_reviewed(sft) -> xiaohongshu(two)",
+      "target_dataset": "xiaohongshu(two)",
+      "target_exists": true,
+      "candidate_totals": {
+        "frames": 72,
+        "unique_frame_shas": 72,
+        "pairs": 69,
+        "sft": 69,
+        "rl_only": 0,
+        "pairs_with_geometry": 0,
+        "notes": 23
+      },
+      "deduplication": {
+        "frame_sha_overlap_count": 0,
+        "frame_sha_overlaps_sample": [],
+        "frame_id_collision_count": 0,
+        "frame_id_collisions": [],
+        "pair_id_collision_count": 0,
+        "pair_id_collisions": [],
+        "exact_directed_pair_overlap_count": 0,
+        "reversed_pair_overlap_count": 0,
+        "reversed_pair_ids": [],
+        "unordered_pair_overlap_count": 0,
+        "unordered_pair_overlap_ids_sample": [],
+        "internal_unordered_pair_dup_count": 0
+      },
+      "note_overlap": {
+        "target_dataset_overlap_count": 0,
+        "target_dataset_overlap_notes_sample": [],
+        "all_formal_datasets_overlap_counts": {
+          "xiaohongshu(single-rl)": 0,
+          "xiaohongshu(single-sft)": 0,
+          "xiaohongshu(two)": 0,
+          "xiaohognshu(two-rl)": 0
+        },
+        "holdout_exact_overlap_notes": [],
+        "holdout_prefix8_overlap_notes": [],
+        "holdout_affected_pair_count": 0,
+        "holdout_affected_pair_ids": []
+      },
+      "projected_counts": {
+        "before": {
+          "frames": 7144,
+          "pairs": 6457,
+          "sft": null,
+          "rl_only": null,
+          "pairs_index_geometry": 5998
+        },
+        "net_new": {
+          "frames": 72,
+          "frames_all_staged_new_sha": 72,
+          "pairs": 69,
+          "sft": 69,
+          "rl_only": 0,
+          "pairs_index_geometry": 0
+        },
+        "after": {
+          "frames": 7216,
+          "pairs": 6526,
+          "sft": null,
+          "rl_only": null,
+          "pairs_index_geometry": 5998
+        }
+      },
+      "blockers": [],
+      "merge_safe_on_dedup": true
+    },
+    "v12c_rl_into_two_rl": {
+      "label": "v12c_reviewed(rl) -> xiaohognshu(two-rl)",
+      "target_dataset": "xiaohognshu(two-rl)",
+      "target_exists": true,
+      "candidate_totals": {
+        "frames": 153,
+        "unique_frame_shas": 153,
+        "pairs": 253,
+        "sft": 69,
+        "rl_only": 184,
+        "pairs_with_geometry": 0,
+        "notes": 35
+      },
+      "deduplication": {
+        "frame_sha_overlap_count": 0,
+        "frame_sha_overlaps_sample": [],
+        "frame_id_collision_count": 0,
+        "frame_id_collisions": [],
+        "pair_id_collision_count": 0,
+        "pair_id_collisions": [],
+        "exact_directed_pair_overlap_count": 0,
+        "reversed_pair_overlap_count": 0,
+        "reversed_pair_ids": [],
+        "unordered_pair_overlap_count": 0,
+        "unordered_pair_overlap_ids_sample": [],
+        "internal_unordered_pair_dup_count": 0
+      },
+      "note_overlap": {
+        "target_dataset_overlap_count": 0,
+        "target_dataset_overlap_notes_sample": [],
+        "all_formal_datasets_overlap_counts": {
+          "xiaohongshu(single-rl)": 0,
+          "xiaohongshu(single-sft)": 0,
+          "xiaohongshu(two)": 0,
+          "xiaohognshu(two-rl)": 0
+        },
+        "holdout_exact_overlap_notes": [],
+        "holdout_prefix8_overlap_notes": [],
+        "holdout_affected_pair_count": 0,
+        "holdout_affected_pair_ids": []
+      },
+      "projected_counts": {
+        "before": {
+          "frames": 10717,
+          "pairs": 14679,
+          "sft": 6457,
+          "rl_only": 8222,
+          "pairs_index_geometry": 13021
+        },
+        "net_new": {
+          "frames": 153,
+          "frames_all_staged_new_sha": 153,
+          "pairs": 253,
+          "sft": 69,
+          "rl_only": 184,
+          "pairs_index_geometry": 0
+        },
+        "after": {
+          "frames": 10870,
+          "pairs": 14932,
+          "sft": 6526,
+          "rl_only": 8406,
+          "pairs_index_geometry": 13021
+        }
+      },
+      "blockers": [],
+      "merge_safe_on_dedup": true
+    }
+  },
+  "overall": {
+    "all_staged_integrity_ok": true,
+    "all_dedup_safe": true,
+    "locks_clear": true,
+    "ready_for_authorized_merge": true
+  }
+}

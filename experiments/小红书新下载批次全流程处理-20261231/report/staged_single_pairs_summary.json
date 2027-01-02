@@ -1,0 +1,57 @@
+{
+  "schema": "xhs_rl_v1",
+  "source_tag": "xhs_new_20261231",
+  "visual_review": "passed_2round",
+  "link_mode": "copy",
+  "total_pairs": 2955,
+  "selected_pairs": 2955,
+  "sft_pairs": 1764,
+  "rl_only_pairs": 1191,
+  "unique_frames": 2229,
+  "unique_rgb_sha256": 2229,
+  "total_notes": 483,
+  "notes_with_frames": 483,
+  "frames_bytes_total": 1120036824,
+  "photo_pairs": 2955,
+  "video_pairs": 0,
+  "sources": {
+    "xhs_new_20261231": 2955
+  },
+  "frames_with_geometry": 2219,
+  "pairs_with_complete_geometry": 2930,
+  "input_counts": {
+    "approved_rl_raw": 2955,
+    "approved_sft_raw": 1764,
+    "dedup_same_sha_diff_pid": 0
+  },
+  "input_manifests": {
+    "approved_rl": {
+      "path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/review_final/approved_single_rl.json",
+      "sha256": "43f1002fc63a55244c6c17433f7d43af8cbfc83bbec701f389588b89cb70b9a2"
+    },
+    "approved_sft": {
+      "path": "/data/shangguanrz/小红书新下载批次全流程处理_20261231/output/review_final/approved_single_sft.json",
+      "sha256": "2af0bedf6a93dea6847308e83c38ff024c7473d0503059bb7e350071fecd67a5"
+    }
+  },
+  "built_at": "2026-12-31T12:50:05Z",
+  "updated_at": "2027-01-02T08:20:50Z",
+  "geometry_method": "sdpose_opt",
+  "geometry_missing_frames": 10,
+  "strict_sft_summary": {
+    "thresholds": {
+      "bg_sim_min": 0.83,
+      "l1_bg_max": 26.0,
+      "person_col_sim_min": 0.52,
+      "face_sim_min": 0.38
+    },
+    "total_pairs_evaluated": 2955,
+    "strict_metrics_pass": 1841,
+    "strict_sft_ready": 1826,
+    "prepare_v911_exact_metrics_pass": 1841,
+    "prepare_v911_exact_ready": 1826,
+    "l1_bg_zero_count": 0,
+    "l1_bg_zero_excluded_by_v911_falsy_bug": 0
+  },
+  "geometry_indexed_at": "2027-01-02T08:20:50Z"
+}
