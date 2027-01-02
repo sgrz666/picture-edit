@@ -1,0 +1,58 @@
+{
+  "input_root": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审",
+  "script_sha256": "c8d5cf10bc24354e83905bee8bbca85919968045c646451748947ed176625153",
+  "origin": "HAD.annotation.level",
+  "selector_seed": 20270102,
+  "records": {
+    "dev": {
+      "expected_input_sha256": "5e415d9b221ed7154bfb9f72ef5966d3f71bd68399b170fc554e99e7156ae24f",
+      "count": 120,
+      "per_label_by_generator_and_size": {
+        "dalle3_48_79": 12,
+        "dalle3_ge80": 2,
+        "mj_48_79": 14,
+        "mj_ge80": 5,
+        "sdxl_48_79": 21,
+        "sdxl_ge80": 6
+      },
+      "labels": {
+        "severe": 60,
+        "mild": 60
+      },
+      "groups": 120,
+      "excluded_for_dhash": 0,
+      "selection_passes": 1,
+      "file": "/data/shangguanrz/code-snapshots/glimmer-handeval-20261231-1831/checks/had_original_label_audit_20270102T121905Z_index_dev.jsonl",
+      "sha256": "df1e16230986342ec7297edec87c2df12ccbd902947c27f57553d822256f4d27"
+    },
+    "train": {
+      "expected_input_sha256": "8fe4f27fa12a581ee1b2934f21262c159d6b2f70b2cb6c6e6101e91b9de5e708",
+      "count": 960,
+      "per_label_by_generator_and_size": {
+        "dalle2_48_79": 8,
+        "dalle2_ge80": 18,
+        "dalle3_48_79": 79,
+        "dalle3_ge80": 39,
+        "mj_48_79": 103,
+        "mj_ge80": 50,
+        "sdxl_48_79": 132,
+        "sdxl_ge80": 51
+      },
+      "labels": {
+        "severe": 480,
+        "mild": 480
+      },
+      "groups": 960,
+      "excluded_for_dhash": 0,
+      "selection_passes": 1,
+      "file": "/data/shangguanrz/code-snapshots/glimmer-handeval-20261231-1831/checks/had_original_label_audit_20270102T121905Z_index_train.jsonl",
+      "sha256": "3fecaba13cc8479ccd03460783aad62569c9862dd03d2928d950a8db9db578f2"
+    }
+  },
+  "scope": "read-only preparation and audit, not a training authorization",
+  "networkx": "3.3",
+  "source_dhash64_min_distance": 5,
+  "source_dhash64_neighbors_vs_sealed_full": 0,
+  "crop_dhash64_min_distance": 12,
+  "crop_dhash64_neighbors_vs_sealed_full": 0
+}

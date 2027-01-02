@@ -1,0 +1,38 @@
+{
+  "mode": "CPU tokenizer checks only, no model or training",
+  "parent": {
+    "model_dir": "/data/shangguanrz/pic-edit-models/Muse-Glimmer-1.5-30B-BF16-4bc2b405-20261231T1921",
+    "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+    "bf16_lock_sha256": "03f2ab7fc66b0da91e89731293aa235080fc1b202ffea3c42372b1f98c208283",
+    "shards_manifest_sha256": "c535362e117c63fc398e453264ec58920a5d4165f0dfe604be3bde13f7068f02",
+    "verified_files_count": 9,
+    "inputs_only": true
+  },
+  "prompt": "判断中央目标手的生成瑕疵程度，包括形状、比例、纹理和连接问题。M 表示轻微，S 表示严重。只返回一个 JSON 对象，label 填 M 或 S。",
+  "cases": {
+    "train": 16,
+    "dev": 12
+  },
+  "tokens": {
+    "full_length": 451,
+    "image_tokens": 256,
+    "supervised_tokens": 5,
+    "prefix_length": 448,
+    "M": 57,
+    "S": 63
+  },
+  "synthetic_negative_tests_old_protocol": [
+    {
+      "rows": 24,
+      "technical_failures": 0,
+      "old_evaluator_passed": true
+    },
+    {
+      "rows": 120,
+      "technical_failures": 96,
+      "old_evaluator_passed": true
+    }
+  ],
+  "empty_dev_selected_old_protocol": true,
+  "shuffle_disk_paths_unchanged": true
+}

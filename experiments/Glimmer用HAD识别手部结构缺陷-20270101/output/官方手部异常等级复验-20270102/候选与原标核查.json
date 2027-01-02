@@ -1,0 +1,161 @@
+{
+  "revision": "65825f85",
+  "snapshot": "/data/shangguanrz/pic-edit-experiments/RL/Glimmer用HAD识别手部结构缺陷-20270101/20270102T082707Z-第二关逐手盲审",
+  "sealed_full_digest_rows": 4180,
+  "labels_read_from_sealed": false,
+  "train": {
+    "images": 19960,
+    "groups": 3982,
+    "fields": [
+      "bbox",
+      "body_parts",
+      "instanceId",
+      "level"
+    ],
+    "levels": {
+      "severe": 23543,
+      "mild": 2388
+    },
+    "boxes_at_least": {
+      "80": {
+        "all": {
+          "boxes": 1881,
+          "mild_boxes": 368,
+          "severe_boxes": 1513,
+          "groups": 935,
+          "mild_groups": 291,
+          "severe_groups": 809,
+          "both": 165
+        },
+        "isolated": {
+          "boxes": 1312,
+          "mild_boxes": 268,
+          "severe_boxes": 1044,
+          "groups": 788,
+          "mild_groups": 230,
+          "severe_groups": 672,
+          "both": 114
+        }
+      },
+      "48": {
+        "all": {
+          "boxes": 7902,
+          "mild_boxes": 1191,
+          "severe_boxes": 6711,
+          "groups": 2201,
+          "mild_groups": 765,
+          "severe_groups": 2050,
+          "both": 614
+        },
+        "isolated": {
+          "boxes": 5467,
+          "mild_boxes": 882,
+          "severe_boxes": 4585,
+          "groups": 2046,
+          "mild_groups": 640,
+          "severe_groups": 1869,
+          "both": 463
+        }
+      }
+    },
+    "candidates": {
+      "mild": 10,
+      "severe": 20,
+      "unannotated": 30
+    },
+    "needs_box": [],
+    "other_had_box": {
+      "severe": 8,
+      "mild": 5
+    },
+    "html_sha256": "f3217c821f2f689bc85296aeb7514f74b78a58700c5d77733e1674fb2d1006d4"
+  },
+  "dev": {
+    "images": 2431,
+    "groups": 474,
+    "fields": [
+      "bbox",
+      "body_parts",
+      "instanceId",
+      "level"
+    ],
+    "levels": {
+      "severe": 2833,
+      "mild": 303
+    },
+    "boxes_at_least": {
+      "80": {
+        "all": {
+          "boxes": 209,
+          "mild_boxes": 35,
+          "severe_boxes": 174,
+          "groups": 110,
+          "mild_groups": 29,
+          "severe_groups": 97,
+          "both": 16
+        },
+        "isolated": {
+          "boxes": 131,
+          "mild_boxes": 26,
+          "severe_boxes": 105,
+          "groups": 88,
+          "mild_groups": 23,
+          "severe_groups": 75,
+          "both": 10
+        }
+      },
+      "48": {
+        "all": {
+          "boxes": 971,
+          "mild_boxes": 152,
+          "severe_boxes": 819,
+          "groups": 254,
+          "mild_groups": 98,
+          "severe_groups": 229,
+          "both": 73
+        },
+        "isolated": {
+          "boxes": 666,
+          "mild_boxes": 128,
+          "severe_boxes": 538,
+          "groups": 242,
+          "mild_groups": 84,
+          "severe_groups": 217,
+          "both": 59
+        }
+      }
+    },
+    "candidates": {
+      "mild": 10,
+      "severe": 20,
+      "unannotated": 30
+    },
+    "needs_box": [
+      [
+        1,
+        "H-16F0F2891DB4"
+      ],
+      [
+        5,
+        "H-FD94B78B35F4"
+      ],
+      [
+        52,
+        "H-297A33EB0C3C"
+      ]
+    ],
+    "other_had_box": {
+      "severe": 1
+    },
+    "html_sha256": "4f0a9968b973eb19137cea7b6232eceb90fafa0e0f69dab91d48b04a5749be35"
+  },
+  "cross_pool_dhash_le4": {
+    "sealed_train": 0,
+    "sealed_dev": 0,
+    "train_dev": 0
+  },
+  "crop_count": 120,
+  "min_crop_hamming_distance": 16,
+  "min_candidate_source_distance": 10,
+  "candidate_crops_vs_sealed_full_le4": 0
+}
